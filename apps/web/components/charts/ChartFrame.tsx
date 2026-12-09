@@ -5,6 +5,7 @@ import { ptBR } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { ChartToolbar } from "./ChartToolbar";
 import { MenuItem } from "@/components/ui/Menu";
+import { DemoDataBadge } from "@/components/ui/DemoDataBadge";
 import { downloadCsv, tableToCsv } from "@/lib/figureCsv";
 import { IconChartColumns, IconTable } from "@/components/ui/icons";
 import "./figures.css";
@@ -58,6 +59,7 @@ export function ChartFrame({
   notice,
   empty,
   footer,
+  includesDemo,
   className,
   children,
 }: {
@@ -95,6 +97,11 @@ export function ChartFrame({
   empty?: ReactNode;
   /** Below the figure: notes about what it omits. Shown in both views. */
   footer?: ReactNode;
+  /**
+   * D-265: the figure's records, or a source of their values, are
+   * demonstration data — the server's `includes_demo`, shown as the badge.
+   */
+  includesDemo?: boolean;
   className?: string;
   /** The figure: its `<svg data-chart-figure>` (or Plotly), legend and hover line. */
   children?: ReactNode;
@@ -158,6 +165,7 @@ export function ChartFrame({
           ) : null}
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
+          <DemoDataBadge includesDemo={includesDemo} />
           {meta ? (
             <span data-chart-meta className="mr-1 font-mono text-caption text-ink-subtle">
               {meta}

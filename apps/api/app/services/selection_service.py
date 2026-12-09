@@ -21,6 +21,7 @@ from app.calculations.expressions import (
 from app.calculations.performance import evaluate_index
 from app.calculations.units import UnitError, to_canonical
 from app.domain.composition import CompositionError, parse_condition
+from app.domain.demo_flag import includes_demo
 from app.domain.errors import ConflictError, DomainError, NotFoundError, ValidationError
 from app.domain.filters import (
     ChartAxis,
@@ -81,6 +82,7 @@ from app.models.selection import (
 )
 from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
+from app.repositories.demo_flag_repository import DemoFlagRepository
 from app.repositories.ordinal_repository import OrdinalRepository
 from app.repositories.selection_repository import MaterialRow, SelectionRepository
 from app.schemas.selection import (
@@ -209,6 +211,7 @@ class SelectionService:
         """
         self.viewer_id = user.id if user is not None else None
         self.repo = SelectionRepository(db, self.viewer_id)
+        self.demo_flags = DemoFlagRepository(db)
         self.ordinal_repo = OrdinalRepository(db, self.viewer_id)
         #: Ordinal material properties (D-126), slug → definition with its
         #: scale. Read lazily: only a study that names one pays the query.
@@ -2266,6 +2269,16 @@ class SelectionService:
             ranking=ranking_out,
             winner=self._winner(candidates, ranking_out, index_out),
             eliminated=eliminated,
+            includes_demo=self._includes_demo(universe, [c.record_id for c in candidates]),
+        )
+
+    def _includes_demo(self, universe: str, record_ids: list[int]) -> bool:
+        """D-265: the candidates, or the sources their values cite, are demonstration data."""
+        if universe == "process":
+            return includes_demo(self.demo_flags.process_flags(record_ids))
+        return includes_demo(
+            self.demo_flags.material_flags(record_ids),
+            self.demo_flags.source_flags(record_ids),
         )
 
     @staticmethod

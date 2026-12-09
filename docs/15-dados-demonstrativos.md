@@ -7,11 +7,14 @@ repetir o defeito registrado em [D-71](DECISIONS.md#d-71) — 70 materiais
 fictícios que ficaram meses fora do ar porque viviam num módulo que nada
 chamava.
 
-> **Aviso na tela e nos arquivos: retirado ([D-138](DECISIONS.md)).** Por decisão
-> do autor, o app e as exportações não mostram mais texto de "dado demonstrativo"
-> nem de limite de uso. Isto **não** muda a regra abaixo: criar e apagar dado
-> fictício segue o mesmo caminho, e `is_demo` continua sendo o marcador (dado,
-> não texto). O risco de o leitor não ser avisado de que o dado é fictício é do autor.
+> **Aviso nos arquivos: retirado ([D-138](DECISIONS.md)); selo na tela: de volta
+> ([D-265](DECISIONS.md)).** As exportações não mostram texto de "dado
+> demonstrativo" nem de limite de uso. Na tela, a ficha, o catálogo, o resultado
+> da seleção, o mapa e o plano do assistente mostram o selo "Dado de
+> demonstração" quando o servidor diz `includes_demo`: algum material usado, ou
+> alguma fonte citada pelos seus valores, tem `is_demo`. Isto **não** muda a
+> regra abaixo: criar e apagar dado fictício segue o mesmo caminho, e `is_demo`
+> continua sendo o marcador.
 
 ## A regra em uma frase
 

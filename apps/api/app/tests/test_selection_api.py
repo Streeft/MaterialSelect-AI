@@ -151,6 +151,21 @@ def test_run_full_pipeline(client):
     assert body["candidates"][0]["rank"] == 1
     assert body["candidates"][0]["index_value"] is not None
     assert len(body["ranking"]["sensitivity"]) >= 1
+    # D-265: the seeded candidates are demonstration data, and the result says so.
+    assert body["includes_demo"] is True
+
+
+def test_run_with_no_candidate_is_not_demo(client):
+    # D-265: the flag describes the answer, and an empty answer used nothing.
+    payload = {
+        "combinator": "AND",
+        "constraints": [
+            {"operator": "lte", "property_slug": "densidade", "value": 0.001, "unit": "g/cm**3"},
+        ],
+    }
+    body = client.post("/api/selection/run", json=payload).json()
+    assert body["final_count"] == 0
+    assert body["includes_demo"] is False
 
 
 def test_run_ranking_excludes_missing_data(client):

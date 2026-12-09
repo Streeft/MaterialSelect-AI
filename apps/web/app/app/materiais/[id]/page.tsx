@@ -56,6 +56,7 @@ import {
   ClassBadge,
   ConfirmDialog,
   DataQualityLegend,
+  DemoDataBadge,
   Disclosure,
   EmptyState,
   ErrorState,
@@ -332,6 +333,9 @@ export default function MaterialDetailPage() {
           {t.back}
         </ButtonLink>
       )}
+
+      {/* D-265: the sheet's values, or the record itself, are demonstration data. */}
+      {data && <DemoDataBadge includesDemo={data.includes_demo} className="self-start" />}
 
       {data && (
         <AISuggestPanel

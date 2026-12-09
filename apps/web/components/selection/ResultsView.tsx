@@ -12,6 +12,7 @@ import {
   ButtonLink,
   Card,
   CardBody,
+  DemoDataBadge,
   EmptyState,
   MissingValue,
   Section,
@@ -350,6 +351,8 @@ export function ResultsView({
 
   return (
     <div className="space-y-6">
+      {/* D-265: the server says whether these candidates rest on demonstration data. */}
+      <DemoDataBadge includesDemo={result.includes_demo} />
       {/* The answer first: who won, and why — or, honestly, that nobody did. */}
       <WinnerCard result={result} winner={winner} />
 

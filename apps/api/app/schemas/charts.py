@@ -307,6 +307,13 @@ class PropertyMapOut(BaseModel):
     open_bounds: OpenBoundsOut | None = Field(
         default=None, description="Limites das laterais abertas da caixa de seleção (ADR 0004)"
     )
+    includes_demo: bool = Field(
+        default=False,
+        description=(
+            "Algum ponto traçado, ou alguma fonte dos seus valores, é dado de demonstração "
+            "(D-265); a tela mostra o selo a partir deste campo."
+        ),
+    )
 
 
 # --- Movable index line (D-211) --------------------------------------------

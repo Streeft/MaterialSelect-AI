@@ -41,6 +41,7 @@ from app.domain.data_quality import (
     build_scalar_value,
     missing_value,
 )
+from app.domain.demo_flag import includes_demo
 from app.domain.designation import DesignationError, designation_key, system_label
 from app.domain.display_units import Reading, reading_for
 from app.domain.elements import element_for
@@ -122,6 +123,15 @@ def _summarise_quality(material: Material) -> DataQualitySummary:
         else:
             summary.estimado += 1
     return summary
+
+
+def _demo_source_flags(material: Material) -> list[bool]:
+    """D-265: ``is_demo`` of the sources the material's present values cite."""
+    return [
+        v.source.is_demo
+        for v in material.property_values
+        if v.source is not None and not v.is_missing
+    ]
 
 
 def _reference_count(material: Material) -> int:
@@ -546,9 +556,11 @@ class MaterialService:
         if facts is None:
             quality = _summarise_quality(material)
             reference_count = _reference_count(material)
+            demo_sources = _demo_source_flags(material)
         else:
             quality = _quality_from_facts(facts)
             reference_count = facts.references
+            demo_sources = [facts.demo_sources > 0]
         return MaterialListItem(
             id=material.id,
             name=material.name,
@@ -556,6 +568,7 @@ class MaterialService:
             class_slug=material.material_class.slug,
             subclass=material.subclass,
             is_demo=material.is_demo,
+            includes_demo=includes_demo([material.is_demo], demo_sources),
             is_own_record=material.owner_id is not None,
             keywords=list(material.keywords or []),
             quality=quality,
@@ -579,6 +592,7 @@ class MaterialService:
             subclass=material.subclass,
             description=material.description,
             is_demo=material.is_demo,
+            includes_demo=includes_demo([material.is_demo], _demo_source_flags(material)),
             is_active=material.is_active,
             is_own_record=material.owner_id is not None,
             is_official=self.repo.is_official(material.id),

@@ -295,6 +295,9 @@ class MaterialListItem(BaseModel):
     class_slug: str
     subclass: str | None = None
     is_demo: bool
+    # D-265: the record or a source its values cite is demonstration data; the
+    # screen shows the "Dado de demonstração" badge from this, never from text.
+    includes_demo: bool = False
     # P1-4: a boolean and not ``owner_id``, which would put another person's
     # user id on the wire for nothing. A reader only ever sees shared rows and
     # their own, so "has an owner" and "is mine" are the same fact here — and
@@ -348,6 +351,8 @@ class MaterialDetail(BaseModel):
     subclass: str | None = None
     description: str | None = None
     is_demo: bool
+    # D-265: same rule as on the list item, over the values this sheet shows.
+    includes_demo: bool = False
     is_active: bool = True
     # Same boolean, same reason, as on the list item.
     is_own_record: bool = False

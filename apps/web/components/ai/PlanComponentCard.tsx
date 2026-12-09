@@ -10,6 +10,7 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  DemoDataBadge,
   Disclosure,
   NumberInput,
 } from "@/components/ui";
@@ -197,7 +198,11 @@ export function PlanComponentCard({
         )}
 
         <div className="space-y-2">
-          <h4 className="text-caption font-semibold text-ink-subtle">{t.materials}</h4>
+          <div className="flex flex-wrap items-center gap-2">
+            <h4 className="text-caption font-semibold text-ink-subtle">{t.materials}</h4>
+            {/* D-265: this part's run rests on demonstration data, as the server says. */}
+            <DemoDataBadge includesDemo={run?.includes_demo} />
+          </div>
           {run?.error ? (
             <Alert tone="warning" title={t.runError}>
               {run.error}

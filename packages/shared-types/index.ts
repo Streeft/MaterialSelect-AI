@@ -338,6 +338,8 @@ export interface MaterialListItem {
   class_slug: string;
   subclass: string | null;
   is_demo: boolean;
+  /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  includes_demo?: boolean;
   /**
    * P1-4: whether this material is a record of the signed-in person's own,
    * rather than part of the shared catalogue. A boolean and not an owner id:
@@ -364,6 +366,8 @@ export interface MaterialDetail {
   subclass: string | null;
   description: string | null;
   is_demo: boolean;
+  /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  includes_demo?: boolean;
   is_active: boolean;
   /** Same flag, same reason, as on `MaterialListItem`. */
   is_own_record: boolean;
@@ -1359,6 +1363,8 @@ export interface RunResult {
    * diz que caiu por não ter o dado, nunca por estar fora do limite.
    */
   eliminated?: EliminatedRecord[];
+  /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  includes_demo?: boolean;
 }
 
 export interface EliminatedRecord {
@@ -1723,6 +1729,8 @@ export interface PropertyMap {
   notes: string[];
   /** Onde se desenham as laterais abertas da caixa de seleção, por escala (ADR 0004). */
   open_bounds?: OpenBounds | null;
+  /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  includes_demo?: boolean;
 }
 
 /** Move one iso-index line over a material map (D-211). Exactly one of
@@ -2162,6 +2170,8 @@ export interface PlanRun {
   materials: PlanMaterial[];
   message: string | null;
   error: string | null;
+  /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  includes_demo?: boolean;
 }
 
 export interface PlanComponent {

@@ -15,7 +15,8 @@ o medido: a contagem de testes vive em [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md
 
 > **Aviso que vale para a monografia inteira.** O catálogo que está no ar é
 > **demonstrativo** (seção 6): valores fictícios ou estimados, marcados no banco
-> (`is_demo`), mas **sem aviso na tela nem nos arquivos exportados**
+> (`is_demo`), com o selo "Dado de demonstração" na tela desde a
+> [D-265](DECISIONS.md), mas **sem aviso nos arquivos exportados**
 > ([D-138](DECISIONS.md)). Qualquer figura ou tabela de material retirada do app
 > para a monografia precisa dizer isso por escrito.
 
@@ -106,7 +107,7 @@ tese metodológica.
 | 4 | **Dado ausente nunca vira zero** | `is_missing=True` com campos numéricos `NULL` (regra em `app/domain/data_quality.py`); na tela, a ausência tem rótulo escrito; em gráfico, é vão ou quebra de linha | [D-07](DECISIONS.md), [D-24](DECISIONS.md) |
 | 5 | **Rastreabilidade de unidades** | Cada valor guarda original + unidade original + normalizado + unidade canônica + método de conversão; a conversão só passa por `app/calculations/units.py` (Pint) | [ADR 0002](adr/0002-pint-para-unidades.md), [D-70](DECISIONS.md) |
 | 6 | **Sem segredos versionados** | Configuração por variável de ambiente; há `.env.example` | — |
-| 7 | **Dados de demonstração são marcados** (`is_demo`) | O marcador é dado no banco, não texto na tela; criar ou apagar demo segue [`15-dados-demonstrativos.md`](15-dados-demonstrativos.md) | [D-71](DECISIONS.md), [D-72](DECISIONS.md), [D-138](DECISIONS.md) |
+| 7 | **Dados de demonstração são marcados** (`is_demo`) | O marcador é dado no banco; a tela mostra o selo pelo `includes_demo` do servidor (D-265); criar ou apagar demo segue [`15-dados-demonstrativos.md`](15-dados-demonstrativos.md) | [D-71](DECISIONS.md), [D-72](DECISIONS.md), [D-138](DECISIONS.md) |
 | 8 | **Catálogo só de fonte aprovada** | Fonte aberta só entra com veredito APROVADA em [`catalogo/fontes.md`](catalogo/fontes.md) e pelo pipeline do catálogo oficial; MatWeb, Total Materia, ASM, MMPDS e CAMPUS ficam **recusadas** para extração em massa | [D-102](DECISIONS.md), [D-103](DECISIONS.md) |
 
 Regras de apoio que a monografia pode citar: parser de expressões **sem `eval`**
@@ -401,11 +402,12 @@ Para refazer os números: seção 7.
   choque térmico = σ(1−ν)/Eα, entre outras), então os valores são **coerentes entre
   si**, o que **não** os torna medições. A linha é "plausível e consistente", não
   "verdadeiro".
-- **O app não avisa.** Desde o [D-138](DECISIONS.md) a interface e as exportações não
+- **O arquivo exportado não avisa.** Desde o [D-138](DECISIONS.md) as exportações não
   trazem aviso de dado demonstrativo nem de limite de uso, por decisão do autor.
   O próprio D-138 registra o risco assumido: "um relatório com valor inventado pode
-  circular sem sinal". O marcador `is_demo` segue no banco e aparece como filtro no
-  Painel. Na monografia, diga isso com todas as letras.
+  circular sem sinal". Na tela, o selo "Dado de demonstração" voltou com a
+  [D-265](DECISIONS.md), depois do teste de usabilidade. O marcador `is_demo` segue no
+  banco e aparece como filtro no Painel. Na monografia, diga isso com todas as letras.
 - **Só o estudo de caso usa literatura real**, com nove materiais e duas
   propriedades por material (densidade e módulo de Young), cifras representativas
   de classe ([`12-estudo-de-caso.md`](12-estudo-de-caso.md)).
