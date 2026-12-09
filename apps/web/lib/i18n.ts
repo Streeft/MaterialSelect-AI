@@ -3538,6 +3538,12 @@ export const ptBR = {
     AMBIENTAL: "Ambiental",
     ECONOMICA: "Econômica",
   },
+  // D-265: o selo que volta à tela (reverte o item 4 da D-138); os arquivos
+  // exportados continuam sem aviso.
+  demoData: {
+    badge: "Dado de demonstração",
+    hint: "Valores fictícios do catálogo de demonstração. Não use para decidir um projeto real.",
+  },
   quality: {
     MEDIDO: "Medido",
     IMPORTADO: "Importado",

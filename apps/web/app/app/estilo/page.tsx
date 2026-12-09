@@ -39,6 +39,7 @@ import {
   Combobox,
   DataQualityBadge,
   DataQualityLegend,
+  DemoDataBadge,
   DensityToggle,
   Dialog,
   Disclosure,
@@ -616,6 +617,8 @@ function StyleGuide() {
           <DataQualityBadge state="IMPORTADO" />
           <DataQualityBadge state="ESTIMADO" />
           <MissingValue />
+          {/* D-265: o selo que o servidor liga por `includes_demo`. */}
+          <DemoDataBadge includesDemo />
         </div>
         <Card>
           <CardBody>

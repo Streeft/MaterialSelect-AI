@@ -935,6 +935,7 @@ export function AshbyMap({
       exportName={chartFileName("mapa", map.y_axis.property_name, map.x_axis.property_name, map.scale)}
       exportDisabled={map.points.length === 0}
       reportExport={reportExport}
+      includesDemo={map.includes_demo}
       controls={
         enableBoxSelect ? (
           // On a phone the seats wrap inside the figure card instead of
