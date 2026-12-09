@@ -72,6 +72,33 @@ export function describeApiError(error: unknown, fallback?: string): string {
   return errorsText[kind];
 }
 
+/** Words that mean a sentence already tells the reader what to do next. */
+const NEXT_STEP =
+  /tente|confira|corrija|escolha|informe|digite|aguarde|volte|atualize|recarregue|entre de novo|fale com|use |remova|preencha|selecione|marque/i;
+
+/**
+ * D-269: the next step to show after `describeApiError`, when the text shown is
+ * the server's own sentence and that sentence does not say what to do. `null`
+ * when our own sentence is shown (each one already ends in a next step) or the
+ * server's already does.
+ */
+export function nextStepForApiError(error: unknown): string | null {
+  if (!isApiError(error)) return null;
+  const kind = apiErrorKind(error);
+  if (
+    kind !== "invalid" &&
+    kind !== "conflict" &&
+    kind !== "rateLimited" &&
+    kind !== "forbidden" &&
+    kind !== "notFound"
+  ) {
+    return null;
+  }
+  const detail = humanDetail(error);
+  if (!detail || NEXT_STEP.test(detail)) return null;
+  return errorsText.nextStep[kind];
+}
+
 /** A short heading to go with the description, when the kind has one. */
 export function describeApiErrorTitle(error: unknown): string | undefined {
   const kind = apiErrorKind(error);

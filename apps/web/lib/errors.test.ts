@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "./api";
-import { apiErrorKind, describeApiError, isNotFound } from "./errors";
+import { apiErrorKind, describeApiError, isNotFound, nextStepForApiError } from "./errors";
 import { errorsText } from "./i18n-errors";
 
 describe("describeApiError (D-200)", () => {
@@ -44,5 +44,44 @@ describe("describeApiError (D-200)", () => {
     expect(isNotFound(new ApiError("x", 404))).toBe(true);
     expect(isNotFound(new ApiError("x", 500))).toBe(false);
     expect(apiErrorKind(new ApiError("x", 409))).toBe("conflict");
+  });
+});
+
+describe("nextStepForApiError (D-269)", () => {
+  it("follows a server sentence that says only what went wrong", () => {
+    expect(nextStepForApiError(new ApiError("Faixa invertida.", 422))).toBe(errorsText.nextStep.invalid);
+    expect(nextStepForApiError(new ApiError("Nome já em uso.", 409))).toBe(errorsText.nextStep.conflict);
+    expect(nextStepForApiError(new ApiError("Limite diário atingido.", 429))).toBe(
+      errorsText.nextStep.rateLimited,
+    );
+  });
+
+  it("adds nothing when the server already says what to do", () => {
+    expect(nextStepForApiError(new ApiError("Escolha outra propriedade para o eixo Y.", 422))).toBeNull();
+    expect(nextStepForApiError(new ApiError("Aguarde um minuto e tente de novo.", 429))).toBeNull();
+  });
+
+  it("adds nothing when our own sentence is shown, which already ends in a next step", () => {
+    expect(nextStepForApiError(new ApiError("Traceback (most recent call last)", 422))).toBeNull();
+    expect(nextStepForApiError(new ApiError("boom", 500))).toBeNull();
+    expect(nextStepForApiError(new TypeError("Failed to fetch"))).toBeNull();
+    expect(nextStepForApiError("boom")).toBeNull();
+  });
+
+  it("every sentence of our own tells the reader what to do next", () => {
+    const own = [
+      errorsText.network,
+      errorsText.unauthorized,
+      errorsText.forbidden,
+      errorsText.notFound,
+      errorsText.conflict,
+      errorsText.invalid,
+      errorsText.rateLimited,
+      errorsText.server,
+      errorsText.unknown,
+    ];
+    for (const sentence of own) {
+      expect(sentence).toMatch(/tente|confira|entre de novo|fale com|volte|recarregue|aguarde/i);
+    }
   });
 });
