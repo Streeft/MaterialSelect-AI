@@ -3305,6 +3305,12 @@ export const ptBR = {
     lineLoading: "Recalculando a linha…",
     lineError: "Não foi possível mover a linha.",
     lineLegend: (value: string) => `M = ${value} (móvel)`,
+    // D-269: find a point by its name.
+    searchLabel: (record: string) => `Achar ${record.toLowerCase()} no mapa`,
+    searchMaterial: "Material",
+    searchHint: "Digite parte do nome; o escolhido fica destacado no mapa.",
+    searchPlaceholder: "Ex.: alumínio",
+    searchNoMatch: (query: string) => `Nenhum ponto deste mapa se chama “${query}”.`,
     // D-221: the inspector, the bottom sheet and the saved views.
     inspectorTitle: "Inspetor do mapa",
     inspectorOpen: "Controles do mapa",

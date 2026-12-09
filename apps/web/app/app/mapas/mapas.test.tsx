@@ -54,9 +54,10 @@ vi.mock("react-plotly.js", () => ({
 }));
 
 const push = vi.fn();
+const replace = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/app/mapas",
-  useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push, replace, refresh: vi.fn() }),
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
@@ -581,6 +582,17 @@ describe("Mapas — mapas clássicos e linha de índice móvel (D-213)", () => {
     });
     // The side is the server's sentence, shown as it came.
     expect(await screen.findByText("Os melhores ficam acima da linha.")).toBeInTheDocument();
+  });
+
+  it("o campo de busca acha um ponto pelo nome e o destaca pelo ?destaque= (D-269)", async () => {
+    const user = userEvent.setup();
+    replace.mockClear();
+    await open();
+    const field = screen.getByRole("combobox", { name: t.searchLabel(t.searchMaterial) });
+    await user.type(field, "alum");
+    await user.click(await screen.findByRole("option", { name: /Liga de alumínio/ }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(String(replace.mock.calls.at(-1)?.[0])).toContain("destaque=2");
   });
 
   it("passa no axe com seleção, mapas clássicos e a linha móvel na tela", async () => {

@@ -78,6 +78,7 @@ import { InspectorSection } from "./Inspector";
 import { MapViews } from "./MapViews";
 import { CustomizePanel } from "./CustomizePanel";
 import { IndexLineControl } from "./IndexLineControl";
+import { MapSearch } from "./MapSearch";
 import { SelectionPanel } from "./SelectionPanel";
 import { PointList } from "./PointList";
 import { activePresetSlug } from "./MapPresets";
@@ -1032,6 +1033,15 @@ function MapsPageContent() {
 
           {map.data && (
             <>
+              {/* D-269: find a point by name; it is highlighted by the server. */}
+              <MapSearch
+                points={map.data.points}
+                recordLabel={universe === "process" ? t.columnProcess : undefined}
+                onFind={(id, name) => {
+                  if (!highlightIds.includes(id)) setHighlighted(id, name, true);
+                  setFocusId(id);
+                }}
+              />
               <AshbyMap
                 map={map.data}
                 displayScale={displayScale}
