@@ -1269,3 +1269,35 @@ describe("Auditoria ambiental — Sugestão da IA (D-230b)", () => {
     expect(violations, describeViolations(violations)).toEqual([]);
   }, 30_000);
 });
+
+describe("Auditoria ambiental: os candidatos de um estudo (D-270)", () => {
+  it("abre a comparação com os dois primeiros candidatos como A e B, e diz de onde vieram", async () => {
+    setQuery("modo=compare&materiais=11,12&origem=selecao");
+    render(wrap(<EcoPage />));
+    await screen.findByRole("heading", { name: t.materialA });
+
+    expect(screen.getByText(t.fromStudy)).toBeInTheDocument();
+    await waitFor(() => expect(compareEcoAudits).toHaveBeenCalled());
+    expect(compareEcoAudits.mock.calls.at(-1)![0]).toMatchObject({
+      material_a: { material_id: 11 },
+      material_b: { material_id: 12 },
+    });
+  });
+
+  it("o material que o leitor escolhe vale mais que a semente do estudo", async () => {
+    setQuery(`modo=compare&materiais=11,12&a=${encodeUrlJson({ ...blankScenarioFor(), material: "7" })}`);
+    render(wrap(<EcoPage />));
+    await screen.findByRole("heading", { name: t.materialA });
+
+    await waitFor(() => expect(compareEcoAudits).toHaveBeenCalled());
+    expect(compareEcoAudits.mock.calls.at(-1)![0]).toMatchObject({
+      material_a: { material_id: 7 },
+      material_b: { material_id: 12 },
+    });
+    expect(screen.queryByText(t.fromStudy)).not.toBeInTheDocument();
+  });
+});
+
+function blankScenarioFor() {
+  return { material: "", process: "", mass: "1", recycled: "0", endOfLife: "aterro" };
+}

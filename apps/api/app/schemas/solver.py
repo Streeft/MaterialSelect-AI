@@ -12,6 +12,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.calculations.load_cases import COST_OBJECTIVE, MASS_OBJECTIVE
+from app.schemas.selection import MAX_STAGE_MATERIAL_IDS
 
 #: A brief with more design variables than this is not one of our cases; the
 #: bound exists so an oversized payload is refused before it reaches the parser.
@@ -81,6 +82,21 @@ class SolveRequest(BaseModel):
     #: what the endpoint answered before D-65 — an older client keeps its answer.
     objective: Literal[MASS_OBJECTIVE, COST_OBJECTIVE] = MASS_OBJECTIVE
     limit: int = Field(default=DEFAULT_RESULT_LIMIT, ge=1, le=50)
+    #: D-270: size only these records — the tray, or a selection's candidates.
+    #: ``None`` is the whole visible catalogue, the answer before D-270. The cap
+    #: is the list stage's (D-232): the same shortlist travels to both screens.
+    #: An id the reader cannot see is not an error and is never named: it reads
+    #: like one that does not exist (P1-4).
+    material_ids: list[int] | None = Field(
+        default=None, min_length=1, max_length=MAX_STAGE_MATERIAL_IDS
+    )
+
+    @field_validator("material_ids")
+    @classmethod
+    def _positive_ids(cls, value: list[int] | None) -> list[int] | None:
+        if value is not None and any(material_id < 1 for material_id in value):
+            raise ValueError("Identificador de material inválido.")
+        return value
 
     @field_validator("inputs")
     @classmethod

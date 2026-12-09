@@ -7,10 +7,12 @@ import type {
   UseModel,
 } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
+import { encodeIdList, parseIdList } from "@/lib/idList";
 import {
   enumCodec,
   jsonCodec,
   textCodec,
+  type UrlCodec,
   type UrlParam,
   type UrlSpec,
 } from "@/lib/urlState";
@@ -84,6 +86,11 @@ export interface EcoBrief {
   /** The solver's deep link (`?material=&massa=`) seeds the first component. */
   seedMaterial: string;
   seedMass: string;
+  /**
+   * D-270: a selection's candidates (`?materiais=`), seeding alternatives A and B of the
+   * comparison while the reader has not chosen their materials.
+   */
+  seedSides: number[];
 }
 
 /** The premises alone, as the panel edits them. */
@@ -201,6 +208,12 @@ export function defaultPremises(defaults: DefaultsResult["eco"]): Premises {
   };
 }
 
+/** At most the two sides a comparison opens with (A and B); C and D are the reader's to add. */
+const seedSidesCodec: UrlCodec<number[]> = {
+  parse: (raw) => Array.from(new Set(parseIdList(raw))).slice(0, 2),
+  serialize: (ids) => encodeIdList(ids),
+};
+
 function text(param: string, defaultValue: string): UrlParam<string> {
   return { param, codec: textCodec, defaultValue };
 }
@@ -234,7 +247,15 @@ export function ecoUrlSpec(defaults: DefaultsResult["eco"]): UrlSpec<EcoBrief> {
     carbonPerEnergy: text("carbono", premises.carbonPerEnergy),
     seedMaterial: text("material", ""),
     seedMass: text("massa", ""),
+    seedSides: { param: "materiais", codec: seedSidesCodec, defaultValue: [] },
   };
+}
+
+/** The material a scenario shows: the reader's, else the study's seed for that side (D-270). */
+export function seededSideMaterial(brief: EcoBrief, side: ScenarioDraft, index: number): string {
+  if (side.material !== "") return side.material;
+  const seed = brief.seedSides[index];
+  return seed === undefined ? "" : String(seed);
 }
 
 // --- Resolved lists (defaults applied, what is sent is what is shown) ---------

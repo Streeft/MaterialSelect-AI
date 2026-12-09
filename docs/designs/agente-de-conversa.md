@@ -1036,6 +1036,7 @@ Os exportadores não mudam: os arquivos exportados seguem sem aviso
 Feito na D-269 (09/12/2026), com dois desvios desta tabela: "voltar ao estudo" é fechar a ficha aberta ao lado do resultado
 (`CandidatePeek`), porque o resultado vive na página e sair dela o perdia; e Dimensionar com a bandeja, mais os parâmetros do
 estudo na URL de Dimensionar, Custo e Eco, ficaram para depois, porque a API do Dimensionar não aceita uma lista de materiais.
+Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |

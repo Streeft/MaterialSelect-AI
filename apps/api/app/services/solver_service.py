@@ -97,8 +97,12 @@ class SolverService:
         basis = sorted(needed)
         # Every visible material, but only the values of the case's basis
         # (D-231): ``_values`` reads nothing else, and the full catalogue with
-        # every value cost ~170 MB per solve.
-        materials = self.repo.list_materials(property_slugs=basis)
+        # every value cost ~170 MB per solve. A brief that names its materials
+        # (D-270: the tray, a selection's candidates) narrows the pool here,
+        # through the same visibility filter, so a hidden id simply is not there.
+        materials = self.repo.list_materials(
+            material_ids=request.material_ids, property_slugs=basis
+        )
         by_id = {material.id: material for material in materials}
         records: list[RecordValues] = [
             (material.id, material.name, self._values(material, basis)) for material in materials

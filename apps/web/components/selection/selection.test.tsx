@@ -638,3 +638,32 @@ describe("ResultsView: reprovados, um a um (D-240)", () => {
     expect(within(section).queryAllByRole("link", { hidden: true })).toHaveLength(0);
   });
 });
+
+describe("ResultsView: o estudo segue para Dimensionar, Custo e Eco (D-270)", () => {
+  it("cada link leva os candidatos na ordem do resultado, e Dimensionar leva o índice", () => {
+    render(<ResultsView result={makeResult()} />);
+
+    const solver = new URL(
+      screen.getByRole("link", { name: ptBR.selection.continueSolver }).getAttribute("href")!,
+      "http://x",
+    );
+    expect(solver.pathname).toBe("/app/dimensionar");
+    expect(solver.searchParams.get("materiais")).toBe("1,2");
+    expect(solver.searchParams.get("indice")).toBe("modulo_young / densidade");
+    expect(solver.searchParams.get("origem")).toBe("selecao");
+
+    expect(screen.getByRole("link", { name: ptBR.selection.continueCost })).toHaveAttribute(
+      "href",
+      "/app/custo?material=1&comparar=2&origem=selecao",
+    );
+    expect(screen.getByRole("link", { name: ptBR.selection.continueEco })).toHaveAttribute(
+      "href",
+      "/app/eco?modo=compare&materiais=1,2&origem=selecao",
+    );
+  });
+
+  it("um resultado de processos não oferece as calculadoras de material", () => {
+    render(<ResultsView result={makeResult({ universe: "process" })} />);
+    expect(screen.queryByRole("link", { name: ptBR.selection.continueSolver })).not.toBeInTheDocument();
+  });
+});

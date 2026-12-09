@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLiveResult } from "@/lib/useLiveResult";
 import { describeApiError } from "@/lib/errors";
@@ -24,6 +25,7 @@ import { ptBR } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
 import { differenceFor, ecoPhaseI18n } from "@/lib/i18n-extras";
 import { useUrlState } from "@/lib/urlState";
+import { STUDY_ORIGIN } from "@/lib/studyLinks";
 import { PhaseBars, type PhaseBarRow } from "@/components/eco/PhaseBars";
 import { PhaseWaterfall } from "@/components/eco/PhaseWaterfall";
 import { EcoExportMenu } from "@/components/eco/EcoExportMenu";
@@ -76,6 +78,7 @@ import {
   buildComparisonBrief,
   compareBlocked,
   ecoUrlSpec,
+  seededSideMaterial,
   effectiveComponents,
   effectiveLegs,
   individualBlocked,
@@ -153,6 +156,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
   const spec = useMemo(() => ecoUrlSpec(defaults), [defaults]);
   const [brief, setBrief] = useUrlState(spec);
   const view = brief.view;
+  const fromStudy = useSearchParams().get("origem") === STUDY_ORIGIN;
 
 
   const premises: Premises = {
@@ -176,9 +180,10 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
   // What each component, leg and scenario resolves to once defaults are
   // applied, so the brief sent is exactly what the screen shows.
   const sides = [brief.a, brief.b, ...brief.extras];
+  // D-270: a selection's candidates seed A and B until the reader picks their materials.
   const sideMaterials = [
-    brief.a.material || firstMaterial,
-    brief.b.material || secondMaterial,
+    seededSideMaterial(brief, brief.a, 0) || firstMaterial,
+    seededSideMaterial(brief, brief.b, 1) || secondMaterial,
     ...brief.extras.map((extra) => extra.material || firstMaterial),
   ];
   const individual = view === "individual";
@@ -340,6 +345,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      {fromStudy ? <Alert tone="info">{t.fromStudy}</Alert> : null}
 
       <div className="flex items-center">
         <ButtonGroup label={t.title}>

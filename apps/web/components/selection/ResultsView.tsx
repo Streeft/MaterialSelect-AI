@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { Candidate, Contribution, RunResult } from "@/lib/types";
+import Link from "next/link";
 import { ptBR } from "@/lib/i18n";
 import { dimensionName, formatNumber, formatScore, prettyUnit } from "@/lib/format";
 import { OKABE_ITO } from "@/lib/design/palette";
@@ -39,6 +40,7 @@ import { wizardText } from "@/lib/i18n-selection-wizard";
 import { CandidateExplorer } from "./CandidateExplorer";
 import { CandidatePeek } from "./CandidatePeek";
 import { TakeManyToTrayButton } from "@/components/tray/AddToTray";
+import { costHrefForStudy, ecoHrefForStudy, solverHrefForStudy } from "@/lib/studyLinks";
 import { EliminatedList } from "./EliminatedList";
 
 const t = ptBR.selection;
@@ -342,6 +344,46 @@ function tabFromHash(): ResultsTab | null {
  * sensitivity check and where every number came from. Nothing that was on the
  * old six-block page is gone; it is one tab away instead of one long scroll.
  */
+/** The candidates in the ranking's order when there is one, else as the run listed them. */
+function rankedIds(result: RunResult): number[] {
+  const ranked = result.ranking?.ranked;
+  if (ranked && ranked.length > 0) {
+    return [...ranked].sort((a, b) => a.rank - b.rank).map((r) => r.record_id);
+  }
+  return result.candidates.map((c) => c.record_id);
+}
+
+/** "Continuar com estes candidatos em Dimensionar · Custo · Eco" — links, so a new tab works too. */
+function StudyContinuation({ ids, indexExpression }: { ids: number[]; indexExpression: string | null }) {
+  const cost = costHrefForStudy(ids);
+  const eco = ecoHrefForStudy(ids);
+  const linkClass = "text-accent underline underline-offset-2";
+  return (
+    <p className="text-support text-ink-muted">
+      {t.continueIn}{" "}
+      <Link className={linkClass} href={solverHrefForStudy(ids, indexExpression)}>
+        {t.continueSolver}
+      </Link>
+      {cost ? (
+        <>
+          {" · "}
+          <Link className={linkClass} href={cost}>
+            {t.continueCost}
+          </Link>
+        </>
+      ) : null}
+      {eco ? (
+        <>
+          {" · "}
+          <Link className={linkClass} href={eco}>
+            {t.continueEco}
+          </Link>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
 export function ResultsView({
   result,
   initialTab,
@@ -431,6 +473,11 @@ export function ResultsView({
                     ) : null}
                   </div>
                 )}
+                {/* D-270: the study goes on to the calculators with its parameters in their URL —
+                    the candidates in the ranking's order, and the index for Dimensionar. */}
+                {result.universe === "material" ? (
+                  <StudyContinuation ids={rankedIds(result)} indexExpression={index?.expression ?? null} />
+                ) : null}
               </>
             )}
             <p className="text-caption text-ink-muted">

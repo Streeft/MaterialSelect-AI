@@ -904,6 +904,11 @@ export const ptBR = {
     emptyResults: "Nenhum candidato após os limites.",
     viewOnMap: "Ver candidatos no mapa",
     compareCandidates: "Comparar candidatos",
+    // D-270: o estudo segue para as calculadoras com os seus parâmetros na URL.
+    continueIn: "Continuar com estes candidatos em",
+    continueSolver: "Dimensionar",
+    continueCost: "Custo",
+    continueEco: "Eco",
     genericError:
       "Não foi possível concluir a operação. Verifique os critérios e tente novamente.",
     validationOk: "Expressão válida.",
@@ -1134,6 +1139,22 @@ export const ptBR = {
     // O aviso do custo não é o mesmo aviso: a dimensão sai como massa porque
     // custo por massa é adimensional. Quem lê merece a frase, não a dedução.
     indexRan: "Índice usado nesta execução",
+    // D-270: o dimensionamento roda só sobre os materiais escolhidos (bandeja ou
+    // candidatos de um estudo). Sem a lista, roda sobre o catálogo inteiro.
+    poolTitle: (count: number) =>
+      count === 1 ? "Só 1 material neste dimensionamento" : `Só ${count} materiais neste dimensionamento`,
+    poolHint:
+      "O dimensionamento roda só sobre estes materiais. Tire todos para voltar a dimensionar o catálogo inteiro.",
+    poolRemove: (material: string) => `Tirar ${material} do dimensionamento`,
+    poolRemoved: (material: string) => `${material} saiu do dimensionamento.`,
+    poolMore: (count: number) => `e mais ${count}`,
+    poolClear: "Dimensionar o catálogo inteiro",
+    poolCleared: "O dimensionamento voltou a rodar sobre o catálogo inteiro.",
+    poolUnnamed: (id: number) => `Material nº ${id}`,
+    fromStudy: "Veio do resultado da seleção: os candidatos do estudo são os materiais dimensionados.",
+    fromStudyCase: "O caso de carga foi escolhido pelo índice do estudo. Informe os números do projeto.",
+    fromStudyNoCase:
+      "O índice do estudo não é o de nenhum caso de carga do catálogo. Escolha o caso que descreve a peça.",
     // D-216: o esquema do caso e o gráfico do resultado.
     diagram: {
       caption: "Esquema do caso, sem escala: só mostra onde estão o vão, o apoio e a carga.",
@@ -1181,6 +1202,9 @@ export const ptBR = {
       "A massa acabada. O dimensionamento calcula esta massa para você.",
     // D-220: the mass that came from Dimensionar, and the way there.
     massFromSolver: "Massa calculada no Dimensionar para este material.",
+    // D-270: aberto a partir do resultado de uma seleção.
+    fromStudy:
+      "Veio do resultado da seleção: o primeiro candidato é o material estimado e os seguintes estão na comparação. Informe a massa da peça.",
     massToSolver: "Calcular a massa no Dimensionar",
     unitKg: "kg",
     unitPieces: "peças",
@@ -1249,6 +1273,9 @@ export const ptBR = {
 
   eco: {
     fromSolver: "Auditar",
+    // D-270: aberto a partir do resultado de uma seleção.
+    fromStudy:
+      "Veio do resultado da seleção: os candidatos do estudo já estão escolhidos. Informe a massa da peça e o processo.",
     title: "Auditoria ambiental",
     subtitle:
       "Onde a energia e o CO₂ desta peça realmente vão — material, manufatura, transporte, uso e fim de vida.",
@@ -1850,6 +1877,12 @@ export const ptBR = {
       ecoSidesHint: "Arraste um material para uma alternativa, ou use os botões dele.",
       ecoSideNamed: (material: string, side: string) => `Usar ${material} na alternativa ${side}`,
       ecoSideDone: (material: string, side: string) => `${material} agora é o material da alternativa ${side}.`,
+      // D-270: Dimensionar recebe a bandeja.
+      solverHint: "Arraste um material para o dimensionamento, ou use o botão dele, para dimensionar só os escolhidos.",
+      solverAdd: "Incluir",
+      solverAddNamed: (material: string) => `Incluir ${material} no dimensionamento`,
+      solverAdded: (material: string) => `${material} entrou no dimensionamento.`,
+      solverFull: "A lista do dimensionamento está cheia.",
     },
   },
   // D-257: a project is a thing being designed, as a list of parts. Every number on these screens

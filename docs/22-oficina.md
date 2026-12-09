@@ -82,10 +82,10 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
 
 ### Camada 4 — a bancada (feita, D-259)
 
-- **A faixa "Da bandeja"** (`TrayStrip`) aparece em Mapas, Comparar, Custo e Eco: cada material é uma ficha que se arrasta e que traz os
-  comandos ao lado.
+- **A faixa "Da bandeja"** (`TrayStrip`) aparece em Mapas, Comparar, Custo, Eco e Dimensionar (D-270): cada material é uma ficha que se
+  arrasta e que traz os comandos ao lado.
 - **O que cada tela faz:** Mapas destaca; Comparar acrescenta; Custo estima ou compara; Eco põe como componente, ou como material da
-  alternativa A, B, C ou D.
+  alternativa A, B, C ou D; Dimensionar inclui na lista de materiais dimensionados (`SolveRequest.material_ids`, D-270).
 - **Soltar** é `useTrayDrop` (ou `TrayDropZone`): o lugar ganha contorno e recebe id e nome. A tela muda a pergunta; o servidor responde.
 - **Do painel**, o menu do material leva às quatro telas (o painel é modal, nada sai dele arrastado).
 - **Regra para destino novo:** use `TrayStrip` + `useTrayDrop`, com o motivo escrito quando o comando não cabe, e anuncie o que mudou.

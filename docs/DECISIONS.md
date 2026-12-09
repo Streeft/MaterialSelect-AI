@@ -15464,7 +15464,7 @@ Bloco 2 de `docs/designs/agente-de-conversa.md`, que não tinha número próprio
    estava). Nunca volta sozinho. A bolinha (D-266) vai chamar a mesma função.
 
 **Fica para depois.** Dimensionar recebendo a bandeja e os parâmetros do estudo na URL de Dimensionar, Custo e Eco: a API do
-Dimensionar não aceita uma lista de materiais, e isso é mudança de contrato, não de tela. A exportação na resposta do agente
+Dimensionar não aceita uma lista de materiais, e isso é mudança de contrato, não de tela. (Feito na D-270.) A exportação na resposta do agente
 entra com o painel de conversa (Bloco 4).
 
 **Alternativas recusadas.** Decidir o lado no cliente pela posição de um ponto (geometria é do servidor, ADR 0004). Um
@@ -15477,3 +15477,45 @@ exportação é do estudo salvo, e um estudo efêmero no servidor seria um segun
 `selecao.test.tsx`, `errors.test.ts` e `inicio.test.tsx`.
 
 **Numeração.** D-269, Sessão 223 (conferidas em `origin/main`, onde a última é a D-264; a D-265 está no PR do Bloco 1).
+
+## D-270 — Dimensionar recebe a bandeja, e o resultado da seleção abre Dimensionar, Custo e Eco já preenchidos
+
+**Contexto.** O que a D-269 deixou para depois no Bloco 2 de `docs/designs/agente-de-conversa.md`: no teste do TCC os
+materiais eram redigitados de ferramenta em ferramenta, e o Dimensionar era a única calculadora da bancada (D-259) sem a
+bandeja, porque `SolveRequest` não aceitava uma lista de materiais. Os links do resultado para Mapas e Comparar já levavam os
+candidatos; Dimensionar, Custo e Eco abriam vazios.
+
+**Decisão.**
+
+1. **`SolveRequest.material_ids`, opcional.** De 1 a 200 ids (o teto da etapa de lista, `MAX_STAGE_MATERIAL_IDS`, D-232: a
+   mesma lista curta vai às duas telas), positivos. O `SolverService` estreita o conjunto no `ChartRepository.list_materials`,
+   pelo mesmo filtro de visibilidade (P1-4): um id alheio ou inexistente simplesmente não aparece, nem no ranking nem em
+   `excluded`. Sem a lista, o catálogo inteiro, como antes; o router não muda.
+2. **Dimensionar com a bandeja**, como Custo, Eco e Comparar (D-259): `TrayStrip` com o alternador "Incluir" (`aria-pressed`)
+   e a soltura (`useTrayDrop`) no pedido. A lista vive na URL (`?materiais=`, no formato compacto da D-187) e aparece acima do
+   caso, com os nomes que a tela já conhece (bandeja, último resultado) ou "Material nº N", cada um com "×", e "Dimensionar o
+   catálogo inteiro" para tirá-la. Só o pedido muda; quem é dimensionado, e como, é a resposta do servidor.
+3. **Os parâmetros do estudo na URL.** O resumo do resultado (universo de materiais) ganha "Continuar com estes candidatos em
+   Dimensionar · Custo · Eco" (`lib/studyLinks.ts`), com os candidatos na ordem do ranking e `?origem=selecao`, que faz cada tela
+   dizer de onde veio o ponto de partida:
+   - **Dimensionar:** `?materiais=` e `?indice=` (a expressão do índice do estudo). Enquanto o leitor não escolhe um caso, o
+     índice escolhe o caso cujo índice catalogado é o mesmo (`caseForIndex`: compara as duas expressões do servidor, sem
+     espaços, nunca as avalia), e o objetivo: o índice gêmeo de custo (D-65) abre com "custo". A primeira edição escreve caso e
+     objetivo na URL e tira o `?indice=`. Índice que nenhum caso produz não escolhe nada, e a tela pede o caso.
+   - **Custo:** as palavras que a tela já tinha: `?material=` (o primeiro) e `?comparar=` (os quatro seguintes, o limite da
+     comparação). A massa continua do leitor.
+   - **Eco:** um candidato vai como `?material=` (a semente do Dimensionar); dois ou mais abrem a comparação
+     (`?modo=compare&materiais=`) com os dois primeiros como sementes de A e B, valendo só enquanto o leitor não escolhe o
+     material daquele lado (`seededSideMaterial`).
+
+**Alternativas recusadas.** Filtrar a resposta do catálogo inteiro no navegador (o ranking e o limite de linhas são do
+servidor, e dimensionar 32 mil registros para mostrar 3 é o custo que a D-231 cortou). Levar o slug do índice na URL do
+resultado (`IndexResultOut` não o tem: o estudo pode ter índice digitado, e a expressão é o que os dois lados têm em comum).
+Levar números de material de uma tela a outra (cada tela pergunta de novo; a massa só viaja do Dimensionar, D-220). Abrir o Eco
+com C e D também (a comparação abre com A e B; acrescentar alternativas é do leitor).
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. Testes novos em `test_solver_api.py`,
+`dimensionar.test.tsx`, `custo.test.tsx`, `eco.test.tsx`, `selection.test.tsx` e `lib/studyLinks.test.ts`. A camada 4 da
+oficina (`docs/22-oficina.md`) passa a ter o Dimensionar como destino da bandeja.
+
+**Numeração.** D-270, Sessão 224 (conferida em `origin/main`, onde a última é a D-269, do PR #290).
