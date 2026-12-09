@@ -10743,6 +10743,9 @@ delegação, e é revisável. (O plano a chamava D-131 e Sessão 85, números qu
    classificação, restrição → limite…) sem mudar slug, rota, chave ou identificador; termo técnico
    correto de engenharia fica.
 
+> **Item 4 revertido pela D-265** (09/12/2026): o selo volta à
+> tela, calculado pelo servidor; os arquivos exportados seguem sem aviso.
+
 **Risco assumido pelo autor.** Dado fictício deixa de ser sinalizado ao leitor da tela e do
 arquivo exportado; um relatório com valor inventado pode circular sem sinal. O marcador `is_demo`
 continua no banco, e dá para voltar atrás.
@@ -15391,3 +15394,36 @@ natureza (uma coluna por propriedade escolhida) e já rola dentro da própria ca
 frontend (`DetailRow.test.tsx`); o de Dimensionar passou a abrir os detalhes.
 
 **Numeração.** D-264, Sessão 221 (conferidas em `origin/main`).
+
+
+## D-265 — O selo "Dado de demonstração" volta à tela, só à tela
+
+**Contexto.** A D-138, item 4, tirou da tela o selo "Demonstrativo" e registrou que a retirada podia ser revertida. No teste de
+usabilidade do TCC (monografia, Seção 5.4 e Tabela 10), só 3 de 7 participantes perceberam pela ferramenta que os valores eram
+fictícios, e a Tabela 10 classifica isso como problema de severidade alta. É o Bloco 1 do desenho
+`docs/designs/agente-de-conversa.md` (seção 5), revisado pelo autor em 08 e 09/12/2026.
+
+**Decisão.**
+
+1. **Um campo calculado no servidor, `includes_demo`,** verdadeiro quando algum material (ou processo) usado na resposta, ou alguma
+   fonte citada por um valor presente desses materiais, tem `is_demo`. A regra mora numa função de domínio só,
+   `app/domain/demo_flag.py` (`includes_demo`); as marcas vêm de `DemoFlagRepository` (duas consultas com `DISTINCT`, no máximo dois
+   booleanos por resposta) ou, na listagem do catálogo, da agregação que já existia (`ValueFacts.demo_sources`, D-231).
+2. **Por resposta, não por registro:** os registros próprios do usuário não herdam `is_demo` de ninguém, e um registro próprio que cita
+   uma fonte de demonstração passa a contar como demonstrativo.
+3. **Onde aparece:** a listagem e a ficha do material (`MaterialListItem`, `MaterialDetail`), o resultado da seleção (`RunResultOut`,
+   sobre os candidatos; resultado vazio não é demonstrativo), o mapa de propriedades (`PropertyMapOut`, sobre os pontos traçados) e o
+   plano do assistente (`PlanRunOut`, repassando o da seleção). Na tela, `DemoDataBadge` (tom de aviso, texto "Dado de
+   demonstração", dica no `title` que só repete por extenso) no topo do resultado, abaixo do cabeçalho da ficha, na moldura do mapa
+   (`ChartFrame includesDemo`) e em cada parte do plano. O componente não olha material nem fonte: mostra o que o servidor mandou.
+4. **Exportação não muda.** Relatório, laudo, CSV, XLSX e cartão CAE seguem sem aviso (D-138, `docs/CLAUDE.md` §1.8).
+5. **Reverte só o item 4 da D-138.** Os itens 1, 2, 3 e 5 continuam; o princípio 6 do `CLAUDE.md` passa a admitir o selo.
+
+**Alternativas recusadas.** Gravar `includes_demo` no material (falso para registro próprio com fonte fictícia, e uma coluna a mais
+para manter em sincronia). Decidir no cliente a partir dos `is_demo` de cada ponto (a regra ficaria duplicada e a fonte não chega ao
+cliente). Voltar o aviso também nos arquivos (o autor manteve a D-138 para a exportação).
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. Testes novos: `test_demo_flag.py` (regra e
+API da ficha, da listagem e do mapa) e dois casos em `test_selection_api.py`; no frontend, `DemoDataBadge.test.tsx`.
+
+**Numeração.** D-265, Sessão 222 (conferidas em `origin/main`).

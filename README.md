@@ -13,8 +13,9 @@ exportado sai de um cálculo determinístico do backend, com a trilha de onde
 veio. A IA interpreta, sugere e explica — e nunca produz um número.
 
 > Os dados de demonstração são fictícios e ficam marcados no banco (`is_demo`).
-> A interface e as exportações não trazem mais aviso sobre isso nem sobre limite
-> de uso ([D-138](docs/DECISIONS.md)).
+> A interface mostra o selo "Dado de demonstração" onde eles aparecem
+> ([D-265](docs/DECISIONS.md)); as exportações não trazem aviso sobre isso nem
+> sobre limite de uso ([D-138](docs/DECISIONS.md)).
 
 No ar: frontend em <https://materialselect.com.br> (login pelo
 Google; o endereço antigo, `material-select-ai-web.vercel.app`, segue ativo — [D-262](docs/DECISIONS.md)). Estado detalhado em [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md).

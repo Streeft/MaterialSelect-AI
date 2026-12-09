@@ -13,6 +13,12 @@ os vizinhos — outros documentos citam esses códigos.
 
 ## Alta prioridade
 
+**Agente de conversa (desenho em `docs/designs/agente-de-conversa.md`).** Bloco 1, o selo "Dado de demonstração" na tela,
+feito na D-265. Faltam, na ordem de corte do desenho: Bloco 2 (correções do teste do TCC), Blocos 3 e 4 (rota do agente com
+regras primeiro e a bolinha, D-266), Bloco 5 (casos de carga alcançáveis pelo texto, D-267), Bloco 6 (registro de pedidos não
+entendidos e exportação de curadoria, D-268) e Bloco 7 (índices novos). Em aberto no desenho: a Q6 (data do teste, tamanho
+da turma, pedidos por aluno).
+
 **C1 — popular o catálogo oficial licenciado.** ▆ A fundação de código saiu em
 D-102: extrator Access, parser do ProductConfig, bundle verificado, identidade
 externa, dry-run/import e cutover seguro. Falta a etapa de dados, que não pode

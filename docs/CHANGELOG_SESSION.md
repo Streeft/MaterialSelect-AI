@@ -120,6 +120,26 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 222 — 09/12/26 — O selo "Dado de demonstração" volta à tela (D-265)
+
+**O que mudou.** *Backend:* `app/domain/demo_flag.py` (`includes_demo`) e `DemoFlagRepository`; o campo `includes_demo` na listagem e
+na ficha do material, no resultado da seleção, no mapa de propriedades e no plano do assistente; `ValueFacts` ganhou
+`demo_sources`. *Frontend:* `DemoDataBadge` em `components/ui`, mostrado no topo do resultado, abaixo do cabeçalho da ficha, na
+moldura do mapa (`ChartFrame includesDemo`) e em cada parte do plano; exemplo em `/app/estilo`. Exportações sem mudança. É o
+Bloco 1 do desenho `docs/designs/agente-de-conversa.md`, que entra no repositório neste PR.
+
+**Por quê.** No teste do TCC, só 3 de 7 participantes perceberam que o dado era fictício (Tabela 10, severidade alta). A D-265
+reverte só o item 4 da D-138.
+
+**Como foi conferido.** Backend: `ruff`, `black --check`, `pytest` inteiro (6625 coletados em 266 arquivos), num Windows com Python
+3.14. Duas falhas que não tocam o código deste PR e são do ambiente local: o caminho com acento do Cérebro na mensagem de erro
+da ingestão e o teste do `trafilatura` em subprocesso. Frontend: `typecheck`, `lint` (0 erros), `vitest run` (2827 em 255
+arquivos). Na rodada completa, oito testes estouraram o tempo porque duas suítes disputavam a máquina, e todos passaram
+quando rodados de novo sozinhos. Continuam falhando dois que são do Windows: `Blob.text` no jsdom e um teste de fundações que
+compara caminho com `/`. A CI no Linux é o portão.
+
+---
+
 ## Sessão 221 — 20/11/26 — Tabelas de resultado mais leves, e o laudo do projeto sem a caixa de avisos (D-264)
 
 **O que mudou.** *Frontend:* `DetailRow` e `DetailTh` em `components/ui/Table.tsx`; Custo (7 → 4 colunas), Dimensionar (6 → 5) e Baterias (8 → 5)
