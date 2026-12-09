@@ -893,6 +893,8 @@ export const ptBR = {
     provNone: "não usado neste estudo",
     saveStudy: "Salvar estudo",
     saveNeedsName: "Dê um nome ao estudo na etapa Função para poder salvá-lo.",
+    // D-269: the export of a result is the saved study's.
+    exportNeedsSave: "Para exportar o laudo, salve o estudo (botão “Salvar estudo”, abaixo).",
     saved: "Estudo salvo.",
     savedStudies: "Estudos salvos",
     noStudies: "Nenhum estudo salvo.",
