@@ -4180,6 +4180,7 @@ export const ptBR = {
     guideTitle: "Primeiros passos",
     guideHint: "Três passos para o primeiro estudo. Marque o que já fez; dispense quando quiser.",
     guideDismiss: "Dispensar o guia",
+    guideReopen: "Mostrar os primeiros passos",
     guideOpen: "Abrir",
     guideSteps: [
       { id: "funcao", label: "Descreva a função da peça", hint: "Escreva no campo acima ou abra a seleção.", href: "/app/selecao" },

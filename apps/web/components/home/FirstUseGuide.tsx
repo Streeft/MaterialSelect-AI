@@ -65,6 +65,16 @@ function write(state: GuideState): void {
 }
 
 /**
+ * D-269: brings the guide back after it was dismissed, with what was ticked.
+ * The home's "Mostrar os primeiros passos" calls it, and so will the
+ * conversation bubble (D-266). Opening is always the reader's choice: the
+ * guide never comes back by itself.
+ */
+export function reopenFirstUseGuide(): void {
+  write({ ...parse(readRaw()), dismissed: false });
+}
+
+/**
  * "Primeiros passos" (D-222): three steps to the first study, a checklist the
  * reader can dismiss. What it remembers — which steps were ticked, and that it
  * was dismissed — stays in this browser (try/catch: storage can be off); it is
@@ -77,7 +87,18 @@ export function FirstUseGuide() {
   const raw = useSyncExternalStore(subscribe, () => readRaw() ?? "", () => null);
   const state = useMemo(() => (raw === null ? null : parse(raw || null)), [raw]);
 
-  if (!state || state.dismissed) return null;
+  if (!state) return null;
+  if (state.dismissed) {
+    // D-269: optional, not gone — in the test of the TCC the tutorial was
+    // asked for after it had been closed. One quiet button brings it back.
+    return (
+      <div>
+        <Button size="sm" variant="ghost" onClick={reopenFirstUseGuide}>
+          {t.guideReopen}
+        </Button>
+      </div>
+    );
+  }
 
   const update = write;
 
