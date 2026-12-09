@@ -534,6 +534,16 @@ describe("ResultsView: a ficha do candidato ao lado, e a volta ao estudo (D-269)
     // The result is still on screen: the ranking tab and its rows.
     expect(screen.getByRole("button", { name: s.peek.open("Liga B") })).toBeInTheDocument();
   });
+
+  it("leva os candidatos para a bandeja com um botão, sem redigitar (D-269)", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ResultsView result={makeResult()} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("button", { name: ptBR.tray.takeMany(2) })).toBeInTheDocument();
+  });
 });
 
 describe("ResultsView: Copiar tabela do funil (D-164)", () => {

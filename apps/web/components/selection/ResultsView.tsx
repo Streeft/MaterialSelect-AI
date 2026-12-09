@@ -38,6 +38,7 @@ import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
 import { wizardText } from "@/lib/i18n-selection-wizard";
 import { CandidateExplorer } from "./CandidateExplorer";
 import { CandidatePeek } from "./CandidatePeek";
+import { TakeManyToTrayButton } from "@/components/tray/AddToTray";
 import { EliminatedList } from "./EliminatedList";
 
 const t = ptBR.selection;
@@ -423,6 +424,11 @@ export function ResultsView({
                     >
                       {t.compareCandidates}
                     </ButtonLink>
+                    {/* D-269: the candidates go to the tray, which Custo, Eco,
+                        Comparar, Mapas and Dimensionar read — no retyping. */}
+                    {result.universe === "material" ? (
+                      <TakeManyToTrayButton ids={candidates.map((c) => c.record_id)} />
+                    ) : null}
                   </div>
                 )}
               </>
