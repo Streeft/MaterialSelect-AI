@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { cleanup, render, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 // See the note in components/layout/layout.test.tsx: MWC roles live inside a
 // shadow root, invisible to plain @testing-library/react queries.
 import { screen } from "shadow-dom-testing-library";
@@ -11,7 +11,8 @@ import { describeViolations, findA11yViolations } from "@/lib/testing/axe";
 import { encodeUrlJson } from "@/lib/urlState";
 import { suggestText } from "@/lib/i18n-suggest";
 import { installWideViewport } from "@/lib/testing/viewport";
-import type { LoadCase, SolveRequest, SolveResult, SuggestionsOut } from "@/lib/types";
+import type { LoadCase, SolveRequest, SolveResult, SuggestionsOut, Tray, TrayItem } from "@/lib/types";
+import { TRAY_DRAG_TYPE } from "@/lib/tray";
 
 const t = ptBR.solver;
 
@@ -127,12 +128,15 @@ vi.mock("next/navigation", () => ({
 const getDefaults = vi.fn(async () => (await import("@/lib/defaults.fixture")).defaultsFixture);
 
 const suggest = vi.hoisted(() => ({ fn: vi.fn() }));
+// D-270: the cases the API lists and the reader's tray, per test.
+const fixtures = vi.hoisted(() => ({ cases: [] as unknown[], tray: vi.fn() }));
 
 vi.mock("@/lib/api", () => ({
   getAIStatus: () => Promise.resolve({ enabled: true, provider: "mock", simulated: true, disclaimer: "x" }),
   suggestNextSteps: (tool: string, context: unknown) => suggest.fn(tool, context),
   getDefaults: () => getDefaults(),
-  listLoadCases: () => Promise.resolve([beam]),
+  listLoadCases: () => Promise.resolve(fixtures.cases),
+  getTray: () => fixtures.tray(),
   solveBrief: (payload: SolveRequest) => solveBrief(payload),
 }));
 
@@ -161,6 +165,9 @@ beforeEach(() => {
   getDefaults.mockClear();
   solveBrief.mockReset();
   solveBrief.mockResolvedValue(result);
+  fixtures.cases = [beam];
+  fixtures.tray.mockReset();
+  fixtures.tray.mockResolvedValue({ items: [], tools: [], max_items: 40 } satisfies Tray);
 });
 
 describe("Dimensionar", () => {
@@ -678,6 +685,147 @@ describe("Dimensionar — Sugestão da IA (D-230b)", () => {
     await screen.findByRole("heading", { name: t.inputsStep });
     await user.click(screen.getByRole("button", { name: suggestText.button }));
     await screen.findByText("Otimize por custo");
+    const violations = await findA11yViolations(container);
+    expect(violations, describeViolations(violations)).toEqual([]);
+  }, 30_000);
+});
+
+// --- D-270: Dimensionar recebe a bandeja e os parâmetros do estudo ---------
+
+const BRIEF = `caso=viga-rigidez&entradas=${encodeUrlJson({ comprimento: "0.8", rigidez: "200000", constante_apoio: "48" })}`;
+
+function trayItem(over: Partial<TrayItem>): TrayItem {
+  return {
+    id: 1,
+    kind: "material",
+    compartment: "material",
+    position: 0,
+    record_id: 7,
+    tool: null,
+    name: "Pinho",
+    detail: "Naturais",
+    href: "/app/materiais/7",
+    unavailable: false,
+    ...over,
+  };
+}
+
+/** A second case, listed first, so a case picked by the study's index is not the default one. */
+const tie: LoadCase = {
+  ...beam,
+  key: "tirante-rigidez",
+  label: "Tirante em tração, rigidez especificada",
+  index_slug: "tirante-leve-rigidez",
+  index_expression: "modulo_young / densidade",
+  cost_index_slug: "tirante-leve-rigidez-custo",
+  cost_index_expression: "modulo_young / (densidade * custo_massa)",
+};
+
+describe("Dimensionar — a bandeja e o estudo (D-270)", () => {
+  it("dimensiona só os materiais da URL e os nomeia com o que o servidor respondeu", async () => {
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}&materiais=1,2`);
+    render(wrap(<SolverPage />));
+
+    await waitFor(() => expect(solveBrief).toHaveBeenCalled());
+    expect(solveBrief.mock.calls.at(-1)![0]).toMatchObject({ material_ids: [1, 2] });
+    const pool = await screen.findByRole("group", { name: t.poolTitle(2) });
+    await waitFor(() => expect(within(pool).getByText("Alumínio 6061")).toBeInTheDocument());
+    expect(within(pool).getByText("Polímero sem módulo")).toBeInTheDocument();
+  });
+
+  it("sem lista, o pedido não diz material nenhum: o catálogo inteiro", async () => {
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}`);
+    render(wrap(<SolverPage />));
+
+    await waitFor(() => expect(solveBrief).toHaveBeenCalled());
+    expect(solveBrief.mock.calls.at(-1)![0]).not.toHaveProperty("material_ids");
+    expect(screen.queryByRole("group", { name: t.poolTitle(1) })).not.toBeInTheDocument();
+  });
+
+  it("um material da bandeja entra pelo botão, sai pelo ×, e o pedido acompanha", async () => {
+    fixtures.tray.mockResolvedValue({ items: [trayItem({})], tools: [], max_items: 40 } satisfies Tray);
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}`);
+    const user = userEvent.setup();
+    render(wrap(<SolverPage />));
+
+    const include = await screen.findByRole("button", { name: ptBR.tray.bench.solverAddNamed("Pinho") });
+    expect(include).toHaveAttribute("aria-pressed", "false");
+    await user.click(include);
+
+    expect(new URLSearchParams(window.location.search).get("materiais")).toBe("7");
+    await waitFor(() => expect(solveBrief.mock.calls.at(-1)![0]).toMatchObject({ material_ids: [7] }));
+    expect(include).toHaveAttribute("aria-pressed", "true");
+    const pool = screen.getByRole("group", { name: t.poolTitle(1) });
+    // The tray already knows the name: the pool says it before any result.
+    expect(within(pool).getByText("Pinho")).toBeInTheDocument();
+
+    await user.click(within(pool).getByRole("button", { name: t.poolRemove("Pinho") }));
+    expect(new URLSearchParams(window.location.search).has("materiais")).toBe(false);
+    await waitFor(() => expect(solveBrief.mock.calls.at(-1)![0]).not.toHaveProperty("material_ids"));
+  });
+
+  it("soltar um material da bandeja no pedido o inclui", async () => {
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}`);
+    render(wrap(<SolverPage />));
+    await screen.findByRole("heading", { name: t.inputsStep });
+    const zone = screen.getByRole("heading", { name: t.caseStep }).closest("[data-drop-zone]") as HTMLElement;
+    expect(zone).not.toBeNull();
+
+    const data = JSON.stringify({ kind: "material", id: 9, name: "Aço 1020" });
+    fireEvent.drop(zone, { dataTransfer: { types: [TRAY_DRAG_TYPE], getData: () => data } });
+
+    expect(new URLSearchParams(window.location.search).get("materiais")).toBe("9");
+    await waitFor(() => expect(solveBrief.mock.calls.at(-1)![0]).toMatchObject({ material_ids: [9] }));
+  });
+
+  it("dimensionar o catálogo inteiro tira a lista toda", async () => {
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}&materiais=1,2`);
+    const user = userEvent.setup();
+    render(wrap(<SolverPage />));
+
+    await user.click(await screen.findByRole("button", { name: t.poolClear }));
+
+    expect(new URLSearchParams(window.location.search).has("materiais")).toBe(false);
+    await waitFor(() => expect(solveBrief.mock.calls.at(-1)![0]).not.toHaveProperty("material_ids"));
+  });
+
+  it("o índice do estudo escolhe o caso e o objetivo, e a primeira edição os escreve", async () => {
+    fixtures.cases = [tie, beam];
+    window.history.replaceState(
+      null,
+      "",
+      `/app/dimensionar?materiais=1,2&origem=selecao&indice=${encodeURIComponent("sqrt(modulo_young)/(densidade*custo_massa)")}`,
+    );
+    const user = userEvent.setup();
+    render(wrap(<SolverPage />));
+
+    expect(await screen.findByShadowRole("combobox", { name: t.caseLabel })).toHaveValue("viga-rigidez");
+    expect(screen.getByShadowRole("combobox", { name: t.objectiveLabel })).toHaveValue("custo");
+    expect(screen.getByText(new RegExp(t.fromStudyCase.slice(0, 30)))).toBeInTheDocument();
+
+    await user.type(screen.getByShadowLabelText(/Comprimento/), "0.8");
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("caso")).toBe("viga-rigidez");
+    expect(params.get("objetivo")).toBe("custo");
+    expect(params.has("indice")).toBe(false);
+    expect(params.get("materiais")).toBe("1,2");
+  });
+
+  it("um índice que não é de caso nenhum pede para escolher o caso", async () => {
+    fixtures.cases = [tie, beam];
+    window.history.replaceState(null, "", "/app/dimensionar?origem=selecao&indice=resistencia_tracao%2Fcusto_massa");
+    render(wrap(<SolverPage />));
+
+    expect(await screen.findByShadowRole("combobox", { name: t.caseLabel })).toHaveValue("tirante-rigidez");
+    expect(screen.getByText(new RegExp(t.fromStudyNoCase.slice(0, 30)))).toBeInTheDocument();
+  });
+
+  it("com a lista e a bandeja à vista, sem violação de acessibilidade", async () => {
+    fixtures.tray.mockResolvedValue({ items: [trayItem({})], tools: [], max_items: 40 } satisfies Tray);
+    window.history.replaceState(null, "", `/app/dimensionar?${BRIEF}&materiais=1,7`);
+    const { container } = render(wrap(<SolverPage />));
+    await screen.findByRole("group", { name: t.poolTitle(2) });
+    await screen.findByRole("button", { name: ptBR.tray.bench.solverAddNamed("Pinho") });
     const violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);
   }, 30_000);

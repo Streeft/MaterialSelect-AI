@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   enumCodec,
   isStringRecord,
   jsonCodec,
   textCodec,
   useUrlState,
+  type UrlCodec,
   type UrlSpec,
 } from "@/lib/urlState";
 import Link from "next/link";
@@ -26,7 +28,7 @@ import type {
 import { listLoadCases, solveBrief } from "@/lib/api";
 import { ptBR } from "@/lib/i18n";
 import { formatNumber, prettyUnit } from "@/lib/format";
-import { encodeIdList } from "@/lib/idList";
+import { encodeIdList, parseIdList } from "@/lib/idList";
 import {
   MAX_LIST_MATERIALS,
   listForSelection,
@@ -69,6 +71,10 @@ import { DefaultsGate } from "@/components/layout/DefaultsGate";
 import { ParamsPanel, ParamsResultLayout, ResultPanel } from "@/components/layout/ParamsResult";
 import { LoadCaseDiagram } from "@/components/solver/LoadCaseDiagram";
 import { SolveResultChart } from "@/components/solver/SolveResultChart";
+import { TrayStrip } from "@/components/tray/TrayStrip";
+import { useAnnounce } from "@/components/ui/Announcer";
+import { trayMaterials, useTray, useTrayDrop } from "@/lib/tray";
+import { STUDY_ORIGIN, caseForIndex } from "@/lib/studyLinks";
 
 const t = ptBR.solver;
 
@@ -77,7 +83,24 @@ interface SolverBrief {
   caseKey: string;
   inputs: Record<string, string>;
   objective: SolverObjective;
+  /**
+   * D-270: the materials this sizing runs over — the tray's, or a selection's candidates. Empty
+   * means the whole visible catalogue, which is what the screen did before.
+   */
+  materials: number[];
+  /**
+   * D-270: the expression of the index of the selection that opened this screen. While no case is
+   * chosen it picks the case (and the objective) whose catalogued index it is; any edit writes the
+   * case down and clears it.
+   */
+  studyIndex: string;
 }
+
+/** The pool as it travels (`1-3,7`, D-187): once each, at most the list stage's cap (D-232). */
+const materialsCodec: UrlCodec<number[]> = {
+  parse: (raw) => listForSelection(parseIdList(raw)).ids,
+  serialize: (ids) => encodeIdList(ids),
+};
 
 /**
  * The brief in the URL (D-212): a link reopens the same case, numbers and
@@ -93,7 +116,55 @@ function solverUrlSpec(defaults: DefaultsResult["dimensionar"]): UrlSpec<SolverB
       codec: enumCodec<SolverObjective>(["massa", "custo"]),
       defaultValue: defaults.objective,
     },
+    materials: { param: "materiais", codec: materialsCodec, defaultValue: [] },
+    studyIndex: { param: "indice", codec: textCodec, defaultValue: "" },
   };
+}
+
+/** How many names of the pool are written out before "e mais N". */
+const POOL_NAMES_SHOWN = 12;
+
+/**
+ * The materials this sizing is restricted to (D-270), each removable, and the way back to the
+ * whole catalogue. Names come from what the screen already holds (the tray, the last result);
+ * a material known only by its id says so rather than inventing a name.
+ */
+function PoolCard({
+  ids,
+  nameOf,
+  onRemove,
+  onClear,
+}: {
+  ids: number[];
+  nameOf: (id: number) => string;
+  onRemove: (id: number) => void;
+  onClear: () => void;
+}) {
+  const shown = ids.slice(0, POOL_NAMES_SHOWN);
+  const hidden = ids.length - shown.length;
+  return (
+    <div role="group" aria-label={t.poolTitle(ids.length)} className="well flex flex-col gap-2">
+      <p className="text-support text-ink-muted">
+        <span className="font-semibold text-ink">{t.poolTitle(ids.length)}.</span> {t.poolHint}
+      </p>
+      <ul className="flex flex-wrap gap-2">
+        {shown.map((id) => (
+          <li key={id} className="ds-tray-chip">
+            <span className="min-w-0 break-words">{nameOf(id)}</span>
+            <Button size="sm" variant="ghost" aria-label={t.poolRemove(nameOf(id))} onClick={() => onRemove(id)}>
+              ×
+            </Button>
+          </li>
+        ))}
+        {hidden > 0 ? <li className="text-support text-ink-muted">{t.poolMore(hidden)}</li> : null}
+      </ul>
+      <div>
+        <Button size="sm" variant="tonal" onClick={onClear}>
+          {t.poolClear}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -330,13 +401,25 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
   const cases = useQuery({ queryKey: ["load-cases"], queryFn: listLoadCases });
   const spec = useMemo(() => solverUrlSpec(defaults), [defaults]);
   const [brief, setBrief] = useUrlState(spec);
-  const { caseKey: chosenKey, inputs: typed, objective } = brief;
+  const { caseKey: chosenKey, inputs: typed, materials, studyIndex } = brief;
+  const fromStudy = useSearchParams().get("origem") === STUDY_ORIGIN;
+
+  // D-270: a selection's index names the case whose catalogued index it is — only while the
+  // reader has not chosen one. A comparison of the server's two expressions, never a formula here.
+  const studyCase = useMemo(
+    () => (chosenKey === "" && studyIndex !== "" && cases.data ? caseForIndex(cases.data, studyIndex) : null),
+    [chosenKey, studyIndex, cases.data],
+  );
+  const objective: SolverObjective = studyCase?.objective ?? brief.objective;
 
   // An empty choice *means* the first case: the <select> already shows it as
   // chosen, and a screen that painted it selected while holding "" rendered
   // nothing under it until the reader picked another case and came back.
   // Derived, not written by an effect (same reasoning as /app/sintetizar).
-  const caseKey = chosenKey || cases.data?.[0]?.key || "";
+  const caseKey = chosenKey || studyCase?.caseKey || cases.data?.[0]?.key || "";
+  // Every edit writes down the case and the objective on screen, so a case the study's index
+  // picked survives the first keystroke, and the index has done its one job.
+  const pinned = { caseKey, objective, studyIndex: "" };
   const selected = useMemo(
     () => cases.data?.find((item) => item.key === caseKey) ?? null,
     [cases.data, caseKey],
@@ -363,13 +446,13 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
 
   function chooseCase(key: string) {
     const next = cases.data?.find((item) => item.key === key);
-    setBrief({ caseKey: key, inputs: next ? initialInputs(next) : {} });
+    setBrief({ ...pinned, caseKey: key, inputs: next ? initialInputs(next) : {} });
   }
 
   // One variable typed: the rest of what is on screen (the case's starting
   // numbers, when the case is still the implicit first one) goes with it.
   function setInput(key: string, value: string) {
-    setBrief({ caseKey, inputs: { ...inputs, [key]: value } });
+    setBrief({ ...pinned, inputs: { ...inputs, [key]: value } });
   }
 
   // The first variable still missing, named: a result panel with no reason
@@ -401,6 +484,8 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
           ),
           objective,
           limit: defaults.limit,
+          // D-270: only when the reader narrowed it; absent, the whole catalogue.
+          ...(materials.length > 0 ? { material_ids: materials } : {}),
         }
       : null,
     fetcher: solveBrief,
@@ -415,7 +500,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
     for (const variable of selected.variables) {
       if (variable.example != null) next[variable.key] = String(variable.example);
     }
-    setBrief({ caseKey, inputs: next });
+    setBrief({ ...pinned, inputs: next });
   }
   const hasExample = selected?.variables.some((variable) => variable.example != null) ?? false;
 
@@ -438,10 +523,37 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
   function applyAiAction(action: SuggestAction) {
     if (action.type !== "set_param" || !acceptsAiAction(action)) return;
     const key = inputKeyOf(action.name);
-    if (action.name === "objective") setBrief({ objective: action.value as SolverObjective });
+    if (action.name === "objective") setBrief({ ...pinned, objective: action.value as SolverObjective });
     else if (key !== null) setInput(key, String(action.value));
     revealField(action.name);
   }
+
+  // D-270: the tray's materials (and a selection's candidates) narrow the pool. Only the brief
+  // changes; who is sized, and how, is the server's answer to it.
+  const announce = useAnnounce();
+  const tray = useTray();
+  const knownNames = useMemo(() => {
+    const names = new Map<number, string>();
+    for (const item of trayMaterials(tray.data)) if (item.record_id) names.set(item.record_id, item.name);
+    for (const record of result?.solved ?? []) names.set(record.record_id, record.name);
+    for (const item of result?.excluded ?? []) names.set(item.record_id, item.name);
+    return names;
+  }, [tray.data, result]);
+  const nameOf = (id: number) => knownNames.get(id) ?? t.poolUnnamed(id);
+  function includeCarried(id: number, name: string) {
+    if (materials.includes(id) || materials.length >= MAX_LIST_MATERIALS) return;
+    setBrief({ ...pinned, materials: [...materials, id] });
+    announce(ptBR.tray.bench.solverAdded(name));
+  }
+  function removeFromPool(id: number) {
+    setBrief({ ...pinned, materials: materials.filter((other) => other !== id) });
+    announce(t.poolRemoved(nameOf(id)));
+  }
+  function toggleCarried(id: number, name: string) {
+    if (materials.includes(id)) removeFromPool(id);
+    else includeCarried(id, name);
+  }
+  const briefDrop = useTrayDrop(includeCarried);
 
   if (cases.isLoading) return <SheetSkeleton label={t.title} />;
   if (cases.isError) return <ErrorState error={cases.error} onRetry={() => void cases.refetch()} />;
@@ -477,8 +589,42 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
         disabledReason={ready ? undefined : suggestText.needsBrief}
       />
 
+      {fromStudy ? (
+        <Alert tone="info">
+          {t.fromStudy}{" "}
+          {studyCase ? t.fromStudyCase : chosenKey === "" && studyIndex !== "" ? t.fromStudyNoCase : null}
+        </Alert>
+      ) : null}
+
       <ParamsResultLayout>
         <ParamsPanel>
+          <TrayStrip
+            hint={ptBR.tray.bench.solverHint}
+            actions={[
+              {
+                label: ptBR.tray.bench.solverAdd,
+                describe: ptBR.tray.bench.solverAddNamed,
+                run: toggleCarried,
+                pressed: (id) => materials.includes(id),
+                disabledReason: (id) =>
+                  !materials.includes(id) && materials.length >= MAX_LIST_MATERIALS
+                    ? ptBR.tray.bench.solverFull
+                    : undefined,
+              },
+            ]}
+          />
+          {materials.length > 0 ? (
+            <PoolCard
+              ids={materials}
+              nameOf={nameOf}
+              onRemove={removeFromPool}
+              onClear={() => {
+                setBrief({ ...pinned, materials: [] });
+                announce(t.poolCleared);
+              }}
+            />
+          ) : null}
+          <div className="flex flex-col gap-6 rounded-card" data-drop-zone {...briefDrop}>
           <StepCard title={t.caseStep} description={t.caseHint}>
             <Select
               label={t.caseLabel}
@@ -570,6 +716,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
                 value={objective}
                 onChange={(event) =>
                   setBrief({
+                    ...pinned,
                     objective: (event.target as HTMLSelectElement).value as SolverObjective,
                   })
                 }
@@ -581,6 +728,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
               </Select>
             </StepCard>
           ) : null}
+          </div>
         </ParamsPanel>
 
         {/* The result card is on screen before there is a result (D-80): a card
