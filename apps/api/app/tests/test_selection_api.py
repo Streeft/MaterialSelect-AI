@@ -144,6 +144,8 @@ def test_run_full_pipeline(client):
     body = resp.json()
     assert body["final_count"] == 4  # everything except the dense steel
     assert body["index"]["defined_count"] == 4
+    # D-269: what a map of this index puts on its axes, by slug.
+    assert body["index"]["property_slugs"] == sorted(body["index"]["variables"])
     ranked = body["ranking"]["ranked"]
     assert len(ranked) == 4
     assert ranked[0]["rank"] == 1

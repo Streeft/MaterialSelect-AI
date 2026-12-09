@@ -17,6 +17,8 @@ export interface MapLiveUrl {
   selection: number[];
   box: BoxSelection | null;
   line: number | null;
+  /** D-269: the line arrives already drawn (a study's map), before any level is chosen. */
+  lineOn: boolean;
   restrictMaterials: number[];
   restrictProcesses: number[];
 }
@@ -32,6 +34,11 @@ const levelCodec: UrlCodec<number | null> = {
     return raw.trim() !== "" && Number.isFinite(value) ? value : undefined;
   },
   serialize: (value) => (value === null ? "" : String(value)),
+};
+
+const flagCodec: UrlCodec<boolean> = {
+  parse: (raw) => (raw === "1" ? true : raw === "0" || raw === "" ? false : undefined),
+  serialize: (value) => (value ? "1" : ""),
 };
 
 const isBound = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v));
@@ -61,6 +68,7 @@ export const MAP_LIVE_URL: UrlSpec<MapLiveUrl> = {
   selection: { param: "sel", codec: idListCodec, defaultValue: [] },
   box: { param: "caixa", codec: boxCodec, defaultValue: null },
   line: { param: "linha", codec: levelCodec, defaultValue: null },
+  lineOn: { param: "com_linha", codec: flagCodec, defaultValue: false },
   restrictMaterials: { param: "materiais", codec: idListCodec, defaultValue: [] },
   restrictProcesses: { param: "processos", codec: idListCodec, defaultValue: [] },
 };
@@ -128,5 +136,40 @@ export function mapHrefForAxes(x: string, y: string, materialIds: number[] = [])
   };
   const params = new URLSearchParams({ estado: encodeMapState(state) });
   if (materialIds.length > 0) params.set("materiais", encodeIdList(materialIds));
+  return `/app/mapas?${params.toString().replace(/%2C/g, ",")}`;
+}
+
+/**
+ * D-269: the map a study's result opens — its candidates, the best one
+ * highlighted, and, when the study has an index of exactly two properties, the
+ * index on the map with its line already drawn (`com_linha`), so the reader
+ * lands on the answer instead of having to find "Pôr uma linha móvel". Density
+ * goes on X when the index uses it (the Ashby convention); the line, its slope
+ * and its sides are still the server's (ADR 0004).
+ */
+export function mapHrefForStudy(
+  materialIds: number[],
+  topId: number | undefined,
+  index: { expression: string; goal: string; property_slugs?: string[] } | null,
+): string {
+  const params = new URLSearchParams();
+  const slugs = index?.property_slugs ?? [];
+  if (index && slugs.length === 2) {
+    const [first, second] = slugs as [string, string];
+    const x = second === "densidade" ? second : first;
+    const y = x === first ? second : first;
+    const state: MapUrlState = {
+      ...DEFAULT_MAP_STATE,
+      xAxis: { ...DEFAULT_MAP_STATE.xAxis, property: x },
+      yAxis: { ...DEFAULT_MAP_STATE.yAxis, property: y },
+      indexMode: "custom",
+      customExpression: index.expression,
+      indexGoal: index.goal === "minimize" ? "minimize" : "maximize",
+    };
+    params.set("estado", encodeMapState(state));
+    params.set("com_linha", "1");
+  }
+  if (materialIds.length > 0) params.set("materiais", encodeIdList(materialIds));
+  if (topId !== undefined) params.set("destaque", String(topId));
   return `/app/mapas?${params.toString().replace(/%2C/g, ",")}`;
 }

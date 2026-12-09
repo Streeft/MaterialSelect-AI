@@ -373,6 +373,13 @@ class IndexLineOut(BaseModel):
     undefined_ids: list[int] = Field(default_factory=list)
     steps: list[float] = Field(default_factory=list)
     step_index: int | None = None
+    better_side: Literal["above", "below", "right", "left"] | None = Field(
+        default=None,
+        description="Lado da linha onde ficam os melhores para o objetivo (D-269)",
+    )
+    better_side_label: str | None = Field(
+        default=None, description="A mesma resposta escrita para o leitor (D-269)"
+    )
 
 
 # --- Classic map presets (D-211) -------------------------------------------

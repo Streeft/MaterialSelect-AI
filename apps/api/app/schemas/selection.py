@@ -445,6 +445,10 @@ class IndexResultOut(BaseModel):
     goal: str
     dimension: str
     variables: list[str]
+    #: D-269: the slugs of the properties the index uses, one per variable —
+    #: what a map of this index puts on its axes (``variables`` are the
+    #: expression's identifiers, which a hyphenated slug is not).
+    property_slugs: list[str] = Field(default_factory=list)
     values: list[IndexValueOut]
     defined_count: int
     undefined_count: int

@@ -31,6 +31,7 @@ import { candidatesTsv } from "@/lib/selection/copyTable";
 import { funnelTsv, stagesTsv } from "@/lib/copyTables";
 import { copyTablesText } from "@/lib/i18n-copy-tables";
 import { encodeIdList } from "@/lib/idList";
+import { mapHrefForStudy } from "@/app/app/mapas/mapUrl";
 import { CopyTableButton } from "./CopyTableButton";
 import { FunnelRow, percent } from "./FunnelRow";
 import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
@@ -330,7 +331,6 @@ export function ResultsView({
 
   // Carry the surviving candidates over to the visual surfaces. The top-ranked
   // material is highlighted on the map so the two views tell the same story.
-  const candidateIds = candidates.map((c) => c.record_id).join(",");
   const topId = ranking?.ranked.find((r) => r.rank === 1)?.record_id;
 
   const withContributions = ranking?.ranked.filter((r) => r.contributions.length > 0) ?? [];
@@ -367,7 +367,12 @@ export function ResultsView({
       {candidates.length > 0 && (
                   <div className="flex flex-wrap gap-3">
                     <ButtonLink
-                      href={`/app/mapas?materiais=${candidateIds}${topId ? `&destaque=${topId}` : ""}`}
+                      // D-269: with the study's index, the map opens with its line drawn.
+                      href={mapHrefForStudy(
+                        candidates.map((c) => c.record_id),
+                        topId,
+                        result.universe === "material" ? (index ?? null) : null,
+                      )}
                       variant="secondary"
                     >
                       {t.viewOnMap}

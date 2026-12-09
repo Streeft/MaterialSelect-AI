@@ -553,7 +553,7 @@ function MapsPageContent() {
     Boolean(effectiveXProperty) &&
     Boolean(effectiveYProperty) &&
     !axisConflict;
-  const [lineActive, setLineActive] = useState(() => live.line !== null);
+  const [lineActive, setLineActive] = useState(() => live.line !== null || live.lineOn);
   const [dragThrough, setDragThrough] = useState<{ x: number; y: number } | null>(null);
   const debouncedThrough = useDebounced(dragThrough ? JSON.stringify(dragThrough) : null, 90);
   const lineEnabled = lineActive && lineAxes && activeIndex !== null;
@@ -634,7 +634,9 @@ function MapsPageContent() {
       ? {
           points: lineData.points,
           handle: lineData.handle,
-          label: t.lineLegend(formatNumber(lineData.value)),
+          label: lineData.better_side_label
+            ? `${t.lineLegend(formatNumber(lineData.value))}. ${lineData.better_side_label}`
+            : t.lineLegend(formatNumber(lineData.value)),
         }
       : null;
 
@@ -877,7 +879,7 @@ function MapsPageContent() {
       onActivate={() => setLineActive(true)}
       onRemove={() => {
         setLineActive(false);
-        setLive({ line: null });
+        setLive({ line: null, lineOn: false });
       }}
       onStep={(value) => setLive({ line: value })}
       onSelectBetter={(ids) => setLive({ box: null, selection: ids })}

@@ -278,6 +278,8 @@ function line(overrides: Partial<IndexLineOut> = {}): IndexLineOut {
     undefined_ids: [],
     steps: [1, 2, 3],
     step_index: 1,
+    better_side: "above",
+    better_side_label: "Os melhores ficam acima da linha.",
     ...overrides,
   };
 }
@@ -554,6 +556,31 @@ describe("Mapas — mapas clássicos e linha de índice móvel (D-213)", () => {
 
     await user.click(screen.getByShadowRole("button", { name: t.lineUseBetter }));
     await waitFor(() => expect(query().get("sel")).toBe("1"));
+  });
+
+  it("aberto de um estudo, o mapa já traz a linha e diz de que lado ficam os melhores (D-269)", async () => {
+    const { mapHrefForStudy } = await import("./mapUrl");
+    const href = mapHrefForStudy([1, 2, 3], 1, {
+      expression: "sqrt(modulo_young) / densidade",
+      goal: "maximize",
+      property_slugs: ["densidade", "modulo_young"],
+    });
+    setQuery(href.slice(href.indexOf("?") + 1));
+    await open();
+
+    // No click on "Pôr uma linha móvel": the line is asked for at once.
+    await waitFor(() => expect(moveIndexLine).toHaveBeenCalled());
+    expect(moveIndexLine.mock.calls[0]?.[0]).toMatchObject({
+      x: "densidade",
+      y: "modulo_young",
+      material_ids: [1, 2, 3],
+      index: expect.objectContaining({
+        expression: "sqrt(modulo_young) / densidade",
+        goal: "maximize",
+      }),
+    });
+    // The side is the server's sentence, shown as it came.
+    expect(await screen.findByText("Os melhores ficam acima da linha.")).toBeInTheDocument();
   });
 
   it("passa no axe com seleção, mapas clássicos e a linha móvel na tela", async () => {

@@ -92,6 +92,16 @@ _HALF_DECADE = 10.0**0.5
 # Two index values closer than this (in relative terms) describe the same line.
 _LEVEL_TOLERANCE = 1e-9
 
+#: D-269: the side of an index line that holds the best materials, as the
+#: reader is told it. Which side it is comes from the expression
+#: (:meth:`IndexLine.better_side`); this is only its wording.
+BETTER_SIDE_LABELS = {
+    "above": "Os melhores ficam acima da linha.",
+    "below": "Os melhores ficam abaixo da linha.",
+    "right": "Os melhores ficam à direita da linha.",
+    "left": "Os melhores ficam à esquerda da linha.",
+}
+
 T = TypeVar("T")
 
 
@@ -932,6 +942,10 @@ class ChartService:
             out.unavailable_reason = "Este nível não cruza o intervalo de dados do mapa."
             return out
         better = set(drawn[0].superior_material_ids)
+        # D-269: the side is part of the answer, like the slope (ADR 0004).
+        out.better_side = line.better_side(overlay.goal)
+        if out.better_side is not None:
+            out.better_side_label = BETTER_SIDE_LABELS[out.better_side]
         out.available = True
         out.better_ids = sorted(better)
         out.worse_ids = sorted(mid for mid in defined if mid not in better)

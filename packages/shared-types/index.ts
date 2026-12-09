@@ -1296,6 +1296,8 @@ export interface IndexResult {
   goal: string;
   dimension: string;
   variables: string[];
+  /** D-269: the slugs of the properties the index uses — the axes of its map. */
+  property_slugs?: string[];
   values: IndexValue[];
   defined_count: number;
   undefined_count: number;
@@ -1764,6 +1766,10 @@ export interface IndexLineOut {
   /** The levels the slider offers (backend-computed, ADR 0004). */
   steps: number[];
   step_index: number | null;
+  /** D-269: the side of the line that holds the best materials, from the server. */
+  better_side?: "above" | "below" | "right" | "left" | null;
+  /** D-269: the same answer, written for the reader. */
+  better_side_label?: string | null;
 }
 
 /** A classic Ashby chart: axes, scale and index — no material number (D-211). */

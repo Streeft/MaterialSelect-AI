@@ -54,6 +54,7 @@ class Monomial:
 
 
 Orientation = Literal["oblique", "vertical"]
+Side = Literal["above", "below", "right", "left"]
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,28 @@ class IndexLine:
         if isinstance(value, complex) or not math.isfinite(value):
             return None
         return float(value)
+
+    def better_side(self, goal: str) -> Side | None:
+        """Which side of the contour holds the favourable materials for ``goal``.
+
+        On the positive quadrant the index ``c·x^a·y^b`` grows with ``y`` exactly
+        when ``c·b > 0`` (and with ``x`` when ``c·a > 0``), so the side is read
+        off the exponents — no point of the map is needed, and the answer holds
+        for every level. Maximising keeps the side the index grows towards;
+        minimising, the other one. ``None`` when the goal is neither.
+        """
+        if goal not in ("maximize", "minimize"):
+            return None
+        if self.orientation == "vertical":
+            grows_positive = self.coefficient * self.x_exponent > 0
+            forward, backward = "right", "left"
+        else:
+            grows_positive = self.coefficient * self.y_exponent > 0
+            forward, backward = "above", "below"
+        towards_growth = forward if grows_positive else backward
+        if goal == "maximize":
+            return towards_growth  # type: ignore[return-value]
+        return backward if towards_growth == forward else forward  # type: ignore[return-value]
 
     def x_for_level(self, level: float) -> float | None:
         """Return the abscissa of a vertical contour at ``level``."""
