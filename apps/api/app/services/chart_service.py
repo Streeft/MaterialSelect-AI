@@ -41,6 +41,7 @@ from app.calculations.units import (
     to_canonical_delta,
 )
 from app.domain.axis_domain import open_selection_bounds
+from app.domain.demo_flag import includes_demo
 from app.domain.display_units import Reading, reading_for, readings_for
 from app.domain.errors import NotFoundError, ValidationError
 from app.domain.geometry import Point, convex_hull, fitted_ellipse
@@ -53,6 +54,7 @@ from app.models.material_property_value import MaterialPropertyValue
 from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttributeValue
 from app.models.property_definition import PropertyDefinition
 from app.repositories.chart_repository import ChartRepository
+from app.repositories.demo_flag_repository import DemoFlagRepository
 from app.schemas.charts import (
     MAX_INDEX_LEVELS,
     ClassEnvelopeOut,
@@ -142,6 +144,7 @@ class ChartService:
         # E em que unidade este leitor pediu para ler cada grandeza (D-70).
         self.unit_choices: Mapping[str, str] = unit_choices or {}
         self.repo = ChartRepository(db, viewer_id)
+        self.demo_flags = DemoFlagRepository(db)
 
     # --- property map -----------------------------------------------------
 
@@ -151,7 +154,15 @@ class ChartService:
         else:
             chart = self._material_property_map(request)
         chart.open_bounds = self._open_bounds(chart)
+        chart.includes_demo = self._includes_demo(request.universe, chart.points)
         return chart
+
+    def _includes_demo(self, universe: str, points: list[MapPointOut]) -> bool:
+        """D-265: a plotted record, or a source its values cite, is demonstration data."""
+        flags = [p.is_demo for p in points]
+        if universe == "process":
+            return includes_demo(flags)
+        return includes_demo(flags, self.demo_flags.source_flags([p.record_id for p in points]))
 
     @staticmethod
     def _open_bounds(chart: PropertyMapOut) -> OpenBoundsOut:

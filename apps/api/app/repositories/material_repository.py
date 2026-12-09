@@ -93,6 +93,8 @@ class ValueFacts:
     estimado: int = 0
     missing: int = 0
     references: int = 0
+    #: Present values citing a demonstration source (D-265).
+    demo_sources: int = 0
 
 
 def _code_exists(*conditions: ColumnElement[bool]) -> ColumnElement[bool]:
@@ -299,7 +301,9 @@ class MaterialRepository:
                 ),
                 tally(MaterialPropertyValue.is_missing.is_(True)),
                 tally(present & MaterialPropertyValue.source_id.is_not(None)),
+                tally(present & Source.is_demo.is_(True)),
             )
+            .outerjoin(Source, Source.id == MaterialPropertyValue.source_id)
             .where(MaterialPropertyValue.material_id.in_(material_ids))
             .group_by(MaterialPropertyValue.material_id)
         )
@@ -310,6 +314,7 @@ class MaterialRepository:
                 estimado=int(row[3]),
                 missing=int(row[4]),
                 references=int(row[5]),
+                demo_sources=int(row[6]),
             )
             for row in self.db.execute(stmt).all()
         }

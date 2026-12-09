@@ -531,6 +531,9 @@ class RunResultOut(BaseModel):
     winner: WinnerOut | None = None
     # D-240: every record the pipeline removed, with the step that removed it.
     eliminated: list[EliminatedOut] = Field(default_factory=list)
+    # D-265: a candidate, or a source its values cite, is demonstration data.
+    # The screen shows the "Dado de demonstração" badge from this.
+    includes_demo: bool = False
 
 
 # --- Performance-index catalogue -------------------------------------------

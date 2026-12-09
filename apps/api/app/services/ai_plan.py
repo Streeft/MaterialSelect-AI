@@ -854,6 +854,7 @@ def _run_out(result, applied_count: int, draft: _Draft) -> PlanRunOut:
         funnel=funnel,
         materials=materials,
         message=message,
+        includes_demo=result.includes_demo,
     )
 
 

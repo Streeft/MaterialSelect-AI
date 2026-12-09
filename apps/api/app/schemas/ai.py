@@ -234,6 +234,9 @@ class PlanRunOut(BaseModel):
     message: str | None = None
     #: The selection's own refusal, when the run could not happen at all.
     error: str | None = None
+    #: D-265: the run's candidates, or a source their values cite, are
+    #: demonstration data — the selection's own flag, passed through.
+    includes_demo: bool = False
 
 
 class PlanComponentOut(BaseModel):
