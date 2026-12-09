@@ -2911,6 +2911,8 @@ export interface SolveRequest {
   inputs: Record<string, number>;
   objective?: SolverObjective;
   limit?: number;
+  /** D-270: size only these records (the tray, a selection's candidates); absent = the whole catalogue. */
+  material_ids?: number[] | null;
 }
 
 export interface SolvedRecord {

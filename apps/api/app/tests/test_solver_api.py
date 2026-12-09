@@ -369,3 +369,99 @@ def test_every_case_solves_with_its_example_brief(client: TestClient) -> None:
             json={"case_key": case["key"], "inputs": inputs, "objective": "massa"},
         )
         assert response.status_code == 200, (case["key"], response.text)
+
+
+# --- D-270: the brief names its materials (the tray, a selection's candidates) --
+
+
+def _all_ids(body: dict) -> set[int]:
+    return {record["record_id"] for record in body["solved"]} | {
+        item["record_id"] for item in body["excluded"]
+    }
+
+
+def test_a_brief_with_material_ids_sizes_only_those_records(client: TestClient) -> None:
+    whole = _solve(client, limit=50).json()
+    chosen = [record["record_id"] for record in whole["solved"]][1:3]
+    assert len(chosen) == 2
+
+    body = _solve(client, material_ids=chosen).json()
+
+    assert _all_ids(body) == set(chosen)
+    # The numbers are the catalogue run's own: restricting the pool changes who
+    # is sized, never how (the structural factor is geometry and load only).
+    assert body["structural_factor"] == whole["structural_factor"]
+    by_id = {record["record_id"]: record for record in whole["solved"]}
+    for record in body["solved"]:
+        assert record["objective_value"] == by_id[record["record_id"]]["objective_value"]
+    assert [record["rank"] for record in body["solved"]] == [1, 2]
+
+
+def test_a_restricted_brief_still_names_what_it_could_not_size(
+    client: TestClient, db_session: Session, test_user: User
+) -> None:
+    """Principle 3 survives the restriction: a chosen material without data is excluded, named."""
+    sized = _solve(client).json()["solved"][0]["record_id"]
+    missing = _own_record(db_session, test_user, "Liga sem densidade na bandeja")
+    density = (
+        db_session.execute(select(PropertyDefinition).where(PropertyDefinition.slug == "densidade"))
+        .scalars()
+        .one()
+    )
+    for value in list(missing.property_values):
+        if value.property_id == density.id:
+            db_session.delete(value)
+    db_session.flush()
+    db_session.expire_all()
+
+    body = _solve(client, material_ids=[sized, missing.id]).json()
+
+    assert [record["record_id"] for record in body["solved"]] == [sized]
+    assert [item["record_id"] for item in body["excluded"]] == [missing.id]
+    assert body["excluded"][0]["reason"]
+
+
+def test_without_material_ids_the_whole_catalogue_is_sized(client: TestClient) -> None:
+    """The field is optional: an older client keeps the answer it had."""
+    assert _all_ids(_solve(client, limit=50).json()) == _all_ids(
+        _solve(client, limit=50, material_ids=None).json()
+    )
+
+
+def test_an_empty_or_invalid_material_list_is_refused(client: TestClient) -> None:
+    assert _solve(client, material_ids=[]).status_code == 422
+    assert _solve(client, material_ids=[0]).status_code == 422
+    assert _solve(client, material_ids=list(range(1, 202))).status_code == 422
+
+
+def test_an_unknown_id_in_the_list_is_simply_not_there(client: TestClient) -> None:
+    whole = _solve(client, limit=50).json()
+    first = whole["solved"][0]["record_id"]
+
+    body = _solve(client, material_ids=[first, 999_999]).json()
+
+    assert _all_ids(body) == {first}
+
+
+def test_someone_elses_record_named_in_the_list_appears_nowhere(
+    client: TestClient, db_session: Session, other_user: User
+) -> None:
+    """Naming a hidden id must not reveal it — not ranked, not excluded (P1-4)."""
+    material = _own_record(db_session, other_user, "Liga alheia pedida pelo id")
+
+    response = _solve(client, material_ids=[material.id])
+
+    assert response.status_code == 200, response.text
+    assert material.name not in response.text
+    assert _all_ids(response.json()) == set()
+
+
+def test_my_own_record_named_in_the_list_is_sized(
+    client: TestClient, db_session: Session, test_user: User
+) -> None:
+    material = _own_record(db_session, test_user, "Liga propria na bandeja")
+
+    body = _solve(client, material_ids=[material.id]).json()
+
+    assert [record["record_id"] for record in body["solved"]] == [material.id]
+    assert body["solved"][0]["is_own_record"] is True
