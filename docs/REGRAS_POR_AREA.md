@@ -391,6 +391,12 @@ formulário único de uma peça (linha do produto ou cenário). A **cascata por 
 mexe no nível e o total vira `null`. O navegador só mapeia a pixels. Ragone destaca a química escolhida sem mexer em
 coordenada; o esquema do caso de carga é ilustração sem escala; o Custo compara até 5 materiais sem reordenar nem somar.
 
+**Lista de materiais no Dimensionar e links do estudo ([D-270](DECISIONS.md)).** `SolveRequest.material_ids` (1 a 200,
+opcional) estreita o conjunto **no service**, pelo filtro de visibilidade; id alheio não aparece nem em `excluded`. Na tela, a
+lista é `?materiais=`, alimentada pela bandeja (`TrayStrip` + `useTrayDrop`). O resultado da seleção leva os candidatos a
+Dimensionar, Custo e Eco por `lib/studyLinks.ts`, com `?origem=selecao`; nenhum número de material viaja. O `?indice=` do
+Dimensionar só escolhe caso e objetivo comparando expressões do servidor (`caseForIndex`), nunca avaliando.
+
 ## Sintetizador e painéis sanduíche (D-67, D-68, D-144)
 
 **O Synthesizer fechou a terceira linha em zero da faixa P3**

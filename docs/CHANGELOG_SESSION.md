@@ -120,6 +120,25 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 224 — 09/12/26 — Dimensionar recebe a bandeja e os parâmetros do estudo (D-270)
+
+**O que mudou.** *Backend:* `SolveRequest.material_ids` (opcional, de 1 a 200), aplicado no `SolverService` pelo filtro de
+visibilidade do `ChartRepository`. *Frontend:* Dimensionar ganha `TrayStrip` ("Incluir", alternador) e soltura no pedido, com a
+lista em `?materiais=` e "Dimensionar o catálogo inteiro"; o resumo do resultado da seleção ganha "Continuar com estes
+candidatos em Dimensionar · Custo · Eco" (`lib/studyLinks.ts`), e as três telas leem os parâmetros (`?indice=` escolhe o caso
+de carga e o objetivo; Eco semeia A e B por `?materiais=`; `?origem=selecao` diz de onde veio). Termina o Bloco 2 do desenho
+do agente de conversa.
+
+**Por quê.** O que a D-269 deixou para depois: a redigitação de materiais entre ferramentas, medida no teste do TCC.
+
+**Como foi conferido.** `ruff`, `black --check` e `pytest` em `apps/api` (6642 coletados em 266 arquivos), num Windows com
+Python 3.14, com as 2 falhas de ambiente que já existiam (`test_knowledge_ingest_cli`, acento no caminho, e `test_page_text`).
+`typecheck`, `lint` (0 erros) e `build` em `apps/web`; `vitest run`: 2858 em 257 arquivos. Na rodada completa, com o pytest
+disputando a máquina, sete testes estouraram o tempo e passaram rodados de novo sozinhos; continuam as 2 falhas do Windows
+(`CatalogueExportButtons` e `foundations`). A CI no Linux é o portão.
+
+---
+
 ## Sessão 223 — 09/12/26 — As correções do teste de usabilidade do TCC (D-269)
 
 **O que mudou.** *Backend:* `IndexLine.better_side` e, em `IndexLineOut`, `better_side` e `better_side_label`;
