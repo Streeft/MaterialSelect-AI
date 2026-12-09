@@ -7,6 +7,14 @@ import { ptBR } from "@/lib/i18n";
 import { copyTablesText } from "@/lib/i18n-copy-tables";
 import { findA11yViolations, describeViolations } from "@/lib/testing/axe";
 import type { PerformanceIndex, RunResult, RunWinner } from "@/lib/types";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+// D-269: the candidate's sheet opened beside the result reads the material.
+const getMaterial = vi.fn();
+vi.mock("@/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api")>()),
+  getMaterial: (id: number) => getMaterial(id),
+}));
 
 function makeIndex(overrides: Partial<PerformanceIndex> = {}): PerformanceIndex {
   return {
@@ -491,6 +499,40 @@ describe("ResultsView", () => {
     const provenance = block(container, "proveniencia");
     expect(within(provenance).getByText(s.methodWeightedSum)).toBeInTheDocument();
     expect(within(provenance).getByText(s.normVector)).toBeInTheDocument();
+  });
+});
+
+describe("ResultsView: a ficha do candidato ao lado, e a volta ao estudo (D-269)", () => {
+  it("o nome abre a ficha num painel, e fechar devolve ao resultado intacto", async () => {
+    const user = userEvent.setup();
+    getMaterial.mockResolvedValue({
+      id: 1,
+      name: "Liga A",
+      description: "Uma liga de teste.",
+      includes_demo: true,
+      property_groups: [],
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ResultsView result={makeResult()} initialTab="ranking" />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: s.peek.open("Liga A") }));
+    const dialog = await screen.findByRole("dialog", { name: "Liga A" });
+    expect(getMaterial).toHaveBeenCalledWith(1);
+    expect(await within(dialog).findByText("Uma liga de teste.")).toBeInTheDocument();
+    expect(within(dialog).getByText(ptBR.demoData.badge)).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: ptBR.ds.sidePeekOpen })).toHaveAttribute(
+      "href",
+      "/app/materiais/1",
+    );
+
+    await user.click(within(dialog).getByRole("button", { name: s.peek.back }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // The result is still on screen: the ranking tab and its rows.
+    expect(screen.getByRole("button", { name: s.peek.open("Liga B") })).toBeInTheDocument();
   });
 });
 

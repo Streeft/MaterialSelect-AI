@@ -381,6 +381,14 @@ export const ptBR = {
       "Não foi possível concluir a operação. Verifique os dados e tente novamente.",
   },
   selection: {
+    // D-269: a candidate's sheet beside the result, and the way back.
+    peek: {
+      open: (name: string) => `Ver a ficha de ${name}`,
+      back: "Voltar ao estudo",
+      loading: "Carregando a ficha…",
+      error: "Não foi possível abrir a ficha.",
+      noProperties: "Este material ainda não tem propriedades cadastradas.",
+    },
     title: "Seleção de materiais",
     subtitle:
       "Função → Objetivo → Limites → Resultados (determinístico, sem IA)",

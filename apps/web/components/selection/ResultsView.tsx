@@ -37,6 +37,7 @@ import { FunnelRow, percent } from "./FunnelRow";
 import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
 import { wizardText } from "@/lib/i18n-selection-wizard";
 import { CandidateExplorer } from "./CandidateExplorer";
+import { CandidatePeek } from "./CandidatePeek";
 import { EliminatedList } from "./EliminatedList";
 
 const t = ptBR.selection;
@@ -207,12 +208,42 @@ function WinnerCard({ result, winner }: { result: RunResult; winner: Winner }) {
 }
 
 /** The first five, as the backend ordered them — the rest is in "Ranking". */
+/**
+ * D-269: a candidate's name. For a material it opens the sheet beside the
+ * result (`CandidatePeek`), so the reader comes back to the study by closing
+ * it; a process keeps its plain name.
+ */
+function CandidateName({
+  candidate,
+  universe,
+  onOpen,
+}: {
+  candidate: Candidate;
+  universe: RunResult["universe"];
+  onOpen: (target: { id: number; name: string }) => void;
+}) {
+  if (universe !== "material") return <>{candidate.name}</>;
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={t.peek.open(candidate.name)}
+      className="text-left font-medium text-brand-700 underline decoration-brand-700/40 underline-offset-2 hover:decoration-brand-700"
+      onClick={() => onOpen({ id: candidate.record_id, name: candidate.name })}
+    >
+      {candidate.name}
+    </button>
+  );
+}
+
 function TopCandidates({
   result,
   undefinedReasonById,
+  onOpen,
 }: {
   result: RunResult;
   undefinedReasonById: Map<number, string | null>;
+  onOpen: (target: { id: number; name: string }) => void;
 }) {
   const { candidates, ranking, index } = result;
   const top = candidates.slice(0, 5);
@@ -238,7 +269,9 @@ function TopCandidates({
                     {c.rank ?? <MissingValue />}
                   </Td>
                 )}
-                <RowHeader className="text-brand-700">{c.name}</RowHeader>
+                <RowHeader className="text-brand-700">
+                  <CandidateName candidate={c} universe={result.universe} onOpen={onOpen} />
+                </RowHeader>
                 <Td className="text-ink-muted">{c.class_name}</Td>
                 {index && (
                   <Td numeric>
@@ -339,6 +372,8 @@ export function ResultsView({
   const weightRows = withContributions[0]?.contributions ?? [];
 
   const winner = readWinner(result);
+  // D-269: the candidate whose sheet is open beside the result.
+  const [peek, setPeek] = useState<{ id: number; name: string } | null>(null);
 
   const tabs: TabItem<ResultsTab>[] = [
     { id: "resumo", label: t.tabSummary },
@@ -351,6 +386,7 @@ export function ResultsView({
 
   return (
     <div className="space-y-6">
+      {peek ? <CandidatePeek candidate={peek} onClose={() => setPeek(null)} /> : null}
       {/* D-265: the server says whether these candidates rest on demonstration data. */}
       <DemoDataBadge includesDemo={result.includes_demo} />
       {/* The answer first: who won, and why — or, honestly, that nobody did. */}
@@ -363,7 +399,11 @@ export function ResultsView({
               <Alert tone="warning">{t.emptyResults}</Alert>
             ) : (
               <>
-                <TopCandidates result={result} undefinedReasonById={undefinedReasonById} />
+                <TopCandidates
+                  result={result}
+                  undefinedReasonById={undefinedReasonById}
+                  onOpen={setPeek}
+                />
       {candidates.length > 0 && (
                   <div className="flex flex-wrap gap-3">
                     <ButtonLink
@@ -433,7 +473,9 @@ export function ResultsView({
                           {c.rank ?? <MissingValue />}
                         </Td>
                       )}
-                      <RowHeader className="text-brand-700">{c.name}</RowHeader>
+                      <RowHeader className="text-brand-700">
+                        <CandidateName candidate={c} universe={result.universe} onOpen={setPeek} />
+                      </RowHeader>
                       <Td className="text-ink-muted">{c.class_name}</Td>
                       {index && (
                         <Td numeric>
