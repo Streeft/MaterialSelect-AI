@@ -54,6 +54,7 @@ import { DefaultsGate } from "@/components/layout/DefaultsGate";
 import { ParamsPanel, ParamsResultLayout, ResultPanel } from "@/components/layout/ParamsResult";
 import { useTrayDrop } from "@/lib/tray";
 import { TrayStrip } from "@/components/tray/TrayStrip";
+import { STUDY_ORIGIN } from "@/lib/studyLinks";
 import { useAnnounce } from "@/components/ui/Announcer";
 
 const t = ptBR.cost;
@@ -464,7 +465,10 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
   const compared = live.data?.others ?? [];
   const materialCurves = live.data?.curves ?? null;
   // D-220: the mass handed over by Dimensionar says where it came from.
-  const fromSolver = useSearchParams().get("origem") === "dimensionar";
+  const origin = useSearchParams().get("origem");
+  const fromSolver = origin === "dimensionar";
+  // D-270: the winner and the next candidates of a selection arrive as `?material=&comparar=`.
+  const fromStudy = origin === STUDY_ORIGIN;
   // An assumption that blocks the estimate is never left folded away.
   const assumptionBlocks =
     blockedReason === t.blocked.writeOff || blockedReason === t.blocked.loadFactor;
@@ -536,6 +540,7 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      {fromStudy ? <Alert tone="info">{t.fromStudy}</Alert> : null}
 
       <AISuggestPanel
         tool="custo"

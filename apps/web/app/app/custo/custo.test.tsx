@@ -216,6 +216,15 @@ describe("Custo da peça", () => {
     expect(screen.getByShadowRole("spinbutton", { name: "Massa da peça (kg)" })).toHaveValue(0.402);
   });
 
+  it("aberto pelo resultado de uma seleção, estima o primeiro candidato, compara os seguintes e diz de onde vieram (D-270)", async () => {
+    setQuery("material=7&comparar=8,9&origem=selecao");
+    await open();
+    expect(screen.getByText(t.fromStudy)).toBeInTheDocument();
+    expect(screen.queryByText(t.massFromSolver)).not.toBeInTheDocument();
+    // The study decided the materials, never the part: the mass is still the reader's.
+    expect(screen.getByShadowRole("spinbutton", { name: "Massa da peça (kg)" })).toHaveValue(null);
+  });
+
   it("recolhe as premissas, mas imprime cada valor no resumo", async () => {
     setQuery("material=7&massa=2");
     await open();
