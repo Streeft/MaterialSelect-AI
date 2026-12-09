@@ -87,7 +87,12 @@ export function IndexLineControl({
         <Alert tone="info">{line.unavailable_reason}</Alert>
       ) : null}
       {line && line.available ? (
-        <div role="status" aria-live="polite">
+        <div role="status" aria-live="polite" className="flex flex-col gap-1">
+          {/* D-269: which side holds the best ones, in the server's words — in
+              the test of the TCC only 2 of 7 could tell from the figure. */}
+          {line.better_side_label ? (
+            <p className="text-body font-semibold text-ink">{line.better_side_label}</p>
+          ) : null}
           <ul className="flex flex-col gap-0.5 text-caption text-ink-muted">
             <li>{t.lineBetter(line.better_ids.length)}</li>
             <li>{t.lineWorse(line.worse_ids.length)}</li>

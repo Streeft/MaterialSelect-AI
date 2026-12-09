@@ -240,6 +240,9 @@ function SelectionWizard() {
    * longer be the saved study, and its history would describe something else.
    */
   const [savedRun, setSavedRun] = useState<{ id: number; name: string } | null>(null);
+  // D-269: the saved study the result on screen can be exported from — the one
+  // this result is a run of, or the one just saved from it. A new run clears it.
+  const [exportStudyId, setExportStudyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<LoadNotice | null>(null);
@@ -443,6 +446,7 @@ function SelectionWizard() {
       // D-210: the run before this one stays, for "Execução anterior × atual".
       setRuns((r) => ({ current: data, previous: r.current, key: r.key + 1 }));
       setSavedRun(null);
+      setExportStudyId(null);
       goToStep("results");
       setError(null);
       announceRun(data);
@@ -503,8 +507,9 @@ function SelectionWizard() {
         criteria: criteriaPayload(),
         notes: state.studyNotes.trim() || null,
       }),
-    onSuccess: () => {
+    onSuccess: (saved) => {
       setSaveMessage(t.saved);
+      setExportStudyId(saved?.id ?? null);
       qc.invalidateQueries({ queryKey: ["studies"] });
       // The study is on the server now; the draft has nothing left to protect.
       if (draftUserKey) clearDraft(draftUserKey);
@@ -1162,6 +1167,7 @@ function SelectionWizard() {
               onRun={() => run.mutate(true)}
               onGoToLimits={() => goToStep(LAST_INPUT_STEP)}
               savedStudy={savedRun}
+              exportStudyId={exportStudyId ?? savedRun?.id ?? null}
               onKept={(kept) =>
                 setRuns((r) => ({ current: kept, previous: r.current, key: r.key + 1 }))
               }

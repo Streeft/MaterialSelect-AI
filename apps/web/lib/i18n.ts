@@ -381,6 +381,14 @@ export const ptBR = {
       "Não foi possível concluir a operação. Verifique os dados e tente novamente.",
   },
   selection: {
+    // D-269: a candidate's sheet beside the result, and the way back.
+    peek: {
+      open: (name: string) => `Ver a ficha de ${name}`,
+      back: "Voltar ao estudo",
+      loading: "Carregando a ficha…",
+      error: "Não foi possível abrir a ficha.",
+      noProperties: "Este material ainda não tem propriedades cadastradas.",
+    },
     title: "Seleção de materiais",
     subtitle:
       "Função → Objetivo → Limites → Resultados (determinístico, sem IA)",
@@ -885,6 +893,8 @@ export const ptBR = {
     provNone: "não usado neste estudo",
     saveStudy: "Salvar estudo",
     saveNeedsName: "Dê um nome ao estudo na etapa Função para poder salvá-lo.",
+    // D-269: the export of a result is the saved study's.
+    exportNeedsSave: "Para exportar o laudo, salve o estudo (botão “Salvar estudo”, abaixo).",
     saved: "Estudo salvo.",
     savedStudies: "Estudos salvos",
     noStudies: "Nenhum estudo salvo.",
@@ -3305,6 +3315,12 @@ export const ptBR = {
     lineLoading: "Recalculando a linha…",
     lineError: "Não foi possível mover a linha.",
     lineLegend: (value: string) => `M = ${value} (móvel)`,
+    // D-269: find a point by its name.
+    searchLabel: (record: string) => `Achar ${record.toLowerCase()} no mapa`,
+    searchMaterial: "Material",
+    searchHint: "Digite parte do nome; o escolhido fica destacado no mapa.",
+    searchPlaceholder: "Ex.: alumínio",
+    searchNoMatch: (query: string) => `Nenhum ponto deste mapa se chama “${query}”.`,
     // D-221: the inspector, the bottom sheet and the saved views.
     inspectorTitle: "Inspetor do mapa",
     inspectorOpen: "Controles do mapa",
@@ -4164,6 +4180,7 @@ export const ptBR = {
     guideTitle: "Primeiros passos",
     guideHint: "Três passos para o primeiro estudo. Marque o que já fez; dispense quando quiser.",
     guideDismiss: "Dispensar o guia",
+    guideReopen: "Mostrar os primeiros passos",
     guideOpen: "Abrir",
     guideSteps: [
       { id: "funcao", label: "Descreva a função da peça", hint: "Escreva no campo acima ou abra a seleção.", href: "/app/selecao" },

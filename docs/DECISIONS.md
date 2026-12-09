@@ -15427,3 +15427,53 @@ cliente). Voltar o aviso também nos arquivos (o autor manteve a D-138 para a ex
 API da ficha, da listagem e do mapa) e dois casos em `test_selection_api.py`; no frontend, `DemoDataBadge.test.tsx`.
 
 **Numeração.** D-265, Sessão 222 (conferidas em `origin/main`).
+
+
+## D-269 — As correções do teste de usabilidade do TCC (Bloco 2 do agente de conversa)
+
+**Contexto.** O teste do TCC (monografia, Seção 5.4 e Tabela 10, sete participantes) mediu os pontos onde a ferramenta perdia
+o leitor: só 2 de 7 souberam de que lado da linha de índice ficam os melhores; a exportação teve 2 que não concluíram; as
+mensagens de erro tiveram média 2,86 em 5; quem ia à ficha não achava a volta ao estudo; achar um material entre os pontos do
+mapa era difícil; os materiais eram redigitados de ferramenta em ferramenta; e o tutorial era pedido depois de fechado. É o
+Bloco 2 de `docs/designs/agente-de-conversa.md`, que não tinha número próprio (D-265 a D-268 seguem os outros blocos).
+
+**Decisão.**
+
+1. **O lado dos melhores é cálculo do servidor.** `IndexLine.better_side(goal)` (`calculations/powerlaw.py`) lê o lado dos
+   expoentes: o índice `c·x^a·y^b` cresce com y quando `c·b > 0` (com x, numa linha vertical, quando `c·a > 0`); maximizar fica
+   com esse lado, minimizar com o outro. Vale para todo nível, sem olhar ponto nenhum. `IndexLineOut` ganha `better_side` e
+   `better_side_label` ("Os melhores ficam acima da linha."), que o controle e a legenda da figura escrevem como vieram (ADR 0004).
+2. **O mapa aberto de um estudo já traz a linha.** "Ver no mapa" do resultado (`mapHrefForStudy`) põe o índice de duas
+   propriedades nos eixos, densidade no X quando o índice a usa, e pede a linha (`?com_linha=1`). `IndexResultOut` ganha
+   `property_slugs`, porque `variables` são identificadores da expressão e um slug com hífen não é. Índice de uma ou de três
+   propriedades abre o mapa como antes, só com os candidatos.
+3. **Busca de material no mapa** (`MapSearch`, um `Combobox`): só os pontos que o mapa traça; o escolhido vai para o
+   `?destaque=` que o servidor já desenha. A busca casa nomes, nunca lê nem ordena valor.
+4. **A ficha abre ao lado do resultado** (`CandidatePeek`, um `SidePeek` com os `PropertyGroupCard` da ficha). O resultado vive
+   no estado da página, e sair dela o perdia; com o painel, "Voltar ao estudo" é fechar. A página inteira fica a um link. Processo
+   mantém o nome sem link.
+5. **"Exportar ▾" no resultado**, o mesmo `ExportButtons`, com os endereços do estudo salvo (o que o resultado executa, ou o que
+   acaba de ser salvo dele). Sem estudo salvo, o botão fica com `aria-disabled` e o motivo escrito ao lado; uma execução nova o
+   desliga de novo.
+6. **Erro com próximo passo.** `nextStepForApiError` devolve o próximo passo do tipo da falha quando a frase mostrada é a do
+   servidor (num 4xx) e ela não diz o que fazer; o `ErrorState` o escreve depois, num `span` próprio. As frases próprias de 403,
+   404 e da falha desconhecida passam a terminar num próximo passo, e um teste confere que todas terminam.
+7. **Candidatos para a bandeja** com um botão no resumo do resultado (`TakeManyToTrayButton`); Custo, Eco, Comparar e Mapas já
+   leem a bandeja.
+8. **O guia de primeiros passos pode ser reaberto** (`reopenFirstUseGuide`, botão "Mostrar os primeiros passos" onde o guia
+   estava). Nunca volta sozinho. A bolinha (D-266) vai chamar a mesma função.
+
+**Fica para depois.** Dimensionar recebendo a bandeja e os parâmetros do estudo na URL de Dimensionar, Custo e Eco: a API do
+Dimensionar não aceita uma lista de materiais, e isso é mudança de contrato, não de tela. A exportação na resposta do agente
+entra com o painel de conversa (Bloco 4).
+
+**Alternativas recusadas.** Decidir o lado no cliente pela posição de um ponto (geometria é do servidor, ADR 0004). Um
+"voltar ao estudo" na ficha que fizesse `history.back()` (voltaria para uma página sem o resultado). Concatenar o próximo passo
+na frase do servidor (mudaria o texto que dezenas de testes e telas esperam inteiro). Exportar sem salvar (o endereço de
+exportação é do estudo salvo, e um estudo efêmero no servidor seria um segundo caminho para o mesmo arquivo).
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. Testes novos em
+`test_map_index_line.py`, `test_selection_api.py`, `mapUrl.test.ts`, `mapas.test.tsx`, `selection.test.tsx`,
+`selecao.test.tsx`, `errors.test.ts` e `inicio.test.tsx`.
+
+**Numeração.** D-269, Sessão 223 (conferidas em `origin/main`, onde a última é a D-264; a D-265 está no PR do Bloco 1).

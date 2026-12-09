@@ -136,6 +136,12 @@ describe("FirstUseGuide (D-222)", () => {
     await user.click(await screen.findByShadowRole("button", { name: t.guideDismiss }));
     expect(screen.queryByText(t.guideTitle)).not.toBeInTheDocument();
     expect(JSON.parse(window.localStorage.getItem(GUIDE_KEY)!).dismissed).toBe(true);
+
+    // D-269: dismissed is not gone — one button brings it back, ticks kept.
+    await user.click(await screen.findByShadowRole("button", { name: t.guideReopen }));
+    expect(await screen.findByText(t.guideTitle)).toBeInTheDocument();
+    expect(await screen.findByLabelText(t.guideSteps[0]!.label)).toBeChecked();
+    expect(JSON.parse(window.localStorage.getItem(GUIDE_KEY)!).dismissed).toBe(false);
   });
 
   it("funciona sem armazenamento", async () => {

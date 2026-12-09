@@ -2028,6 +2028,7 @@ class SelectionService:
             goal=goal,
             dimension=dimension,
             variables=sorted(used),
+            property_slugs=sorted(var_to_slug[var] for var in used if var in var_to_slug),
             values=values,
             defined_count=defined,
             undefined_count=len(snapshots) - defined,

@@ -120,6 +120,25 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 223 — 09/12/26 — As correções do teste de usabilidade do TCC (D-269)
+
+**O que mudou.** *Backend:* `IndexLine.better_side` e, em `IndexLineOut`, `better_side` e `better_side_label`;
+`IndexResultOut.property_slugs`. *Frontend:* "Ver no mapa" do resultado abre o mapa do índice com a linha traçada
+(`mapHrefForStudy`, `?com_linha=1`) e o controle diz o lado dos melhores; `MapSearch` acha um ponto pelo nome; `CandidatePeek`
+abre a ficha ao lado do resultado; "Exportar ▾" no resultado, desligado com o motivo até salvar; `nextStepForApiError` no
+`ErrorState`; candidatos para a bandeja; guia de primeiros passos reabrível. É o Bloco 2 do desenho do agente de conversa.
+
+**Por quê.** Os problemas medidos no teste do TCC (Tabela 10): linha de índice (2 de 7), exportação, mensagens de erro (2,86 em
+5), volta ao estudo, busca no mapa, redigitação e tutorial.
+
+**Como foi conferido.** `ruff`, `black --check` e `pytest` em `apps/api`: 6635 testes coletados em 266 arquivos, com
+2 falhas que já existiam e vêm do ambiente local (`test_knowledge_ingest_cli`, por causa do acento no caminho, e
+`test_page_text`). `typecheck` e `lint` (0 erros) em `apps/web`; `vitest run`: 2838 testes em 256 arquivos, com 2 falhas que
+já existiam e vêm do ambiente local (`CatalogueExportButtons` e `foundations`) e 1 estouro de tempo (`catalogo.test`, que
+passa quando roda sozinho).
+
+---
+
 ## Sessão 222 — 09/12/26 — O selo "Dado de demonstração" volta à tela (D-265)
 
 **O que mudou.** *Backend:* `app/domain/demo_flag.py` (`includes_demo`) e `DemoFlagRepository`; o campo `includes_demo` na listagem e

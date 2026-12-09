@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
-import { describeApiError, describeApiErrorTitle } from "@/lib/errors";
+import { describeApiError, describeApiErrorTitle, nextStepForApiError } from "@/lib/errors";
 import { useOnline } from "@/lib/useOnline";
 import { IconInfo } from "./icons";
 import { Button } from "./Button";
@@ -259,7 +259,18 @@ export function ErrorState({
   const offlineDefault = !online && title === undefined;
   if (error !== undefined && error !== null) {
     title = title ?? describeApiErrorTitle(error);
-    description = description ?? describeApiError(error);
+    if (description === undefined) {
+      // D-269: the server's sentence says what happened; the next step follows it.
+      const next = nextStepForApiError(error);
+      const said = describeApiError(error);
+      description = next ? (
+        <>
+          <span>{said}</span> <span>{next}</span>
+        </>
+      ) : (
+        said
+      );
+    }
   }
   return (
     <div role="alert" className={className}>

@@ -319,6 +319,27 @@ describe("notas do estudo (D-122)", () => {
     expect(sent.stages?.[0]?.notes).toBeNull();
   });
 
+  it("o resultado mostra o Exportar desligado com o motivo, e ligado depois de salvar (D-269)", async () => {
+    const user = userEvent.setup();
+    createStudy.mockResolvedValueOnce({ id: 42 } as never);
+    render(wrap(<SelectionPage />));
+
+    await user.type(screen.getByLabelText(t.studyName), "Haste exportável");
+    await user.click(stepButton(t.stepObjective));
+    await clickRun(user);
+    expect(await screen.findByText(t.exportNeedsSave)).toBeInTheDocument();
+    expect(screen.getByShadowRole("button", { name: ptBR.exports.title })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+
+    await user.click(screen.getByShadowRole("button", { name: t.saveStudy }));
+    await waitFor(() => expect(screen.queryByText(t.exportNeedsSave)).not.toBeInTheDocument());
+    expect(screen.getByShadowRole("button", { name: ptBR.exports.title })).not.toHaveAttribute(
+      "aria-disabled",
+    );
+  });
+
   it("reopens a saved study with its note and its stage's note in place", async () => {
     getStudy.mockResolvedValue({
       id: 3,

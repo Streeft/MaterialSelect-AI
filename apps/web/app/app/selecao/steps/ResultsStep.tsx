@@ -1,6 +1,8 @@
 "use client";
 
 import { Button, EmptyState } from "@/components/ui";
+import { ExportButtons } from "@/components/ExportButtons";
+import { studyExportUrl } from "@/lib/api";
 import { ResultsView } from "@/components/selection/ResultsView";
 import { RunComparison } from "@/components/selection/RunComparison";
 import { RunHistory } from "@/components/selection/RunHistory";
@@ -24,6 +26,7 @@ export function ResultsStep({
   onRun,
   onGoToLimits,
   savedStudy,
+  exportStudyId = null,
   onKept,
 }: {
   result: RunResult | null;
@@ -41,6 +44,12 @@ export function ResultsStep({
    * "Meus estudos"). Only then is there a history to keep the run in.
    */
   savedStudy?: { id: number; name: string } | null;
+  /**
+   * D-269: the saved study this result can be exported from. Without one the
+   * export is still on screen, off, with the reason written next to it — in
+   * the test of the TCC most participants could not find how to export.
+   */
+  exportStudyId?: number | null;
   onKept?: (result: RunResult) => void;
 }) {
   if (!result) {
@@ -67,6 +76,18 @@ export function ResultsStep({
   }
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center gap-2">
+        {exportStudyId ? (
+          <ExportButtons urlFor={(format) => studyExportUrl(exportStudyId, format)} />
+        ) : (
+          <>
+            <Button variant="secondary" aria-disabled="true" title={t.exportNeedsSave}>
+              {ptBR.exports.title}
+            </Button>
+            <span className="text-support text-ink-muted">{t.exportNeedsSave}</span>
+          </>
+        )}
+      </div>
       <ResultsView result={result} />
       {previous && <RunComparison previous={previous} current={result} runKey={runKey} />}
       {savedStudy && onKept ? (

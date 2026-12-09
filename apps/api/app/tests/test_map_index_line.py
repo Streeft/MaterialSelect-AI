@@ -60,6 +60,32 @@ class TestLevelCalculations:
         assert line.level_at(0.0, 10.0) is None
         assert line.level_at(-1.0, 10.0) is None
 
+    @pytest.mark.parametrize(
+        ("expression", "goal", "side"),
+        [
+            # E/ρ grows upwards on a ρ × E map: maximising keeps what is above.
+            ("modulo_young / densidade", "maximize", "above"),
+            ("modulo_young / densidade", "minimize", "below"),
+            # ρ/E grows downwards: the same plot, the other side.
+            ("densidade / modulo_young", "maximize", "below"),
+            ("densidade / modulo_young", "minimize", "above"),
+            # An index of x alone is a vertical line: right or left of it.
+            ("densidade", "maximize", "right"),
+            ("1 / densidade", "maximize", "left"),
+            ("1 / densidade", "minimize", "right"),
+        ],
+    )
+    def test_the_better_side_comes_from_the_exponents(
+        self, expression: str, goal: str, side: str
+    ) -> None:
+        # D-269: the side is read off the expression, for every level.
+        line = index_line(expression, "densidade", "modulo_young")
+        assert line.better_side(goal) == side
+
+    def test_an_unknown_goal_has_no_side(self) -> None:
+        line = index_line("modulo_young / densidade", "densidade", "modulo_young")
+        assert line.better_side("whatever") is None
+
     def test_steps_are_geometric_rounded_and_span_the_values(self) -> None:
         steps = level_steps([1.0, 1000.0], count=4)
         assert steps == [1.0, 10.0, 100.0, 1000.0]
@@ -154,6 +180,24 @@ class TestIndexLineEndpoint:
         assert data["steps"] == sorted(data["steps"])
         assert 0 <= data["step_index"] < len(data["steps"])
         assert data["handle"] is not None
+
+    def test_the_line_says_where_the_best_materials_are(self, client: TestClient) -> None:
+        # D-269: in the test of the TCC only 2 of 7 knew which side of the line
+        # the best ones were on; the answer now says it, in words.
+        up = _line(client)
+        assert up["better_side"] == "above"
+        assert up["better_side_label"] == "Os melhores ficam acima da linha."
+        down = _line(client, index={**SPECIFIC_STIFFNESS, "goal": "minimize"})
+        assert down["better_side"] == "below"
+        assert down["better_side_label"] == "Os melhores ficam abaixo da linha."
+        # Same level, opposite goal: what was better is now on the other side.
+        assert set(up["worse_ids"]) <= set(down["better_ids"])
+
+    def test_an_unavailable_line_names_no_side(self, client: TestClient) -> None:
+        line = _line(client, level=-5.0)
+        assert line["available"] is False
+        assert line["better_side"] is None
+        assert line["better_side_label"] is None
 
     def test_minimise_flips_the_better_side(self, client: TestClient) -> None:
         index = {"expression": "modulo_young / densidade", "goal": "minimize"}

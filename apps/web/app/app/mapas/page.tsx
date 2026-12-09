@@ -78,6 +78,7 @@ import { InspectorSection } from "./Inspector";
 import { MapViews } from "./MapViews";
 import { CustomizePanel } from "./CustomizePanel";
 import { IndexLineControl } from "./IndexLineControl";
+import { MapSearch } from "./MapSearch";
 import { SelectionPanel } from "./SelectionPanel";
 import { PointList } from "./PointList";
 import { activePresetSlug } from "./MapPresets";
@@ -553,7 +554,7 @@ function MapsPageContent() {
     Boolean(effectiveXProperty) &&
     Boolean(effectiveYProperty) &&
     !axisConflict;
-  const [lineActive, setLineActive] = useState(() => live.line !== null);
+  const [lineActive, setLineActive] = useState(() => live.line !== null || live.lineOn);
   const [dragThrough, setDragThrough] = useState<{ x: number; y: number } | null>(null);
   const debouncedThrough = useDebounced(dragThrough ? JSON.stringify(dragThrough) : null, 90);
   const lineEnabled = lineActive && lineAxes && activeIndex !== null;
@@ -634,7 +635,9 @@ function MapsPageContent() {
       ? {
           points: lineData.points,
           handle: lineData.handle,
-          label: t.lineLegend(formatNumber(lineData.value)),
+          label: lineData.better_side_label
+            ? `${t.lineLegend(formatNumber(lineData.value))}. ${lineData.better_side_label}`
+            : t.lineLegend(formatNumber(lineData.value)),
         }
       : null;
 
@@ -877,7 +880,7 @@ function MapsPageContent() {
       onActivate={() => setLineActive(true)}
       onRemove={() => {
         setLineActive(false);
-        setLive({ line: null });
+        setLive({ line: null, lineOn: false });
       }}
       onStep={(value) => setLive({ line: value })}
       onSelectBetter={(ids) => setLive({ box: null, selection: ids })}
@@ -1030,6 +1033,15 @@ function MapsPageContent() {
 
           {map.data && (
             <>
+              {/* D-269: find a point by name; it is highlighted by the server. */}
+              <MapSearch
+                points={map.data.points}
+                recordLabel={universe === "process" ? t.columnProcess : undefined}
+                onFind={(id, name) => {
+                  if (!highlightIds.includes(id)) setHighlighted(id, name, true);
+                  setFocusId(id);
+                }}
+              />
               <AshbyMap
                 map={map.data}
                 displayScale={displayScale}
