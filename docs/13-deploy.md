@@ -618,6 +618,14 @@ troca de provedor ou modelo:
    dito, ou até o dia seguinte quando a mensagem disser "amanhã".
 4. "Busca na web: Não configurado" é o esperado enquanto `WEB_SEARCH_PROVIDER`
    não for `gemini` (§5-sexies).
+5. **Agente de conversa (D-266).** `POST /api/ai/agent/turn` responde sempre, pelas
+   regras primeiro, e só pergunta ao Google quando elas não respondem: com a cota
+   acabada, a turma segue recebendo planos das regras, com o aviso de qual cota
+   acabou. `AGENT_ENABLED=true` (`fly secrets set AGENT_ENABLED=true`) só faz o
+   navegador mostrar a bolinha, lido de `/api/ai/status` sem novo build do
+   frontend; deixe `false` até o Bloco 4 do desenho estar no ar. Antes de uma aula,
+   `python -m scripts.agent_load_test` (em `apps/api`) mede 30 alunos ao mesmo tempo
+   nesta máquina.
 
 ## 5-sexies. Fontes externas dos Cadernos: as chaves opcionais
 
