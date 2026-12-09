@@ -15518,4 +15518,4 @@ com C e D também (a comparação abre com A e B; acrescentar alternativas é do
 `dimensionar.test.tsx`, `custo.test.tsx`, `eco.test.tsx`, `selection.test.tsx` e `lib/studyLinks.test.ts`. A camada 4 da
 oficina (`docs/22-oficina.md`) passa a ter o Dimensionar como destino da bandeja.
 
-**Numeração.** D-270, Sessão 224, num PR empilhado sobre o da D-269 (#290), que ainda não entrou em `main`.
+**Numeração.** D-270, Sessão 224 (conferida em `origin/main`, onde a última é a D-269, do PR #290).
