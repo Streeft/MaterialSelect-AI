@@ -29,9 +29,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.ai.mock import MockAIProvider
+from app.ai.guardrails import is_grounded, numbers_in
+from app.ai.mock import _UNITS, _VALUE_UNIT, MockAIProvider, fold
 from app.ai.provider import PlanContext
-from app.domain.study_templates import nearest_template
+from app.domain.study_templates import StudyTemplate, match_templates, nearest_template
 from app.domain.text_fold import fold_accents, word_pattern
 from app.domain.use_scenarios import UseScenario, match_scenarios, scenario_by_id
 
@@ -235,6 +236,71 @@ def rule_plan(context: PlanContext) -> dict:
         "open_questions": questions,
         "components": components,
     }
+
+
+@dataclass(frozen=True)
+class ConfidentPlan:
+    """A plan the rules can answer alone, and the formulation they read (D-266)."""
+
+    plan: dict
+    template: StudyTemplate
+
+
+def confident_rule_plan(context: PlanContext) -> ConfidentPlan | None:
+    """The rules' plan, only when they can stand behind it; otherwise ``None``.
+
+    Two conditions, both checked here and nowhere else:
+
+    * the text points at exactly one formulation — the best count of
+      recognised words is not tied (``match_templates``);
+    * every number written with a unit became a limit of origin ``usuario``:
+      a "200 °C" the rules could not tie to a property is a part of the request
+      they did not understand, and answering without it would drop it silently.
+
+    ``None`` sends the request to the model (when there is one and quota). The
+    plan returned is :func:`rule_plan`'s, unchanged — the same answer the
+    fallback gives, only now given first.
+    """
+    found = match_templates(context.statement)
+    if not found or (len(found) > 1 and found[0][1] == found[1][1]):
+        return None
+    plan = rule_plan(context)
+    anchored: set[float] = set()
+    for component in plan["components"]:
+        for limit in component.get("constraints") or []:
+            if limit.get("origin") != "usuario":
+                continue
+            for key in ("value", "value_min", "value_max"):
+                value = limit.get(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    anchored.add(float(value))
+    for readings in unit_numbers(context.statement):
+        if not any(is_grounded(value, anchored) for value in readings):
+            return None
+    return ConfidentPlan(plan=plan, template=found[0][0])
+
+
+def unit_numbers(statement: str) -> list[set[float]]:
+    """Each number the text writes next to a unit the app knows, as its readings.
+
+    "30 pessoas" is not here (no unit); "200 °C" and "5 GPa" are. Read with the
+    same pattern and unit table the lexical rules use, so a number the rules
+    could have read is never mistaken for one they could not.
+    """
+    found: list[set[float]] = []
+    for match in _VALUE_UNIT.finditer(fold(statement or "")):
+        raw = match.group("unit")
+        if not raw:
+            continue
+        cleaned = raw.replace("º", "o").replace("°", "o").strip(" .,;")
+        if cleaned == "c":  # a bare "c" is a unit only after a degree sign
+            continue
+        if cleaned not in _UNITS and not (cleaned.startswith("o") and cleaned[1:] in _UNITS):
+            continue
+        readings = numbers_in(match.group("number"))
+        if readings:
+            found.append(readings)
+    return found
 
 
 def _component_from_part(

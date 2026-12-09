@@ -16,6 +16,8 @@ from app.dependencies import get_current_project, get_current_user, heavy_reques
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.ai import (
+    AgentTurnRequest,
+    AgentTurnResponse,
     AIDiagnosticoOut,
     AIStatusOut,
     ExplainRequest,
@@ -27,6 +29,7 @@ from app.schemas.ai import (
     SuggestionsOut,
     SuggestRequest,
 )
+from app.services.ai_agent import AgentService
 from app.services.ai_service import AIService
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -89,3 +92,19 @@ def run_plan(
 ) -> PlanRunResponse:
     """Run a plan again with the person's choices; no model call, no quota (D-224)."""
     return AIService(db, user=user).run_plan(payload)
+
+
+@router.post("/agent/turn", response_model=AgentTurnResponse)
+def agent_turn(
+    payload: AgentTurnRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> AgentTurnResponse:
+    """One message to the conversation agent (D-266).
+
+    Deliberately **without** ``heavy_request``: that dependency would hold a
+    slot of the gate for the whole request, the wait for the model included.
+    The service takes the slot only around the run of the selection, and a
+    full gate still answers 503 with ``Retry-After``.
+    """
+    return AgentService(AIService(db, user=user)).turn(payload)

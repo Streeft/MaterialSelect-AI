@@ -125,6 +125,8 @@ class _Draft:
     scenarios: list[str] = field(default_factory=list)
     rejected: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    #: D-266: classes the run is restricted to (folders, with their descendants).
+    class_slugs: list[str] = field(default_factory=list)
 
 
 class PlanBuilder:
@@ -269,6 +271,7 @@ class PlanBuilder:
             role=item.role,
             function_text=item.function_text,
             objective_text=item.objective_text,
+            class_slugs=list(dict.fromkeys(item.class_slugs)),
         )
         self._index(draft, item.index_slug)
         for criterion in item.criteria:
@@ -627,18 +630,23 @@ class PlanBuilder:
         self, selection: SelectionService, draft: _Draft, statement: str
     ) -> PlanComponentOut:
         applied = [c for c in draft.constraints if c.applied]
-        stages = (
-            [
+        stage_list: list[StageIn] = []
+        if draft.class_slugs:
+            # D-266: an adjustment ("só metais", "sem polímeros") restricts the
+            # classes; the tree stage reads a folder with what is under it.
+            stage_list.append(
+                StageIn(kind="tree", class_slugs=draft.class_slugs, include_descendants=True)
+            )
+        if applied:
+            stage_list.append(
                 StageIn(
                     kind="limit",
                     root_group=ConstraintGroupIn(
                         operator="AND", constraints=[c.constraint for c in applied]
                     ),
                 )
-            ]
-            if applied
-            else None
-        )
+            )
+        stages = stage_list or None
         index_in = (
             IndexIn(name=draft.index.name, expression=draft.index.expression, goal=draft.index.goal)
             if draft.index
@@ -683,6 +691,7 @@ class PlanBuilder:
             criteria=draft.criteria,
             constraints=draft.constraints,
             scenarios=draft.scenarios,
+            class_slugs=draft.class_slugs,
             rejected=draft.rejected,
             result=run_out,
             study=study,

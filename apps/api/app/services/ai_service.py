@@ -28,11 +28,13 @@ from datetime import UTC, date, datetime
 
 from app.ai import openai_compat
 from app.ai.factory import SIMULATED_NOTE, disclaimer_for, get_provider
+from app.ai.google_quota import wait_text
 from app.ai.guardrails import (
     check_citations,
     numbers_in,
     ungrounded_numbers,
 )
+from app.ai.openai_compat import QuotaExhaustedError
 from app.ai.prompts import UNPAGINATED_KINDS
 from app.ai.provider import (
     AIProvider,
@@ -46,10 +48,11 @@ from app.ai.provider import (
     ResultContext,
     ScenarioFacts,
 )
-from app.ai.rule_plan import rule_plan
+from app.ai.rule_plan import confident_rule_plan, rule_plan
 from app.ai.suggest import SuggestContext, check_suggestions, read_suggestions
 from app.config import Settings
 from app.config import settings as default_settings
+from app.domain.agent_adjustments import ADJUSTMENTS
 from app.domain.errors import (
     NotFoundError,
     QuotaExceededError,
@@ -57,6 +60,7 @@ from app.domain.errors import (
     ValidationError,
 )
 from app.domain.rate_limit import FixedWindowLimiter
+from app.domain.study_templates import STUDY_TEMPLATES, nearest_template
 from app.domain.use_scenarios import USE_SCENARIOS
 from app.knowledge.retrieval import SearchResult
 from app.knowledge.retrieval import search_detailed as knowledge_search
@@ -66,10 +70,14 @@ from app.repositories.notebook_repository import NotebookRepository
 from app.repositories.ordinal_repository import OrdinalRepository
 from app.repositories.selection_repository import SelectionRepository
 from app.schemas.ai import (
+    AgentAdjustmentOut,
+    AgentExampleOut,
     AIDiagnosticoOut,
     AIStatusOut,
     CitedSourceOut,
     ExplanationOut,
+    PlanComponentOut,
+    PlanComponentRunIn,
     PlanRequest,
     PlanRunRequest,
     PlanRunResponse,
@@ -80,6 +88,7 @@ from app.schemas.ai import (
 from app.services import ai_diagnostics
 from app.services.ai_plan import PlanBuilder, PlanCatalogue, grounded_prose, scenarios_out
 from app.services.ai_suggest import SuggestContextBuilder
+from app.services.heavy_request_gate import get_gate
 from app.services.selection_service import SelectionService
 
 logger = logging.getLogger(__name__)
@@ -191,6 +200,7 @@ class AIService:
                 simulated=True,
                 disclaimer=str(exc),
                 capabilities=ai_diagnostics.capabilities(self.settings, None, str(exc)),
+                **self._agent_status(),
             )
         embeddings = ai_diagnostics.EmbeddingClient(self.settings)
         return AIStatusOut(
@@ -203,7 +213,24 @@ class AIService:
             json_mode=ai_diagnostics.json_mode(self.settings, provider),
             embedding_model=embeddings.model if embeddings.configured else "",
             capabilities=ai_diagnostics.capabilities(self.settings, provider),
+            **self._agent_status(),
         )
+
+    def _agent_status(self) -> dict:
+        """D-266: the bubble's switch, its example questions and its adjustments.
+
+        The agent answers by rules even with the layer off, so these are
+        offered whatever the provider.
+        """
+        return {
+            "agent_enabled": self.settings.agent_enabled,
+            "agent_examples": [
+                AgentExampleOut(text=t.example, template=t.slug)
+                for t in STUDY_TEMPLATES
+                if t.example
+            ],
+            "agent_adjustments": [AgentAdjustmentOut(id=a.id, label=a.label) for a in ADJUSTMENTS],
+        }
 
     # --- diagnosis (D-228) ------------------------------------------------
 
@@ -558,16 +585,133 @@ class AIService:
         plan = self._build_plan(raw, text, request.mode, provider, facts, notice, degraded, cached)
         return plan.model_copy(update={"retrieval_degraded": retrieval_degraded})
 
+    def agent_plan(self, text: str, mode: str, force_model: bool) -> AgentPlanAnswer:
+        """A typed request to the agent: the rules first, the model only after (D-266).
+
+        The rules answer alone when :func:`confident_rule_plan` stands behind
+        them; otherwise the model answers (one call at most), and when there
+        is no model, no quota or a failure, the rules answer anyway with a
+        notice. ``force_model`` ("Não é isso") skips the rules. Only the run of
+        the selection holds a slot of the heavy-request gate — never the wait
+        for the model — so a slow model does not stop the class's maps.
+        """
+        text = text.strip()
+        if not text:
+            raise ValidationError("Descreva o que você quer fazer.")
+        try:
+            provider: AIProvider | None = get_provider(self.settings)
+            off_reason = ""
+        except AIUnavailableError as exc:
+            provider, off_reason = None, str(exc).rstrip(".")
+        facts = self._catalogue_facts()
+        context = PlanContext(
+            statement=text,
+            properties=list(facts.properties),
+            indices=list(facts.indices),
+            classes=list(facts.classes),
+            mode=mode,  # type: ignore[arg-type]
+            ordinals=facts.ordinals,
+            scenarios=_SCENARIO_FACTS,
+        )
+        raw: dict | None = None
+        template: str | None = None
+        notice: str | None = None
+        cached = False
+        retrieval_degraded = False
+        answered_by = "rules"
+        if not force_model or provider is None:
+            confident = confident_rule_plan(context)
+            if confident is not None:
+                raw, template = confident.plan, confident.template.slug
+        if raw is None and provider is None:
+            raw = rule_plan(context)
+            nearest = nearest_template(text)
+            template = nearest.slug if nearest else None
+        if raw is None:
+            assert provider is not None
+            key = _plan_key(provider, self.settings, mode, text)
+            found_cached = _PLAN_CACHE.get(key)
+            if isinstance(found_cached, dict):
+                raw, cached, answered_by = found_cached, True, "model"
+            else:
+                try:
+                    found = self._retrieve(text, provider)
+                    retrieval_degraded = found.semantic_degraded
+                    context = replace(context, retrieved=tuple(found.chunks))
+                    with self._spending(provider):
+                        reply = provider.plan(context)
+                    if not isinstance(reply, dict) or not reply.get("components"):
+                        raise AIUnavailableError("a resposta não trouxe nenhuma parte do projeto")
+                    _PLAN_CACHE.put(key, reply, self.settings.ai_plan_cache_seconds)
+                    raw, answered_by = reply, "model"
+                except (QuotaExhaustedError, QuotaExceededError) as exc:
+                    raw, notice = rule_plan(context), agent_quota_notice(exc)
+                except AIUnavailableError as exc:
+                    raw = rule_plan(context)
+                    notice = (
+                        "A IA não respondeu como esperado; esta resposta veio das regras do "
+                        f"app. Motivo: {str(exc).rstrip('.')}."
+                    )
+                except Exception:  # never an empty answer for a provider's defect
+                    logger.exception("Falha inesperada do provedor no turno do agente.")
+                    raw = rule_plan(context)
+                    notice = "A IA falhou ao responder; esta resposta veio das regras do app."
+            if answered_by == "rules" and template is None:
+                nearest = nearest_template(text)
+                template = nearest.slug if nearest else None
+        if provider is None:
+            notice = f"{off_reason}. Esta resposta veio das regras do app, sem consultar a IA."
+        plan = self._build_plan(
+            raw,
+            text,
+            mode,
+            provider,
+            facts,
+            notice,
+            degraded=answered_by == "rules" and notice is not None,
+            cached=cached,
+            gated=True,
+        )
+        return AgentPlanAnswer(
+            plan=plan.model_copy(update={"retrieval_degraded": retrieval_degraded}),
+            answered_by=answered_by,
+            template=template if answered_by == "rules" else None,
+            # "Não é isso" only means something while a model could still answer.
+            can_ask_model=answered_by == "rules" and provider is not None and notice is None,
+        )
+
+    def agent_run(self, components: list[PlanComponentRunIn]) -> list[PlanComponentOut]:
+        """Run a plan the person adjusted or confirmed: no model, no quota (D-266).
+
+        The same checks as ``/ai/plan/run``; the gate slot is held only around
+        the run of the selection.
+        """
+        facts = self._catalogue_facts()
+        builder = PlanBuilder(
+            self.db, self.user, self._plan_catalogue(facts), self._observed_ranges
+        )
+        drafts = [builder.from_run_in(c, i) for i, c in enumerate(components)]
+        with get_gate().slot():
+            return builder.run(drafts)
+
+    def class_parents(self) -> dict[str, str | None]:
+        """The material class tree, for the agent's class adjustments (D-266)."""
+        return self.repo.class_parents()
+
+    def index_slugs(self) -> set[str]:
+        return {i.slug for i in self._catalogue_facts().indices}
+
     def _build_plan(
         self,
         raw: dict,
         text: str,
         mode: str,
-        provider: AIProvider,
+        provider: AIProvider | None,
         facts: _CatalogueFacts,
         notice: str | None,
         degraded: bool,
         cached: bool,
+        gated: bool = False,
     ) -> ProjectPlanOut:
         builder = PlanBuilder(
             self.db, self.user, self._plan_catalogue(facts), self._observed_ranges
@@ -604,7 +748,12 @@ class AIService:
                     )
         for draft in drafts:
             assumptions.extend(draft.notes)
-        components = builder.run(drafts, text)
+        if gated:
+            # D-266: only the run holds a slot; the model call above never does.
+            with get_gate().slot():
+                components = builder.run(drafts, text)
+        else:
+            components = builder.run(drafts, text)
         return ProjectPlanOut(
             text=text,
             mode=mode,  # type: ignore[arg-type]
@@ -618,9 +767,9 @@ class AIService:
             degraded=degraded,
             cached=cached,
             notice=notice,
-            provider=provider.name,
-            simulated=provider.simulated,
-            disclaimer=disclaimer_for(provider),
+            provider=provider.name if provider is not None else RULES_PROVIDER,
+            simulated=provider.simulated if provider is not None else True,
+            disclaimer=disclaimer_for(provider) if provider is not None else SIMULATED_NOTE,
         )
 
     def run_plan(self, request: PlanRunRequest) -> PlanRunResponse:
@@ -814,6 +963,33 @@ def _result_context(study, result, retrieved: list) -> ResultContext:
         numbers=numbers,
         retrieved=tuple(retrieved),
     )
+
+
+@dataclass(frozen=True)
+class AgentPlanAnswer:
+    """What :meth:`AIService.agent_plan` answers, before the agent words it."""
+
+    plan: ProjectPlanOut
+    answered_by: str
+    template: str | None
+    can_ask_model: bool
+
+
+def agent_quota_notice(exc: Exception) -> str:
+    """Which quota ran out, in the words a student acts on (D-266).
+
+    Three cases, never confused: the project's minute (Google's 429 that is not
+    daily), the project's day (the free plan is per project: the whole class
+    shares it), and the student's own ceiling (``AI_DAILY_REQUESTS``, D-179).
+    """
+    tail = " Esta resposta veio das regras do app."
+    if isinstance(exc, QuotaExhaustedError):
+        if exc.daily:
+            return (
+                "A cota de IA da turma acabou hoje; volta " f"{wait_text(None, daily=True)}.{tail}"
+            )
+        return f"Muitos pedidos à IA agora; tente em {wait_text(exc.retry_after, False)}.{tail}"
+    return f"{str(exc).rstrip('.')}.{tail}"
 
 
 def _plan_key(provider: AIProvider, settings: Settings, mode: str, text: str) -> str:
