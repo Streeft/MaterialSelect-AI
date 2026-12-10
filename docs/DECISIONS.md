@@ -15644,3 +15644,44 @@ de palavras e exemplo em todo caso está em `test_study_templates.py`.
 de 4 para 12 modelos. Testes novos em `test_study_templates.py` e `test_rule_plan_coverage.py` (a lista de enunciados clássicos
 que recebe os exercícios da disciplina quando chegarem); expectativas atualizadas em `test_ai_agent.py`,
 `test_use_scenarios.py` e `test_selection_wizard_d210.py`. A segunda parte (índices novos) é o Bloco 7.
+
+## D-268 — Os pedidos que o agente não entendeu: guardados sem nome, para curadoria
+
+**Contexto.** Bloco 6 de `docs/designs/agente-de-conversa.md`. As regras do agente (D-266, D-267) só crescem quando o autor
+vê o que os alunos escrevem e elas não leem. O teste do TCC mostrou que essa lista não sai da memória do observador; sem
+registro, a curadoria não tem matéria-prima. Mas um registro de pedidos de aluno não pode virar um histórico por pessoa.
+
+**Decisão.**
+
+1. **Tabela `agent_request`, sem quem**: `created_at`, `tool` (a tela de onde veio), `route`, `text`, `answered_by`,
+   `outcome` e `plan_snapshot` (partes, slug do índice, cenários, classes e recusas; nenhum valor de propriedade). **Sem
+   `user_id`, sem identificador de conversa**, sem tempo, tokens nem canal (decisão do autor em 08/12/2026): um registro não
+   pode ser ligado a um aluno, e por isso não há aceite, tela de apagar nem promessa de apagar com a conta.
+2. **Só o que não foi entendido** (`agent_log_service.outcome_for`): "Não é isso" (`force_model`) é `rule_rejected`, o que
+   quer que o modelo responda depois; fora isso, um pedido é guardado quando **não foi entendido**: o modelo não respondeu e as
+   regras não reconheceram nenhuma formulação (nem arquétipo de várias partes), ou empataram (D-267). O desfecho é
+   `provider_error` (o modelo falhou), `rejected_by_guardrail` (os guardrails recusaram algo) ou `no_index`.
+3. **Gravar nunca derruba a resposta**: erro de banco no registro sai no log só com o nome da classe, e o turno segue.
+4. **Retenção com teto**: `AGENT_LOG_RETENTION_DAYS` (180). `python -m app.admin.purge_agent_requests` apaga o que passou
+   do prazo; com `--all`, tudo, ao fim do período de testes. Ações `limpar_pedidos_agente_vencidos` e
+   `limpar_pedidos_agente_todos` em `admin-banco.yml`.
+5. **Exportação de curadoria sem tela**: `python -m app.admin.export_agent_requests --out <arquivo>` grava o CSV (texto,
+   texto normalizado sem acento nem pontuação, ferramenta, desfecho, índices do plano), cada célula pelo escape de planilha
+   (`exporters/cells.py`), e imprime **só a contagem**. A ação `exportar_pedidos_agente` falha antes de ler o banco sem o
+   segredo `AGENT_EXPORT_PASSPHRASE`, cifra o CSV (`openssl enc -aes-256-cbc -pbkdf2`), apaga o claro e publica só o
+   cifrado, com `retention-days: 1`, porque logs e artefatos deste repositório são públicos.
+6. **Aviso fixo no painel** (`AgentNotice`): o que não for entendido é guardado sem nome, e o texto de um pedido que usa a IA
+   vai ao provedor. O painel manda a tela atual (`tool`) junto do texto, só para o registro.
+
+**Alternativas recusadas.** Gravar todo pedido (vira histórico de uso por aluno, sem necessidade). Guardar `user_id` para
+contar por aluno (a medição do teste vem do protocolo de `docs/11-usabilidade.md`, não desta tabela). Uma tela de curadoria
+(um leitor só, o autor; uma rota nova seria superfície de ataque por nada). Decidir "não entendido" por "plano sem índice":
+o servidor sempre começa a ordenação por uma formulação pronta (`ai_plan._ensure_ranking`), então quase todo plano tem índice.
+
+**Desvio do desenho.** O desenho ligava o registro a "plano que não chegou a um índice"; pelo motivo acima, o critério é se
+o pedido foi entendido (modelo respondeu, ou as regras leram uma formulação ou um arquétipo). Fecha o desvio da D-266: o
+"Não é isso" agora é gravado como `rule_rejected`.
+
+**Consequências.** Toca `apps/api` **com migração** (`d268a7e3c1b0`, só acréscimo): depois do merge, **Deploy da API** (a
+migração roda no release) e, para exportar, criar o segredo `AGENT_EXPORT_PASSPHRASE`. Testes novos em `test_agent_log.py`;
+um teste novo em `agent.test.tsx`.

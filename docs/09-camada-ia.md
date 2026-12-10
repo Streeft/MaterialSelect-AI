@@ -1005,6 +1005,14 @@ os botões de uma sugestão agem pela tela que pediu, só enquanto ela está abe
 503 da fila é repetido duas vezes com o `Retry-After` antes de "Tentar de novo". A conversa fica em `sessionStorage`
 (`msai.plan.agente`) e o servidor não a guarda. O Início, com a bolinha ligada, manda o pedido para ela.
 
+### Os pedidos não entendidos (curadoria, D-268)
+
+`agent_log_service` grava em `agent_request` só o que o agente não entendeu (o modelo não respondeu e as regras não leram
+uma formulação nem um arquétipo) e o "Não é isso" (`rule_rejected`), **sem `user_id` nem conversa**. Gravar nunca derruba a
+resposta. Prazo: `AGENT_LOG_RETENTION_DAYS` (180), limpo por `python -m app.admin.purge_agent_requests` (`--all` apaga tudo).
+A curadoria lê o CSV de `python -m app.admin.export_agent_requests`, que só imprime a contagem; pelo `admin-banco.yml` o
+arquivo sai cifrado com `AGENT_EXPORT_PASSPHRASE` e vive um dia. O painel diz numa linha fixa (`AgentNotice`) o que é guardado.
+
 ## Provedor simulado (`app/ai/mock.py`)
 
 É a implementação de referência e a que o produto entrega. Lê o enunciado com

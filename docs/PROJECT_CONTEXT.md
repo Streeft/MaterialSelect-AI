@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 228 (D-268, Bloco 6):** o registro dos pedidos que o agente não entendeu, em `agent_request` sem `user_id` nem conversa, com prazo (`AGENT_LOG_RETENTION_DAYS`, 180), limpeza e exportação cifrada pelo `admin-banco.yml`, e a linha fixa do painel que diz o que é guardado. Toca `apps/api` com migração: **Deploy da API** depois do merge; segredo `AGENT_EXPORT_PASSPHRASE` antes de exportar.
+
 **Sessão 227 (D-267, Bloco 5):** os casos de carga alcançáveis pelo texto: cada caso de `load_cases.py` tem palavras e um exemplo, e `study_templates.py` gera uma formulação por caso (12 na galeria; a viga e o painel da D-210 mantêm o slug). Empate entre índices diferentes vira a pergunta "qual destes casos?" nas regras, nunca uma escolha pela ordem. Toca `apps/api`: **Deploy da API** depois do merge.
 
 **Sessão 226 (D-266, Bloco 4):** a bolinha e o painel de conversa no frontend (`components/agent/`): montados uma vez no layout, só com `agent_enabled`; arrasto por ponteiro e setas até o canto mais próximo (guardado no aparelho); painel em `SidePeek` com exemplos, plano em `PlanView`, ajustes prontos, "Não é isso" e "Sugerir para esta tela"; uma chamada por vez, cancelável, com duas novas tentativas no 503 (`Retry-After`); conversa em `sessionStorage`. O `AISuggestPanel` registra a tela na bolinha e some com ela ligada; o Início manda o pedido para ela. `AGENT_ENABLED` segue `false`. Só frontend: nada a implantar na API.

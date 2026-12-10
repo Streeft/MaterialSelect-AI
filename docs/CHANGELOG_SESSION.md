@@ -120,6 +120,26 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 228 — 10/12/26 — Registro dos pedidos não entendidos e curadoria (D-268, Bloco 6)
+
+**O que mudou.** *Backend:* tabela `agent_request` (migração `d268a7e3c1b0`, sem `user_id` nem conversa) e
+`agent_log_service`, que grava só o que o agente não entendeu (o modelo não respondeu e as regras não leram formulação nem
+arquétipo, ou empataram) e o "Não é isso" (`rule_rejected`); gravar nunca derruba a resposta. `AGENT_LOG_RETENTION_DAYS`
+(180) e dois comandos: `purge_agent_requests` (prazo, ou `--all`) e `export_agent_requests` (CSV com texto normalizado e
+escape de planilha, imprime só a contagem). `admin-banco.yml` ganha `limpar_pedidos_agente_vencidos`,
+`limpar_pedidos_agente_todos` e `exportar_pedidos_agente` (cifra com `AGENT_EXPORT_PASSPHRASE`, artefato de 1 dia).
+*Frontend:* `AgentNotice`, a linha fixa do painel sobre o que é guardado; o painel manda a tela atual (`tool`) com o texto.
+
+**Por quê.** A curadoria das regras precisa ver o que os alunos escrevem e elas não leem, sem virar histórico por aluno
+(D-268). "Plano sem índice" não servia de critério: o servidor sempre começa a ordenação por uma formulação pronta.
+
+**Testes.** `test_agent_log.py` (novo) e um caso novo em `agent.test.tsx`. Backend: 6730 em 270 arquivos.
+
+**Implantar.** Toca `apps/api` **com migração**: **Deploy da API** depois do merge (a migração roda no release). Antes da
+primeira exportação, criar o segredo `AGENT_EXPORT_PASSPHRASE` no repositório.
+
+---
+
 ## Sessão 227 — 10/12/26 — Casos de carga alcançáveis pelo texto (D-267, Bloco 5)
 
 **O que mudou.** *Backend:* `LoadCase` ganha `keywords` e `example` nos dez casos; `study_templates.py` gera uma formulação

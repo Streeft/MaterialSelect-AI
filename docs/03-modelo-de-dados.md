@@ -166,6 +166,13 @@ a ficha, em `GET /api/materials/{id}/curvas`, com a geometria já na unidade de
 leitura (D-70) e o domínio dos eixos calculado no backend. Detalhe da tela em
 `08-visualizacao.md`.
 
+## Pedidos não entendidos do agente (D-268)
+
+`agent_request` guarda, para curadoria, os pedidos que o agente de conversa não entendeu e os "Não é isso": `created_at`,
+`tool`, `route`, `text`, `answered_by`, `outcome` (`no_index`, `rejected_by_guardrail`, `provider_error`, `rule_rejected`)
+e `plan_snapshot` (estrutura do plano, nenhum valor de propriedade). **Não tem chave para `user`** nem identificador de
+conversa, de propósito: um registro não se liga a um aluno. Índices por `created_at` (a limpeza por prazo) e `outcome`.
+
 ## Migrations
 
 O schema é versionado com Alembic (`apps/api/alembic/versions/`). A migration

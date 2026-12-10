@@ -1124,6 +1124,11 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 #### Bloco 6: Registro de pedidos não entendidos e curadoria (D-268)
 
+> **Entregue em 10/12/2026 (D-268).** Desvios: "não entendido" é o pedido que o modelo não respondeu e as regras não leram
+> (nem formulação sem empate nem arquétipo), porque o servidor sempre completa um índice inicial e "plano sem índice" quase
+> nunca acontece; a limpeza tem duas ações (`limpar_pedidos_agente_vencidos` e `limpar_pedidos_agente_todos`); o painel
+> manda a tela atual (`tool`) com o texto, só para o registro.
+
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
 | `apps/api/app/models/agent_request.py` | Criar | Modelo da tabela `agent_request`, sem `user_id` e sem identificador de conversa. |

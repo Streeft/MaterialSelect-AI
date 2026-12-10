@@ -83,7 +83,9 @@ O **agente de conversa** (`/ai/agent/turn`, [D-266](../../docs/DECISIONS.md)) es
 modelo, e responde pelas regras primeiro (`rule_plan.confident_rule_plan`): não troque essa ordem nem afrouxe a condição
 (uma formulação sem empate e todo número com unidade virado limite `usuario`). Os ajustes prontos
 (`domain/agent_adjustments.py`) não escrevem número, e a rota não usa `heavy_request`: a vaga da fila é tomada só em volta da
-seleção, nunca durante a espera pelo modelo.
+seleção, nunca durante a espera pelo modelo. O registro de curadoria (`agent_request`, [D-268](../../docs/DECISIONS.md))
+não ganha `user_id` nem identificador de conversa, guarda só o que não foi entendido e o "Não é isso", e a exportação nunca
+imprime o texto de um pedido (os logs do Actions são públicos).
 
 Há quatro provedores: `mock` (padrão, determinístico, sem rede), `claude-api`
 (API da Anthropic, chave própria), `claude-cli` (o Claude Code instalado na
