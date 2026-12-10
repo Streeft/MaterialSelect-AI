@@ -145,6 +145,13 @@ class LoadCase:
     variables: tuple[DesignVariable, ...]
     supports: tuple[SupportCondition, ...]
     reference: str
+    #: D-267: accent-folded words of a plain-language statement that point at
+    #: this case (``word_pattern`` syntax: ``*`` ends a prefix). The study
+    #: formulation generated from the case reads them; the count of hits picks it.
+    keywords: tuple[str, ...] = ()
+    #: D-267: a question a student would write for this case, and that the
+    #: words above read as this case alone (tested).
+    example: str = ""
 
     @property
     def variable_keys(self) -> set[str]:
@@ -318,6 +325,16 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _RIGIDEZ),
         supports=(),
         reference=_ASHBY,
+        keywords=(
+            "tirante*",
+            "cabo*",
+            "tracao",
+            "tracionad*",
+            "alonga*",
+            "estica*",
+            "rigidez axial",
+        ),
+        example="Qual o material mais leve para um tirante que não pode alongar?",
     ),
     LoadCase(
         key="tirante-resistencia",
@@ -347,6 +364,17 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _CARGA),
         supports=(),
         reference=_ASHBY,
+        keywords=(
+            "tirante*",
+            "cabo*",
+            "tracao",
+            "tracionad*",
+            "romp*",
+            "ruptura",
+            "arrebent*",
+            "resistencia a tracao",
+        ),
+        example="Qual material faz o cabo mais leve que não rompe sob tração?",
     ),
     LoadCase(
         key="tirante-escoamento",
@@ -377,6 +405,16 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _CARGA),
         supports=(),
         reference=_ASHBY,
+        keywords=(
+            "carga axial",
+            "axial",
+            "escoa*",
+            "deformacao permanente",
+            "haste*",
+            "barra*",
+            "biela*",
+        ),
+        example="Qual material deixa uma haste leve sob carga axial sem escoar?",
     ),
     LoadCase(
         key="placa-rigidez",
@@ -412,6 +450,24 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _LARGURA, _RIGIDEZ, _CONSTANTE_APOIO),
         supports=_APOIOS_VIGA,
         reference=_ASHBY,
+        keywords=(
+            "painel*",
+            "paineis",
+            "placa*",
+            "chapa*",
+            "parede*",
+            "tampa*",
+            "casco*",
+            "piso*",
+            "porta*",
+            "carenagem",
+            "capa*",
+            "roupa*",
+            "jaqueta*",
+            "tecido*",
+            "rigid*",
+        ),
+        example="Qual material deixa um painel leve e rígido?",
     ),
     LoadCase(
         key="viga-rigidez",
@@ -443,6 +499,21 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _RIGIDEZ, _CONSTANTE_APOIO),
         supports=_APOIOS_VIGA,
         reference=_ASHBY,
+        keywords=(
+            "viga*",
+            "estrutura*",
+            "prateleira*",
+            "suporte*",
+            "ponte*",
+            "predio*",
+            "edificio*",
+            "casa",
+            "casas",
+            "quadro*",
+            "rigid*",
+            "flecha*",
+        ),
+        example="Qual o melhor material para uma viga leve e rígida?",
     ),
     LoadCase(
         key="viga-resistencia",
@@ -472,6 +543,8 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _MOMENTO),
         supports=(),
         reference=_ASHBY,
+        keywords=("viga*", "momento fletor", "momento*", "quebr*", "resistent*", "trinc*"),
+        example="Qual o material mais leve para uma viga resistente que não quebra?",
     ),
     LoadCase(
         key="coluna-flambagem",
@@ -508,6 +581,8 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _CARGA, _CONSTANTE_FLAMBAGEM),
         supports=_EXTREMIDADES_COLUNA,
         reference=_ASHBY,
+        keywords=("coluna*", "pilar*", "pilares", "flamb*", "compress*", "escora*", "poste*"),
+        example="Qual material faz a coluna mais leve que não flamba?",
     ),
     LoadCase(
         key="viga-circular-rigidez",
@@ -539,6 +614,8 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _RIGIDEZ, _CONSTANTE_APOIO),
         supports=_APOIOS_VIGA,
         reference=_ASHBY,
+        keywords=("circular*", "redond*", "cilindr*", "eixo*", "secao circular", "rigid*"),
+        example="Qual material faz um eixo redondo leve e rígido?",
     ),
     LoadCase(
         key="viga-circular-resistencia",
@@ -569,6 +646,17 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _MOMENTO),
         supports=(),
         reference=_ASHBY,
+        keywords=(
+            "circular*",
+            "redond*",
+            "cilindr*",
+            "eixo*",
+            "secao circular",
+            "quebr*",
+            "resistent*",
+            "momento*",
+        ),
+        example="Qual material faz um eixo redondo leve e resistente, que não quebra?",
     ),
     LoadCase(
         key="coluna-circular-flambagem",
@@ -602,6 +690,17 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         variables=(_COMPRIMENTO, _CARGA, _CONSTANTE_FLAMBAGEM),
         supports=_EXTREMIDADES_COLUNA,
         reference=_ASHBY,
+        keywords=(
+            "circular*",
+            "redond*",
+            "cilindr*",
+            "mastro*",
+            "coluna*",
+            "flamb*",
+            "compress*",
+            "poste*",
+        ),
+        example="Qual material faz um mastro redondo leve que não flamba?",
     ),
 )
 
