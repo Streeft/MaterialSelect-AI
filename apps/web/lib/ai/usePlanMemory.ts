@@ -9,9 +9,13 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   PLAN_MEMORY_EVENT,
+  parseAgentConversation,
   parseRememberedPlan,
+  readAgentRaw,
   readRaw,
+  writeAgentConversation,
   writePlanMemory,
+  type AgentEntry,
   type PlanSlot,
   type RememberedPlan,
 } from "./planMemory";
@@ -42,4 +46,14 @@ export function usePlanMemory(slot: PlanSlot): {
   const saved = useMemo(() => parseRememberedPlan(raw), [raw]);
   const save = useCallback((value: RememberedPlan | null) => writePlanMemory(slot, value), [slot]);
   return { saved, save };
+}
+
+/** D-266: the bubble's conversation, kept in the tab like the proposals above. */
+export function useAgentConversation(): {
+  entries: AgentEntry[];
+  save: (entries: readonly AgentEntry[]) => void;
+} {
+  const raw = useSyncExternalStore(subscribe, readAgentRaw, () => null);
+  const entries = useMemo(() => parseAgentConversation(raw), [raw]);
+  return { entries, save: writeAgentConversation };
 }

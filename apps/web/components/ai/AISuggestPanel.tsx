@@ -1,26 +1,17 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { ALL_ACTION_TYPES, isInternalPath, visibleActions } from "@/lib/ai/suggest";
+import { ALL_ACTION_TYPES } from "@/lib/ai/suggest";
 import { suggestText as t } from "@/lib/i18n-suggest";
 import { atLeast } from "@/lib/design/breakpoints";
 import { useWindowClass } from "@/lib/useWindowClass";
-import type { SuggestAction, SuggestActionType, Suggestion, SuggestionsOut, SuggestTool } from "@/lib/types";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ConfirmDialog,
-  Disclosure,
-  Skeleton,
-} from "@/components/ui";
+import type { SuggestAction, SuggestActionType, SuggestTool } from "@/lib/types";
+import { Alert, Button, Card, CardBody, CardHeader, ConfirmDialog, Skeleton } from "@/components/ui";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { IconSparkle } from "@/components/ui/icons";
+import { useAgentScreen } from "@/components/agent/AgentContext";
+import { SuggestionAnswer } from "./SuggestionCards";
 import { useAISuggest } from "./useAISuggest";
 
 export interface AISuggestPanelProps {
@@ -86,6 +77,9 @@ export function AISuggestPanel({
   const wide = atLeast(useWindowClass(), "expanded");
   const panelId = useId();
   const asked = useRef(false);
+  // D-266: with the bubble on, the screen hands its tool and actions to it and
+  // draws nothing here — the same props, one place to ask.
+  const replaced = useAgentScreen({ tool, context, onAction, actions, linkFor, accepts, disabledReason });
 
   const off = !enabled;
   const blocked = off || Boolean(disabledReason);
@@ -122,6 +116,8 @@ export function AISuggestPanel({
     // change it just made: fold it. The answer stays for the next opening.
     if (!wide) setOpen(false);
   }
+
+  if (replaced) return null;
 
   return (
     <div className={cn("ai-suggest min-w-0", className)}>
@@ -182,7 +178,7 @@ export function AISuggestPanel({
             ) : null}
 
             {state.status === "ready" ? (
-              <Answer
+              <SuggestionAnswer
                 data={state.data}
                 stale={stale}
                 supported={actions}
@@ -209,146 +205,5 @@ export function AISuggestPanel({
         }}
       />
     </div>
-  );
-}
-
-function Answer({
-  data,
-  stale,
-  supported,
-  linkFor,
-  accepts,
-  applied,
-  onAskAgain,
-  onApply,
-}: {
-  data: SuggestionsOut;
-  stale: boolean;
-  supported: readonly SuggestActionType[];
-  linkFor?: (action: SuggestAction) => string | null;
-  accepts?: (action: SuggestAction) => boolean;
-  applied: ReadonlySet<string>;
-  onAskAgain: () => void;
-  onApply: (id: string, action: SuggestAction) => void;
-}) {
-  const cards = data.suggestions ?? [];
-  const rejected = data.rejected ?? [];
-  return (
-    <>
-      {data.degraded ? (
-        <Alert tone="warning" role="status" title={t.degradedTitle}>
-          {data.notice || t.degradedFallback}
-        </Alert>
-      ) : data.notice ? (
-        <p className="min-w-0 break-words text-support text-ink-muted">{data.notice}</p>
-      ) : null}
-
-      {stale ? (
-        <Alert tone="info" role="status">
-          <p className="min-w-0 break-words">{t.stale}</p>
-          <Button size="sm" variant="secondary" className="mt-2" onClick={onAskAgain}>
-            {t.askAgain}
-          </Button>
-        </Alert>
-      ) : null}
-
-      {data.summary ? <p className="min-w-0 break-words text-body text-ink">{data.summary}</p> : null}
-
-      {cards.length === 0 ? (
-        <p className="text-support text-ink-muted">{t.empty}</p>
-      ) : (
-        <ul aria-label={t.listLabel} className="ai-suggest-cards">
-          {cards.map((card, index) => (
-            <li key={`${index}:${card.title}`} className="min-w-0">
-              <SuggestionCard
-                card={card}
-                prefix={String(index)}
-                supported={supported}
-                linkFor={linkFor}
-                accepts={accepts}
-                applied={applied}
-                onApply={onApply}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {rejected.length > 0 ? (
-        <Disclosure summary={<span className="text-caption">{t.rejected(rejected.length)}</span>} flush>
-          <ul className="list-disc space-y-1 pl-5 pt-2 text-caption text-ink-muted">
-            {rejected.map((reason, index) => (
-              <li key={`${index}:${reason}`} className="min-w-0 break-words">
-                {reason}
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
-      ) : null}
-
-      <div className="flex min-w-0 flex-wrap items-center gap-2 text-caption text-ink-subtle">
-        {data.simulated ? <Badge tone="info">{t.simulated}</Badge> : null}
-        {data.cached ? <span>{t.cached}</span> : null}
-        {data.disclaimer ? <span className="min-w-0 break-words">{data.disclaimer}</span> : null}
-      </div>
-    </>
-  );
-}
-
-function SuggestionCard({
-  card,
-  prefix,
-  supported,
-  linkFor,
-  accepts,
-  applied,
-  onApply,
-}: {
-  card: Suggestion;
-  prefix: string;
-  supported: readonly SuggestActionType[];
-  linkFor?: (action: SuggestAction) => string | null;
-  accepts?: (action: SuggestAction) => boolean;
-  applied: ReadonlySet<string>;
-  onApply: (id: string, action: SuggestAction) => void;
-}) {
-  const actions = visibleActions(card, supported, accepts);
-  return (
-    <article className="flex h-full min-w-0 flex-col gap-2 rounded-card border border-line bg-panel p-3">
-      <h3 className="min-w-0 break-words text-body font-semibold text-ink">{card.title}</h3>
-      <p className="min-w-0 break-words text-support text-ink-muted">{card.body}</p>
-      {actions.length > 0 ? (
-        <div role="group" aria-label={t.actionsLabel(card.title)} className="mt-auto flex min-w-0 flex-wrap gap-2 pt-1">
-          {actions.map((action, index) => {
-            const id = `${prefix}:${index}`;
-            const href = action.type === "open_route" ? action.path : (linkFor?.(action) ?? null);
-            if (href !== null && isInternalPath(href)) {
-              return (
-                <Link
-                  key={id}
-                  href={href}
-                  className="msds-btn msds-btn-secondary msds-btn-sm min-w-0 max-w-full break-words"
-                >
-                  {action.label}
-                </Link>
-              );
-            }
-            const done = applied.has(id);
-            return (
-              <Button
-                key={id}
-                size="sm"
-                variant={done ? "tonal" : "secondary"}
-                className="min-w-0 max-w-full"
-                onClick={() => onApply(id, action)}
-              >
-                {action.label}
-                {done ? <span className="sr-only"> ({t.appliedMark})</span> : null}
-              </Button>
-            );
-          })}
-        </div>
-      ) : null}
-    </article>
   );
 }

@@ -6,23 +6,16 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ptBR } from "@/lib/i18n";
 import { planText } from "@/lib/i18n-plan";
 import { getAIStatus, planProject } from "@/lib/api";
-import { useCurrentUser } from "@/lib/auth";
 import { PLAN_MAX_CHARS, compareHref } from "@/lib/ai/plan";
 import { usePlanMemory } from "@/lib/ai/usePlanMemory";
 import { selectionHrefWithFunction } from "@/lib/selection/functionParam";
-import { PLAN_DRAFT_HREF, hasSelectionDraft, writePlanDraft } from "@/lib/selection/planDraft";
-import {
-  Alert,
-  Button,
-  ButtonLink,
-  ConfirmDialog,
-  ErrorState,
-  Skeleton,
-} from "@/components/ui";
+import { Button, ButtonLink, ErrorState, Skeleton } from "@/components/ui";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { IconArrowRight } from "@/components/ui/icons";
 import { PlanView } from "@/components/ai/PlanView";
-import type { PlanComponent, ProjectPlan } from "@/lib/types";
+import { useOpenInSelection } from "@/components/ai/useOpenInSelection";
+import { useAgentContext } from "@/components/agent/AgentContext";
+import type { ProjectPlan } from "@/lib/types";
 
 const t = ptBR.home.composer;
 const p = planText;
@@ -46,7 +39,6 @@ const PHASE_MS = 2200;
 export function HomeComposer() {
   const router = useRouter();
   const announce = useAnnounce();
-  const me = useCurrentUser();
   const status = useQuery({ queryKey: ["ai-status"], queryFn: getAIStatus });
   // A status that has not answered is "on": the plan call itself decides, and a
   // layer that is off answers 400 — then the box falls back, below.
@@ -58,8 +50,8 @@ export function HomeComposer() {
   const text = typed ?? memory.saved?.text ?? "";
   const plan: ProjectPlan | null = memory.saved?.plan ?? null;
   const [phase, setPhase] = useState(0);
-  const [replacing, setReplacing] = useState<PlanComponent | null>(null);
-  const [draftFailed, setDraftFailed] = useState(false);
+  const selection = useOpenInSelection();
+  const agent = useAgentContext();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const proposalRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
@@ -97,32 +89,18 @@ export function HomeComposer() {
     event?.preventDefault();
     const asked = text.trim();
     if (!asked || request.isPending) return;
+    if (agent?.enabled) {
+      // D-266: the conversation goes on in the bubble, on every screen.
+      agent.ask(asked);
+      setText("");
+      memory.save(null);
+      return;
+    }
     if (aiOff) {
       router.push(selectionHrefWithFunction(asked));
       return;
     }
     request.mutate(asked);
-  }
-
-  function openInSelection(component: PlanComponent) {
-    const userId = me.data?.id;
-    if (userId === undefined) {
-      router.push(selectionHrefWithFunction(component.function_text));
-      return;
-    }
-    // A draft in this browser is the reader's work: replacing it is asked first.
-    if (hasSelectionDraft(userId)) setReplacing(component);
-    else writeAndOpen(userId, component);
-  }
-
-  function writeAndOpen(userId: number | string, component: PlanComponent) {
-    if (writePlanDraft(userId, component)) {
-      router.push(PLAN_DRAFT_HREF);
-      return;
-    }
-    // Storage refused (a private window): the wizard still opens, with the function.
-    setDraftFailed(true);
-    router.push(selectionHrefWithFunction(component.function_text));
   }
 
   const pending = request.isPending;
@@ -205,8 +183,6 @@ export function HomeComposer() {
         />
       )}
 
-      {draftFailed && <Alert tone="warning">{p.draftFailed}</Alert>}
-
       {plan && (
         <div ref={proposalRef} tabIndex={-1} aria-label={p.proposalTitle} className="outline-none">
           <PlanView
@@ -232,7 +208,7 @@ export function HomeComposer() {
                     icon={<IconArrowRight />}
                     disabled={busy}
                     aria-label={p.openInSelectionNamed(component.name)}
-                    onClick={() => openInSelection(component)}
+                    onClick={() => selection.open(component)}
                   >
                     {p.openInSelection}
                   </Button>
@@ -252,18 +228,7 @@ export function HomeComposer() {
         </div>
       )}
 
-      <ConfirmDialog
-        open={replacing !== null}
-        title={p.replaceDraftTitle}
-        message={p.replaceDraftMessage}
-        confirmLabel={p.replaceDraftConfirm}
-        onCancel={() => setReplacing(null)}
-        onConfirm={() => {
-          const component = replacing;
-          setReplacing(null);
-          if (component && me.data) writeAndOpen(me.data.id, component);
-        }}
-      />
+      {selection.ui}
     </div>
   );
 }

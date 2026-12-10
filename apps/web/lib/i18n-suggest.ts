@@ -48,3 +48,53 @@ export const suggestText = {
   confirmAction: "Aplicar e revisar",
   reviewMark: "revise antes de usar",
 } as const;
+
+/**
+ * D-266: the conversation bubble and its panel. Kept beside the suggestion texts
+ * because the panel replaces the "Sugestão da IA" button on every tool screen.
+ */
+export const agentText = {
+  bubble: "Abrir o assistente",
+  bubbleHint: "Arraste, ou use as setas, para levar a bolinha a outro canto.",
+  moved: (corner: string) => `Assistente movido para o canto ${corner}.`,
+  corners: {
+    "top-left": "superior esquerdo",
+    "top-right": "superior direito",
+    "bottom-left": "inferior esquerdo",
+    "bottom-right": "inferior direito",
+  },
+  title: "Assistente",
+  logLabel: "Conversa com o assistente",
+  you: "Você",
+  agent: "Assistente",
+  intro:
+    "Descreva o que precisa selecionar, com ou sem números. O app monta o estudo pelas regras e só consulta a IA quando elas não bastam. Todo número vem do servidor.",
+  noModel:
+    "A IA está desligada neste servidor: as respostas vêm só das regras do app, e pedidos que elas não entendem ficam sem resposta.",
+  examplesLabel: "Perguntas de exemplo",
+  inputLabel: "Escreva o seu pedido",
+  placeholder: "Ex.: viga leve e rígida, até 80 °C, ao ar livre",
+  inputHint: "Ctrl + Enter envia.",
+  send: "Enviar",
+  sending: "Respondendo…",
+  cancel: "Cancelar",
+  clear: "Limpar conversa",
+  suggestScreen: "Sugerir para esta tela",
+  suggestBlocked: (reason: string) => `Sugerir para esta tela: ${reason}`,
+  adjustmentsLabel: "Ajustes prontos",
+  notThis: "Não é isso",
+  notThisHint: "Pede a mesma coisa à IA, sem as regras.",
+  openInSelection: "Abrir na Seleção",
+  rulesBadge: "Pelas regras",
+  modelBadge: "Pela IA",
+  busyTitle: "O servidor está ocupado",
+  busyRetrying: (attempt: number, max: number) =>
+    `O servidor está ocupado; tentando de novo (${attempt} de ${max})…`,
+  busyGaveUp: "O servidor continua ocupado. O seu texto foi mantido; tente de novo em instantes.",
+  errorTitle: "Não foi possível responder",
+  errorFallback: "O assistente não respondeu agora.",
+  retry: "Tentar de novo",
+  suggestGone:
+    "Esta sugestão era da tela anterior. Peça de novo nesta tela para aplicar uma ação.",
+  emptySuggestions: "Nenhuma sugestão para esta tela agora.",
+} as const;

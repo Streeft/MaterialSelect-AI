@@ -22,6 +22,8 @@ import type {
   SuggestTool,
   SuggestionsOut,
   AIStatus,
+  AgentTurnRequest,
+  AgentTurnResponse,
   ApplicationArchetype,
   BatteryChemistry,
   RagoneResult,
@@ -187,10 +189,18 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    /** Seconds the server asked to wait (`Retry-After` on a 503 or 429), when it said. */
+    public readonly retryAfter: number | null = null,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** `Retry-After` in seconds; the HTTP-date form and anything unreadable are `null`. */
+export function readRetryAfter(value: string | null): number | null {
+  if (value === null || !/^\s*\d+\s*$/.test(value)) return null;
+  return Number.parseInt(value, 10);
 }
 
 /**
@@ -258,6 +268,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       await errorMessage(res, `Falha na requisição ${path}`),
       res.status,
+      readRetryAfter(res.headers?.get?.("Retry-After") ?? null),
     );
   }
   if (res.status === 204) return undefined as T;
@@ -1422,6 +1433,20 @@ export function suggestNextSteps(
  */
 export function planProject(payload: PlanRequest, signal?: AbortSignal): Promise<ProjectPlan> {
   return request<ProjectPlan>(`/api/ai/plan`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
+
+/**
+ * D-266: one turn of the conversation bubble. The gesture picks the route on the
+ * server — text is a new plan (rules first), an adjustment reruns the plan, a tool
+ * without text asks for the screen's suggestions. A busy server answers 503 with
+ * `Retry-After`, carried on the `ApiError`.
+ */
+export function agentTurn(payload: AgentTurnRequest, signal?: AbortSignal): Promise<AgentTurnResponse> {
+  return request<AgentTurnResponse>(`/api/ai/agent/turn`, {
     method: "POST",
     body: JSON.stringify(payload),
     signal,

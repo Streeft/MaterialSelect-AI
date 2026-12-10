@@ -2589,6 +2589,34 @@ div[data-surface="rail"] .msds-rail-item {
 @media (prefers-reduced-motion: reduce) { .ds-side-peek { animation: none; } }
 :root[data-motion="reduced"] .ds-side-peek { animation: none; }
 
+/* D-266: the conversation bubble. It rests in a corner of the window: below the
+   top bar, above the phone's bottom bar, and on the right above the Início's
+   "Novo" button (.m3-home-fab). Under the scrim (60), so an open panel covers it. */
+.ds-agent-bubble {
+  position: fixed; z-index: 50; width: 56px; height: 56px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--shape-full); border: 0; cursor: grab; touch-action: none;
+  background: rgb(var(--m3-primary)); color: rgb(var(--m3-on-primary));
+  box-shadow: var(--elevation-3);
+  transition: top var(--motion-spatial-fast-dur) var(--motion-spatial-fast),
+    bottom var(--motion-spatial-fast-dur) var(--motion-spatial-fast),
+    left var(--motion-spatial-fast-dur) var(--motion-spatial-fast),
+    right var(--motion-spatial-fast-dur) var(--motion-spatial-fast);
+}
+.ds-agent-bubble:focus-visible { outline: 2px solid rgb(var(--m3-primary)); outline-offset: 3px; }
+.ds-agent-bubble[data-dragging="true"] { cursor: grabbing; transition: none; box-shadow: var(--elevation-4); }
+.ds-agent-bubble[data-corner^="top"] { top: 72px; }
+.ds-agent-bubble[data-corner^="bottom"] { bottom: calc(var(--bottom-nav-offset, 0px) + 16px + env(safe-area-inset-bottom)); }
+.ds-agent-bubble[data-corner="bottom-right"] { bottom: calc(var(--bottom-nav-offset, 0px) + 88px + env(safe-area-inset-bottom)); }
+.ds-agent-bubble[data-corner$="left"] { left: 16px; }
+.ds-agent-bubble[data-corner$="right"] { right: 16px; }
+@media (min-width: 1024px) {
+  .ds-agent-bubble[data-corner$="right"] { right: 24px; }
+  .ds-agent-bubble[data-corner="bottom-right"] { bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .ds-agent-bubble { transition: none; } }
+:root[data-motion="reduced"] .ds-agent-bubble { transition: none; }
+
 /* D-209: the views bar — M3 tabs drawn as text with a 3 px indicator (D-137). */
 .ds-views { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border-bottom: 1px solid rgb(var(--border-divider)); }
 .ds-view-item { display: inline-flex; align-items: center; }

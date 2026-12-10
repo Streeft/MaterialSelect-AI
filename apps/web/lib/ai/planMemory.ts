@@ -13,7 +13,7 @@
  * window, a full quota or a value from another version simply means "no
  * proposal", never an error on the screen.
  */
-import type { ProjectPlan } from "@/lib/types";
+import type { AgentTurnResponse, ProjectPlan } from "@/lib/types";
 
 export type PlanSlot = "inicio" | "selecao";
 
@@ -66,10 +66,69 @@ export function writePlanMemory(slot: PlanSlot, value: RememberedPlan | null): v
   window.dispatchEvent(new Event(PLAN_MEMORY_EVENT));
 }
 
+// --- The conversation bubble (D-266): the slot `agente` ---------------------
+
+/** One turn on screen: what the person asked, or what the server answered. */
+export type AgentEntry =
+  | { id: string; from: "user"; text: string }
+  | {
+      id: string;
+      from: "agent";
+      /** The text this answered, for "Não é isso"; `null` for an adjustment or a suggestion. */
+      asked: string | null;
+      /** The screen a suggestion was for; its actions apply only while it is still open. */
+      screen?: string;
+      response: AgentTurnResponse;
+    };
+
+const AGENT_KEY = `${PREFIX}agente`;
+/** The conversation keeps its last turns; older ones leave the tab. */
+export const AGENT_MAX_ENTRIES = 40;
+
+function isAgentEntry(value: unknown): value is AgentEntry {
+  if (typeof value !== "object" || value === null) return false;
+  const entry = value as { id?: unknown; from?: unknown; text?: unknown; response?: unknown };
+  if (typeof entry.id !== "string") return false;
+  if (entry.from === "user") return typeof entry.text === "string";
+  if (entry.from !== "agent" || typeof entry.response !== "object" || entry.response === null) return false;
+  const { route, lines } = entry.response as { route?: unknown; lines?: unknown };
+  return typeof route === "string" && Array.isArray(lines);
+}
+
+export function readAgentRaw(): string | null {
+  try {
+    return window.sessionStorage.getItem(AGENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** The stored conversation; anything of another shape is "no conversation". */
+export function parseAgentConversation(raw: string | null): AgentEntry[] {
+  if (raw === null) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) && value.every(isAgentEntry) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeAgentConversation(entries: readonly AgentEntry[]): void {
+  try {
+    if (entries.length === 0) window.sessionStorage.removeItem(AGENT_KEY);
+    else window.sessionStorage.setItem(AGENT_KEY, JSON.stringify(entries.slice(-AGENT_MAX_ENTRIES)));
+  } catch {
+    // Storage refused: the conversation stays on screen and is simply not kept.
+  }
+  window.dispatchEvent(new Event(PLAN_MEMORY_EVENT));
+}
+
 /** Forget every remembered proposal (the logout: the next reader starts clean). */
 export function clearPlanMemory(): void {
   try {
     for (const slot of ["inicio", "selecao"] as const) window.sessionStorage.removeItem(keyOf(slot));
+    window.sessionStorage.removeItem(AGENT_KEY);
   } catch {
     // Nothing to forget where nothing can be stored.
   }
