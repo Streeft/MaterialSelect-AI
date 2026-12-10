@@ -133,9 +133,10 @@ o componente sem índice.
 **Testes.** `test_study_templates.py` (12) e `test_rule_plan_coverage.py` (15 enunciados); expectativas novas em
 `test_ai_agent.py`, `test_use_scenarios.py` e `test_selection_wizard_d210.py`. Backend: 6714 em 269 arquivos.
 
-**Correção do E2E.** Com 12 modelos na galeria da Seleção, a fórmula de alguns cartões passou a rolar de lado, e o axe reprovou
-(`scrollable-region-focusable`) `/app/selecao` e a Oficina. `MathTex` mede a fórmula e entra na ordem de tabulação só quando ela
-rola; teste novo em `MathTex.test.tsx`.
+**Correção do E2E.** Os cartões novos da galeria da Seleção trouxeram fórmulas terminadas em "/ ρ", cujo último glifo passa 1 px
+da caixa; com `overflow-x: auto` isso vira uma região rolável, e o axe reprovou (`scrollable-region-focusable`) `/app/selecao` e a
+Oficina. `MathTex` ganha um respiro lateral cancelado por margem negativa (como o vertical já tinha), e uma fórmula que de fato não
+cabe entra na ordem de tabulação; teste novo em `MathTex.test.tsx`, conferido com o axe no navegador.
 
 **Implantar.** Toca `apps/api` sem migração: **Deploy da API** depois do merge.
 

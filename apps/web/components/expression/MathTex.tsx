@@ -46,12 +46,27 @@ export function MathTex({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    let alive = true;
+    const measure = () => {
+      if (alive) setScrolls(el.scrollWidth > el.clientWidth);
+    };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    // The box keeps its width (`max-w-full`) while the formula inside widens
+    // when the KaTeX fonts arrive: watch the content too, and measure again
+    // once the fonts are in.
+    void document.fonts?.ready.then(measure);
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        alive = false;
+      };
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => observer.disconnect();
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
   }, [html]);
   return (
     <span
@@ -65,8 +80,11 @@ export function MathTex({
       // that axe reports as a scrollable region nobody can focus. The vertical
       // overflow is hidden with a little padding (cancelled by the negative margin)
       // so nothing is cut; only a formula wider than its box scrolls, sideways.
+      // The same on the sides: the last glyph's italic correction (the ρ of a
+      // "/ Densidade") sticks out by a pixel, which axe also reports, so a
+      // little horizontal padding, cancelled the same way, keeps it inside.
       className={cn(
-        "ms-math inline-block max-w-full overflow-x-auto overflow-y-hidden py-[0.2em] -my-[0.2em] align-middle",
+        "ms-math inline-block max-w-full overflow-x-auto overflow-y-hidden py-[0.2em] -my-[0.2em] px-[0.15em] -mx-[0.15em] align-middle",
         className,
       )}
       // KaTeX output from backend-built, escaped TeX with `trust: false`.
