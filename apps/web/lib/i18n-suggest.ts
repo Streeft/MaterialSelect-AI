@@ -71,6 +71,8 @@ export const agentText = {
     "Descreva o que precisa selecionar, com ou sem números. O app monta o estudo pelas regras e só consulta a IA quando elas não bastam. Todo número vem do servidor.",
   noModel:
     "A IA está desligada neste servidor: as respostas vêm só das regras do app, e pedidos que elas não entendem ficam sem resposta.",
+  logNotice:
+    "Pedidos que o assistente não entender são guardados sem o seu nome, para melhorar o assistente. O texto de um pedido que usa a IA vai ao provedor de IA.",
   examplesLabel: "Perguntas de exemplo",
   inputLabel: "Escreva o seu pedido",
   placeholder: "Ex.: viga leve e rígida, até 80 °C, ao ar livre",

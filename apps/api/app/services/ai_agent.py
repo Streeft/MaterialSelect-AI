@@ -14,7 +14,8 @@ engine. The gesture decides the route — never a model:
 
 The sentences of the answer are written here from the data the run returned
 (how many passed, which limit cut most, which index ordered). No database
-access of its own: everything goes through :class:`AIService`.
+access of its own: everything goes through :class:`AIService`, and the
+requests the agent did not resolve go to :class:`AgentLogService` (D-268).
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from app.schemas.ai import (
     ProjectPlanOut,
     SuggestRequest,
 )
+from app.services.agent_log_service import AgentLogService
 from app.services.ai_service import RULES_PROVIDER, AIService
 
 #: How the answer says who answered.
@@ -45,8 +47,9 @@ RULES_LINE = "Montado pelas regras do app."
 class AgentService:
     """Routes one message and words the answer."""
 
-    def __init__(self, ai: AIService) -> None:
+    def __init__(self, ai: AIService, log: AgentLogService | None = None) -> None:
         self.ai = ai
+        self.log = log
 
     def turn(self, request: AgentTurnRequest) -> AgentTurnResponse:
         text = request.text.strip()
@@ -55,16 +58,34 @@ class AgentService:
                 raise ValidationError("Um ajuste precisa do plano da conversa.")
             return self._adjust(request.plan, request.action)
         if text:
-            return self._plan(text, request.mode, request.force_model)
+            return self._plan(text, request.mode, request.force_model, request.tool)
         if request.tool is not None:
             return self._suggest(request)
         raise ValidationError("Escreva o que você quer fazer, ou peça sugestões para a tela.")
 
     # --- route 2: a typed request ----------------------------------------------
 
-    def _plan(self, text: str, mode: str, force_model: bool) -> AgentTurnResponse:
+    def _plan(
+        self, text: str, mode: str, force_model: bool, tool: str | None = None
+    ) -> AgentTurnResponse:
         answer = self.ai.agent_plan(text, mode, force_model)
         plan = answer.plan
+        if self.log is not None:
+            self.log.record(
+                text=text,
+                tool=tool,
+                answered_by=answer.answered_by,
+                plan=plan,
+                force_model=force_model,
+                provider_failed=answer.provider_failed,
+                # The model answered, or the rules read one formulation (no tie)
+                # or an archetype of several parts (D-268).
+                understood=(
+                    answer.answered_by == "model"
+                    or answer.template is not None
+                    or len(plan.components) > 1
+                ),
+            )
         if answer.answered_by == "rules":
             # One part: name the formulation the rules read. Several parts (a
             # garment, a building) each carry their own; naming one would mislead.

@@ -132,8 +132,17 @@ export function useAgent() {
 
   /** A new request in words: the server answers by the rules first. */
   const send = useCallback(
-    (text: string, options?: { forceModel?: boolean }) =>
-      run({ text, force_model: options?.forceModel ?? false }, text, { asked: text }),
+    (text: string, options?: { forceModel?: boolean; tool?: SuggestTool | null }) =>
+      run(
+        {
+          text,
+          force_model: options?.forceModel ?? false,
+          // D-268: the screen the student was on, for the curation log only.
+          ...(options?.tool ? { tool: options.tool } : {}),
+        },
+        text,
+        { asked: text },
+      ),
     [run],
   );
 

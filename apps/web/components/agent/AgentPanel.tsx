@@ -9,6 +9,7 @@ import { IconArrowRight, IconSparkle } from "@/components/ui/icons";
 import { useOpenInSelection } from "@/components/ai/useOpenInSelection";
 import { useAgentContext } from "./AgentContext";
 import { AgentMessage } from "./AgentMessage";
+import { AgentNotice } from "./AgentNotice";
 import { MAX_BUSY_RETRIES, useAgent } from "./useAgent";
 
 /**
@@ -64,7 +65,7 @@ export function AgentPanel() {
     const asked = text.trim();
     if (!asked || busy) return;
     // The text stays in the box until the answer arrives: a failure keeps it.
-    if (await conversation.send(asked)) setText("");
+    if (await conversation.send(asked, { tool: current?.screen.tool ?? null })) setText("");
   }
 
   function suggestHere() {
@@ -77,6 +78,7 @@ export function AgentPanel() {
     <SidePeek open={agent.open} title={t.title} onClose={close}>
       <div className="flex min-h-full flex-col gap-4">
         <p className="text-support text-ink-muted">{t.intro}</p>
+        <AgentNotice />
         {status && !status.enabled ? (
           <Alert tone="info" role="status">
             {t.noModel}
@@ -119,7 +121,12 @@ export function AgentPanel() {
                     : null
                 }
                 onPlanChange={(plan) => conversation.updatePlan(entry.id, plan)}
-                onNotThis={(asked) => void conversation.send(asked, { forceModel: true })}
+                onNotThis={(asked) =>
+                  void conversation.send(asked, {
+                    forceModel: true,
+                    tool: current?.screen.tool ?? null,
+                  })
+                }
                 onAdjust={(id, label) => {
                   const plan = entry.response.plan;
                   if (plan) void conversation.adjust(id, plan, label);
