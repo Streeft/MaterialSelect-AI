@@ -976,6 +976,11 @@ na contagem de palavras (`study_templates.match_templates`), e todo número escr
 limite de origem `usuario`. Um "200 °C" que as regras não amarram manda o pedido ao modelo, para não sumir da resposta. Sem
 modelo, sem cota ou com falha, as regras respondem mesmo assim, com o aviso. O `/ai/plan` continua com o modelo primeiro.
 
+**As formulações saem dos casos de carga** ([D-267](DECISIONS.md)): cada caso de `calculations/load_cases.py` tem palavras e
+um enunciado de exemplo, e `study_templates.py` gera dele uma formulação com o índice do caso (a viga e o painel da D-210
+mantêm o slug). Empate só conta entre índices diferentes (`tied_templates`): aí `nearest_template` devolve `None` e as regras
+perguntam "Qual destes casos descreve o seu problema?" em vez de escolher pela ordem.
+
 **O aviso de cota diz qual acabou** (`agent_quota_notice`): o minuto do projeto ("Muitos pedidos à IA agora; tente em 37 s"),
 o dia do projeto ("A cota de IA da turma acabou hoje", porque a cota gratuita do Google é por projeto) e o teto diário do
 aluno (`AI_DAILY_REQUESTS`). A resposta diz quem respondeu (`answered_by`, `answered_line`) e se "Não é isso" tem sentido

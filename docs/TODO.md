@@ -18,7 +18,9 @@ feito na D-265; Bloco 2, as correções do teste do TCC, feito na D-269 e, com D
 do estudo na URL de Dimensionar, Custo e Eco, na D-270; Bloco 3, a rota do agente com as regras primeiro e o caminho sem
 modelo, feito na D-266; Bloco 4, a bolinha e o painel de conversa, também na D-266 (`AGENT_ENABLED` segue `false` no código:
 ligar é o segredo `AGENT_ENABLED=true` no Fly, e então escrever `e2e/agente.spec.ts` com o servidor de E2E ligado; o registro
-`rule_rejected` do "Não é isso" espera o Bloco 6). Faltam, na ordem de corte do desenho: Bloco 5 (casos de carga alcançáveis pelo texto, D-267), Bloco 6 (registro de pedidos não
+`rule_rejected` do "Não é isso" espera o Bloco 6); Bloco 5, os casos de carga alcançáveis pelo texto, feito na D-267 (a galeria
+do assistente passa a 12 modelos; a lista de exercícios da disciplina entra em `test_rule_plan_coverage.py` quando chegar).
+Faltam, na ordem de corte do desenho: Bloco 6 (registro de pedidos não
 entendidos e exportação de curadoria, D-268) e Bloco 7 (índices novos). Em aberto no desenho: a Q6 (data do teste, tamanho
 da turma, pedidos por aluno).
 
