@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { cn } from "@/lib/cn";
@@ -38,8 +38,25 @@ export function MathTex({
       }),
     [latex, display],
   );
+  // A formula wider than its box scrolls sideways; a scrollable region must be
+  // reachable by keyboard (axe `scrollable-region-focusable`), so only then it
+  // joins the tab order. Measured, never assumed: most formulas fit.
+  const ref = useRef<HTMLSpanElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [html]);
   return (
     <span
+      ref={ref}
+      tabIndex={scrolls && label ? 0 : undefined}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
