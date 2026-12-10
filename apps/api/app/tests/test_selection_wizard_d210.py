@@ -82,11 +82,25 @@ def test_funnel_requires_login(anon_client) -> None:
 # --- /selection/templates ----------------------------------------------------
 
 
-def test_templates_list_the_four_classic_formulations(client) -> None:
+def test_templates_list_the_classic_formulations_then_the_load_cases(client) -> None:
+    """The four of D-210 first, then one per remaining load case (D-267)."""
     resp = client.get("/api/selection/templates")
     assert resp.status_code == 200, resp.text
     slugs = [t["slug"] for t in resp.json()]
-    assert slugs == ["viga-leve-rigida", "mola-leve", "painel-leve-rigido", "trocador-de-calor"]
+    assert slugs == [
+        "viga-leve-rigida",
+        "mola-leve",
+        "painel-leve-rigido",
+        "trocador-de-calor",
+        "tirante-rigidez",
+        "tirante-resistencia",
+        "tirante-escoamento",
+        "viga-resistencia",
+        "coluna-flambagem",
+        "viga-circular-rigidez",
+        "viga-circular-resistencia",
+        "coluna-circular-flambagem",
+    ]
 
 
 def test_templates_carry_no_material_number(client) -> None:

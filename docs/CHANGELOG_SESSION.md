@@ -120,6 +120,28 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 227 — 10/12/26 — Casos de carga alcançáveis pelo texto (D-267, Bloco 5)
+
+**O que mudou.** *Backend:* `LoadCase` ganha `keywords` e `example` nos dez casos; `study_templates.py` gera uma formulação
+por caso (`_from_case`, índice e expressão em `_CASE_INDICES`, igual ao seed), mantendo slug e textos de `viga-leve-rigida` e
+`painel-leve-rigido`; `pilar*`, `haste*` e `barra*` saem da viga. `tied_templates` conta empate só entre índices diferentes;
+nele `nearest_template` devolve `None`, `confident_rule_plan` não responde e `rule_plan` pergunta "Qual destes casos…?" e deixa
+o componente sem índice.
+
+**Por quê.** As regras alcançavam 4 das formulações e escolhiam pela ordem quando o texto servia a duas (D-267).
+
+**Testes.** `test_study_templates.py` (12) e `test_rule_plan_coverage.py` (15 enunciados); expectativas novas em
+`test_ai_agent.py`, `test_use_scenarios.py` e `test_selection_wizard_d210.py`. Backend: 6714 em 269 arquivos.
+
+**Correção do E2E.** Os cartões novos da galeria da Seleção trouxeram fórmulas terminadas em "/ ρ", cujo último glifo passa 1 px
+da caixa; com `overflow-x: auto` isso vira uma região rolável, e o axe reprovou (`scrollable-region-focusable`) `/app/selecao` e a
+Oficina. `MathTex` ganha um respiro lateral cancelado por margem negativa (como o vertical já tinha), e uma fórmula que de fato não
+cabe entra na ordem de tabulação; teste novo em `MathTex.test.tsx`, conferido com o axe no navegador.
+
+**Implantar.** Toca `apps/api` sem migração: **Deploy da API** depois do merge.
+
+---
+
 ## Sessão 226 — 10/12/26 — A bolinha e o painel de conversa (D-266, Bloco 4)
 
 **O que mudou.** *Frontend:* `components/agent/` — `AgentProvider` (lê `agent_enabled` de `/ai/status` e guarda as telas

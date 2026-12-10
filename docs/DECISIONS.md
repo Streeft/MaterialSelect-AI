@@ -15603,3 +15603,44 @@ efeito é o mesmo com um ponto de mudança em vez de dezessete. O `PlanView` nã
 painel como está). O teste de ponta a ponta `e2e/agente.spec.ts` ficou para quando `AGENT_ENABLED` for ligado no servidor de
 E2E; a cobertura está em Vitest (`components/agent/agent.test.tsx`, `bubblePosition.test.ts`). `AGENT_ENABLED` segue `false`
 no código: ligar é configurar o segredo no Fly.
+
+## D-267 — Os casos de carga alcançáveis pelo texto: uma formulação por caso, e empate vira pergunta
+
+**Contexto.** Bloco 5 de `docs/designs/agente-de-conversa.md`. O agente (D-266) responde pelas regras quando o texto aponta
+para uma formulação só, mas `study_templates.py` tinha quatro formulações escritas à mão, e o catálogo de casos de carga
+(`calculations/load_cases.py`) tinha dez, com derivação e índice, que o texto não alcançava. "Um pilar leve" caía na viga
+(`pilar*` estava nas palavras dela), e "uma viga" sem mais nada escolhia a rigidez pela ordem da tabela, embora a resistência
+dê outro índice e outro vencedor.
+
+**Decisão.**
+
+1. **Cada caso de carga tem palavras e um enunciado de exemplo** (`LoadCase.keywords`, `LoadCase.example`), lidos com
+   `word_pattern` como as demais regras léxicas. Um teste exige que o exemplo de cada caso caia só nele.
+2. **`study_templates.py` gera uma formulação por caso de carga** (`_from_case`): nome, resumo, restrição e variável livre do
+   caso, o índice do caso e o nome e a expressão do índice numa tabela (`_CASE_INDICES`) que um teste mantém igual ao
+   `seed.py`. Nenhum número. A viga e o painel da D-210 **mantêm slug, nome e textos** (`viga-leve-rigida`,
+   `painel-leve-rigido`), porque a galeria do assistente e links salvos os nomeiam; mola e trocador continuam à mão (não são
+   casos de carga). A ordem da tabela é a da galeria: os quatro da D-210, depois os outros oito casos.
+3. **`pilar*`, `haste*` e `barra*` saem da viga**: pilar vai para a coluna em flambagem; haste e barra, para o componente
+   axial por escoamento.
+4. **Empate só conta entre índices diferentes** (`tied_templates`): uma coluna quadrada e uma redonda ordenam os materiais do
+   mesmo jeito, então o empate entre elas fica com a ordem da tabela; uma viga por rigidez e uma por resistência não, e aí
+   `nearest_template` devolve `None` e `confident_rule_plan` não responde sozinho.
+5. **No empate, as regras perguntam** (`rule_plan.which_case_question`): "Qual destes casos descreve o seu problema: … ou …?"
+   vai primeiro nas perguntas em aberto, e o componente sai sem índice, em vez de um índice escolhido pela ordem.
+   Vale também para o plano por regras do `/ai/plan` quando o modelo falha.
+
+**Alternativas recusadas.** Manter o desempate pela ordem da tabela (responde com confiança um problema que tem duas
+respostas). Gerar as formulações do banco (`performance_index`): a formulação existe sem banco nos testes e no `mock`, e o
+nome do índice só serve para a tela. Pôr as palavras em `study_templates.py` (separaria as palavras da derivação que elas
+nomeiam).
+
+**Desvio do desenho.** O desenho dizia que `nearest_template` mantinha o desempate pela ordem; aqui ela devolve `None` no
+empate entre índices diferentes, porque `ai_plan.py` e o plano genérico das regras a usam para escolher o índice, e escolher
+pela ordem é exatamente o que este bloco remove. Os chamadores já tratavam o `None`. `test_load_cases.py` não mudou: a exigência
+de palavras e exemplo em todo caso está em `test_study_templates.py`.
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. A galeria do assistente da Seleção passa
+de 4 para 12 modelos. Testes novos em `test_study_templates.py` e `test_rule_plan_coverage.py` (a lista de enunciados clássicos
+que recebe os exercícios da disciplina quando chegarem); expectativas atualizadas em `test_ai_agent.py`,
+`test_use_scenarios.py` e `test_selection_wizard_d210.py`. A segunda parte (índices novos) é o Bloco 7.

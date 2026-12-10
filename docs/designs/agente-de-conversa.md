@@ -1110,6 +1110,10 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 #### Bloco 5: Casos de carga alcançáveis pelo texto (D-267, primeira parte)
 
+> **Entregue em 10/12/2026 (D-267).** Desvios: `nearest_template` devolve `None` no empate entre formulações de índices
+> diferentes (em vez de desempatar pela ordem), porque os chamadores a usam para escolher o índice; `test_load_cases.py` não
+> mudou, e a exigência de palavras em todo caso está em `test_study_templates.py`.
+
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
 | `apps/api/app/calculations/load_cases.py` | Modificar | Campo de palavras do enunciado em cada um dos 10 casos de carga (tirante por rigidez e por resistência, componente axial por escoamento, placa por rigidez, viga por rigidez e por resistência, coluna em flambagem, e as três de seção circular). |

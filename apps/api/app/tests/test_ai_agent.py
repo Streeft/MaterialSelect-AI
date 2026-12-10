@@ -34,7 +34,7 @@ from app.domain.agent_adjustments import (
     classes_without,
 )
 from app.domain.errors import QuotaExceededError, ServerBusyError
-from app.domain.study_templates import STUDY_TEMPLATES, match_templates
+from app.domain.study_templates import STUDY_TEMPLATES, match_templates, tied_templates
 from app.models.user import User
 from app.repositories.notebook_repository import NotebookRepository
 from app.services import ai_service
@@ -93,7 +93,9 @@ class TestTemplates:
             assert template.example, template.slug
             found = match_templates(template.example)
             assert found and found[0][0].slug == template.slug, template.example
-            assert len(found) == 1 or found[0][1] > found[1][1], template.example
+            # D-267: a tie is allowed only with a formulation of the same index
+            # (a square and a round column rank the same way).
+            assert not tied_templates(found), template.example
 
     def test_highest_count_first(self) -> None:
         found = match_templates("viga leve e rígida")

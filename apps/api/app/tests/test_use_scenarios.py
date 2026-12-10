@@ -239,10 +239,9 @@ class TestTriggers:
 class TestNearestTemplate:
     def test_a_building_is_a_beam_and_a_wall_is_a_panel(self) -> None:
         assert nearest_template("um prédio para 50 pessoas").slug == "viga-leve-rigida"
-        assert nearest_template("uma parede de casa").slug in {
-            "painel-leve-rigido",
-            "viga-leve-rigida",
-        }
+        # D-267: "parede" (panel) and "casa" (beam) tie on different indices,
+        # and a tie is a question to ask, never a template picked by order.
+        assert nearest_template("uma parede de casa") is None
         assert nearest_template("um radiador").slug == "trocador-de-calor"
 
     def test_no_keyword_is_no_template(self) -> None:

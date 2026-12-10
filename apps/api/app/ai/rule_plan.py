@@ -32,7 +32,12 @@ from dataclasses import dataclass
 from app.ai.guardrails import is_grounded, numbers_in
 from app.ai.mock import _UNITS, _VALUE_UNIT, MockAIProvider, fold
 from app.ai.provider import PlanContext
-from app.domain.study_templates import StudyTemplate, match_templates, nearest_template
+from app.domain.study_templates import (
+    StudyTemplate,
+    match_templates,
+    nearest_template,
+    tied_templates,
+)
 from app.domain.text_fold import fold_accents, word_pattern
 from app.domain.use_scenarios import UseScenario, match_scenarios, scenario_by_id
 
@@ -217,6 +222,11 @@ def rule_plan(context: PlanContext) -> dict:
             "O que a peça precisa aguentar no uso (peso, calor, frio, água, sol)?",
             "O que pesa mais na escolha: peso, preço ou durabilidade?",
         ]
+        tied = tied_templates(match_templates(statement))
+        if tied:
+            # D-267: the words fit more than one load case, each with its own
+            # index. The rules ask instead of choosing one.
+            questions.insert(0, which_case_question(tied))
 
     if triggered:
         names = ", ".join(s.name.lower() for s in triggered)
@@ -262,7 +272,7 @@ def confident_rule_plan(context: PlanContext) -> ConfidentPlan | None:
     fallback gives, only now given first.
     """
     found = match_templates(context.statement)
-    if not found or (len(found) > 1 and found[0][1] == found[1][1]):
+    if not found or tied_templates(found):
         return None
     plan = rule_plan(context)
     anchored: set[float] = set()
@@ -278,6 +288,13 @@ def confident_rule_plan(context: PlanContext) -> ConfidentPlan | None:
         if not any(is_grounded(value, anchored) for value in readings):
             return None
     return ConfidentPlan(plan=plan, template=found[0][0])
+
+
+def which_case_question(tied: list[StudyTemplate]) -> str:
+    """ "Qual destes casos?" with the tied formulations' names (D-267)."""
+    names = [template.name for template in tied]
+    listed = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} ou {names[-1]}"
+    return f"Qual destes casos descreve o seu problema: {listed}?"
 
 
 def unit_numbers(statement: str) -> list[set[float]]:
@@ -336,7 +353,11 @@ def _generic_component(
     index_slugs = {i.slug for i in context.indices}
     index_slug = next((i["slug"] for i in reading["indices"] if i["slug"] in index_slugs), None)
     template = nearest_template(context.statement)
-    if index_slug is None and template is not None and template.index_slug in index_slugs:
+    if tied_templates(match_templates(context.statement)):
+        # D-267: more than one load case fits, each with its own index; the
+        # plan asks which (``rule_plan``) and ranks by no index meanwhile.
+        index_slug = None
+    elif index_slug is None and template is not None and template.index_slug in index_slugs:
         index_slug = template.index_slug
 
     criteria: list[dict] = []
