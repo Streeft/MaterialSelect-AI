@@ -92,6 +92,25 @@ const useEffect = React.useEffect;
     effectsSlow: { stiffness: 800, dampingRatio: 1 }
   };
 
+  // D-269 (E2E): the spring is integrated with semi-implicit Euler, which is only
+  // stable while damping·dt < 2 and √stiffness·dt stays small. A frame of
+  // 1/30 s (a throttled tab, a slow CI machine) with effectsDefault
+  // (c = 80) gives c·dt ≈ 2,7: every frame multiplied the velocity by −1,7
+  // and the counters on the panel ran off to "−443.838,7%". The frame's dt is
+  // now split into fixed sub-steps of at most 1/240 s, where every preset
+  // here (effectsFast: c·dt ≈ 0,51) is stable, whatever the frame rate.
+  var SPRING_MAX_STEP = 1 / 240;
+  function stepSpring(st, target, stiffness, damping, dt) {
+    var steps = Math.max(1, Math.ceil(dt / SPRING_MAX_STEP));
+    var h = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      var force = -stiffness * (st.value - target) - damping * st.velocity;
+      st.velocity += force * h;
+      st.value += st.velocity * h;
+    }
+    return st;
+  }
+
   // Rodada 8, item 4: 4º parâmetro opcional "resetKey" — quando muda de um
   // render para o outro, força a mola a reassentar em "from" (posição e
   // velocidade) em vez de continuar animando do valor atual. Sem ele
@@ -130,9 +149,7 @@ const useEffect = React.useEffect;
         var dt = Math.min((ts - last) / 1000, 1 / 30);
         last = ts;
         var st = ref.current;
-        var force = -stiffness * (st.value - st.target) - damping * st.velocity;
-        st.velocity += force * dt;
-        st.value += st.velocity * dt;
+        stepSpring(st, st.target, stiffness, damping, dt);
         var settled = Math.abs(st.value - st.target) < 0.001 && Math.abs(st.velocity) < 0.001;
         if (settled) { st.value = st.target; st.velocity = 0; }
         setValue(st.value);
@@ -201,8 +218,8 @@ const useEffect = React.useEffect;
         function tickIn(ts) {
           if (last === null) last = ts;
           var dt = Math.min((ts - last) / 1000, 1 / 30); last = ts;
-          var fo = -oStiff * (ov - 1) - oDamp * ovel; ovel += fo * dt; ov += ovel * dt;
-          var fd = -dStiff * (dv - 0) - dDamp * dvel; dvel += fd * dt; dv += dvel * dt;
+          var o = stepSpring({ value: ov, velocity: ovel }, 1, oStiff, oDamp, dt); ov = o.value; ovel = o.velocity;
+          var dd = stepSpring({ value: dv, velocity: dvel }, 0, dStiff, dDamp, dt); dv = dd.value; dvel = dd.velocity;
           var settled = Math.abs(ov - 1) < 0.002 && Math.abs(ovel) < 0.002 && Math.abs(dv) < 0.05 && Math.abs(dvel) < 0.05;
           if (settled) { ov = 1; dv = 0; }
           setOpacity(ov); setDisp(dv);
@@ -327,4 +344,4 @@ const useEffect = React.useEffect;
     return function (e) { b(e); a(e); };
   }
 
-export { SPRING, mergeHandlers, useContainerTransform, useLayoutEffectSafe, useRipple, useScreenTransition, useShapeMorph, useSpring };
+export { SPRING, mergeHandlers, stepSpring, useContainerTransform, useLayoutEffectSafe, useRipple, useScreenTransition, useShapeMorph, useSpring };

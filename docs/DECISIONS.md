@@ -15721,3 +15721,12 @@ propriedades) não foram feitos: um índice de três propriedades não é uma re
 **Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API** e **Administração do banco** →
 `semear_referencia`, que cria os índices que faltam sem mexer nos que existem. Sem o seed, as formulações novas aparecem
 com o índice como expressão escrita (o serviço confere contra o catálogo vivo) e os mapas, sem o slug.
+
+**Correção do E2E na mesma branch.** A suíte de larguras falhou só na CI Linux: um `StatTile` do Painel media 214 px
+numa caixa de 210 px a 1280 px. A captura mostrou o motivo, que não era fonte: os contadores escreviam "−443.838,7%" num
+catálogo de 8 materiais. A mola de `useSpring` (`lib/msds/motion.tsx`) dava um passo de Euler semi-implícito por quadro, e
+com o quadro limitado a 1/30 s (máquina lenta) e `effectsDefault` o amortecimento vezes o passo passa de 2: a velocidade
+trocava de sinal crescendo a cada quadro. O quadro agora se divide em sub-passos de no máximo 1/240 s (`stepSpring`, usado
+também por `useScreenTransition`), estável para todos os presets; `spring.test.ts` reprova o integrador antigo a 30 e 60
+fps. O teste não foi afrouxado. O mapa pronto "Limite de escoamento × Densidade (placa)" deixou ambíguo o botão que
+`e2e/mapas.spec.ts` procurava por nome parcial; o teste passou a pedir o nome exato.

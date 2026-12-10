@@ -15,7 +15,11 @@ test("mapa clássico, caixa no gráfico e Comparar", async ({ page }) => {
   await expect(page.locator(".chart-plotly .main-svg").first()).toBeVisible({ timeout: 45_000 });
 
   // One click: axes, scale and index line of the classic chart.
-  const preset = page.getByRole("button", { name: "Limite de escoamento × Densidade" });
+  const preset = page.getByRole("button", {
+    name: "Limite de escoamento × Densidade",
+    // D-269 added "… (placa)", whose name contains this one.
+    exact: true,
+  });
   await preset.click({ timeout: 30_000 });
   await expect(preset).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: /Limite de escoamento × Densidade/ })).toBeVisible({

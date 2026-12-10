@@ -135,6 +135,10 @@ passam a nomear o slug. *Frontend:* esquemas de mola e de eixo no Solver.
 
 **Implantar.** Toca `apps/api` sem migração: **Deploy da API** e **Administração do banco** → `semear_referencia`.
 
+**Correção do E2E (mesma sessão).** Os contadores do Painel divergiam na CI (mola de `useSpring` instável a 30 fps,
+"−443.838,7%" num `StatTile` de 210 px): o passo do quadro agora se divide em sub-passos de até 1/240 s (`stepSpring`),
+com `lib/msds/spring.test.ts` (+10). `e2e/mapas.spec.ts` pede o nome exato do mapa pronto, que a placa deixou ambíguo.
+
 ---
 
 ## Sessão 228 — 10/12/26 — Registro dos pedidos não entendidos e curadoria (D-268, Bloco 6)
