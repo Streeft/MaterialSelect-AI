@@ -120,6 +120,28 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 226 — 10/12/26 — A bolinha e o painel de conversa (D-266, Bloco 4)
+
+**O que mudou.** *Frontend:* `components/agent/` — `AgentProvider` (lê `agent_enabled` de `/ai/status` e guarda as telas
+registradas), `AgentBubble` (arrastável por ponteiro, setas do teclado, canto mais próximo em `localStorage`), `AgentPanel`
+(`SidePeek` + `ChatLog`: exemplos, caixa, "Sugerir para esta tela", aviso sem modelo), `AgentMessage` (quem respondeu, aviso de
+cota, frases do servidor, `PlanView` com "Abrir na Seleção", ajustes prontos, "Não é isso", cartões de sugestão) e `useAgent`
+(uma chamada por vez, cancelável; 503 repetido duas vezes com `Retry-After`; conversa em `sessionStorage`). `agentTurn` e
+`ApiError.retryAfter` em `lib/api.ts`; `SuggestionCards.tsx` extraído do `AISuggestPanel`, que agora registra a tela na bolinha
+e some com ela ligada; `useOpenInSelection` comum ao Início e à bolinha; o Início manda o pedido para a bolinha;
+`runRequestFor` leva `class_slugs`. CSS `.ds-agent-bubble` só com tokens.
+
+**Por quê.** A rota do Bloco 3 não tinha tela; o teste do TCC pediu uma entrada única por conversa em qualquer tela.
+
+**Testes.** `agent.test.tsx` (13: ligado e desligado, exemplos, envio, "Não é isso", aviso de cota, ajuste, 503 com e sem
+sucesso, teclado, arrasto, sugestão por clique, painel antigo com a bolinha desligada, Início, conversa mantida),
+`bubblePosition.test.ts` (3), `planMemory.test.ts` (+2), `api.test.ts` (+1). Frontend: 2877 em 259 arquivos.
+
+**Desvios.** As 17 páginas não mudaram (o registro está no `AISuggestPanel`); sem variante compacta do `PlanView`;
+`e2e/agente.spec.ts` espera o servidor de E2E com `AGENT_ENABLED` ligado. Só frontend: nada a implantar na API.
+
+---
+
 ## Sessão 225 — 09/12/26 — A rota do agente de conversa: regras primeiro, modelo só depois (D-266)
 
 **O que mudou.** *Backend:* `POST /api/ai/agent/turn` (`services/ai_agent.py`), roteado pelo gesto: texto vira plano, plano com

@@ -15571,3 +15571,35 @@ nenhuma falha, p95 de 5,2 s, 0,5 s e 0,5 s.
 Bloco 4 ligar `AGENT_ENABLED`. Testes novos em `test_ai_agent.py`.
 
 **Numeração.** D-266, reservada no desenho para o agente; a D-269 e a D-270 vieram antes por ordem de entrega.
+
+**Bloco 4 (10/12/2026): a bolinha e o painel de conversa.** O navegador ganha o que a rota acima servia sem tela:
+
+1. **Montagem.** `AgentProvider`, `AgentBubble` e `AgentPanel` (`apps/web/components/agent/`) entram uma vez em
+   `app/app/layout.tsx`, ao lado da bandeja. Nada aparece enquanto `/ai/status` não disser `agent_enabled: true`.
+2. **A bolinha.** Botão redondo de 56 px, arrastável por eventos de ponteiro (sem biblioteca), que encosta no canto mais
+   próximo (`bubblePosition.ts`); as setas do teclado a levam de canto em canto, e a mudança é anunciada. Só o canto fica
+   guardado, em `localStorage`. Os lugares no CSS (`.ds-agent-bubble`) ficam abaixo da barra do topo, acima da barra
+   inferior do celular e, no canto inferior direito, acima do botão "Novo" do Início. Fica sob o véu (z 50 contra 60), então
+   o painel aberto a cobre.
+3. **O painel** é um `SidePeek` com `ChatLog`/`ChatMessage`. Mostra as perguntas de exemplo (do status) enquanto a conversa
+   está vazia, o aviso de que sem modelo só as regras respondem, e a caixa (Ctrl + Enter envia). A resposta de plano é o mesmo
+   `PlanView` do Início, com "Abrir na Seleção" (o gancho `useOpenInSelection`, agora comum ao Início e à bolinha), "Comparar",
+   os ajustes prontos sob o plano mais recente e "Não é isso" quando as regras responderam e o modelo pode ser consultado.
+   Toda resposta diz quem respondeu (selo "Pelas regras" ou "Pela IA") e traz o aviso de cota quando há.
+4. **Uma chamada por vez** (`useAgent`): uma nova cancela a anterior, e "Cancelar" a interrompe. O 503 da fila é repetido
+   sozinho até 2 vezes, esperando o `Retry-After` (lido para `ApiError.retryAfter`, no máximo 10 s); depois aparece "Tentar
+   de novo", e o texto continua na caixa até a resposta chegar.
+5. **A conversa fica na aba** (`sessionStorage`, chave `msai.plan.agente`, as últimas 40 mensagens), e sai no logout com as
+   propostas. O servidor não guarda nada.
+6. **Sugestão por tela.** O `AISuggestPanel` passou a registrar a tela no provedor (`useAgentScreen`, com as mesmas props:
+   ferramenta, contexto, `onAction`, ações aceitas) e a não desenhar nada quando a bolinha está ligada. Com ela desligada, o
+   painel antigo segue igual. "Sugerir para esta tela" manda a ferramenta e o contexto, e os botões da resposta agem pela tela
+   que pediu, só enquanto ela está aberta; a sugestão que a IA escolheu (`sugestao_ia`) continua pedindo confirmação.
+7. **O Início** manda o texto para a bolinha quando ela está ligada, em vez de responder na própria página.
+8. **`runRequestFor` leva `class_slugs`**: confirmar ou editar um limite depois de "Só metais" não desfaz o ajuste.
+
+**Desvios do desenho.** As 17 páginas não mudaram: o registro está dentro do `AISuggestPanel`, que elas já desenham, e o
+efeito é o mesmo com um ponto de mudança em vez de dezessete. O `PlanView` não ganhou variante compacta (cabe nos 28 rem do
+painel como está). O teste de ponta a ponta `e2e/agente.spec.ts` ficou para quando `AGENT_ENABLED` for ligado no servidor de
+E2E; a cobertura está em Vitest (`components/agent/agent.test.tsx`, `bubblePosition.test.ts`). `AGENT_ENABLED` segue `false`
+no código: ligar é configurar o segredo no Fly.

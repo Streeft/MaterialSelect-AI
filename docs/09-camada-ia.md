@@ -990,6 +990,16 @@ durante a espera pelo modelo. Fila cheia ainda é 503 com `Retry-After`. Carga m
 
 `/ai/status` traz `agent_enabled`, `agent_examples` (uma pergunta por formulação) e `agent_adjustments`.
 
+### A bolinha e o painel (frontend, Bloco 4)
+
+`apps/web/components/agent/`: `AgentProvider` lê `agent_enabled` de `/ai/status`; sem ele nada aparece e o
+`AISuggestPanel` de cada tela segue como era. Com ele, a bolinha (arrastável, canto guardado no aparelho, setas do
+teclado) abre um `SidePeek` com a conversa. Texto digitado é sempre estudo novo; os ajustes prontos e "Sugerir para
+esta tela" são botões. Cada `AISuggestPanel` registra a tela no provedor (`useAgentScreen`) e deixa de se desenhar;
+os botões de uma sugestão agem pela tela que pediu, só enquanto ela está aberta. Uma chamada por vez, cancelável; o
+503 da fila é repetido duas vezes com o `Retry-After` antes de "Tentar de novo". A conversa fica em `sessionStorage`
+(`msai.plan.agente`) e o servidor não a guarda. O Início, com a bolinha ligada, manda o pedido para ela.
+
 ## Provedor simulado (`app/ai/mock.py`)
 
 É a implementação de referência e a que o produto entrega. Lê o enunciado com
