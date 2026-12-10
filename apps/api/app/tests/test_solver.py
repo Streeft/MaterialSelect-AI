@@ -260,7 +260,7 @@ def test_every_catalogued_case_has_a_sketch_the_screen_can_draw() -> None:
     """
     from app.calculations.load_cases import LOAD_CASES
 
-    drawable = ("tirante", "placa", "viga", "coluna")
+    drawable = ("tirante", "placa", "viga", "coluna", "mola", "eixo")
     for case in LOAD_CASES:
         assert case.key.startswith(drawable), case.key
         # And the support keys the sketch draws, by name.

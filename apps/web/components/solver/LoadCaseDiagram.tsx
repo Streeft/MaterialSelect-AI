@@ -12,6 +12,8 @@ export function loadCaseKind(caseKey: string): Kind | null {
   if (caseKey.startsWith("placa")) return "plate";
   if (caseKey.startsWith("viga")) return "beam";
   if (caseKey.startsWith("coluna")) return "column";
+  if (caseKey.startsWith("mola")) return "spring";
+  if (caseKey.startsWith("eixo")) return "shaft";
   return null;
 }
 
@@ -182,6 +184,52 @@ function Vertical({ support }: { support: string | null }) {
   );
 }
 
+/** D-269: a coil spring on a floor, pressed by the load from above. */
+function Spring() {
+  const x = 160;
+  const top = 30;
+  const bottom = 118;
+  const turns = 6;
+  const step = (bottom - top) / (turns * 2);
+  const points = [`${x},${top}`];
+  for (let i = 1; i < turns * 2; i += 1) points.push(`${x + (i % 2 ? 22 : -22)},${top + i * step}`);
+  points.push(`${x},${bottom}`);
+  return (
+    <>
+      <line x1={x - 30} y1={top} x2={x + 30} y2={top} stroke={INK} strokeWidth={3} />
+      <polyline points={points.join(" ")} fill="none" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+      <g>
+        <line x1={x - 34} y1={bottom + 2} x2={x + 34} y2={bottom + 2} stroke={INK} strokeWidth={3} />
+        {[-30, -18, -6, 6, 18].map((dx) => (
+          <line key={dx} x1={x + dx} y1={bottom + 2} x2={x + dx - 8} y2={bottom + 11} stroke={MUTED} />
+        ))}
+      </g>
+      <Arrow x1={x} y1={2} x2={x} y2={top - 4} label={t.load} lx={x + 14} ly={14} />
+    </>
+  );
+}
+
+/** D-269: a round shaft held in a wall, twisted by a torque at its free end. */
+function Shaft() {
+  const left = 40;
+  const right = 270;
+  const y = 66;
+  return (
+    <>
+      <rect x={left} y={y - 9} width={right - left} height={18} rx={9} fill={tok("--surface-sunken")} stroke={INK} strokeWidth={2} />
+      <Wall x={left} y={y - 28} h={56} side={-1} />
+      <g stroke={LOAD} strokeWidth={2.5} fill="none">
+        <path d={`M ${right - 6} ${y - 26} A 14 26 0 1 1 ${right - 6} ${y + 26}`} />
+        <polygon points={`${right - 6},${y + 26} ${right + 4},${y + 19} ${right + 2},${y + 31}`} fill={LOAD} stroke="none" />
+        <text x={right + 26} y={y - 18} stroke="none" fill={LOAD} fontSize={13} fontWeight={600} textAnchor="middle">
+          {t.torque}
+        </text>
+      </g>
+      <Dimension x1={left} x2={right} y={y + 50} label={t.span} />
+    </>
+  );
+}
+
 /**
  * A static sketch of the chosen load case (D-216): where the span, the support
  * and the load are, in the one picture an engineer expects to see before typing
@@ -214,7 +262,15 @@ export function LoadCaseDiagram({
         className="h-auto w-full max-w-sm"
         data-diagram={kind}
       >
-        {kind === "column" ? <Vertical support={supportKey} /> : <Horizontal kind={kind} support={supportKey} />}
+        {kind === "column" ? (
+          <Vertical support={supportKey} />
+        ) : kind === "spring" ? (
+          <Spring />
+        ) : kind === "shaft" ? (
+          <Shaft />
+        ) : (
+          <Horizontal kind={kind} support={supportKey} />
+        )}
       </svg>
       <figcaption className="text-caption text-ink-muted">{t.caption}</figcaption>
     </figure>

@@ -266,11 +266,62 @@ def test_axial_yield_matches_the_closed_form() -> None:
     assert got == pytest.approx(expected, rel=1e-12)
 
 
-def test_every_seeded_index_is_reachable_through_some_load_case() -> None:
-    """An index the Finder cannot reach is a flow that dead-ends in the catalogue."""
+def test_every_seeded_index_is_reachable_through_some_load_case_or_formulation() -> None:
+    """An index nothing reaches is a flow that dead-ends in the catalogue.
+
+    D-269: the pressure-vessel and thermal indices do not minimise a mass, so
+    they have no structural factor to factor out and no load case; a study
+    formulation reaches them instead.
+    """
+    from app.domain.study_templates import STUDY_TEMPLATES
+
     reachable = {case.index_slug for case in LOAD_CASES}
     reachable |= {case.cost_index_slug for case in LOAD_CASES}
+    reachable |= {t.index_slug for t in STUDY_TEMPLATES if t.index_slug}
+    reachable.add("mola-volume")  # the spring map's line (map_presets.py)
     assert reachable == set(_INDEX_BY_SLUG)
+
+
+# --- D-269: the three new load cases against closed-form mechanics ----------
+
+_G = 26e9  # Pa
+
+
+def test_plate_strength_matches_the_closed_form() -> None:
+    moment, length, width = 400.0, 0.6, 0.3
+    thickness = math.sqrt(6 * moment / (width * _SIGMA))
+    expected = width * length * thickness * _RHO
+    got = _factorised(
+        "placa-resistencia",
+        {"momento": moment, "comprimento": length, "largura": width},
+        {"limite_escoamento": _SIGMA, "densidade": _RHO},
+    )
+    assert got == pytest.approx(expected, rel=1e-12)
+
+
+def test_spring_energy_matches_the_closed_form() -> None:
+    energy = 50.0
+    volume = 2 * energy * _E / _SIGMA**2
+    expected = volume * _RHO
+    got = _factorised(
+        "mola-energia",
+        {"energia": energy},
+        {"limite_escoamento": _SIGMA, "modulo_young": _E, "densidade": _RHO},
+    )
+    assert got == pytest.approx(expected, rel=1e-12)
+
+
+def test_shaft_torsion_matches_the_closed_form() -> None:
+    stiffness, length = 2.0e3, 0.5
+    # S = G·J/L with J = π r⁴/2: solve for r, then A = π r².
+    radius = (2 * stiffness * length / (math.pi * _G)) ** 0.25
+    expected = math.pi * radius**2 * length * _RHO
+    got = _factorised(
+        "eixo-torcao",
+        {"rigidez_torcao": stiffness, "comprimento": length},
+        {"modulo_cisalhamento": _G, "densidade": _RHO},
+    )
+    assert got == pytest.approx(expected, rel=1e-12)
 
 
 # --- the cost twin (D-65) --------------------------------------------------
@@ -300,6 +351,7 @@ def test_the_cost_index_is_the_mass_index_divided_by_the_cost_of_a_kilogram(case
         "densidade": _RHO,
         "limite_escoamento": _SIGMA,
         "resistencia_tracao": _SIGMA * 1.3,
+        "modulo_cisalhamento": _E / 2.6,
         "custo_massa": _CUSTO,
     }
     mass_index = _INDEX_BY_SLUG[case.index_slug]["expression"]

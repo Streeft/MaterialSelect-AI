@@ -12,8 +12,10 @@ describe("LoadCaseDiagram (D-216)", () => {
     expect(loadCaseKind("viga-circular-resistencia")).toBe("beam");
     expect(loadCaseKind("placa-rigidez")).toBe("plate");
     expect(loadCaseKind("coluna-circular-flambagem")).toBe("column");
-    expect(loadCaseKind("eixo-torcao")).toBeNull();
-    const { container } = render(<LoadCaseDiagram caseKey="eixo-torcao" />);
+    expect(loadCaseKind("mola-energia")).toBe("spring");
+    expect(loadCaseKind("eixo-torcao")).toBe("shaft");
+    expect(loadCaseKind("vaso-de-pressao")).toBeNull();
+    const { container } = render(<LoadCaseDiagram caseKey="vaso-de-pressao" />);
     // A wrong sketch is worse than none.
     expect(container).toBeEmptyDOMElement();
   });
@@ -36,8 +38,15 @@ describe("LoadCaseDiagram (D-216)", () => {
     expect(new Set(drawings).size).toBe(3);
   });
 
-  it("draws the four geometries and passes axe", async () => {
-    for (const key of ["tirante-rigidez", "viga-rigidez", "placa-rigidez", "coluna-flambagem"]) {
+  it("draws the six geometries and passes axe", async () => {
+    for (const key of [
+      "tirante-rigidez",
+      "viga-rigidez",
+      "placa-rigidez",
+      "coluna-flambagem",
+      "mola-energia",
+      "eixo-torcao",
+    ]) {
       const { container, unmount } = render(<LoadCaseDiagram caseKey={key} />);
       expect(container.querySelector("svg")).not.toBeNull();
       const violations = await findA11yViolations(container);

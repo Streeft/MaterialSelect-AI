@@ -99,6 +99,22 @@ _CASE_INDICES: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "limite_escoamento ** (2 / 3) / densidade",
         ("limite_escoamento", "densidade"),
     ),
+    # D-269 (Bloco 7)
+    "placa-leve-resistencia": (
+        "Placa leve limitada por resistência",
+        "sqrt(limite_escoamento) / densidade",
+        ("limite_escoamento", "densidade"),
+    ),
+    "mola-leve": (
+        "Mola leve",
+        "limite_escoamento ** 2 / (modulo_young * densidade)",
+        ("limite_escoamento", "modulo_young", "densidade"),
+    ),
+    "eixo-leve-torcao": (
+        "Eixo leve limitado por rigidez à torção",
+        "sqrt(modulo_cisalhamento) / densidade",
+        ("modulo_cisalhamento", "densidade"),
+    ),
 }
 
 #: The two formulations that existed before D-267 keep their slug, name and
@@ -119,6 +135,15 @@ _KEPT: dict[str, dict[str, object]] = {
         "function_text": "Painel (placa) em flexão",
         "design_constraint": "Rigidez à flexão especificada; comprimento e largura fixos",
         "free_variables": ("espessura",),
+    },
+    # D-269: the spring of D-210 now comes from its load case and keeps its slug.
+    "mola-energia": {
+        "slug": "mola-leve",
+        "name": "Mola leve",
+        "summary": "Mola que armazena o máximo de energia elástica por unidade de massa.",
+        "function_text": "Mola (armazenar energia elástica)",
+        "design_constraint": "Não escoar: tensão máxima abaixo do limite de escoamento",
+        "free_variables": ("dimensões da mola",),
     },
 }
 
@@ -154,23 +179,6 @@ _FROM_CASES = {case.key: _from_case(case) for case in LOAD_CASES}
 
 _HAND_WRITTEN: tuple[StudyTemplate, ...] = (
     StudyTemplate(
-        slug="mola-leve",
-        example="Qual material faz a mola mais leve?",
-        name="Mola leve",
-        summary="Mola que armazena o máximo de energia elástica por unidade de massa.",
-        function_text="Mola (armazenar energia elástica)",
-        objective_text="Minimizar a massa para a mesma energia armazenada",
-        design_constraint="Não escoar: tensão máxima abaixo do limite de escoamento",
-        free_variables=("dimensões da mola",),
-        required_properties=("limite_escoamento", "modulo_young", "densidade"),
-        index_slug=None,
-        index_name="Mola leve (σy²/Eρ)",
-        index_expression="limite_escoamento ** 2 / (modulo_young * densidade)",
-        index_goal="maximize",
-        reference=_ASHBY,
-        keywords=("mola*", "amortec*", "trampolim", "arco", "estilingue"),
-    ),
-    StudyTemplate(
         slug="trocador-de-calor",
         example="Qual material usar num trocador de calor?",
         name="Trocador de calor",
@@ -180,13 +188,14 @@ _HAND_WRITTEN: tuple[StudyTemplate, ...] = (
         design_constraint="Suportar a diferença de pressão entre os fluidos sem escoar",
         free_variables=("espessura da parede",),
         required_properties=("condutividade_termica", "limite_escoamento"),
-        index_slug=None,
-        index_name="Trocador de calor (λσy)",
+        index_slug="trocador-calor",
+        index_name="Trocador de calor",
         index_expression="condutividade_termica * limite_escoamento",
         index_goal="maximize",
         reference=_ASHBY,
         keywords=(
             "trocador*",
+            "trocador de calor",
             "radiador*",
             "aquecedor*",
             "dissipador*",
@@ -196,15 +205,119 @@ _HAND_WRITTEN: tuple[StudyTemplate, ...] = (
             "conduzir calor",
         ),
     ),
+    # --- D-269 (Bloco 7): critérios de projeto sem caso de carga ---------------
+    # Não minimizam massa, então não há fator estrutural para fatorar: cada um é
+    # a formulação e o índice do catálogo, com as palavras que o alcançam.
+    StudyTemplate(
+        slug="vaso-escoamento-antes-fratura",
+        example="Qual material para um vaso de pressão que escoe antes de fraturar?",
+        name="Vaso de pressão: escoar antes de fraturar",
+        summary="Vaso que, com uma trinca, escoa de forma visível antes de fraturar.",
+        function_text="Vaso de pressão",
+        objective_text="Maximizar a maior trinca tolerada",
+        design_constraint="Escoar antes de fraturar (trinca menor que a crítica na tensão de escoamento)",
+        free_variables=("nenhuma: raio e espessura são dados",),
+        required_properties=("tenacidade_fratura", "limite_escoamento"),
+        index_slug="vaso-escoamento-antes-fratura",
+        index_name="Vaso de pressão: escoar antes de fraturar",
+        index_expression="tenacidade_fratura / limite_escoamento",
+        index_goal="maximize",
+        reference=_ASHBY,
+        keywords=("vaso*", "pressao", "pressuriz*", "tanque*", "botij*", "escoe", "fratur*"),
+    ),
+    StudyTemplate(
+        slug="vaso-vazamento-antes-ruptura",
+        example="Qual material para um tanque pressurizado que vaze antes de romper?",
+        name="Vaso de pressão: vazar antes de romper",
+        summary="Vaso cuja trinca atravessa a parede e vaza antes de o vaso romper.",
+        function_text="Vaso de pressão",
+        objective_text="Maximizar a margem de vazamento antes da ruptura",
+        design_constraint="Trinca do tamanho da espessura ainda estável na tensão de escoamento",
+        free_variables=("espessura da parede",),
+        required_properties=("tenacidade_fratura", "limite_escoamento"),
+        index_slug="vaso-vazamento-antes-ruptura",
+        index_name="Vaso de pressão: vazar antes de romper",
+        index_expression="tenacidade_fratura ** 2 / limite_escoamento",
+        index_goal="maximize",
+        reference=_ASHBY,
+        keywords=(
+            "vaso*",
+            "pressao",
+            "pressuriz*",
+            "tanque*",
+            "botij*",
+            "vaz*",
+            "romp*",
+            "ruptur*",
+        ),
+    ),
+    StudyTemplate(
+        slug="distorcao-termica",
+        example="Qual material não empena com o calor?",
+        name="Distorção térmica",
+        summary="Peça sob fluxo de calor que precisa manter a forma.",
+        function_text="Peça sob fluxo de calor (instrumento, suporte de precisão)",
+        objective_text="Minimizar a distorção térmica",
+        design_constraint="Fluxo de calor especificado",
+        free_variables=("nenhuma: a geometria é dada",),
+        required_properties=("condutividade_termica", "coef_expansao_termica"),
+        index_slug="distorcao-termica",
+        index_name="Distorção térmica",
+        index_expression="condutividade_termica / coef_expansao_termica",
+        index_goal="maximize",
+        reference=_ASHBY,
+        keywords=(
+            "empen*",
+            "distorc*",
+            "dilata*",
+            "deformacao termica",
+            "instrumento*",
+            "precisao",
+        ),
+    ),
+    StudyTemplate(
+        slug="isolamento-regime",
+        example="Qual material isola melhor o calor de forma contínua?",
+        name="Isolamento em regime permanente",
+        summary="Parede de espessura dada que deixa passar o mínimo de calor, sem fim de prazo.",
+        function_text="Parede isolante",
+        objective_text="Minimizar o fluxo de calor",
+        design_constraint="Espessura dada; regime permanente",
+        free_variables=("nenhuma: a espessura é dada",),
+        required_properties=("condutividade_termica",),
+        index_slug="isolamento-regime",
+        index_name="Isolamento em regime permanente",
+        index_expression="condutividade_termica",
+        index_goal="minimize",
+        reference=_ASHBY,
+        keywords=("isola*", "continu*", "permanente", "geladeira*", "camara fria"),
+    ),
+    StudyTemplate(
+        slug="isolamento-transitorio",
+        example="Qual material isola o calor por pouco tempo?",
+        name="Isolamento por pouco tempo",
+        summary="Parede que precisa segurar o calor só por um tempo curto (x ≈ √(2at)).",
+        function_text="Parede isolante",
+        objective_text="Maximizar o tempo até o calor atravessar",
+        design_constraint="Espessura dada; regime transitório",
+        free_variables=("nenhuma: a espessura é dada",),
+        required_properties=("difusividade_termica",),
+        index_slug="isolamento-transitorio",
+        index_name="Isolamento por pouco tempo",
+        index_expression="difusividade_termica",
+        index_goal="minimize",
+        reference=_ASHBY,
+        keywords=("isola*", "pouco tempo", "minutos", "transitori*", "curto prazo"),
+    ),
 )
 
 #: Table order is the gallery's order and breaks a tie between formulations
 #: that share an index: the four of D-210 first, then the other load cases.
 STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
     _FROM_CASES["viga-rigidez"],
-    _HAND_WRITTEN[0],
+    _FROM_CASES["mola-energia"],
     _FROM_CASES["placa-rigidez"],
-    _HAND_WRITTEN[1],
+    _HAND_WRITTEN[0],
     *(
         _FROM_CASES[key]
         for key in (
@@ -216,8 +329,11 @@ STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
             "viga-circular-rigidez",
             "viga-circular-resistencia",
             "coluna-circular-flambagem",
+            "placa-resistencia",
+            "eixo-torcao",
         )
     ),
+    *_HAND_WRITTEN[1:],
 )
 
 
