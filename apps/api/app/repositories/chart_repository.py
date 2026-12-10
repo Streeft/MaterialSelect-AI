@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import Session, aliased, joinedload, selectinload
 
 from app.models.enums import DataQuality
 from app.models.material import Material
@@ -211,6 +211,19 @@ class ChartRepository:
             .order_by(MaterialClass.slug)
         )
         return [(row[0], row[1]) for row in self.db.execute(stmt).all()]
+
+    def class_parents(self) -> dict[str, str | None]:
+        """Every material class slug and its parent's slug (``None`` for a root).
+
+        The tree the agent's class adjustments read (D-266): "sem polímeros"
+        keeps every other branch, which needs the whole tree, not only the
+        classes some material is in.
+        """
+        parent = aliased(MaterialClass)
+        stmt = select(MaterialClass.slug, parent.slug).outerjoin(
+            parent, MaterialClass.parent_id == parent.id
+        )
+        return {row[0]: row[1] for row in self.db.execute(stmt).all()}
 
     def observed_ranges(self) -> dict[str, tuple[float, float]]:
         """Lowest and highest canonical value held per property, over what the

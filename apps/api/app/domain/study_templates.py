@@ -55,6 +55,9 @@ class StudyTemplate:
     #: formulation (D-224): the project assistant's rule-based fallback picks
     #: the template whose words the text holds the most of.
     keywords: tuple[str, ...] = ()
+    #: D-266: the example question the agent offers for this formulation.
+    #: Words only, and it must read this formulation alone (tested).
+    example: str = ""
 
 
 _ASHBY = "Ashby, Materials Selection in Mechanical Design"
@@ -62,6 +65,7 @@ _ASHBY = "Ashby, Materials Selection in Mechanical Design"
 STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
     StudyTemplate(
         slug="viga-leve-rigida",
+        example="Qual o melhor material para uma viga leve e rígida?",
         name="Viga leve e rígida",
         summary="Viga em flexão com rigidez especificada: o mínimo de massa.",
         function_text="Viga em flexão",
@@ -92,6 +96,7 @@ STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
     ),
     StudyTemplate(
         slug="mola-leve",
+        example="Qual material faz a mola mais leve?",
         name="Mola leve",
         summary="Mola que armazena o máximo de energia elástica por unidade de massa.",
         function_text="Mola (armazenar energia elástica)",
@@ -108,6 +113,7 @@ STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
     ),
     StudyTemplate(
         slug="painel-leve-rigido",
+        example="Qual material deixa um painel leve e rígido?",
         name="Painel leve e rígido",
         summary="Placa em flexão com rigidez especificada: o mínimo de massa.",
         function_text="Painel (placa) em flexão",
@@ -139,6 +145,7 @@ STUDY_TEMPLATES: tuple[StudyTemplate, ...] = (
     ),
     StudyTemplate(
         slug="trocador-de-calor",
+        example="Qual material usar num trocador de calor?",
         name="Trocador de calor",
         summary="Parede fina que conduz calor entre dois fluidos sob diferença de pressão.",
         function_text="Parede de trocador de calor (conduzir calor entre dois fluidos)",
@@ -172,13 +179,26 @@ def nearest_template(text: str) -> StudyTemplate | None:
     text. ``None`` when not one keyword appears — the caller then ranks by
     the properties its limits name instead of guessing a formulation.
     """
+    found = match_templates(text)
+    return found[0][0] if found else None
+
+
+def match_templates(text: str) -> list[tuple[StudyTemplate, int]]:
+    """Every template the text points at, with how many of its words it holds.
+
+    Highest count first, ties in table order (D-266). The agent answers by
+    rules only when the first count is not tied: two formulations with the
+    same number of words is a question for the model (or for the person),
+    never a coin toss. :func:`nearest_template` is the first of this list.
+    """
     folded = fold_accents(text or "").lower()
-    best: tuple[int, StudyTemplate] | None = None
+    found: list[tuple[StudyTemplate, int]] = []
     for template in STUDY_TEMPLATES:
         hits = sum(1 for word in template.keywords if word_pattern(word).search(folded))
-        if hits and (best is None or hits > best[0]):
-            best = (hits, template)
-    return best[1] if best else None
+        if hits:
+            found.append((template, hits))
+    # ``sorted`` is stable: equal counts keep table order.
+    return sorted(found, key=lambda pair: -pair[1])
 
 
 def template_by_slug(slug: str) -> StudyTemplate | None:

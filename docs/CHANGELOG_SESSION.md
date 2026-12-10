@@ -120,6 +120,28 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 225 — 09/12/26 — A rota do agente de conversa: regras primeiro, modelo só depois (D-266)
+
+**O que mudou.** *Backend:* `POST /api/ai/agent/turn` (`services/ai_agent.py`), roteado pelo gesto: texto vira plano, plano com
+ajuste ou sem texto roda de novo, ferramenta sem texto vira sugestões. `rule_plan.confident_rule_plan` e
+`study_templates.match_templates` decidem quando as regras respondem sozinhas; `AIService.agent_plan` pergunta ao modelo só
+depois, uma vez, com o cache do plano, e cai nas regras sem modelo, sem cota ou com falha, com o aviso que separa o minuto do
+projeto, o dia da turma e o teto do aluno. Quatro ajustes prontos puros (`domain/agent_adjustments.py`), `class_slugs` no
+componente do plano (etapa de árvore) e `ChartRepository.class_parents`. A fila (D-231) é tomada só em volta da seleção.
+`AGENT_ENABLED` (padrão `false`), `agent_examples` e `agent_adjustments` em `/ai/status`. `scripts/agent_load_test.py`: 30
+usuários, três cenários. *Tipos:* `AgentTurnRequest`/`AgentTurnResponse` em `packages/shared-types`. Bloco 3 do desenho.
+
+**Por quê.** No teste do TCC a cota gratuita acabou no meio da aula; a bolinha (Bloco 4) precisa de uma rota que responda à
+turma inteira sem gastar cota no que as regras já sabem.
+
+**Como foi conferido.** `ruff`, `black --check` e `pytest` em `apps/api` (6679 coletados em 267 arquivos; novo
+`test_ai_agent.py`), com as 2 falhas de ambiente do Windows que já existiam (`test_knowledge_ingest_cli`, `test_page_text`).
+`typecheck` e `lint` (0 erros) em `apps/web`; `vitest run`: 2858 em 257, com as 2 falhas do Windows (`CatalogueExportButtons`,
+`foundations`) e estouros de tempo com o pytest disputando a máquina, que passaram rodados sozinhos. Carga: nenhuma falha, p95
+de 5,2 s (modelo lento), 0,5 s (429 do minuto) e 0,5 s (sem cota). A CI no Linux é o portão.
+
+---
+
 ## Sessão 224 — 09/12/26 — Dimensionar recebe a bandeja e os parâmetros do estudo (D-270)
 
 **O que mudou.** *Backend:* `SolveRequest.material_ids` (opcional, de 1 a 200), aplicado no `SolverService` pelo filtro de

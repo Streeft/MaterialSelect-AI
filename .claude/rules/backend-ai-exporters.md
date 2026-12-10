@@ -79,6 +79,12 @@ execução sem `confirmed`: `sugestao_ia` segue essas salvaguardas, não a ancor
 no texto. Não afrouxe nenhuma das três checagens e não deixe o modelo escrever a
 origem `cenario`.
 
+O **agente de conversa** (`/ai/agent/turn`, [D-266](../../docs/DECISIONS.md)) escolhe o caminho pelo gesto, nunca por um
+modelo, e responde pelas regras primeiro (`rule_plan.confident_rule_plan`): não troque essa ordem nem afrouxe a condição
+(uma formulação sem empate e todo número com unidade virado limite `usuario`). Os ajustes prontos
+(`domain/agent_adjustments.py`) não escrevem número, e a rota não usa `heavy_request`: a vaga da fila é tomada só em volta da
+seleção, nunca durante a espera pelo modelo.
+
 Há quatro provedores: `mock` (padrão, determinístico, sem rede), `claude-api`
 (API da Anthropic, chave própria), `claude-cli` (o Claude Code instalado na
 máquina, pela assinatura já autenticada) e `openai-compat` (qualquer servidor que

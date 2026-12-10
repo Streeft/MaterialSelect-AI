@@ -1058,6 +1058,11 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 #### Bloco 3: Rota do agente, regras primeiro e caminho sem modelo (D-266)
 
+> **Entregue em 09/12/2026 (D-266).** Desvios: o `force_model` vai ao modelo sem o registro `rule_rejected`, que espera a
+> tabela `agent_request` do Bloco 6; os ajustes chegam à execução por `class_slugs` no componente do plano, lendo a árvore de
+> classes por `ChartRepository.class_parents`; pedido de várias partes (roupa, prédio) respondido pelas regras não nomeia uma
+> formulação; a carga roda no provedor simulado, em processo, e mediu p95 de 5,2 s no pior cenário.
+
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
 | `apps/api/app/schemas/ai.py` | Modificar | `AgentTurnRequest` (com `force_model`) e `AgentTurnResponse` (com `template`). `SuggestRequest` não muda. |

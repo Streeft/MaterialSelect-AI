@@ -844,6 +844,7 @@ código, o `mock`.
 |---|---|---|---|---|---|
 | Assistente de projeto | `POST /ai/plan` (Início, Seleção) | `plan` (teto próprio) | JSON estrito | `rule_plan` | regras locais, `degraded` |
 | Rodar o plano de novo | `POST /ai/plan/run` | — (sem modelo) | — | — | — |
+| Agente de conversa | `POST /ai/agent/turn` | regras primeiro; modelo só se elas não respondem | — | — | — |
 | Explicar estudo / laudo | `POST /ai/explain`, relatórios | `explain` | JSON estrito | prosa determinística | 503 / laudo sem narrativa |
 | Chat do Caderno | `POST /notebooks/{id}/chat` | `answer` | JSON estrito + embeddings (orçamento 2 s) | trechos citados | 503 com a mensagem |
 | Guia do Caderno | `POST /notebooks/{id}/guia` | `digest` | JSON estrito | aberturas das fontes | 503 com a mensagem |
@@ -958,6 +959,36 @@ movimento sob `prefers-reduced-motion`), e o foco só vai a ele quando seria per
 
 Com isso, as 15 telas têm o painel. (Pendência antiga resolvida no D-234: em Sintetizar o servidor só oferecia o valor atual, e o
 `set_param` nunca mudava nada; agora há a sugestão marcada dentro da faixa do pedido. `POST /ai/interpret` saiu no mesmo D-234.)
+
+## Agente de conversa (`/ai/agent/turn`, [D-266](DECISIONS.md))
+
+Uma rota para toda mensagem da bolinha de conversa. **O gesto escolhe o caminho, nunca um modelo**
+(`app/services/ai_agent.py`):
+
+| Pedido | Caminho | Modelo e cota |
+|---|---|---|
+| `action`, ou `plan` sem `text` | aplica o ajuste pronto (se houver) e roda o plano de novo, como `/ai/plan/run` | nenhum |
+| `text` | estudo novo: **as regras primeiro**; o modelo só quando elas não respondem, ou com `force_model` ("Não é isso") | no máximo uma chamada; o plano reusado do cache não gasta |
+| sem `text`, com `tool` | as sugestões daquela tela, como `/ai/suggest` | as de `/ai/suggest` |
+
+**Quando as regras respondem sozinhas** (`rule_plan.confident_rule_plan`): o texto aponta para uma formulação só, sem empate
+na contagem de palavras (`study_templates.match_templates`), e todo número escrito com uma unidade que o app conhece virou um
+limite de origem `usuario`. Um "200 °C" que as regras não amarram manda o pedido ao modelo, para não sumir da resposta. Sem
+modelo, sem cota ou com falha, as regras respondem mesmo assim, com o aviso. O `/ai/plan` continua com o modelo primeiro.
+
+**O aviso de cota diz qual acabou** (`agent_quota_notice`): o minuto do projeto ("Muitos pedidos à IA agora; tente em 37 s"),
+o dia do projeto ("A cota de IA da turma acabou hoje", porque a cota gratuita do Google é por projeto) e o teto diário do
+aluno (`AI_DAILY_REQUESTS`). A resposta diz quem respondeu (`answered_by`, `answered_line`) e se "Não é isso" tem sentido
+(`can_ask_model`). As frases do resultado (quantos passaram, o limite que mais eliminou, o índice) são do servidor.
+
+**Ajustes prontos** (`app/domain/agent_adjustments.py`, puros, sem número): "Sem polímeros", "Só metais", "Mais barato" e
+"Trocar objetivo para custo". As classes viajam em `class_slugs` no componente do plano e viram uma etapa de árvore.
+
+**A fila só segura a execução.** A rota não usa `heavy_request`: a vaga da fila (D-231) é tomada só em volta da seleção, nunca
+durante a espera pelo modelo. Fila cheia ainda é 503 com `Retry-After`. Carga medida por
+`apps/api/scripts/agent_load_test.py` (30 usuários, três cenários de provedor simulado).
+
+`/ai/status` traz `agent_enabled`, `agent_examples` (uma pergunta por formulação) e `agent_adjustments`.
 
 ## Provedor simulado (`app/ai/mock.py`)
 
@@ -1112,6 +1143,7 @@ isso; o cálculo, esse não varia, porque não passa por aqui.
 | `AI_PLAN_MAX_OUTPUT_TOKENS` | `6000` | teto de saída do plano |
 | `AI_PLAN_MAX_RETRIES` | `1` | tentativas extras do plano, somando sobrecarga e JSON fora do schema (0 ou 1) |
 | `AI_PLAN_CACHE_SECONDS` | `600` | reuso do plano do modelo para o mesmo pedido, sem gastar cota (0 desliga) |
+| `AGENT_ENABLED` | `false` | diz ao navegador, por `/ai/status`, se mostra a bolinha de conversa (D-266); a rota `/ai/agent/turn` responde sempre |
 | `AI_CONTEXT_CACHE_SECONDS` | `60` | reuso do resumo do catálogo que os prompts levam |
 | `KNOWLEDGE_RETRIEVAL_BUDGET_SECONDS` | `2` | espera máxima pelo embedding da consulta ao Cérebro; passou, segue só a léxica |
 | `NOTEBOOK_RETRIEVAL_BUDGET_SECONDS` | `2` | o mesmo para a pergunta de um Caderno (D-228) |
@@ -1139,6 +1171,7 @@ alto, cada uma com a mensagem que diz qual botão girar.
 | POST | `/api/ai/explain` | estudo salvo → prosa sobre o resultado calculado |
 | POST | `/api/ai/plan` | pedido em linguagem comum → proposta de projeto checada e executada (D-224) |
 | POST | `/api/ai/plan/run` | a proposta de novo, com as escolhas da pessoa; sem modelo, sem cota |
+| POST | `/api/ai/agent/turn` | uma mensagem da bolinha: plano (regras primeiro), ajuste ou sugestões (D-266) |
 
 `/status` responde mesmo com a camada desligada (dizendo isso); as demais rotas
 retornam 400 — estar desligada é um estado de configuração, não uma falha.

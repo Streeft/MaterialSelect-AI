@@ -15519,3 +15519,55 @@ com C e D também (a comparação abre com A e B; acrescentar alternativas é do
 oficina (`docs/22-oficina.md`) passa a ter o Dimensionar como destino da bandeja.
 
 **Numeração.** D-270, Sessão 224 (conferida em `origin/main`, onde a última é a D-269, do PR #290).
+
+## D-266 — A rota do agente de conversa: as regras primeiro, o modelo só quando elas não respondem
+
+**Contexto.** Bloco 3 de `docs/designs/agente-de-conversa.md`: a bolinha de conversa (Bloco 4) precisa de uma rota no servidor
+que receba qualquer mensagem — texto digitado, um clique em "Sugerir para esta tela", um ajuste pronto, um limite confirmado — e
+responda sem que o aluno escolha a ferramenta. No teste do TCC a cota gratuita do Google acabou no meio da aula; um agente que
+pergunta ao modelo por tudo repetiria isso com a turma inteira.
+
+**Decisão.**
+
+1. **`POST /api/ai/agent/turn`, roteado pelo gesto, nunca por um modelo** (`app/services/ai_agent.py`):
+   - `action`, ou `plan` sem `text`: o ajuste é aplicado e o plano roda de novo pelo caminho do `/ai/plan/run`. Sem modelo, sem cota.
+   - `text`: um estudo novo, em qualquer tela. O plano da conversa não vai junto.
+   - sem `text`, com `tool`: as sugestões daquela tela, exatamente como `/ai/suggest`.
+2. **As regras primeiro.** `rule_plan.confident_rule_plan` devolve o plano das regras (o mesmo de `rule_plan`, sem mudança) só
+   quando o texto aponta para **uma** formulação sem empate (`study_templates.match_templates`, maior contagem de palavras) e
+   **todo número escrito com unidade** que o app conhece (`unit_numbers`, a mesma expressão e tabela de unidades das regras
+   léxicas; um "c" solto não é unidade) virou um limite de origem `usuario`. Fora disso, o modelo responde (uma chamada no
+   máximo, com o cache do plano por texto); sem modelo, sem cota ou com falha, as regras respondem com o aviso. "Não é isso"
+   (`force_model`) pula as regras. O `/ai/plan` mantém a ordem antiga (modelo primeiro). Pedido de várias partes (roupa,
+   prédio) respondido pelas regras não nomeia uma formulação na linha de quem respondeu.
+3. **Quem respondeu e o aviso de cota, sempre ditos.** A resposta traz `answered_by` (`rules`/`model`), uma linha pronta
+   ("Montado pelas regras do app (formulação: …)"), `can_ask_model` e `notice`. O aviso separa três cotas
+   (`ai_service.agent_quota_notice`): o minuto do projeto ("Muitos pedidos à IA agora; tente em 37 s"), o dia do projeto ("A cota
+   de IA da turma acabou hoje", porque a cota gratuita é por projeto e a turma a divide) e o teto do próprio aluno
+   (`AI_DAILY_REQUESTS`, D-179).
+4. **As frases da resposta saem dos dados**, escritas pelo servidor (`ai_agent.plan_lines`): quantos passaram, o limite que mais
+   eliminou, o índice que ordenou. O modelo não escreve número nem frase de resultado.
+5. **Quatro ajustes prontos, puros** (`app/domain/agent_adjustments.py`): "Sem polímeros", "Só metais", "Mais barato" (o custo
+   por quilo entra no ranking, `min`) e "Trocar objetivo para custo" (o índice gêmeo `-custo`, D-65; sem ele, o custo ordena junto).
+   Nenhum escreve número. As classes chegam à execução por `class_slugs` no componente do plano (etapa de árvore, com
+   descendentes); "sem polímeros" troca uma pasta acima dos polímeros pelos filhos dela, lendo a árvore de
+   `ChartRepository.class_parents`.
+6. **A fila só segura a execução.** A rota **não** usa a dependência `heavy_request`, que seguraria a vaga durante a espera pelo
+   modelo; o serviço toma `get_gate().slot()` só em volta da seleção. Fila cheia continua 503 com `Retry-After`.
+7. **`AGENT_ENABLED`** (padrão `false`) só diz ao navegador, por `/ai/status`, se mostra a bolinha; a rota responde sempre.
+   O status também traz `agent_examples` (uma pergunta por formulação, testada para cair só nela) e `agent_adjustments`.
+
+**Alternativas recusadas.** Deixar um modelo escolher a rota (gasta cota para decidir o que o gesto já diz). Usar o
+`/ai/plan` como está (modelo primeiro: a cota acaba pelos pedidos que as regras respondem sozinhas). Regra confiante com
+qualquer palavra reconhecida e números ignorados (um "200 °C" que as regras não amarram some da resposta sem aviso). Ajustes
+pelo modelo (são operações fixas; não há o que interpretar).
+
+**Desvios do desenho.** O registro `rule_rejected` de `force_model` depende da tabela `agent_request` do Bloco 6; aqui o
+pedido forçado só vai ao modelo, sem registro. A carga (`apps/api/scripts/agent_load_test.py`) usa o provedor simulado
+nos três cenários (atraso de 5 s, 429 depois de 15 no minuto, fora da cota do dia); medido em 09/12/2026 com 30 usuários:
+nenhuma falha, p95 de 5,2 s, 0,5 s e 0,5 s.
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. A bolinha continua escondida até o
+Bloco 4 ligar `AGENT_ENABLED`. Testes novos em `test_ai_agent.py`.
+
+**Numeração.** D-266, reservada no desenho para o agente; a D-269 e a D-270 vieram antes por ordem de entrega.

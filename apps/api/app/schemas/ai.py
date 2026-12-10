@@ -52,6 +52,28 @@ class AIStatusOut(BaseModel):
     json_mode: str = Field(default="", description="schema, object ou prompt")
     embedding_model: str = ""
     capabilities: list[AICapabilityOut] = Field(default_factory=list)
+    #: D-266: whether the conversation bubble answers on this server
+    #: (``AGENT_ENABLED``), read by the browser on load — no new build to change it.
+    agent_enabled: bool = False
+    #: D-266: one example question per ready-made formulation, shown as chips
+    #: before the first message. Words only; answered by the rules.
+    agent_examples: list[AgentExampleOut] = Field(default_factory=list)
+    #: D-266: the ready-made adjustments the agent offers under a plan.
+    agent_adjustments: list[AgentAdjustmentOut] = Field(default_factory=list)
+
+
+class AgentExampleOut(BaseModel):
+    """An example question, and the formulation the rules read in it."""
+
+    text: str
+    template: str
+
+
+class AgentAdjustmentOut(BaseModel):
+    """A ready-made adjustment button (D-266)."""
+
+    id: str
+    label: str
 
 
 DiagnosticKey = Literal["json", "embeddings", "busca_web"]
@@ -141,6 +163,7 @@ ORIGIN_PATTERN = r"^(usuario|sugestao_ia|indice|cenario:[a-z0-9-]+)$"
 MAX_PLAN_COMPONENTS = 6
 MAX_PLAN_CONSTRAINTS = 30
 MAX_PLAN_CRITERIA = 8
+MAX_PLAN_CLASSES = 40
 
 
 class PlanRequest(BaseModel):
@@ -251,6 +274,8 @@ class PlanComponentOut(BaseModel):
     criteria: list[PlanCriterionOut] = Field(default_factory=list)
     constraints: list[PlanConstraintOut] = Field(default_factory=list)
     scenarios: list[str] = Field(default_factory=list)
+    #: D-266: the classes the run was restricted to; empty is every class.
+    class_slugs: list[str] = Field(default_factory=list)
     #: What the guardrails refused for this component, with the reason.
     rejected: list[str] = Field(default_factory=list)
     result: PlanRunOut | None = None
@@ -319,6 +344,9 @@ class PlanComponentRunIn(BaseModel):
     constraints: list[PlanConstraintIn] = Field(
         default_factory=list, max_length=MAX_PLAN_CONSTRAINTS
     )
+    #: D-266: material classes the run is restricted to (folders, with what is
+    #: under them). Empty: every class. Written by the agent's adjustments.
+    class_slugs: list[str] = Field(default_factory=list, max_length=MAX_PLAN_CLASSES)
 
 
 class PlanRunRequest(BaseModel):
@@ -494,3 +522,65 @@ class SuggestionsOut(BaseModel):
     provider: str
     simulated: bool
     disclaimer: str
+
+
+# --- the conversation agent (D-266) -------------------------------------------
+
+AgentRouteLiteral = Literal["plan", "adjust", "suggest"]
+AgentAnsweredByLiteral = Literal["model", "rules"]
+
+
+class AgentPlanIn(BaseModel):
+    """The plan of the conversation, sent back only to adjust or confirm it."""
+
+    text: str = Field(default="", max_length=MAX_STATEMENT_LENGTH)
+    components: list[PlanComponentRunIn] = Field(min_length=1, max_length=MAX_PLAN_COMPONENTS)
+
+
+class AgentTurnRequest(BaseModel):
+    """One message to the agent: typed text, a click, an adjustment or a confirmation.
+
+    The gesture decides the route (D-266), never a model: ``text`` builds a new
+    study on any screen; ``plan`` without ``text`` runs the plan again (a limit
+    confirmed or edited), with ``action`` applied first when there is one; no
+    ``text`` and a ``tool`` asks for suggestions for that screen.
+    """
+
+    text: str = Field(default="", max_length=MAX_STATEMENT_LENGTH)
+    tool: SuggestTool | None = None
+    context: dict[str, Any] = Field(default_factory=dict)
+    plan: AgentPlanIn | None = None
+    action: str | None = Field(default=None, max_length=40)
+    #: "Não é isso": skip the rules and ask the model.
+    force_model: bool = False
+    mode: PlanModeLiteral = "project"
+
+    @field_validator("context")
+    @classmethod
+    def _bounded(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if len(json.dumps(value, ensure_ascii=False, default=str)) > MAX_SUGGEST_CONTEXT_CHARS:
+            raise ValueError(
+                "O contexto da tela é grande demais; mande ids e parâmetros, não tabelas."
+            )
+        return value
+
+
+class AgentTurnResponse(BaseModel):
+    """The agent's answer: a plan or suggestions, and who answered."""
+
+    route: AgentRouteLiteral
+    answered_by: AgentAnsweredByLiteral
+    #: One line saying who answered: "Montado pelas regras do app (formulação: …)".
+    answered_line: str
+    #: The formulation's slug when the rules answered a typed request.
+    template: str | None = None
+    #: Quota or no-model notice, in plain words; ``None`` when there is nothing to say.
+    notice: str | None = None
+    #: Sentences the server wrote from the data (how many passed, which limit cut most).
+    lines: list[str] = Field(default_factory=list)
+    #: Whether "Não é isso" is offered: an answer by rules while a model could answer.
+    can_ask_model: bool = False
+    #: D-265: a candidate or a cited source is demonstration data.
+    includes_demo: bool = False
+    plan: ProjectPlanOut | None = None
+    suggestions: SuggestionsOut | None = None

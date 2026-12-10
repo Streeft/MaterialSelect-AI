@@ -1978,6 +1978,12 @@ export interface AIStatus {
   json_mode?: string;
   embedding_model?: string;
   capabilities?: AICapability[];
+  /** D-266: whether the conversation bubble answers here (`AGENT_ENABLED`). */
+  agent_enabled?: boolean;
+  /** D-266: one example question per ready-made formulation. */
+  agent_examples?: { text: string; template: string }[];
+  /** D-266: the ready-made adjustment buttons under a plan. */
+  agent_adjustments?: { id: AgentAdjustmentId; label: string }[];
 }
 
 /** D-228: one live check of `POST /api/ai/diagnostico`. */
@@ -2190,6 +2196,8 @@ export interface PlanComponent {
   criteria: PlanCriterion[];
   constraints: PlanConstraint[];
   scenarios: string[];
+  /** D-266: classes the run was restricted to; empty is every class. */
+  class_slugs?: string[];
   rejected: string[];
   result: PlanRun | null;
   /** Ready for `POST /selection/studies` or the wizard: applied limits only. */
@@ -2240,6 +2248,8 @@ export interface PlanComponentRunIn {
   index_slug?: string | null;
   criteria?: { property: string; direction: "max" | "min" }[];
   constraints?: PlanConstraintIn[];
+  /** D-266: restrict the run to these material classes (folders). */
+  class_slugs?: string[];
 }
 
 export interface PlanRunRequest {
@@ -4942,4 +4952,35 @@ export interface AssemblyTrial {
   pending_count: number;
   parts: PartTrial[];
   method_note: string;
+}
+
+// --- Conversation agent (D-266) ------------------------------------------
+
+export type AgentAdjustmentId = "sem-polimeros" | "so-metais" | "mais-barato" | "objetivo-custo";
+
+/** `POST /api/ai/agent/turn`. The gesture decides the route, never a model. */
+export interface AgentTurnRequest {
+  text?: string;
+  tool?: SuggestTool | null;
+  context?: Record<string, unknown>;
+  /** The conversation's plan, sent only to adjust or confirm it. */
+  plan?: { text?: string; components: PlanComponentRunIn[] } | null;
+  action?: AgentAdjustmentId | null;
+  /** "Não é isso": skip the rules and ask the model. */
+  force_model?: boolean;
+  mode?: "project" | "single";
+}
+
+export interface AgentTurnResponse {
+  route: "plan" | "adjust" | "suggest";
+  answered_by: "model" | "rules";
+  answered_line: string;
+  template: string | null;
+  notice: string | null;
+  /** Sentences the server wrote from the run, never by a model. */
+  lines: string[];
+  can_ask_model: boolean;
+  includes_demo: boolean;
+  plan: ProjectPlan | null;
+  suggestions: SuggestionsOut | null;
 }

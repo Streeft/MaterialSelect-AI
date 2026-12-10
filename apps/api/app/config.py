@@ -126,6 +126,11 @@ class Settings(BaseSettings):
     # the model's last plan instead of asking again. A reused plan spends no
     # daily quota; 0 turns the cache off.
     ai_plan_cache_seconds: float = 600.0
+    # The conversation agent (D-266): ``POST /ai/agent/turn`` always answers;
+    # this says whether the browser shows the bubble, read from ``/ai/status``
+    # so turning it on or off needs no new build of the frontend. Off until the
+    # bubble ships (Bloco 4 of docs/designs/agente-de-conversa.md).
+    agent_enabled: bool = False
     # How long the catalogue summary the prompts carry (properties, indices,
     # classes, ordinal scales) is reused before being read again.
     ai_context_cache_seconds: float = 60.0
