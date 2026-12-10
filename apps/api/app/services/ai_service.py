@@ -618,6 +618,7 @@ class AIService:
         notice: str | None = None
         cached = False
         retrieval_degraded = False
+        provider_failed = False
         answered_by = "rules"
         if not force_model or provider is None:
             confident = confident_rule_plan(context)
@@ -647,14 +648,14 @@ class AIService:
                 except (QuotaExhaustedError, QuotaExceededError) as exc:
                     raw, notice = rule_plan(context), agent_quota_notice(exc)
                 except AIUnavailableError as exc:
-                    raw = rule_plan(context)
+                    raw, provider_failed = rule_plan(context), True
                     notice = (
                         "A IA não respondeu como esperado; esta resposta veio das regras do "
                         f"app. Motivo: {str(exc).rstrip('.')}."
                     )
                 except Exception:  # never an empty answer for a provider's defect
                     logger.exception("Falha inesperada do provedor no turno do agente.")
-                    raw = rule_plan(context)
+                    raw, provider_failed = rule_plan(context), True
                     notice = "A IA falhou ao responder; esta resposta veio das regras do app."
             if answered_by == "rules" and template is None:
                 nearest = nearest_template(text)
@@ -678,6 +679,7 @@ class AIService:
             template=template if answered_by == "rules" else None,
             # "Não é isso" only means something while a model could still answer.
             can_ask_model=answered_by == "rules" and provider is not None and notice is None,
+            provider_failed=provider_failed,
         )
 
     def agent_run(self, components: list[PlanComponentRunIn]) -> list[PlanComponentOut]:
@@ -973,6 +975,9 @@ class AgentPlanAnswer:
     answered_by: str
     template: str | None
     can_ask_model: bool
+    #: D-268: the model was asked and failed (not quota: a defect or a bad
+    #: answer), so the rules answered. The curation log records it.
+    provider_failed: bool = False
 
 
 def agent_quota_notice(exc: Exception) -> str:

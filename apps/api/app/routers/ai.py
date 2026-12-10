@@ -29,6 +29,7 @@ from app.schemas.ai import (
     SuggestionsOut,
     SuggestRequest,
 )
+from app.services.agent_log_service import AgentLogService
 from app.services.ai_agent import AgentService
 from app.services.ai_service import AIService
 
@@ -107,4 +108,4 @@ def agent_turn(
     The service takes the slot only around the run of the selection, and a
     full gate still answers 503 with ``Retry-After``.
     """
-    return AgentService(AIService(db, user=user)).turn(payload)
+    return AgentService(AIService(db, user=user), AgentLogService(db)).turn(payload)

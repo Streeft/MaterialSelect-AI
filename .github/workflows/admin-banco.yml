@@ -44,6 +44,9 @@ on:
           - cadernos_reembedar
           - conceder
           - revogar
+          - limpar_pedidos_agente_vencidos
+          - limpar_pedidos_agente_todos
+          - exportar_pedidos_agente
       email:
         description: "E-mail da conta revisora no import oficial; lista também aceita em conceder/revogar"
         required: false
@@ -86,6 +89,9 @@ jobs:
           OFFICIAL_CATALOG_BUNDLE_URL: ${{ secrets.OFFICIAL_CATALOG_BUNDLE_URL }}
           # Só `cadernos_reembedar` usa (D-255): a mesma chave do `conhecimento.yml`.
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Só `exportar_pedidos_agente` usa (D-268): a senha que cifra o CSV.
+          AGENT_EXPORT_PASSPHRASE: ${{ secrets.AGENT_EXPORT_PASSPHRASE }}
+          EXPORT_DIR: ${{ runner.temp }}
         run: |
           set -euo pipefail
 
@@ -218,6 +224,29 @@ jobs:
                 python -m app.knowledge.notebook_reembed --apply --max-requests 300 --batch 20 --rpm 90 --tpm 27000 --deadline-minutes 60
               fi
               ;;
+            limpar_pedidos_agente_vencidos)
+              # D-268: apaga os pedidos do agente mais antigos que
+              # AGENT_LOG_RETENTION_DAYS (180 por padrão). Imprime só a contagem.
+              python -m app.admin.purge_agent_requests
+              ;;
+            limpar_pedidos_agente_todos)
+              # D-268: ao fim do período de testes, apaga todos.
+              python -m app.admin.purge_agent_requests --all
+              ;;
+            exportar_pedidos_agente)
+              # D-268: os logs e artefatos deste repositório são públicos. O
+              # texto dos pedidos nunca é impresso; o CSV sai cifrado com a
+              # senha do segredo e vive um dia. Sem o segredo, nada é lido.
+              if [ -z "${AGENT_EXPORT_PASSPHRASE:-}" ]; then
+                echo "::error::Crie o secret AGENT_EXPORT_PASSPHRASE antes de exportar: o arquivo só sai cifrado."
+                exit 1
+              fi
+              plain="$EXPORT_DIR/pedidos_agente.csv"
+              python -m app.admin.export_agent_requests --out "$plain"
+              openssl enc -aes-256-cbc -pbkdf2 -salt -in "$plain" -out "$plain.enc" -pass env:AGENT_EXPORT_PASSPHRASE
+              rm -f "$plain"
+              echo "Para abrir: openssl enc -d -aes-256-cbc -pbkdf2 -in pedidos_agente.csv.enc -out pedidos_agente.csv"
+              ;;
             conceder)
               exigir_email
               python -m app.admin.grant_subscription --email "$EMAIL"
@@ -231,3 +260,12 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Publicar a exportação cifrada
+        if: inputs.acao == 'exportar_pedidos_agente'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pedidos-agente-cifrado
+          path: ${{ runner.temp }}/pedidos_agente.csv.enc
+          retention-days: 1
+          if-no-files-found: error

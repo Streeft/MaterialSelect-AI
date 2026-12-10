@@ -267,6 +267,17 @@ describe("A bolinha do assistente (D-266)", () => {
     expect(onAction).toHaveBeenCalledWith(action);
   });
 
+  it("says what is kept and sends the screen along with the text (D-268)", async () => {
+    const user = userEvent.setup();
+    agentTurn.mockResolvedValue(answer());
+    render(wrap(<AISuggestPanel tool="catalogo" context={{ q: "aço" }} onAction={vi.fn()} actions={["search"]} />));
+    await openPanel(user);
+    expect(screen.getByText(t.logNotice)).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: t.inputLabel }), "uma mola");
+    await user.click(screen.getByRole("button", { name: t.send }));
+    expect(agentTurn).toHaveBeenCalledWith({ text: "uma mola", force_model: false, tool: "catalogo" });
+  });
+
   it("keeps the old panel on a screen when the agent is off", async () => {
     getAIStatus.mockResolvedValue({ ...STATUS, agent_enabled: false });
     render(wrap(<AISuggestPanel tool="catalogo" context={{}} onAction={vi.fn()} />));

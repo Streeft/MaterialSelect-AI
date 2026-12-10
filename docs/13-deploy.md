@@ -333,7 +333,7 @@ disparo manual em `.github/workflows/`, na aba **Actions** do repositório.
 | Workflow | Faz o quê | Substitui |
 |---|---|---|
 | **Deploy da API (Fly.io)** | `flyctl deploy --remote-only` | o `fly deploy` do §2 |
-| **Administração do banco** | `migrar`, `semear_referencia`, `semear_demo`, `excluir_demo`, `catalogo_oficial_validar`, `catalogo_oficial_importar`, ações do Cérebro, `conceder`, `revogar` | o `fly ssh console` do §2 e do §5 |
+| **Administração do banco** | `migrar`, `semear_referencia`, `semear_demo`, `excluir_demo`, `catalogo_oficial_validar`, `catalogo_oficial_importar`, ações do Cérebro, `conceder`, `revogar`, `limpar_pedidos_agente_vencidos`, `limpar_pedidos_agente_todos`, `exportar_pedidos_agente` (exige o segredo `AGENT_EXPORT_PASSPHRASE`; o artefato sai cifrado e vive 1 dia, D-268) | o `fly ssh console` do §2 e do §5 |
 | **Modo de acesso** | `abrir`, `restaurar_assinatura` — grava `ACCESS_MODE` no Fly e confere em `/api/health` | o `fly secrets set` do §5-quater |
 | **Base de conhecimento (Cérebro)** | `status`, `ingerir`, `embeddings`, só à mão (sem agendamento, D-203) — põe o Cérebro no banco (§5-septies) | a ingestão offline, que não tinha onde rodar |
 

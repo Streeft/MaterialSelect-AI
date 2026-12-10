@@ -131,6 +131,10 @@ class Settings(BaseSettings):
     # so turning it on or off needs no new build of the frontend. Off until the
     # bubble ships (Bloco 4 of docs/designs/agente-de-conversa.md).
     agent_enabled: bool = False
+    # D-268: the requests the agent did not resolve are kept, with no user id,
+    # for curation; this is the ceiling on how long a row lives. The purge
+    # (``python -m app.admin.purge_agent_requests``) deletes what is older.
+    agent_log_retention_days: int = Field(default=180, ge=1, le=3650)
     # How long the catalogue summary the prompts carry (properties, indices,
     # classes, ordinal scales) is reused before being read again.
     ai_context_cache_seconds: float = 60.0
