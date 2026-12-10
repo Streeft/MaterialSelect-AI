@@ -979,7 +979,8 @@ modelo, sem cota ou com falha, as regras respondem mesmo assim, com o aviso. O `
 **As formulações saem dos casos de carga** ([D-267](DECISIONS.md)): cada caso de `calculations/load_cases.py` tem palavras e
 um enunciado de exemplo, e `study_templates.py` gera dele uma formulação com o índice do caso (a viga e o painel da D-210
 mantêm o slug). Empate só conta entre índices diferentes (`tied_templates`): aí `nearest_template` devolve `None` e as regras
-perguntam "Qual destes casos descreve o seu problema?" em vez de escolher pela ordem.
+perguntam "Qual destes casos descreve o seu problema?" em vez de escolher pela ordem. Desde a [D-269](DECISIONS.md) as
+regras alcançam também placa por resistência, mola, eixo em torção, vaso de pressão, distorção térmica e isolamento.
 
 **O aviso de cota diz qual acabou** (`agent_quota_notice`): o minuto do projeto ("Muitos pedidos à IA agora; tente em 37 s"),
 o dia do projeto ("A cota de IA da turma acabou hoje", porque a cota gratuita do Google é por projeto) e o teto diário do

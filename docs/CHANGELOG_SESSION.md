@@ -120,6 +120,23 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 229 — 10/12/26 — Índices novos (D-269, Bloco 7)
+
+**O que mudou.** *Backend:* 13 índices no seed (placa por resistência, mola leve e compacta, eixo à torção, os gêmeos de
+custo, vaso de pressão por escoamento e por vazamento, trocador de calor, distorção térmica e os dois isolamentos); três
+casos de carga (`placa-resistencia`, `mola-energia`, `eixo-torcao`); a mola vem do caso de carga com o slug de sempre, o
+trocador ganha índice e entram cinco formulações sem caso de carga (19 na galeria); cinco mapas prontos novos e três que
+passam a nomear o slug. *Frontend:* esquemas de mola e de eixo no Solver.
+
+**Por quê.** As regras do agente só alcançam o que existe como formulação (D-269, segunda parte da D-267).
+
+**Testes.** Casos numéricos conferidos à mão para os três casos de carga, a regra de alcance (caso de carga ou formulação),
+12 enunciados novos em `test_rule_plan_coverage.py`, a ordem da galeria e os esquemas no `LoadCaseDiagram.test.tsx`.
+
+**Implantar.** Toca `apps/api` sem migração: **Deploy da API** e **Administração do banco** → `semear_referencia`.
+
+---
+
 ## Sessão 228 — 10/12/26 — Registro dos pedidos não entendidos e curadoria (D-268, Bloco 6)
 
 **O que mudou.** *Backend:* tabela `agent_request` (migração `d268a7e3c1b0`, sem `user_id` nem conversa) e

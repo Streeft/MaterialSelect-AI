@@ -372,7 +372,8 @@ URL (`app/app/mapas/mapUrl.ts`, sobre o `useUrlState` do D-212).
   Plotly, `components/charts/plotlyPointer.ts`).
 - **Mapas clássicos (`GET /api/charts/presets`).** `domain/map_presets.py`:
   E × ρ, σy × ρ, E × σy, E × Cv, λ × α e KIc × σy, cada um com o índice de
-  Ashby correspondente. Só eixos, escala e índice; o que o catálogo não define
+  Ashby correspondente, e desde a D-269 placa por resistência, G × ρ, vazar antes de romper (KIc²/σy), λ × σy
+  (trocador) e λ × a (isolamento), todos com o slug do índice do catálogo. Só eixos, escala e índice; o que o catálogo não define
   aparece desabilitado, com as propriedades que faltam.
 - **Pontos pelo teclado.** `PointList` é uma tabela dos pontos visíveis com
   uma só parada de Tab: setas, Home/End e Page Up/Down andam, Espaço marca, e
