@@ -1,3 +1,6 @@
+import { AgentBubble } from "@/components/agent/AgentBubble";
+import { AgentProvider } from "@/components/agent/AgentContext";
+import { AgentPanel } from "@/components/agent/AgentPanel";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AppearanceSync } from "@/components/layout/AppearanceSync";
 import { AppSidebar } from "@/components/layout/AppSidebar";
@@ -25,6 +28,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <AuthGate>
       <SnackbarProvider>
       <AnnouncerProvider>
+      {/* D-266: the conversation bubble — screens register their tool in it. */}
+      <AgentProvider>
       <div className="flex min-h-screen flex-col lg:flex-row">
         <a
           href="#conteudo"
@@ -63,11 +68,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <KeyboardShortcuts />
       {/* D-258: the tray's panel and its drop zone, once for the whole app. */}
       <Tray />
+      {/* D-266: the bubble and its panel, once for the whole app; hidden unless AGENT_ENABLED. */}
+      <AgentBubble />
+      <AgentPanel />
       {/* D-249: the colour, contrast, motion and rail follow the reader across devices. */}
       <AppearanceSync />
       {/* D-207: the tab title per page, and the menu's "Recentes". */}
       <DocumentTitle />
       <BottomNav />
+      </AgentProvider>
       </AnnouncerProvider>
       </SnackbarProvider>
     </AuthGate>

@@ -68,6 +68,10 @@ export function runRequestFor(
     objective_text: component.objective_text,
     index_slug: component.index?.slug ?? null,
     criteria: component.criteria.map(({ property, direction }) => ({ property, direction })),
+    // D-266: a class restriction from an agent adjustment survives every rerun.
+    ...(component.class_slugs && component.class_slugs.length > 0
+      ? { class_slugs: component.class_slugs }
+      : {}),
     constraints: component.constraints.map((constraint, i) => ({
       property: constraint.property,
       operator: constraint.operator,

@@ -1082,6 +1082,10 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 #### Bloco 4: Bolinha e painel de conversa (D-266)
 
+> **Entregue em 10/12/2026 (D-266).** Desvios: as 17 páginas não mudaram, porque o `AISuggestPanel` registra a tela no
+> provedor e some quando a bolinha está ligada; o `PlanView` não ganhou variante compacta; `e2e/agente.spec.ts` espera o
+> servidor de E2E com `AGENT_ENABLED` ligado, e a cobertura está em Vitest; `AGENT_ENABLED` segue `false` no código.
+
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
 | `apps/web/components/agent/AgentBubble.tsx` | Criar | Botão flutuante arrastável por ponteiro e teclado; encosta no canto mais próximo. |

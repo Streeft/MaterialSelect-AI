@@ -4,6 +4,7 @@ import {
   materialExportUrl,
   opensInBrowser,
   readErrorDetail,
+  readRetryAfter,
   studyExportUrl,
   studyLaudoUrl,
 } from "./api";
@@ -165,5 +166,15 @@ describe("logout", () => {
     }
     expect(window.sessionStorage.getItem("msai.plan.inicio")).toBeNull();
     expect(window.sessionStorage.getItem("msai.plan.selecao")).toBeNull();
+  });
+});
+
+describe("readRetryAfter (D-266)", () => {
+  it("reads whole seconds and nothing else", () => {
+    expect(readRetryAfter("3")).toBe(3);
+    expect(readRetryAfter(" 10 ")).toBe(10);
+    expect(readRetryAfter(null)).toBeNull();
+    expect(readRetryAfter("Wed, 21 Oct 2026 07:28:00 GMT")).toBeNull();
+    expect(readRetryAfter("1.5")).toBeNull();
   });
 });
