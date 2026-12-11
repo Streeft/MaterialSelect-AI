@@ -120,7 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
-## Sessão 229 — 10/12/26 — Índices novos (D-269, Bloco 7)
+## Sessão 230 — 11/12/26 — A D-269 repetida vira D-271
+
+**O que.** O PR #297 (índices novos, Bloco 7 do agente) registrou a sua decisão como D-269, número que a decisão do
+Bloco 2 já usava. A do Bloco 7 passa a D-271 em `DECISIONS.md`, nos comentários do código e dos testes, e nos
+documentos que a citam; as referências ao Bloco 2 seguem D-269. Só texto: nenhum comportamento muda.
+
+**Testes.** Sem mudança de contagem.
+
+## Sessão 229 — 10/12/26 — Índices novos (D-271, Bloco 7)
 
 **O que mudou.** *Backend:* 13 índices no seed (placa por resistência, mola leve e compacta, eixo à torção, os gêmeos de
 custo, vaso de pressão por escoamento e por vazamento, trocador de calor, distorção térmica e os dois isolamentos); três
@@ -128,7 +136,7 @@ casos de carga (`placa-resistencia`, `mola-energia`, `eixo-torcao`); a mola vem 
 trocador ganha índice e entram cinco formulações sem caso de carga (19 na galeria); cinco mapas prontos novos e três que
 passam a nomear o slug. *Frontend:* esquemas de mola e de eixo no Solver.
 
-**Por quê.** As regras do agente só alcançam o que existe como formulação (D-269, segunda parte da D-267).
+**Por quê.** As regras do agente só alcançam o que existe como formulação (D-271, segunda parte da D-267).
 
 **Testes.** Casos numéricos conferidos à mão para os três casos de carga, a regra de alcance (caso de carga ou formulação),
 12 enunciados novos em `test_rule_plan_coverage.py`, a ordem da galeria e os esquemas no `LoadCaseDiagram.test.tsx`.

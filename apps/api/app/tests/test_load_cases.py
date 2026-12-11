@@ -269,7 +269,7 @@ def test_axial_yield_matches_the_closed_form() -> None:
 def test_every_seeded_index_is_reachable_through_some_load_case_or_formulation() -> None:
     """An index nothing reaches is a flow that dead-ends in the catalogue.
 
-    D-269: the pressure-vessel and thermal indices do not minimise a mass, so
+    D-271: the pressure-vessel and thermal indices do not minimise a mass, so
     they have no structural factor to factor out and no load case; a study
     formulation reaches them instead.
     """
@@ -282,7 +282,7 @@ def test_every_seeded_index_is_reachable_through_some_load_case_or_formulation()
     assert reachable == set(_INDEX_BY_SLUG)
 
 
-# --- D-269: the three new load cases against closed-form mechanics ----------
+# --- D-271: the three new load cases against closed-form mechanics ----------
 
 _G = 26e9  # Pa
 

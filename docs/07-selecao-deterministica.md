@@ -341,12 +341,12 @@ Os sete casos, com a variável que cada um libera:
 | Viga em flexão | Momento M sem escoar | Área A | `σy^(2/3)/ρ` |
 | Placa em flexão | Rigidez à flexão S | **Espessura t** | `E^(1/3)/ρ` |
 | Coluna em compressão | Carga crítica de Euler | Área A | `E^(1/2)/ρ` |
-| Placa em flexão | Momento M sem escoar | **Espessura t** | `σy^(1/2)/ρ` (D-269) |
-| Mola | Energia U sem escoar | **Volume V** | `σy²/(Eρ)` (D-269) |
-| Eixo maciço em torção | Rigidez à torção S | Área A | `G^(1/2)/ρ` (D-269) |
+| Placa em flexão | Momento M sem escoar | **Espessura t** | `σy^(1/2)/ρ` (D-271) |
+| Mola | Energia U sem escoar | **Volume V** | `σy²/(Eρ)` (D-271) |
+| Eixo maciço em torção | Rigidez à torção S | Área A | `G^(1/2)/ρ` (D-271) |
 
 Vaso de pressão (`KIc/σy`, `KIc²/σy`) e os térmicos (`λσy`, `λ/α`, `λ`, `a`) não têm caso de carga: não minimizam massa,
-então não há fator estrutural ([D-269](DECISIONS.md)). Entram como formulação em `study_templates.py`.
+então não há fator estrutural ([D-271](DECISIONS.md)). Entram como formulação em `study_templates.py`.
 
 **Cada caso nomeia um segundo índice: o gêmeo de custo** ([D-65](DECISIONS.md)).
 Trocar ρ por ρ·Cm no agrupamento material faz a mesma derivação minimizar o
@@ -685,7 +685,7 @@ se edita:
   barra leem a mesma resposta.
 - **Modelos prontos** — `GET /api/selection/templates` (`app/domain/study_templates.py`):
   viga leve e rígida (E^½/ρ), mola leve (σy²/Eρ), painel leve e rígido (E^⅓/ρ) e trocador de
-  calor (λσy), de Ashby, e desde a D-267 e a D-269 um modelo por caso de carga e os critérios de vaso de pressão,
+  calor (λσy), de Ashby, e desde a D-267 e a D-271 um modelo por caso de carga e os critérios de vaso de pressão,
   distorção térmica e isolamento (19 ao todo), cada um com o índice do catálogo. Só formulação: função, objetivo, restrição de projeto em palavras,
   variável livre, índice e limites `exists` nas propriedades que o índice lê — **nenhum
   número de material**. O serviço confere cada modelo contra o catálogo vivo e diz o que

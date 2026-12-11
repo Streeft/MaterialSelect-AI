@@ -84,7 +84,7 @@ def test_funnel_requires_login(anon_client) -> None:
 
 def test_templates_list_the_classic_formulations_then_the_load_cases(client) -> None:
     """The four of D-210 first, then one per remaining load case (D-267), then the
-    design criteria without a load case (D-269)."""
+    design criteria without a load case (D-271)."""
     resp = client.get("/api/selection/templates")
     assert resp.status_code == 200, resp.text
     slugs = [t["slug"] for t in resp.json()]
@@ -137,7 +137,7 @@ def test_a_template_reuses_the_catalogue_index_when_there_is_one(client) -> None
     beam = by_slug["viga-leve-rigida"]
     assert beam["index_slug"] == "viga-leve-rigidez"
     assert beam["index"]["expression"] == indices["viga-leve-rigidez"]["expression"]
-    # D-269: every formulation now names a seeded index, with the seed's expression.
+    # D-271: every formulation now names a seeded index, with the seed's expression.
     for slug in ("mola-leve", "trocador-de-calor", "isolamento-transitorio"):
         template = by_slug[slug]
         assert template["index_slug"] is not None, slug

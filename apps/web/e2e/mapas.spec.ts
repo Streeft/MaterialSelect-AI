@@ -17,7 +17,7 @@ test("mapa clássico, caixa no gráfico e Comparar", async ({ page }) => {
   // One click: axes, scale and index line of the classic chart.
   const preset = page.getByRole("button", {
     name: "Limite de escoamento × Densidade",
-    // D-269 added "… (placa)", whose name contains this one.
+    // D-271 added "… (placa)", whose name contains this one.
     exact: true,
   });
   await preset.click({ timeout: 30_000 });

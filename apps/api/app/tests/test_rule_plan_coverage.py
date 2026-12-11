@@ -24,7 +24,7 @@ CASES: list[tuple[str, str | None]] = [
     ("Uma coluna comprimida, a mais leve possível", "viga-leve-rigidez"),
     ("Um eixo redondo leve e rígido", "viga-leve-rigidez"),
     ("Um mastro redondo que não flamba", "viga-leve-rigidez"),
-    # D-269 (Bloco 7): the new indices.
+    # D-271 (Bloco 7): the new indices.
     ("Uma chapa leve e resistente que não quebra", "placa-leve-resistencia"),
     ("A mola mais leve para um estilingue", "mola-leve"),
     ("Um eixo de transmissão leve que não torce", "eixo-leve-torcao"),

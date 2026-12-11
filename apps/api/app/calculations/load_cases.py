@@ -723,7 +723,7 @@ LOAD_CASES: tuple[LoadCase, ...] = (
         ),
         example="Qual material faz um mastro redondo leve que não flamba?",
     ),
-    # --- D-269 (Bloco 7 do agente) -------------------------------------------
+    # --- D-271 (Bloco 7 do agente) -------------------------------------------
     LoadCase(
         key="placa-resistencia",
         label="Placa em flexão, momento especificado",

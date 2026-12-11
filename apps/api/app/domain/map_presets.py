@@ -122,7 +122,7 @@ MAP_PRESETS: tuple[MapPreset, ...] = (
             slug="vaso-escoamento-antes-fratura",
         ),
     ),
-    # --- D-269 (Bloco 7): um mapa por índice novo de dois eixos ----------------
+    # --- D-271 (Bloco 7): um mapa por índice novo de dois eixos ----------------
     MapPreset(
         slug="placa-resistencia-densidade",
         name="Limite de escoamento × Densidade (placa)",

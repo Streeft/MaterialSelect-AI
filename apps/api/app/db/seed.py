@@ -879,7 +879,7 @@ PERFORMANCE_INDICES = [
             "referencia": "Ashby, Material Selection in Mechanical Design",
         },
     },
-    # --- D-269 (Bloco 7 do agente): índices que as formulações novas leem ---
+    # --- D-271 (Bloco 7 do agente): índices que as formulações novas leem ---
     #
     # Placa por resistência, mola e eixo em torção minimizam massa e têm caso de
     # carga (``load_cases.py``) e gêmeo de custo; vaso de pressão e os térmicos
