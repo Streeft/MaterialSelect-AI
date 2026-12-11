@@ -128,8 +128,8 @@ indices: 25`) e a primeira `exportar_pedidos_agente`, depois de criado o segredo
 a CUJ 1 a partir do Início (regras sem modelo, limite "Você", selo de demonstração, "Não é isso" pela IA com o mesmo texto,
 "Abrir na Seleção" já preenchida), a mesma resposta em Mapas, a caixa do Início entregando o pedido à bolinha, pergunta de
 exemplo e ajuste pronto, e o canto escolhido pelas setas depois de recarregar. Com a bolinha ligada, o Início entrega o
-pedido a ela; `assistente-projeto.spec.ts` e `pendencias-d251.spec.ts`, que cobrem o Início respondendo na própria página
-(o caminho com `AGENT_ENABLED=false`, padrão do código), chamam `withAgentOff` (`e2e/session.ts`), que só muda o
+pedido a ela, e o painel "Sugestão da IA" sai das telas; `assistente-projeto.spec.ts`, `pendencias-d251.spec.ts` e
+`sugestao-ia.spec.ts`, que cobrem esses caminhos de quando `AGENT_ENABLED=false` (padrão do código), chamam `withAgentOff` (`e2e/session.ts`), que só muda o
 `agent_enabled` que o navegador lê de `/api/ai/status`.
 
 **Por quê.** O `TODO.md` deixava o E2E para quando o agente fosse ligado. As CUJ 2 a 4 não são alcançáveis com o provedor

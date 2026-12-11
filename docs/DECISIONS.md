@@ -15610,7 +15610,7 @@ limite com a origem "Você", selo de demonstração, "Não é isso" pela IA, "Ab
 Mapas), a caixa do Início entregando o pedido à bolinha, pergunta de exemplo, ajuste pronto e o canto escolhido pelo teclado
 depois de recarregar. As CUJ 2 a 4 não são alcançáveis com o provedor `mock`, que sempre devolve um plano e nunca propõe faixa
 própria, e esgotar a cota deixaria sem resposta os outros specs do mesmo servidor: seguem cobertas em `test_ai_agent.py` e
-`components/agent/agent.test.tsx`. Os specs do Início respondendo na própria página (o caminho com o agente desligado) chamam
+`components/agent/agent.test.tsx`. Os specs do Início respondendo na própria página e do painel "Sugestão da IA" (os caminhos com o agente desligado) chamam
 `withAgentOff` (`e2e/session.ts`), que muda só o `agent_enabled` lido pelo navegador; o servidor é o mesmo para todos.
 
 ## D-267 — Os casos de carga alcançáveis pelo texto: uma formulação por caso, e empate vira pergunta
