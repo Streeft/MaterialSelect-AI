@@ -140,8 +140,9 @@ da IA, revise", aviso de privacidade, frase de diálogo de confirmação, legend
 
 **O que não mudou.** Nenhuma frase foi reescrita ou apagada, e nenhum arquivo de i18n perdeu texto (só `agentText` ganhou as
 frases da bolinha e `ptBR.ui.info`). Ficaram escritos, por falta de onde pendurar um "i" sem botão dentro de botão: a primeira
-linha de um `InspectorSection` (Mapas) e de um `GuidedBlock` (Seleção), a `description` dos diálogos e os textos já dentro
-de um `<details>`. Registrado no `TODO.md`.
+linha de um `GuidedBlock` (Seleção), a `description` dos diálogos e os textos já dentro de um `<details>`. Registrado no
+`TODO.md`. O `InspectorSection` dos Mapas, cujo título também é um botão, ganhou `info`: o "i" fica ao lado do botão, não
+dentro dele, e leva `axesHint` e `indexHint`.
 
 **Testes.** Vitest: 2890 → 2902 (262 arquivos): `infoTip.test.tsx` novo (10 casos), `bubblePosition.test.ts` reescrito,
 `agent.test.tsx` com lado e altura. Playwright: `e2e/agente.spec.ts` troca o caso do canto pelo de qualquer altura das bordas.

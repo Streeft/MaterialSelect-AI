@@ -91,8 +91,9 @@ quitados".
 ## Média prioridade
 
 **Texto que ainda fica escrito depois da D-272 (explicação atrás do "i").** Ficaram na tela por não haver onde pendurar um
-"i" sem pôr botão dentro de botão: a primeira linha de um `InspectorSection` (`axesHint` e `indexHint`, em Mapas) e de um
-`GuidedBlock` (`rankingHint`, na Seleção), cujo título é o próprio botão que abre a seção; a `description` de `Dialog`, que
+"i" sem pôr botão dentro de botão: a primeira linha de um `GuidedBlock` (`rankingHint`, na Seleção), cujo título é o
+próprio botão que abre a seção (o `InspectorSection` dos Mapas já ganhou `info`, posicionado ao lado do botão do título, e
+o mesmo desenho serve aqui); a `description` de `Dialog`, que
 hoje mistura a consequência (fica) com explicação lateral (poderia ir para um `info`, como em `DeliveriesDialog`); as regras
 longas no topo dos editores de composição, designação e curva (`IdentityEditors`, `CurveEditor`), que terminam numa
 consequência; e os textos já dentro de um `<details>`. Reescrever e encurtar as frases (o "i" só mudou onde elas aparecem)

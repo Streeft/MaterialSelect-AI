@@ -1177,6 +1177,7 @@ function MapsPageContent() {
               </InspectorSection>
               <InspectorSection
                 title={t.axesTitle}
+                info={t.axesHint}
                 summary={map.data ? `${map.data.y_axis.property_name} × ${map.data.x_axis.property_name}` : null}
                 open={sectionOpen("axes")}
                 onOpenChange={(next) => setSection("axes", next)}
@@ -1215,6 +1216,7 @@ function MapsPageContent() {
                 <InspectorSection
                   key={part}
                   title={t.inspectorParts[part]}
+                  info={part === "index" ? t.indexHint : undefined}
                   summary={partSummary[part]}
                   open={sectionOpen(part)}
                   onOpenChange={(next) => setSection(part, next)}

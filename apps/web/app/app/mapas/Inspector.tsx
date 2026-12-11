@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { InfoTip } from "@/components/ui";
 import { IconChevronDown } from "@/components/ui/icons";
 
 /**
@@ -12,12 +13,18 @@ import { IconChevronDown } from "@/components/ui/icons";
 export function InspectorSection({
   title,
   summary,
+  info,
   open,
   onOpenChange,
   headingId,
   children,
 }: {
   title: string;
+  /**
+   * D-272: what the section is for, behind an "i" by the chevron. Beside the
+   * heading's button and not inside it: a button in a button is not a control.
+   */
+  info?: ReactNode;
   /** One line under a folded heading: what is set in there. */
   summary?: string | null;
   open: boolean;
@@ -28,7 +35,12 @@ export function InspectorSection({
 }) {
   const bodyId = useId();
   return (
-    <section className="ds-inspector-section" aria-labelledby={headingId}>
+    <section className="ds-inspector-section relative" aria-labelledby={headingId}>
+      {info ? (
+        <InfoTip label={title} className="absolute right-11 top-2.5 z-[1]">
+          {info}
+        </InfoTip>
+      ) : null}
       <h2 id={headingId} className="m-0">
         <button
           type="button"
@@ -37,7 +49,7 @@ export function InspectorSection({
           aria-controls={open ? bodyId : undefined}
           onClick={() => onOpenChange(!open)}
         >
-          <span className="flex min-w-0 flex-1 flex-col">
+          <span className={info ? "flex min-w-0 flex-1 flex-col pr-8" : "flex min-w-0 flex-1 flex-col"}>
             <span className="text-body font-semibold text-ink">{title}</span>
             {!open && summary ? (
               <span className="truncate text-caption text-ink-muted">{summary}</span>
