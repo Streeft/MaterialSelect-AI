@@ -1,4 +1,4 @@
-import { test, expect } from "./session";
+import { test, expect, withAgentOff } from "./session";
 
 /**
  * D-229: the "Sugestão da IA" panel in a real browser against the real backend
@@ -15,6 +15,12 @@ function mapState(url: string): { xAxis?: { property?: string }; yAxis?: { prope
   const base64 = raw.replace(/-/g, "+").replace(/_/g, "/");
   return JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
 }
+
+// The "Sugestão da IA" panel is on the screens only while the bubble is off (D-266):
+// with it on, the same suggestions come from "Sugerir para esta tela" in the bubble.
+test.beforeEach(async ({ page }) => {
+  await withAgentOff(page);
+});
 
 test("Mapas: pedir a sugestão e usar os eixos sugeridos troca os eixos no endereço", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

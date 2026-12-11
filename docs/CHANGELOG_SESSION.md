@@ -120,6 +120,23 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 231 — 11/12/26 — O agente ligado, e o teste de ponta a ponta da bolinha (D-266)
+
+**O que.** Em produção: Deploy da API, `AGENT_ENABLED=true` no Fly, `semear_referencia` (`classes: 5, properties: 51,
+indices: 25`) e a primeira `exportar_pedidos_agente`, depois de criado o segredo `AGENT_EXPORT_PASSPHRASE`. No código:
+`playwright.config.ts` liga o agente no servidor de E2E, como na produção, e `e2e/agente.spec.ts` é novo, com cinco casos:
+a CUJ 1 a partir do Início (regras sem modelo, limite "Você", selo de demonstração, "Não é isso" pela IA com o mesmo texto,
+"Abrir na Seleção" já preenchida), a mesma resposta em Mapas, a caixa do Início entregando o pedido à bolinha, pergunta de
+exemplo e ajuste pronto, e o canto escolhido pelas setas depois de recarregar. Com a bolinha ligada, o Início entrega o
+pedido a ela, e o painel "Sugestão da IA" sai das telas; `assistente-projeto.spec.ts`, `pendencias-d251.spec.ts` e
+`sugestao-ia.spec.ts`, que cobrem esses caminhos de quando `AGENT_ENABLED=false` (padrão do código), chamam `withAgentOff` (`e2e/session.ts`), que só muda o
+`agent_enabled` que o navegador lê de `/api/ai/status`.
+
+**Por quê.** O `TODO.md` deixava o E2E para quando o agente fosse ligado. As CUJ 2 a 4 não são alcançáveis com o provedor
+`mock` (ele sempre devolve um plano e nunca propõe faixa própria) e seguem no pytest e no Vitest; o adendo da D-266 registra.
+
+**Testes.** Cinco casos novos de Playwright; backend e Vitest sem mudança de contagem.
+
 ## Sessão 230 — 11/12/26 — A D-269 repetida vira D-271
 
 **O que.** O PR #297 (índices novos, Bloco 7 do agente) registrou a sua decisão como D-269, número que a decisão do

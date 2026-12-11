@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./session";
+import { test, expect, withAgentOff } from "./session";
 
 /**
  * D-251 in a real browser against the real API: Eco with a third alternative (each
@@ -83,6 +83,8 @@ test("custo: escolher o processo de uma curva a redesenha com a curva dele", asy
 test("assistente: a proposta volta ao Início e um limite editado vira número seu, com a origem anotada", async ({
   page,
 }) => {
+  // The proposal stays on the Início only with the bubble off (D-266).
+  await withAgentOff(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/app");
   const box = page.getByRole("textbox", { name: "Descreva o projeto ou a peça" });

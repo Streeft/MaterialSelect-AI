@@ -15604,6 +15604,15 @@ painel como está). O teste de ponta a ponta `e2e/agente.spec.ts` ficou para qua
 E2E; a cobertura está em Vitest (`components/agent/agent.test.tsx`, `bubblePosition.test.ts`). `AGENT_ENABLED` segue `false`
 no código: ligar é configurar o segredo no Fly.
 
+**Adendo (11/12/2026, Sessão 231).** `AGENT_ENABLED=true` está no Fly desde 11/12/2026, e o servidor de E2E
+(`playwright.config.ts`) liga a bolinha do mesmo jeito. `e2e/agente.spec.ts` cobre a CUJ 1 no navegador (regras sem modelo,
+limite com a origem "Você", selo de demonstração, "Não é isso" pela IA, "Abrir na Seleção" já preenchida, a mesma resposta em
+Mapas), a caixa do Início entregando o pedido à bolinha, pergunta de exemplo, ajuste pronto e o canto escolhido pelo teclado
+depois de recarregar. As CUJ 2 a 4 não são alcançáveis com o provedor `mock`, que sempre devolve um plano e nunca propõe faixa
+própria, e esgotar a cota deixaria sem resposta os outros specs do mesmo servidor: seguem cobertas em `test_ai_agent.py` e
+`components/agent/agent.test.tsx`. Os specs do Início respondendo na própria página e do painel "Sugestão da IA" (os caminhos com o agente desligado) chamam
+`withAgentOff` (`e2e/session.ts`), que muda só o `agent_enabled` lido pelo navegador; o servidor é o mesmo para todos.
+
 ## D-267 — Os casos de carga alcançáveis pelo texto: uma formulação por caso, e empate vira pergunta
 
 **Contexto.** Bloco 5 de `docs/designs/agente-de-conversa.md`. O agente (D-266) responde pelas regras quando o texto aponta

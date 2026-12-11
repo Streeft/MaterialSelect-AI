@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./session";
+import { test, expect, withAgentOff } from "./session";
 
 /**
  * D-225: the project assistant, from the home to the wizard, in a real browser
@@ -11,6 +11,9 @@ import { test, expect } from "./session";
  */
 
 async function ask(page: Page, text: string) {
+  // The Início answers on its own page only with the bubble off (D-266); the
+  // bubble's own path is `e2e/agente.spec.ts`.
+  await withAgentOff(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/app");
   await expect(page.getByRole("heading", { level: 1, name: "Assistente de projeto" })).toBeVisible({
