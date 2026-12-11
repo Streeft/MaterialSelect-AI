@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SPRING, stepSpring } from "./motion";
 
 /**
- * D-269 (E2E): at 30 fps the single Euler step per frame diverged — the panel's
+ * D-271 (E2E): at 30 fps the single Euler step per frame diverged — the panel's
  * counters showed "−443.838,7%" for a catalog of 8 materials. Whatever the frame
  * length, the spring must stay between its start and target (damping ratio 1
  * never overshoots) and settle on the target.

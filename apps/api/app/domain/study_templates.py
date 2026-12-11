@@ -99,7 +99,7 @@ _CASE_INDICES: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "limite_escoamento ** (2 / 3) / densidade",
         ("limite_escoamento", "densidade"),
     ),
-    # D-269 (Bloco 7)
+    # D-271 (Bloco 7)
     "placa-leve-resistencia": (
         "Placa leve limitada por resistência",
         "sqrt(limite_escoamento) / densidade",
@@ -136,7 +136,7 @@ _KEPT: dict[str, dict[str, object]] = {
         "design_constraint": "Rigidez à flexão especificada; comprimento e largura fixos",
         "free_variables": ("espessura",),
     },
-    # D-269: the spring of D-210 now comes from its load case and keeps its slug.
+    # D-271: the spring of D-210 now comes from its load case and keeps its slug.
     "mola-energia": {
         "slug": "mola-leve",
         "name": "Mola leve",
@@ -205,7 +205,7 @@ _HAND_WRITTEN: tuple[StudyTemplate, ...] = (
             "conduzir calor",
         ),
     ),
-    # --- D-269 (Bloco 7): critérios de projeto sem caso de carga ---------------
+    # --- D-271 (Bloco 7): critérios de projeto sem caso de carga ---------------
     # Não minimizam massa, então não há fator estrutural para fatorar: cada um é
     # a formulação e o índice do catálogo, com as palavras que o alcançam.
     StudyTemplate(

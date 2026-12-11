@@ -92,7 +92,7 @@ const useEffect = React.useEffect;
     effectsSlow: { stiffness: 800, dampingRatio: 1 }
   };
 
-  // D-269 (E2E): the spring is integrated with semi-implicit Euler, which is only
+  // D-271 (E2E): the spring is integrated with semi-implicit Euler, which is only
   // stable while damping·dt < 2 and √stiffness·dt stays small. A frame of
   // 1/30 s (a throttled tab, a slow CI machine) with effectsDefault
   // (c = 80) gives c·dt ≈ 2,7: every frame multiplied the velocity by −1,7

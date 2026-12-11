@@ -15686,11 +15686,15 @@ o pedido foi entendido (modelo respondeu, ou as regras leram uma formulação ou
 migração roda no release) e, para exportar, criar o segredo `AGENT_EXPORT_PASSPHRASE`. Testes novos em `test_agent_log.py`;
 um teste novo em `agent.test.tsx`.
 
-## D-269 — Índices novos: placa por resistência, mola, eixo em torção, vaso de pressão e térmicos
+## D-271 — Índices novos: placa por resistência, mola, eixo em torção, vaso de pressão e térmicos
 
 **Contexto.** Bloco 7 de `docs/designs/agente-de-conversa.md` (a segunda parte da D-267). As regras do agente só alcançam
 o que o catálogo tem como formulação; problemas clássicos de Ashby que os alunos escrevem (chapa que não quebra, mola,
 eixo, vaso de pressão, isolamento) caíam numa formulação errada ou em nenhuma.
+
+**Numeração.** D-271. Saiu do PR #297 como D-269, número que já era da decisão do Bloco 2 (as correções do
+teste do TCC); renumerada em 11/12/2026, Sessão 230, para a próxima livre em `origin/main`, onde a última era a
+D-270. Comentários, testes e documentos que citavam esta decisão passaram a dizer D-271; os do Bloco 2 seguem D-269.
 
 **Decisão.**
 

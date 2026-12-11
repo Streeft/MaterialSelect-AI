@@ -184,7 +184,7 @@ function Vertical({ support }: { support: string | null }) {
   );
 }
 
-/** D-269: a coil spring on a floor, pressed by the load from above. */
+/** D-271: a coil spring on a floor, pressed by the load from above. */
 function Spring() {
   const x = 160;
   const top = 30;
@@ -209,7 +209,7 @@ function Spring() {
   );
 }
 
-/** D-269: a round shaft held in a wall, twisted by a torque at its free end. */
+/** D-271: a round shaft held in a wall, twisted by a torque at its free end. */
 function Shaft() {
   const left = 40;
   const right = 270;
