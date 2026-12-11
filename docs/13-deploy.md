@@ -623,7 +623,7 @@ troca de provedor ou modelo:
    acabada, a turma segue recebendo planos das regras, com o aviso de qual cota
    acabou. `AGENT_ENABLED=true` (`fly secrets set AGENT_ENABLED=true`) só faz o
    navegador mostrar a bolinha, lido de `/api/ai/status` sem novo build do
-   frontend; deixe `false` até o Bloco 4 do desenho estar no ar. Antes de uma aula,
+   frontend; ligado em produção desde 11/12/2026. Antes de uma aula,
    `python -m scripts.agent_load_test` (em `apps/api`) mede 30 alunos ao mesmo tempo
    nesta máquina.
 

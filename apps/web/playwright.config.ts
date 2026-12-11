@@ -80,6 +80,10 @@ export default defineConfig({
         // D-223: the whole suite runs under one session and one IP, faster than
         // any person; the per-minute limit has its own pytest file.
         RATE_LIMIT_ENABLED: "false",
+        // D-266: the conversation bubble is on in production, so it is on here
+        // too — `e2e/agente.spec.ts` drives it, and the Início's box hands its
+        // request to the bubble the same way the live site does.
+        AGENT_ENABLED: "true",
         // D-97: outside sources, pinned so a developer's `apps/api/.env` cannot
         // change what `e2e/cadernos.spec.ts` asserts. Article and web search
         // stay off (the spec asserts their written reasons, and an E2E run

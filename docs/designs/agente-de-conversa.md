@@ -1083,8 +1083,9 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 #### Bloco 4: Bolinha e painel de conversa (D-266)
 
 > **Entregue em 10/12/2026 (D-266).** Desvios: as 17 páginas não mudaram, porque o `AISuggestPanel` registra a tela no
-> provedor e some quando a bolinha está ligada; o `PlanView` não ganhou variante compacta; `e2e/agente.spec.ts` espera o
-> servidor de E2E com `AGENT_ENABLED` ligado, e a cobertura está em Vitest; `AGENT_ENABLED` segue `false` no código.
+> provedor e some quando a bolinha está ligada; o `PlanView` não ganhou variante compacta; `AGENT_ENABLED` segue `false`
+> como padrão do código e está ligado em produção desde 11/12/2026. `e2e/agente.spec.ts` (Sessão 231) cobre a CUJ 1 no
+> navegador; as CUJ 2 a 4 não são alcançáveis com o provedor `mock` e ficam em `test_ai_agent.py` e no Vitest.
 
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |

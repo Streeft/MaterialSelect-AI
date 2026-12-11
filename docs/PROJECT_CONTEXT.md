@@ -675,6 +675,10 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 231 (D-266):** o agente de conversa ligado em produção (`AGENT_ENABLED=true` no Fly, 11/12/2026), com `semear_referencia` e a primeira exportação cifrada de curadoria rodadas; o servidor de E2E liga a bolinha como a produção, e `e2e/agente.spec.ts` cobre a CUJ 1 no navegador, a entrega do Início, pergunta de exemplo, ajuste pronto e o canto pelo teclado. Só testes e documentos: nada a implantar.
+
+**Sessão 230 (D-271):** a D-269 repetida do Bloco 7 vira D-271; só texto.
+
 **Sessão 229 (D-271, Bloco 7):** índices novos (placa por resistência, mola, eixo em torção, vaso de pressão e térmicos), três casos de carga com esquema no Solver, 19 formulações na galeria e cinco mapas prontos novos. Toca `apps/api` sem migração: **Deploy da API** e `semear_referencia` depois do merge.
 
 **Sessão 228 (D-268, Bloco 6):** o registro dos pedidos que o agente não entendeu, em `agent_request` sem `user_id` nem conversa, com prazo (`AGENT_LOG_RETENTION_DAYS`, 180), limpeza e exportação cifrada pelo `admin-banco.yml`, e a linha fixa do painel que diz o que é guardado. Toca `apps/api` com migração: **Deploy da API** depois do merge; segredo `AGENT_EXPORT_PASSPHRASE` antes de exportar.

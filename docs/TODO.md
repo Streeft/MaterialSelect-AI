@@ -16,14 +16,15 @@ os vizinhos — outros documentos citam esses códigos.
 **Agente de conversa (desenho em `docs/designs/agente-de-conversa.md`).** Bloco 1, o selo "Dado de demonstração" na tela,
 feito na D-265; Bloco 2, as correções do teste do TCC, feito na D-269 e, com Dimensionar recebendo a bandeja e os parâmetros
 do estudo na URL de Dimensionar, Custo e Eco, na D-270; Bloco 3, a rota do agente com as regras primeiro e o caminho sem
-modelo, feito na D-266; Bloco 4, a bolinha e o painel de conversa, também na D-266 (`AGENT_ENABLED` segue `false` no código:
-ligar é o segredo `AGENT_ENABLED=true` no Fly, e então escrever `e2e/agente.spec.ts` com o servidor de E2E ligado; o "Não é isso"
-é gravado como `rule_rejected` desde a D-268); Bloco 5, os casos de carga alcançáveis pelo texto, feito na D-267 (a galeria
+modelo, feito na D-266; Bloco 4, a bolinha e o painel de conversa, também na D-266 (ligada em produção em 11/12/2026 com o
+segredo `AGENT_ENABLED=true` no Fly; `AGENT_ENABLED` segue `false` como padrão do código; `e2e/agente.spec.ts` roda com o
+servidor de E2E ligado; o "Não é isso" é gravado como `rule_rejected` desde a D-268); Bloco 5, os casos de carga alcançáveis pelo texto, feito na D-267 (a galeria
 do assistente passa a 12 modelos; a lista de exercícios da disciplina entra em `test_rule_plan_coverage.py` quando chegar).
-Bloco 6, o registro dos pedidos não entendidos e a exportação cifrada de curadoria, feito na D-268 (falta criar o segredo
-`AGENT_EXPORT_PASSPHRASE` antes da primeira exportação, e rodar `limpar_pedidos_agente_todos` ao fim do período de testes).
-Bloco 7, os índices novos (placa por resistência, mola, eixo em torção, vaso de pressão e térmicos), feito na D-271 (falta
-rodar `semear_referencia` depois do deploy). Todos os blocos do desenho estão entregues. Em aberto no desenho: a Q6 (data do teste, tamanho
+Bloco 6, o registro dos pedidos não entendidos e a exportação cifrada de curadoria, feito na D-268 (o segredo
+`AGENT_EXPORT_PASSPHRASE` existe desde 11/12/2026, quando rodou a primeira exportação; falta rodar `limpar_pedidos_agente_todos`
+ao fim do período de testes).
+Bloco 7, os índices novos (placa por resistência, mola, eixo em torção, vaso de pressão e térmicos), feito na D-271 (`semear_referencia`
+rodou em produção em 11/12/2026). Todos os blocos do desenho estão entregues. Em aberto no desenho: a Q6 (data do teste, tamanho
 da turma, pedidos por aluno).
 
 **C1 — popular o catálogo oficial licenciado.** ▆ A fundação de código saiu em
