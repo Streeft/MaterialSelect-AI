@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiError, deriveAhpWeights } from "@/lib/api";
 import { ptBR } from "@/lib/i18n";
 import { formatScore } from "@/lib/format";
-import { Alert, Select, SelectOption, Spinner } from "@/components/ui";
+import { Alert, InfoTip, Select, SelectOption, Spinner } from "@/components/ui";
 
 const t = ptBR.selection.ahp;
 
@@ -125,14 +125,15 @@ export function AhpMatrixInput({ criteria, onDerived }: AhpMatrixInputProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-caption text-ink-muted">{t.hint}</p>
-
       <div className="overflow-x-auto">
         <table className="min-w-full border-separate border-spacing-1 text-body">
           <caption className="sr-only">{t.title}</caption>
           <thead>
             <tr>
-              <th scope="col" className="p-1" />
+              {/* D-272: the matrix has no visible title; its corner cell holds the "i". */}
+              <th scope="col" className="p-1">
+                <InfoTip label={t.title}>{t.hint}</InfoTip>
+              </th>
               {criteria.map((c) => (
                 <th key={c.key} scope="col" className="p-1 text-caption font-medium text-ink-muted">
                   {c.label}

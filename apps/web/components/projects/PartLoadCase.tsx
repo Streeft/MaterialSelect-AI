@@ -131,7 +131,8 @@ export function PartLoadCase({
       <h3 className="text-support font-semibold text-ink">{t.title}</h3>
       <Select
         label={t.caseLabel}
-        hint={selected?.summary ?? t.caseHint}
+        hint={selected?.summary ? undefined : t.caseHint}
+        note={selected?.summary ?? undefined}
         value={caseKey}
         onChange={(event) => pick((event.target as HTMLSelectElement).value)}
       >

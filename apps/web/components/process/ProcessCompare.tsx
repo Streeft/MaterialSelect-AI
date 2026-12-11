@@ -11,6 +11,7 @@ import {
   Card,
   CardBody,
   ErrorState,
+  InfoTip,
   MissingValue,
   RowHeader,
   Table,
@@ -69,9 +70,9 @@ export function ProcessCompare({
     <Card>
       <CardBody className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
+          <div className="flex items-center gap-1">
             <h2 className="text-heading text-ink">{t.compareTitle}</h2>
-            <p className="text-body text-ink-muted">{t.compareHint}</p>
+            <InfoTip label={t.compareTitle}>{t.compareHint}</InfoTip>
           </div>
           <Button size="sm" variant="ghost" onClick={onClear}>
             {t.compareClear}

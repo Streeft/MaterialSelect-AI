@@ -78,7 +78,7 @@ export function RunComparison({
   });
 
   return (
-    <Section title={w.title} description={w.hint}>
+    <Section title={w.title} info={w.hint}>
       <RunDiffBody
         diff={diff.data}
         pending={diff.isPending}

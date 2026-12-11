@@ -76,7 +76,7 @@ export function TopRanking({
       <CardHeader
         headingLevel={2}
         title={d.top.title}
-        description={d.top.hint}
+        info={d.top.hint}
         actions={
           ids.length > 1 ? (
             <ButtonLink href={compareHref(ids)} variant="tonal" size="sm">

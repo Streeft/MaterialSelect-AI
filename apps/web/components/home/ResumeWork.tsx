@@ -58,7 +58,7 @@ export function ResumeWork() {
   if (!draft && !map && !notebook) return null;
 
   return (
-    <Section title={t.resumeTitle} description={t.resumeHint}>
+    <Section title={t.resumeTitle} info={t.resumeHint}>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {draft && (
           <li>

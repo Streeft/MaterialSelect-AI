@@ -40,6 +40,7 @@ import {
   ConfirmDialog,
   DataQualityBadge,
   ErrorState,
+  InfoTip,
   Input,
   MenuButton,
   MenuItem,
@@ -492,14 +493,17 @@ export function ProjectWorkspace({ id }: { id: number }) {
           }}
         />
 
-        <Section id="pecas" title={t.parts} description={t.partsHint}>
+        <Section id="pecas" title={t.parts} info={t.partsHint}>
           <div className="flex flex-col gap-4">
             {carried.length > 0 && data.parts.length > 0 ? (
               // D-258: the tray's materials on the bench, to drag onto a part. The same choice
               // is in each part's menu, so dragging is never the only way.
               <div role="group" aria-label={ptBR.tray.stripTitle} className="well flex flex-col gap-2">
-                <p className="text-support text-ink-muted">
-                  <span className="font-semibold text-ink">{ptBR.tray.stripTitle}.</span> {ptBR.tray.stripHint}
+                <p className="flex items-center gap-1 text-support text-ink-muted">
+                  <span className="font-semibold text-ink">{ptBR.tray.stripTitle}</span>
+                  <InfoTip label={ptBR.tray.stripTitle} className="-my-1">
+                    {ptBR.tray.stripHint}
+                  </InfoTip>
                 </p>
                 <ul className="flex flex-wrap gap-2">
                   {carried.map((item) => (
@@ -607,10 +611,10 @@ export function ProjectWorkspace({ id }: { id: number }) {
           <p className="text-caption text-ink-muted">{data.monetary_unit_note}</p>
         </Section>
 
-        <Section id="ensaio" title={t.trial.title}>
+        <Section id="ensaio" title={t.trial.title} info={t.trial.hint}>
           <ProjectTrial assemblyId={id} stamp={data.updated_at} hasParts={data.parts.length > 0} />
           {data.parts.length > 0 ? (
-            <p className="text-support text-ink-muted">
+            <p className="flex items-center gap-1 text-support text-ink-muted">
               <a
                 href={projectReportUrl(id, "html")}
                 target="_blank"
@@ -619,8 +623,9 @@ export function ProjectWorkspace({ id }: { id: number }) {
               >
                 {t.report.open}
               </a>
-              {". "}
-              {t.report.hint}
+              <InfoTip label={t.report.open} className="-my-1">
+                {t.report.hint}
+              </InfoTip>
             </p>
           ) : null}
         </Section>

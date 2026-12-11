@@ -1,26 +1,56 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { agentText as t } from "@/lib/i18n-suggest";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { IconSparkle } from "@/components/ui/icons";
 import { useAgentContext } from "./AgentContext";
 import {
-  DEFAULT_CORNER,
+  DEFAULT_PLACE,
   DRAG_THRESHOLD,
-  cornerAfterKey,
-  nearestCorner,
-  readCorner,
-  writeCorner,
-  type Corner,
+  band,
+  nearestSide,
+  placeAfterDrop,
+  placeAfterKey,
+  readPlace,
+  writePlace,
+  type BubblePlace,
+  type Side,
 } from "./bubblePosition";
+
+/**
+ * The track of one side, measured on the bubble itself: its top edge in pixels
+ * with `--agent-y` at 0 and at 1. The CSS owns the margins (top bar, phone's
+ * bottom bar, the Início's "Novo" button, safe areas), so reading them back is
+ * the only way to stay in step with it. Computed `top` resolves the calc
+ * synchronously and nothing paints in between, so the probe never shows.
+ */
+function measureTrack(button: HTMLElement, side: Side): { top: number; bottom: number } {
+  const previousSide = button.dataset.side;
+  const previousY = button.style.getPropertyValue("--agent-y");
+  button.dataset.side = side;
+  button.style.setProperty("--agent-y", "0");
+  const top = parseFloat(getComputedStyle(button).top);
+  button.style.setProperty("--agent-y", "1");
+  const bottom = parseFloat(getComputedStyle(button).top);
+  if (previousSide) button.dataset.side = previousSide;
+  button.style.setProperty("--agent-y", previousY);
+  return { top, bottom };
+}
 
 /**
  * The conversation bubble (D-266): a round button on every authenticated
  * screen, shown only when the server says the agent answers here. A click (or
  * Enter) opens the panel. It can be dragged with mouse or touch and rests in
- * the nearest corner; the arrow keys move it between corners. The corner is
- * kept on this device. Its places in the CSS keep it clear of the top bar, the
+ * the edge nearest to where it was dropped, at that height; the arrow keys
+ * switch the side and walk the edge. The place is kept on this device. Its places in the CSS keep it clear of the top bar, the
  * phone's bottom bar and the Início's "Novo" button.
  */
 export function AgentBubble() {
@@ -28,9 +58,9 @@ export function AgentBubble() {
   const announce = useAnnounce();
   const hintId = useId();
   // The bubble draws only after the status query answered, in the browser, so
-  // reading the stored corner at the first render cannot mismatch the server's HTML.
-  const [corner, setCorner] = useState<Corner>(() =>
-    typeof window === "undefined" ? DEFAULT_CORNER : readCorner(),
+  // reading the stored place at the first render cannot mismatch the server's HTML.
+  const [place, setPlace] = useState<BubblePlace>(() =>
+    typeof window === "undefined" ? DEFAULT_PLACE : readPlace(),
   );
   const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean; pointer: number } | null>(null);
@@ -38,10 +68,10 @@ export function AgentBubble() {
 
   if (!agent || !agent.enabled) return null;
 
-  function place(next: Corner) {
-    setCorner(next);
-    writeCorner(next);
-    announce(t.moved(t.corners[next]));
+  function moveTo(next: BubblePlace) {
+    setPlace(next);
+    writePlace(next);
+    announce(t.moved(t.sides[next.side], t.bands[band(next.y)]));
   }
 
   function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
@@ -65,7 +95,15 @@ export function AgentBubble() {
     drag.current = null;
     setOffset(null);
     if (!state || !state.moved) return;
-    place(nearestCorner(event.clientX, event.clientY, window.innerWidth, window.innerHeight));
+    const button = event.currentTarget;
+    const side = nearestSide(event.clientX, window.innerWidth);
+    const track = measureTrack(button, side);
+    // The bubble's centre follows the pointer, offset by where it was grabbed.
+    const rect = button.getBoundingClientRect();
+    const centreY = rect.top + rect.height / 2;
+    moveTo(
+      placeAfterDrop(event.clientX, centreY, window.innerWidth, track.top, track.bottom, rect.height),
+    );
   }
 
   function onClick() {
@@ -78,10 +116,10 @@ export function AgentBubble() {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const next = cornerAfterKey(corner, event.key);
+    const next = placeAfterKey(place, event.key);
     if (!next) return;
     event.preventDefault();
-    place(next);
+    moveTo(next);
   }
 
   return (
@@ -89,9 +127,14 @@ export function AgentBubble() {
       <button
         type="button"
         className="ds-agent-bubble"
-        data-corner={corner}
+        data-side={place.side}
         data-dragging={offset ? "true" : undefined}
-        style={offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : undefined}
+        style={
+          {
+            "--agent-y": String(place.y),
+            ...(offset ? { transform: `translate(${offset.x}px, ${offset.y}px)` } : {}),
+          } as CSSProperties
+        }
         aria-label={t.bubble}
         aria-describedby={hintId}
         aria-haspopup="dialog"

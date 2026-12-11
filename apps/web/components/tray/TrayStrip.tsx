@@ -4,7 +4,7 @@ import { ptBR } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import { trayDragProps, trayMaterials, useTray, useTrayAvailable, useTrayDrop } from "@/lib/tray";
 import type { TrayItem } from "@/lib/types";
-import { Button } from "@/components/ui";
+import { Button, InfoTip } from "@/components/ui";
 
 /** One thing the page can do with a carried material. */
 export interface TrayStripAction {
@@ -38,8 +38,11 @@ function Strip({ hint, actions }: { hint: string; actions: TrayStripAction[] }) 
   const t = ptBR.tray;
   return (
     <div role="group" aria-label={t.stripTitle} className="well flex flex-col gap-2">
-      <p className="text-support text-ink-muted">
-        <span className="font-semibold text-ink">{t.stripTitle}.</span> {hint}
+      <p className="flex items-center gap-1 text-support text-ink-muted">
+        <span className="font-semibold text-ink">{t.stripTitle}</span>
+        <InfoTip label={t.stripTitle} className="-my-1">
+          {hint}
+        </InfoTip>
       </p>
       <ul className="flex flex-wrap gap-2">
         {carried.map((item) => {

@@ -10,8 +10,8 @@ import { test, expect } from "./session";
  * the demonstration seal shows, "Não é isso" asks the model with the same text,
  * and the part opens in Seleção already filled — plus what only a browser can
  * prove: the Início's box hands over to the bubble, an example question and a
- * ready-made adjustment answer, and the corner chosen with the keyboard survives
- * a reload.
+ * ready-made adjustment answer, and the bubble rests at any height of a side
+ * edge — dragged or moved with the keyboard — and stays there after a reload.
  *
  * CUJ 2 to 4 are not reachable with the `mock` provider: it always answers with
  * a plan (so nothing is "not understood") and never proposes a range of its own
@@ -143,24 +143,47 @@ test("uma pergunta de exemplo e um ajuste pronto respondem sem texto digitado", 
   await expect(page.getByRole("button", { name: "Abrir o assistente" })).toBeFocused();
 });
 
-test("as setas levam a bolinha a outro canto, e o canto fica neste aparelho", async ({ page }) => {
+test("a bolinha para em qualquer altura das bordas, e o lugar fica neste aparelho", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/app/catalogo");
   const bubble = page.getByRole("button", { name: "Abrir o assistente" });
   await expect(bubble).toBeVisible({ timeout: 45_000 });
-  await expect(bubble).toHaveAttribute("data-corner", "bottom-right");
+  await expect(bubble).toHaveAttribute("data-side", "right");
 
-  await bubble.focus();
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowLeft");
-  await expect(bubble).toHaveAttribute("data-corner", "top-left");
-  // Moving is not opening.
+  // Dragged to the middle of the right edge, it stays at that height.
+  const start = await bubble.boundingBox();
+  if (!start) throw new Error("bubble has no box");
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(1200, 420, { steps: 8 });
+  await page.mouse.move(1240, 450, { steps: 4 });
+  await page.mouse.up();
+  await expect(bubble).toHaveAttribute("data-side", "right");
   await expect(panelOf(page)).toBeHidden();
+  await expect
+    .poll(async () => {
+      const box = await bubble.boundingBox();
+      return box ? Math.round(box.y + box.height / 2) : 0;
+    })
+    .toBeGreaterThan(400);
+  const dropped = await bubble.boundingBox();
+  expect(dropped && dropped.y + dropped.height / 2).toBeLessThan(500);
+
+  // The keyboard: left switches the edge, up walks it.
+  await bubble.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  await expect(bubble).toHaveAttribute("data-side", "left");
+  const place = await page.evaluate(() => window.localStorage.getItem("msai.agent.place"));
+  const stored = JSON.parse(place ?? "null") as { side: string; y: number };
+  expect(stored.side).toBe("left");
+  expect(stored.y).toBeGreaterThan(0.2);
+  expect(stored.y).toBeLessThan(0.7);
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Abrir o assistente" })).toHaveAttribute(
-    "data-corner",
-    "top-left",
-    { timeout: 45_000 },
+  const again = page.getByRole("button", { name: "Abrir o assistente" });
+  await expect(again).toHaveAttribute("data-side", "left", { timeout: 45_000 });
+  expect(await again.evaluate((el) => (el as HTMLElement).style.getPropertyValue("--agent-y"))).toBe(
+    String(stored.y),
   );
 });

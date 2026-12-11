@@ -15,6 +15,7 @@ import {
   CardBody,
   DemoDataBadge,
   EmptyState,
+  InfoTip,
   MissingValue,
   Section,
   TBody,
@@ -569,7 +570,7 @@ export function ResultsView({
           breakdown competed with the ranking for the same glance, and it is the
           part someone actually argues about. */}
       {withContributions.length > 0 && (
-        <Section id="contribuicoes" title={t.contributions} description={t.contributionsHint}>
+        <Section id="contribuicoes" title={t.contributions} info={t.contributionsHint}>
           <ul className="space-y-3">
             {withContributions.map((r) => (
               <li key={r.record_id} className="flex flex-col gap-1">
@@ -596,7 +597,7 @@ export function ResultsView({
       <Section
         id="funil"
         title={t.funnel}
-        description={t.funnelHint}
+        info={t.funnelHint}
         actions={
           <>
             <span className="text-caption text-ink-muted">
@@ -640,13 +641,18 @@ export function ResultsView({
                 getText={() => stagesTsv(stages)}
               />
             </div>
-            <table className="w-full text-body">
-              <caption className="mb-2 text-left text-caption text-ink-muted">
-                {t.stagesHint}
-              </caption>
+            {/* D-272: the caption was the explanation; the "i" sits by the first header and the table keeps a name. */}
+            <table className="w-full text-body" aria-label={t.stagesTitle}>
               <thead>
                 <tr className="text-left text-caption font-semibold text-ink-muted">
-                  <th className="py-1 pr-3">{t.stagesTitle}</th>
+                  <th className="py-1 pr-3">
+                    <span className="inline-flex items-center gap-1">
+                      {t.stagesTitle}
+                      <InfoTip label={t.stagesTitle} className="-my-1">
+                        {t.stagesHint}
+                      </InfoTip>
+                    </span>
+                  </th>
                   <th className="py-1 pr-3">{t.stagePassedAlone}</th>
                   <th className="py-1 pr-3">{t.stageRemaining}</th>
                 </tr>
@@ -677,7 +683,7 @@ export function ResultsView({
 
       {/* Excluded for missing data */}
       {ranking && ranking.excluded.length > 0 && (
-        <Section id="excluidos" title={t.excludedTitle} description={t.excludedHint}>
+        <Section id="excluidos" title={t.excludedTitle} info={t.excludedHint}>
           <Alert tone="warning">
             <ul className="space-y-1">
               {ranking.excluded.map((e) => (
@@ -704,7 +710,7 @@ export function ResultsView({
             )}
       {/* Sensitivity */}
       {ranking && ranking.sensitivity.length > 0 && (
-        <Section id="sensibilidade" title={t.sensitivity} description={t.sensitivityHint}>
+        <Section id="sensibilidade" title={t.sensitivity} info={t.sensitivityHint}>
           <TableScroll label={t.sensitivity}>
             <Table>
               <THead>
@@ -742,7 +748,7 @@ export function ResultsView({
       {/* What produced these numbers. Everything here is echoed back from the
           run itself — nothing is recomputed, and nothing is filled in when the
           study did not use it. */}
-      <Section id="proveniencia" title={t.provenanceTitle} description={t.provenanceHint}>
+      <Section id="proveniencia" title={t.provenanceTitle} info={t.provenanceHint}>
         <dl className="rounded-card border border-edge bg-surface-raised px-4 py-1">
           <ProvenanceItem term={t.provCombinator}>{result.combinator}</ProvenanceItem>
           <ProvenanceItem term={t.provConstraints}>

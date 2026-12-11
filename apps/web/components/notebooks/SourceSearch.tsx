@@ -374,7 +374,7 @@ function ResultItem({
         aria-label={s.select(title)}
         checked={selectable ? checked : false}
         disabled={!selectable}
-        hint={why ? <Absent>{why}</Absent> : undefined}
+        note={why ? <Absent>{why}</Absent> : undefined}
         onChange={(event) => onToggle(event.target.checked)}
       />
       <div className="ml-[26px] flex flex-col gap-1 text-support">

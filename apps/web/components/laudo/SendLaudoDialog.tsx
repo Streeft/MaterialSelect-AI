@@ -14,6 +14,7 @@ import {
   Checkbox,
   Dialog,
   ErrorState,
+  InfoTip,
   Input,
   RemovableChip,
   Skeleton,
@@ -300,9 +301,14 @@ export function SendLaudoDialog({
         />
 
         <section aria-labelledby="laudo-email-preview" className="flex flex-col gap-2">
-          <h3 id="laudo-email-preview" className="text-body font-semibold text-ink">
-            {t.previewTitle}
-          </h3>
+          <div className="flex items-center gap-1">
+            <h3 id="laudo-email-preview" className="text-body font-semibold text-ink">
+              {t.previewTitle}
+            </h3>
+            {!preview.isError && preview.data ? (
+              <InfoTip label={t.previewTitle}>{t.previewNote}</InfoTip>
+            ) : null}
+          </div>
           {preview.isError ? (
             <ErrorState
               title={t.previewError}
@@ -312,7 +318,7 @@ export function SendLaudoDialog({
           ) : preview.data ? (
             <>
               <p className="text-caption text-ink-muted">
-                {t.previewNote} {t.attachment(preview.data.attachment_name)}
+                {t.attachment(preview.data.attachment_name)}
                 {preview.data.signed_pdf ? ` ${t.attachmentSigned}` : ` ${t.attachmentHtml}`}
                 {preview.data.link_expires_at
                   ? ` ${t.linkValidUntil(formatDay(preview.data.link_expires_at))}`

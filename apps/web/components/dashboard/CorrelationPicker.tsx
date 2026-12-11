@@ -2,7 +2,7 @@
 
 import type { PropertyCoverage } from "@/lib/types";
 import { dashboardText as d } from "@/lib/i18n-dashboard";
-import { Button, ToggleChip } from "@/components/ui";
+import { Button, InfoTip, ToggleChip } from "@/components/ui";
 
 /**
  * Which properties the correlation matrix reads (D-193). `null` is the
@@ -30,7 +30,6 @@ export function CorrelationPicker({
   return (
     <details className="well rounded-card p-4">
       <summary className="cursor-pointer text-support font-medium">{d.correlation.pick}</summary>
-      <p className="mt-2 text-caption text-ink-muted">{d.correlation.pickHint}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {properties.map((p) => (
           <ToggleChip key={p.slug} selected={selected.has(p.slug)} aria-pressed={selected.has(p.slug)} onClick={() => toggle(p.slug)}>
@@ -38,13 +37,14 @@ export function CorrelationPicker({
           </ToggleChip>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => onChange(properties.map((p) => p.slug))}>
           {d.correlation.all}
         </Button>
         <Button variant="ghost" size="sm" disabled={chosen === null} onClick={() => onChange(null)}>
           {d.correlation.reset}
         </Button>
+        <InfoTip label={d.correlation.pick}>{d.correlation.pickHint}</InfoTip>
       </div>
     </details>
   );

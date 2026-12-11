@@ -37,6 +37,7 @@ import {
   Disclosure,
   EmptyState,
   ErrorState,
+  InfoTip,
   Input,
   CopyLinkItem,
   MissingValue,
@@ -512,7 +513,7 @@ export default function SintetizarPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         overflow={<CopyLinkItem />}
       />
 
@@ -618,6 +619,7 @@ export default function SintetizarPage() {
               <>
                 <NumberInput
                   label={t.faceThicknessLabel}
+                  hint={t.thicknessHint}
                   value={faceThickness}
                   min={0}
                   step="any"
@@ -636,9 +638,6 @@ export default function SintetizarPage() {
                     setRecipe({ coreThickness: event.target.value })
                   }
                 />
-                <p className="text-caption text-ink-muted sm:col-span-2 xl:col-span-1">
-                  {t.thicknessHint}
-                </p>
               </>
             ) : null}
             {noteOf(kind) ? (
@@ -760,12 +759,12 @@ export default function SintetizarPage() {
                 <PreviewTable preview={preview} />
                 {preview.skipped.length > 0 ? (
                   <div className="well flex flex-col gap-2">
-                    <span className="text-body font-medium text-ink">
-                      {t.skippedTitle}
-                    </span>
-                    <span className="text-caption text-ink-muted">
-                      {t.skippedHint}
-                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-body font-medium text-ink">
+                        {t.skippedTitle}
+                      </span>
+                      <InfoTip label={t.skippedTitle}>{t.skippedHint}</InfoTip>
+                    </div>
                     <ul className="flex flex-col gap-1 text-body text-ink">
                       {preview.skipped.map((item) => (
                         <li key={item.slug}>

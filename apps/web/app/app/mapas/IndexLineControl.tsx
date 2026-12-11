@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { IndexLineOut } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { formatNumber, prettyUnit } from "@/lib/format";
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, InfoTip } from "@/components/ui";
 
 const t = ptBR.map;
 
@@ -37,13 +37,11 @@ export function IndexLineControl({
   const sliderId = useId();
   if (!active) {
     return (
-      <div className="flex flex-col gap-2">
-        <p className="text-support text-ink-muted">{t.lineHint}</p>
-        <div>
-          <Button size="sm" variant="secondary" onClick={onActivate}>
-            {t.lineAdd}
-          </Button>
-        </div>
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="secondary" onClick={onActivate}>
+          {t.lineAdd}
+        </Button>
+        <InfoTip label={t.lineAdd}>{t.lineHint}</InfoTip>
       </div>
     );
   }
@@ -56,8 +54,10 @@ export function IndexLineControl({
 
   return (
     <div className="flex flex-col gap-2" aria-busy={loading || undefined}>
-      <h4 className="text-body font-semibold text-ink">{t.lineTitle}</h4>
-      <p className="text-support text-ink-muted">{t.lineHint}</p>
+      <div className="flex items-center gap-1">
+        <h4 className="text-body font-semibold text-ink">{t.lineTitle}</h4>
+        <InfoTip label={t.lineTitle}>{t.lineHint}</InfoTip>
+      </div>
       {steps.length > 1 ? (
         <div className="flex flex-col gap-1">
           <label htmlFor={sliderId} className="text-caption font-medium text-ink-muted">

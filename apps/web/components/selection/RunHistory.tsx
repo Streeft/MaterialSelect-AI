@@ -14,6 +14,7 @@ import {
   Button,
   EmptyState,
   IconButton,
+  InfoTip,
   Input,
   LoadingState,
   RowHeader,
@@ -96,7 +97,7 @@ export function RunHistory({
     });
 
   return (
-    <Section id="historico" title={w.title} description={w.hint(studyName)}>
+    <Section id="historico" title={w.title} info={w.hint(studyName)}>
       <div className="space-y-5">
         <form
           className="flex flex-wrap items-end gap-3"
@@ -176,8 +177,10 @@ export function RunHistory({
 
         {list.length > 0 ? (
           <div className="subsection space-y-3">
-            <h3 className="text-body font-semibold text-ink">{w.compareTitle}</h3>
-            <p className="text-support text-ink-muted">{w.compareHint}</p>
+            <div className="flex items-center gap-1">
+              <h3 className="text-body font-semibold text-ink">{w.compareTitle}</h3>
+              <InfoTip label={w.compareTitle}>{w.compareHint}</InfoTip>
+            </div>
             {list.length < 2 ? (
               <p className="text-support text-ink-muted">{w.needTwo}</p>
             ) : (

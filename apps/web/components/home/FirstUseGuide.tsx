@@ -104,7 +104,7 @@ export function FirstUseGuide() {
 
   const total = t.guideSteps.length;
   return (
-    <Section title={t.guideTitle} description={t.guideHint}>
+    <Section title={t.guideTitle} info={t.guideHint}>
       <div className="msds-card space-y-3 p-4">
         <ol className="space-y-3">
           {t.guideSteps.map((step) => {

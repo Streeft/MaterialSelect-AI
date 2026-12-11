@@ -10,6 +10,7 @@ import {
   Combobox,
   Disclosure,
   GuidedBlock,
+  InfoTip,
   Input,
   Select,
   SelectOption,
@@ -170,10 +171,10 @@ export function ObjectiveStep({
                         {t.validate}
                       </Button>
                     )}
+                    <InfoTip label={t.expression}>
+                      {isProcessStudy ? t.expressionCheckedOnRun : t.expressionHint}
+                    </InfoTip>
                   </div>
-                  <p className="mt-2 text-caption text-ink-muted">
-                    {isProcessStudy ? t.expressionCheckedOnRun : t.expressionHint}
-                  </p>
                 </div>
               }
             />
@@ -324,7 +325,12 @@ export function ObjectiveStep({
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="flex flex-col gap-1">
-                    <span className="text-caption font-medium text-ink-muted">{t.method}</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-caption font-medium text-ink-muted">{t.method}</span>
+                      <InfoTip label={t.method} className="-my-1">
+                        {t.methodFieldHint}
+                      </InfoTip>
+                    </div>
                     <ButtonGroup label={t.method}>
                       <ButtonGroupItem
                         selected={method === "weighted_sum"}
@@ -342,7 +348,6 @@ export function ObjectiveStep({
                         onClick={() => dispatch({ type: "method", method: "promethee" })}
                       />
                     </ButtonGroup>
-                    <span className="text-2xs text-ink-subtle">{t.methodFieldHint}</span>
                   </div>
                   {/* Normalization only means something for weighted_sum —
                       TOPSIS and PROMETHEE fix their own internally. */}

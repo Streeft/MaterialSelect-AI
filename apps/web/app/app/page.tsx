@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ptBR } from "@/lib/i18n";
-import { Disclosure } from "@/components/ui";
+import { Disclosure, InfoTip } from "@/components/ui";
 import { Greeting } from "@/components/home/Greeting";
 import { HomeComposer } from "@/components/home/HomeComposer";
 import { NewMenu } from "@/components/home/NewMenu";
@@ -32,10 +32,12 @@ export default function HomePage() {
         <div className="space-y-2">
           <Greeting />
           <p className="font-mono text-2xs uppercase tracking-eyebrow text-brand-700">{ptBR.appName}</p>
-          <h1 id="home-title" className="text-display text-ink">
-            {t.composer.title}
-          </h1>
-          <p className="max-w-prose text-ink-muted">{t.lead}</p>
+          <div className="flex items-center gap-1">
+            <h1 id="home-title" className="text-display text-ink">
+              {t.composer.title}
+            </h1>
+            <InfoTip label={t.composer.title}>{t.lead}</InfoTip>
+          </div>
         </div>
         <HomeComposer />
       </section>

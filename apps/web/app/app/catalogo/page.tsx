@@ -363,7 +363,7 @@ function CatalogPageContent() {
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={
           // D-108: a quiet door to a maintenance reading, not a second action.
           <ButtonLink href="/app/catalogo/releases" variant="ghost" size="sm">
@@ -426,7 +426,7 @@ function CatalogPageContent() {
           for the current text and the other chips. */}
       {ambience === "oficina" ? (
         // D-256: the same families, as the drawers of a cabinet. Same roots, same server counts.
-        <Section id="familias" title={t.cabinet.title} description={t.cabinet.hint}>
+        <Section id="familias" title={t.cabinet.title} info={t.cabinet.hint}>
           <FileCabinet
             families={roots(classes.data ?? [])}
             counts={facets?.classe ?? null}
@@ -439,7 +439,7 @@ function CatalogPageContent() {
           />
         </Section>
       ) : (
-      <Section id="familias" title={ptBR.family.families} description={t.browseHint}>
+      <Section id="familias" title={ptBR.family.families} info={t.browseHint}>
         <div className="flex flex-wrap gap-2">
           {roots(classes.data ?? []).map((family) => (
             <Link

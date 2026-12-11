@@ -1,5 +1,6 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { InfoTip } from "./InfoTip";
 
 /**
  * A header's action slot, in one place because both headers use it.
@@ -89,12 +90,16 @@ export function PanelShell({
 export function CardHeader({
   title,
   description,
+  info,
   actions,
   className,
   headingLevel = 3,
 }: {
   title: ReactNode;
+  /** A line under the title that is data. An explanation goes in `info`. */
   description?: ReactNode;
+  /** D-272: what this card is for, behind the "i" by its title. */
+  info?: ReactNode;
   /** Controls of this card, not the page. */
   actions?: ReactNode;
   className?: string;
@@ -115,7 +120,10 @@ export function CardHeader({
       )}
     >
       <div className="min-w-0">
-        <Heading className="msds-card-title">{title}</Heading>
+        <div className="flex min-w-0 items-center gap-1">
+          <Heading className="msds-card-title min-w-0">{title}</Heading>
+          {info ? <InfoTip label={typeof title === "string" ? title : undefined}>{info}</InfoTip> : null}
+        </div>
         {description ? <p className="msds-card-desc max-w-prose">{description}</p> : null}
       </div>
       {actions ? <div className={ACTIONS}>{actions}</div> : null}
@@ -156,6 +164,7 @@ export function Section({
   id,
   title,
   description,
+  info,
   actions,
   className,
   headingLevel = 2,
@@ -163,7 +172,10 @@ export function Section({
 }: {
   id?: string;
   title: ReactNode;
+  /** A line under the title that is data (a total, a scope). An explanation goes in `info`. */
   description?: ReactNode;
+  /** D-272: what this region is for, behind the "i" by its title. */
+  info?: ReactNode;
   actions?: ReactNode;
   className?: string;
   headingLevel?: 2 | 3;
@@ -174,14 +186,17 @@ export function Section({
     <section id={id} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <Heading
-            className={cn(
-              "font-semibold text-ink",
-              headingLevel === 2 ? "text-lg" : "text-base",
-            )}
-          >
-            {title}
-          </Heading>
+          <div className="flex min-w-0 items-center gap-1">
+            <Heading
+              className={cn(
+                "min-w-0 font-semibold text-ink",
+                headingLevel === 2 ? "text-lg" : "text-base",
+              )}
+            >
+              {title}
+            </Heading>
+            {info ? <InfoTip label={typeof title === "string" ? title : undefined}>{info}</InfoTip> : null}
+          </div>
           {description ? (
             <p className="mt-0.5 max-w-prose text-body text-ink-muted">{description}</p>
           ) : null}
@@ -204,6 +219,7 @@ export function Section({
 export function StepCard({
   title,
   description,
+  info,
   actions,
   footer,
   className,
@@ -212,6 +228,8 @@ export function StepCard({
 }: {
   title: ReactNode;
   description?: ReactNode;
+  /** D-272: what this step asks for, behind the "i" by its title. */
+  info?: ReactNode;
   actions?: ReactNode;
   footer?: ReactNode;
   className?: string;
@@ -220,7 +238,7 @@ export function StepCard({
 }) {
   return (
     <Card className={cn("min-w-0", className)}>
-      <CardHeader headingLevel={2} title={title} description={description} actions={actions} />
+      <CardHeader headingLevel={2} title={title} description={description} info={info} actions={actions} />
       <CardBody className={bodyClassName ?? "flex flex-col gap-4"}>{children}</CardBody>
       {footer ? <CardFooter className="justify-start">{footer}</CardFooter> : null}
     </Card>

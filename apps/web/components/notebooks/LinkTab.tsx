@@ -147,7 +147,8 @@ export function LinkTab({ notebookId, onDone }: { notebookId: number; onDone: ()
         maxLength={500}
         value={url}
         placeholder={t.link.urlPlaceholder}
-        hint={allOff ? offReasons.join(" ") : t.link.urlHint}
+        hint={allOff ? undefined : t.link.urlHint}
+        note={allOff ? offReasons.join(" ") : undefined}
         readOnly={allOff}
         aria-disabled={allOff || undefined}
         onChange={(event) => changeUrl(event.target.value)}

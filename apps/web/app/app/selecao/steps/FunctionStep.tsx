@@ -9,6 +9,7 @@ import {
   Card,
   CardBody,
   Disclosure,
+  InfoTip,
   Input,
   Section,
 } from "@/components/ui";
@@ -46,13 +47,13 @@ export function FunctionStep({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-body text-ink-muted">{t.exampleIntro}</span>
         <Button variant="secondary" onClick={onExample} loading={exampleLoading}>
           {t.loadExample}
         </Button>
+        <InfoTip label={t.loadExample}>{t.exampleIntro}</InfoTip>
       </div>
 
-      <Section title={t.functionTitle} description={t.functionHint}>
+      <Section title={t.functionTitle} info={t.functionHint}>
         <Card>
           <CardBody className="grid gap-3 sm:grid-cols-2">
             <Input

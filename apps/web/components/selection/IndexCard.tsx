@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
 import { formatScore, prettyUnit } from "@/lib/format";
-import { Alert, Badge, RadioCard } from "@/components/ui";
+import { Alert, Badge, InfoTip, RadioCard } from "@/components/ui";
 import { IconBook } from "@/components/ui/icons";
 import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
 import type { PerformanceIndex } from "@/lib/types";
@@ -287,12 +287,16 @@ export function IndexPicker({
 
   return (
     <fieldset className={cn("min-w-0", className)} aria-describedby={hint ? hintId : undefined}>
-      <legend className="text-body font-semibold text-ink">{t.selectLabel}</legend>
-      {hint ? (
-        <p id={hintId} className="mt-0.5 text-caption text-ink-muted">
-          {hint}
-        </p>
-      ) : null}
+      <legend className="text-body font-semibold text-ink">
+        <span className="inline-flex items-center gap-1">
+          {t.selectLabel}
+          {hint ? (
+            <InfoTip id={hintId} label={t.selectLabel} className="-my-1">
+              {hint}
+            </InfoTip>
+          ) : null}
+        </span>
+      </legend>
 
       {/* D-213: the columns follow the picker's own width (a container
           query), not the window's: in the map's side panel two columns chosen

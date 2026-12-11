@@ -33,6 +33,7 @@ import {
   Checkbox,
   Field,
   IconButton,
+  InfoTip,
   Input,
   RemovableChip,
   Select,
@@ -628,6 +629,7 @@ export function StageList({
           <CardHeader
             headingLevel={3}
             title={stage.label.trim() || t.stageNumber(index + 1, stage.kind)}
+            info={STAGE_INFO[stage.kind]}
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -796,6 +798,14 @@ const STAGE_TONES: Record<StageState["kind"], BadgeTone> = {
   list: "info",
 };
 
+// D-272: what a stage of each kind does, behind the "i" by the stage's title.
+const STAGE_INFO: Partial<Record<StageState["kind"], string>> = {
+  process: t.stageProcessesHint,
+  material: t.stageMaterialsHint,
+  chart: t.stageChartHint,
+  list: t.stageListHint,
+};
+
 /**
  * A multiple-choice list of slugs, wired through the design system's `Field`.
  *
@@ -878,7 +888,6 @@ function ListStageFields({
   );
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body text-ink-muted">{t.stageListHint}</p>
       <p role="status" className="text-body font-medium text-ink">
         {t.stageListCount(stage.materialIds.length)}
       </p>
@@ -926,8 +935,6 @@ function MaterialStageFields({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body text-ink-muted">{t.stageMaterialsHint}</p>
-
       <SlugMultiSelect
         label={t.stageMaterialClasses}
         hint={t.stageClassesHint}
@@ -969,8 +976,6 @@ function ProcessStageFields({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body text-ink-muted">{t.stageProcessesHint}</p>
-
       <div className="flex flex-wrap gap-4">
         <div className="min-w-[min(14rem,100%)] flex-1">
           <SlugMultiSelect
@@ -1173,8 +1178,6 @@ function ChartStageFields({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body text-ink-muted">{t.stageChartHint}</p>
-
       <div className="flex flex-wrap gap-4">
         <ChartAxisFields
           axis={stage.x}
@@ -1203,7 +1206,12 @@ function ChartStageFields({
       {canPlotMap && (
         <div className="well flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-body font-medium text-ink">{t.stageKindChart}</span>
+            <span className="flex items-center gap-1">
+              <span className="text-body font-medium text-ink">{t.stageKindChart}</span>
+              {showMap ? (
+                <InfoTip label={t.stageKindChart}>{t.stageChartInteractiveHint}</InfoTip>
+              ) : null}
+            </span>
             <Button
               variant="secondary"
               size="sm"
@@ -1214,7 +1222,6 @@ function ChartStageFields({
           </div>
           {showMap && (
             <div className="flex flex-col gap-3">
-              <p className="text-caption text-ink-muted">{t.stageChartInteractiveHint}</p>
               {mapQuery.isLoading && (
                 <p className="text-caption text-ink-muted">{ptBR.ui.loading}</p>
               )}
@@ -1234,8 +1241,10 @@ function ChartStageFields({
       )}
 
       <div className="well flex flex-col gap-3">
-        <p className="text-body font-medium text-ink">{t.stageChartLine}</p>
-        <p className="text-body text-ink-muted">{t.stageChartLineHint}</p>
+        <div className="flex items-center gap-1">
+          <p className="text-body font-medium text-ink">{t.stageChartLine}</p>
+          <InfoTip label={t.stageChartLine}>{t.stageChartLineHint}</InfoTip>
+        </div>
         <ExpressionBuilder
           label={t.stageChartExpression}
           universe={universe}

@@ -16,7 +16,7 @@ import type {
   ExpressionUniverse,
   ExpressionVariable,
 } from "@materialselect/shared-types";
-import { ButtonGroup, ButtonGroupItem, Input } from "@/components/ui";
+import { ButtonGroup, ButtonGroupItem, InfoTip, Input } from "@/components/ui";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { cn } from "@/lib/cn";
 import { prettyUnit } from "@/lib/format";
@@ -385,7 +385,7 @@ export function ExpressionBuilder({
       />
 
       {mode === "build" ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-1">
           <div
             ref={tapeRef}
             role="group"
@@ -400,7 +400,7 @@ export function ExpressionBuilder({
             onDragLeave={() => setDropAt(null)}
             onDrop={(e) => handleDrop(e, tape.tokens.length)}
             className={cn(
-              "flex min-h-14 flex-wrap items-center gap-1 rounded-control border-2 border-dashed border-edge-control bg-panel p-2",
+              "flex min-h-14 min-w-0 flex-1 flex-wrap items-center gap-1 rounded-control border-2 border-dashed border-edge-control bg-panel p-2",
               "focus-visible:border-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
               dropAt !== null && "border-brand bg-brand-50",
             )}
@@ -433,9 +433,9 @@ export function ExpressionBuilder({
             {tape.cursor === tape.tokens.length && tape.tokens.length > 0 && <Cursor />}
             {dropAt === tape.tokens.length && tape.tokens.length > 0 && <DropMark />}
           </div>
-          <p id={tapeHintId} className="text-caption text-ink-subtle">
+          <InfoTip id={tapeHintId} label={t.tapeLabel}>
             {t.tapeHint}
-          </p>
+          </InfoTip>
         </div>
       ) : (
         <TypedField
@@ -1112,8 +1112,10 @@ function Examples({
   if (usable.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-body font-medium text-ink">{t.examples}</p>
-      <p className="text-caption text-ink-subtle">{t.examplesHint}</p>
+      <div className="flex items-center gap-1">
+        <p className="text-body font-medium text-ink">{t.examples}</p>
+        <InfoTip label={t.examples}>{t.examplesHint}</InfoTip>
+      </div>
       <div className="flex flex-wrap gap-1" role="group" aria-label={t.examples}>
         {usable.map((example) => (
           <button

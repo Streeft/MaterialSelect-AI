@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Disclosure } from "@/components/ui";
+import { Disclosure, InfoTip } from "@/components/ui";
 
 /**
  * A section of the sheet that can be folded (D-214).
@@ -22,6 +22,7 @@ export function CollapsibleSection({
   id,
   title,
   description,
+  info,
   open,
   onOpenChange,
   className,
@@ -30,6 +31,12 @@ export function CollapsibleSection({
   id: string;
   title: ReactNode;
   description?: ReactNode;
+  /**
+   * D-272: what the section is for, behind an "i" at the end of its heading
+   * row. Beside the `<summary>` and not inside it: a button in there would
+   * fight the row's own toggle.
+   */
+  info?: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   className?: string;
@@ -38,7 +45,12 @@ export function CollapsibleSection({
   const [closedOnce, setClosedOnce] = useState(false);
   const mounted = open || closedOnce;
   return (
-    <section id={id} className={cn("min-w-0 scroll-mt-20", className)}>
+    <section id={id} className={cn("relative min-w-0 scroll-mt-20", className)}>
+      {info ? (
+        <InfoTip label={typeof title === "string" ? title : undefined} className="absolute right-3 top-2.5 z-[1]">
+          {info}
+        </InfoTip>
+      ) : null}
       <Disclosure
         open={open}
         onOpenChange={(next) => {

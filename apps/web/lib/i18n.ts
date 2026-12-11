@@ -3743,6 +3743,7 @@ export const ptBR = {
     // D-212: os padrões de página.
     moreActions: "Mais ações",
     pageActions: "Ações da página",
+    info: "Mais informações",
     // D-220: a live result being asked about again.
     updating: "Atualizando…",
     paramsPanel: "Parâmetros",

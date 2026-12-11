@@ -192,9 +192,8 @@ export function Tray() {
         </div>
       ) : null}
 
-      <SidePeek open={open} title={t.title} onClose={() => setOpen(false)}>
+      <SidePeek open={open} title={t.title} info={t.hint} onClose={() => setOpen(false)}>
         <div className="flex flex-col gap-5">
-          <p className="text-support text-ink-muted">{t.hint}</p>
           {write.isError ? (
             <Alert tone="danger" role="alert">
               {describeApiError(write.error, t.writeError)}

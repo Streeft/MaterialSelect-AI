@@ -231,7 +231,7 @@ function ProcessesPageContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} />
+      <PageHeader title={t.title} info={t.subtitle} />
       <AISuggestPanel
         tool="processos"
         context={{ slug: null }}

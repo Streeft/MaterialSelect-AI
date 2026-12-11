@@ -30,7 +30,7 @@ export function RecentRecords() {
   );
 
   return (
-    <Section title={t.recentTitle} description={t.recentHint}>
+    <Section title={t.recentTitle} info={t.recentHint}>
       {records.isPending && <ListSkeleton variant="cards" count={3} />}
 
       {records.isError && (

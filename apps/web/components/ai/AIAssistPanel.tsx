@@ -106,7 +106,7 @@ export function AIAssistPanel({ onApply }: AIAssistPanelProps) {
       <CardHeader
         title={t.panelTitle}
         headingLevel={2}
-        description={t.panelSubtitle}
+        info={t.panelSubtitle}
         actions={
           <div className="flex flex-wrap gap-1.5">
             <Badge tone="info">{t.badges.optional}</Badge>

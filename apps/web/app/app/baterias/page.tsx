@@ -478,7 +478,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      <PageHeader title={t.title} info={t.subtitle} overflow={<CopyLinkItem />} />
 
       <AISuggestPanel
         tool="baterias"
@@ -493,7 +493,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
       <ParamsResultLayout>
         <ParamsPanel>
           {/* Archetype and Requirements Section */}
-          <StepCard title={t.archetypesTitle} description={t.archetypesHint} bodyClassName="flex flex-col">
+          <StepCard title={t.archetypesTitle} info={t.archetypesHint} bodyClassName="flex flex-col">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Select
                 label={t.archetypesTitle}
@@ -991,7 +991,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
                     <Card>
                       <CardHeader
                         title={t.podiumTitle}
-                        description={t.podiumHint}
+                        info={t.podiumHint}
                       />
                       <CardBody>
                         <ul

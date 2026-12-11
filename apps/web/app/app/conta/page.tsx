@@ -14,6 +14,7 @@ import {
   Button,
   ButtonLink,
   ErrorState,
+  InfoTip,
   PageHeader,
   PropertyList,
   Skeleton,
@@ -25,9 +26,9 @@ const t = ptBR.account;
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3 rounded-card bg-panel p-5">
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <h2 className="text-title font-semibold text-ink">{title}</h2>
-        {hint ? <p className="text-support text-ink-muted">{hint}</p> : null}
+        {hint ? <InfoTip label={title}>{hint}</InfoTip> : null}
       </div>
       {children}
     </section>
@@ -38,8 +39,13 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Usage({ label, used, limit, hint }: { label: string; used: number; limit: number; hint: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-body text-ink">{label}</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-1 text-body text-ink">
+          {label}
+          <InfoTip label={label} className="-my-1">
+            {hint}
+          </InfoTip>
+        </span>
         <span className="text-body tabular-nums text-ink">{t.usedOf(used, limit)}</span>
       </div>
       <meter
@@ -49,7 +55,6 @@ function Usage({ label, used, limit, hint }: { label: string; used: number; limi
         aria-label={`${label}: ${t.usedOf(used, limit)}`}
         className="ds-meter"
       />
-      <span className="text-caption text-ink-muted">{hint}</span>
     </div>
   );
 }
@@ -99,7 +104,7 @@ export default function AccountPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.description}
+        info={t.description}
         secondaryActions={
           <Button
             variant="secondary"

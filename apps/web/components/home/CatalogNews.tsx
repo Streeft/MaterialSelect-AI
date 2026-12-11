@@ -25,7 +25,7 @@ export function CatalogNews() {
   const when = latest.imported_at ? formatDate(latest.imported_at) : null;
 
   return (
-    <Section title={t.newsTitle} description={t.newsHint}>
+    <Section title={t.newsTitle} info={t.newsHint}>
       <div className="msds-card flex min-w-0 flex-col gap-1 p-4">
         <p className="break-words text-body font-medium text-ink">{t.newsRelease(latest.name, latest.release)}</p>
         <p className="text-support text-ink-muted">

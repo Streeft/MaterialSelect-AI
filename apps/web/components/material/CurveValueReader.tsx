@@ -12,6 +12,7 @@ import { useAnnounce } from "@/components/ui/Announcer";
 import {
   Button,
   DataQualityBadge,
+  InfoTip,
   Input,
   MissingValue,
   RowHeader,
@@ -196,11 +197,11 @@ function Reader({
       data-curve-value="form"
       aria-labelledby={`curve-value-${curve.id}-title`}
     >
-      <div>
+      <div className="flex items-center gap-1">
         <h4 id={`curve-value-${curve.id}-title`} className="text-body font-semibold text-ink">
           {t.title}
         </h4>
-        <p className="max-w-prose text-support text-ink-muted">{t.hint(xLabel)}</p>
+        <InfoTip label={t.title}>{t.hint(xLabel)}</InfoTip>
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <Input

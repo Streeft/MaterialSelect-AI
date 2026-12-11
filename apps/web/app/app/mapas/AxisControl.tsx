@@ -81,9 +81,9 @@ export function AxisControl({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-support text-ink-muted">{t.axisIndexHint}</p>
           <Select
             label={label}
+            hint={t.axisIndexHint}
             className="min-w-0"
             value={axis.indexSlug}
             onChange={(e) => onChange({ ...axis, indexSlug: e.target.value })}

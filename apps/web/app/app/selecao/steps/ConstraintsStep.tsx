@@ -52,7 +52,7 @@ export function ConstraintsStep({
   return (
     <Section
       title={stages.length > 1 ? t.stagesTitle : t.constraintsTitle}
-      description={stages.length > 1 ? t.stagesHint : t.constraintsHint}
+      info={stages.length > 1 ? t.stagesHint : t.constraintsHint}
     >
       {/* What a process study cannot do is said where it matters; the
           universe itself is chosen on the first step (D-85). */}

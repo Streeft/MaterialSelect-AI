@@ -904,7 +904,7 @@ function MapsPageContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={
           <>
             <Button
@@ -1095,7 +1095,7 @@ function MapsPageContent() {
               {/* Information, not failure: a material outside the map is a fact
                   about the catalogue, and the reader needs the reason to fix it. */}
               {map.data.excluded.length > 0 && (
-                <Section id="excluidos" title={t.excludedTitle} description={t.excludedHint}>
+                <Section id="excluidos" title={t.excludedTitle} info={t.excludedHint}>
                   <Card>
                     <CardBody>
                       <ul className="flex flex-col gap-1 text-body text-ink">

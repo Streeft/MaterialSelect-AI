@@ -18,7 +18,7 @@ export default function ReleaseChangesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={
           <ButtonLink href="/app/catalogo" variant="ghost" size="sm">
             {t.backToCatalog}

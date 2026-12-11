@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { listLaudoDeliveries, type IssuedLaudo, type LaudoDelivery } from "@/lib/api";
 import { laudoText as t } from "@/lib/i18n-laudo";
-import { Badge, Button, ErrorState, Skeleton, type BadgeTone } from "@/components/ui";
+import { Badge, Button, ErrorState, InfoTip, Skeleton, type BadgeTone } from "@/components/ui";
 
 const STATUS_TONE: Record<string, BadgeTone> = {
   enviado: "success",
@@ -107,9 +107,19 @@ export function DeliveryHistory({
   });
   return (
     <section aria-labelledby={`laudo-history-${issued.id}`} className="flex flex-col gap-2">
-      <h3 id={`laudo-history-${issued.id}`} className="text-body font-semibold text-ink">
-        {t.historyTitle}
-      </h3>
+      <div className="flex items-center gap-1">
+        <h3 id={`laudo-history-${issued.id}`} className="text-body font-semibold text-ink">
+          {t.historyTitle}
+        </h3>
+        {history.isSuccess && history.data.length > 0 ? (
+          <InfoTip label={t.historyTitle}>
+            <span className="block">{t.openedNote}</span>
+            {history.data.some((d) => d.status === "na_fila" || (d.attempts ?? 1) > 1) ? (
+              <span className="mt-1 block">{t.queueNote}</span>
+            ) : null}
+          </InfoTip>
+        ) : null}
+      </div>
       {history.isPending ? (
         <div role="status">
           <span className="sr-only">{t.deliveriesLoading}</span>
@@ -120,25 +130,19 @@ export function DeliveryHistory({
       ) : history.data.length === 0 ? (
         <p className="text-caption text-ink-muted">{t.historyEmpty}</p>
       ) : (
-        <>
-          <ul aria-label={t.historyTable} className="flex flex-col gap-2">
-            {history.data.map((delivery) => (
-              <DeliveryItem
-                key={delivery.id}
-                delivery={delivery}
-                onRevoke={onRevoke ? () => onRevoke(delivery) : undefined}
-                onResend={onResend ? () => onResend(delivery) : undefined}
-                onCancel={onCancel ? () => onCancel(delivery) : undefined}
-                resending={resending === delivery.id}
-                busy={resending !== null}
-              />
-            ))}
-          </ul>
-          <p className="text-caption text-ink-muted">{t.openedNote}</p>
-          {history.data.some((d) => d.status === "na_fila" || (d.attempts ?? 1) > 1) ? (
-            <p className="text-caption text-ink-muted">{t.queueNote}</p>
-          ) : null}
-        </>
+        <ul aria-label={t.historyTable} className="flex flex-col gap-2">
+          {history.data.map((delivery) => (
+            <DeliveryItem
+              key={delivery.id}
+              delivery={delivery}
+              onRevoke={onRevoke ? () => onRevoke(delivery) : undefined}
+              onResend={onResend ? () => onResend(delivery) : undefined}
+              onCancel={onCancel ? () => onCancel(delivery) : undefined}
+              resending={resending === delivery.id}
+              busy={resending !== null}
+            />
+          ))}
+        </ul>
       )}
     </section>
   );

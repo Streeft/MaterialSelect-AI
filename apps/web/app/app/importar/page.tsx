@@ -35,6 +35,7 @@ import {
   Card,
   CardBody,
   Disclosure,
+  InfoTip,
   Input,
   PageHeader,
   Section,
@@ -340,7 +341,7 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t.title} description={t.subtitle} />
+      <PageHeader title={t.title} info={t.subtitle} />
       <CatalogReadOnlyNotice />
 
       <Stepper label={ptBR.ui.steps} steps={STEPS} statusOf={statusOf} current={step} onSelect={setStep} />
@@ -409,7 +410,7 @@ export default function ImportPage() {
               >
                 {t.templateDownload}
               </ButtonLink>
-              <span className="text-caption text-ink-muted">{t.templateHint}</span>
+              <InfoTip label={t.templateDownload}>{t.templateHint}</InfoTip>
             </div>
             {doUpload.isPending && (
               <p role="status" className="text-body text-ink-muted">
@@ -495,7 +496,7 @@ export default function ImportPage() {
             </TableScroll>
           </Disclosure>
 
-          <Section title={t.mappingTitle} description={t.mappingHelp} headingLevel={2}>
+          <Section title={t.mappingTitle} info={t.mappingHelp} headingLevel={2}>
             <MappingEditor
               columns={columns}
               properties={properties.data ?? []}

@@ -438,7 +438,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("propriedades")}
                   title={t.properties}
-                  description={t.provenanceHint}
+                  info={t.provenanceHint}
                 >
                   {data.property_groups.length === 0 ? (
                     <EmptyState title={t.noProperties} />
@@ -479,7 +479,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("processos")}
                   title={t.compatibleProcesses}
-                  description={t.compatibleProcessesHint}
+                  info={t.compatibleProcessesHint}
                 >
                   {data.processes.length === 0 ? (
                     // Written out, never an empty card: no process linked is a
@@ -528,7 +528,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("semelhantes")}
                   title={ptBR.similar.title}
-                  description={ptBR.similar.hint}
+                  info={ptBR.similar.hint}
                 >
                   <SimilarPanel material={data} unitChoices={unitChoices} embedded />
                 </CollapsibleSection>
@@ -538,7 +538,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("mapa")}
                   title={t.position}
-                  description={fichaText.layout.mapHint}
+                  info={fichaText.layout.mapHint}
                 >
                   {chart.isLoading && <ChartSkeleton />}
                   {chart.isError && (
@@ -565,7 +565,7 @@ export default function MaterialDetailPage() {
                     <CollapsibleSection
                       {...sectionProps("composicao")}
                       title={t.composition}
-                      description={t.compositionHint}
+                      info={t.compositionHint}
                     >
                       {editing === "composition" ? (
                         <CompositionEditor
@@ -598,7 +598,7 @@ export default function MaterialDetailPage() {
                     <CollapsibleSection
                       {...sectionProps("designacoes")}
                       title={t.designations}
-                      description={t.designationsHint}
+                      info={t.designationsHint}
                     >
                       {editing === "designations" ? (
                         <DesignationEditor
@@ -630,7 +630,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("equivalencias")}
                   title={ptBR.equivalences.title}
-                  description={ptBR.equivalences.hint}
+                  info={ptBR.equivalences.hint}
                 >
                   <EquivalenceSection materialId={data.id} />
                 </CollapsibleSection>
@@ -641,7 +641,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("ordinais")}
                   title={fichaText.ordinals.title}
-                  description={fichaText.ordinals.hint}
+                  info={fichaText.ordinals.hint}
                 >
                   <MaterialOrdinals materialId={data.id} />
                 </CollapsibleSection>
@@ -651,7 +651,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("curvas")}
                   title={ptBR.curves.title}
-                  description={ptBR.curves.hint}
+                  info={ptBR.curves.hint}
                 >
                   <MaterialCurves materialId={data.id} canEdit={canEditIdentity} />
                 </CollapsibleSection>
@@ -660,7 +660,7 @@ export default function MaterialDetailPage() {
                 <CollapsibleSection
                   {...sectionProps("fontes")}
                   title={curadoriaText.cite.title}
-                  description={curadoriaText.cite.hint}
+                  info={curadoriaText.cite.hint}
                 >
                   {/* A source is shared reference data: correcting it is the curator's (D-236). */}
                   <SourcesSection sources={data.sources ?? []} canEdit={canEditCatalog} />

@@ -27,7 +27,7 @@ export function SavedStudies() {
   const studies = useQuery({ queryKey: ["studies"], queryFn: listStudies });
 
   return (
-    <Section title={t.savedTitle} description={t.savedHint}>
+    <Section title={t.savedTitle} info={t.savedHint}>
       {studies.isPending && <ListSkeleton />}
 
       {studies.isError && (

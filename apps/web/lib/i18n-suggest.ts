@@ -55,14 +55,11 @@ export const suggestText = {
  */
 export const agentText = {
   bubble: "Abrir o assistente",
-  bubbleHint: "Arraste, ou use as setas, para levar a bolinha a outro canto.",
-  moved: (corner: string) => `Assistente movido para o canto ${corner}.`,
-  corners: {
-    "top-left": "superior esquerdo",
-    "top-right": "superior direito",
-    "bottom-left": "inferior esquerdo",
-    "bottom-right": "inferior direito",
-  },
+  bubbleHint:
+    "Arraste para qualquer altura da borda esquerda ou direita. Com o teclado: setas para cima e para baixo sobem e descem; para os lados trocam de borda.",
+  moved: (side: string, height: string) => `Assistente na borda ${side}, ${height}.`,
+  sides: { left: "esquerda", right: "direita" },
+  bands: { top: "em cima", middle: "no meio", bottom: "embaixo" },
   title: "Assistente",
   logLabel: "Conversa com o assistente",
   you: "Você",

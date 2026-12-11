@@ -46,6 +46,7 @@ import {
   ErrorState,
   ButtonLink,
   CopyLinkItem,
+  InfoTip,
   NumberInput,
   PageHeader,
   SheetSkeleton,
@@ -145,7 +146,10 @@ function PoolCard({
   return (
     <div role="group" aria-label={t.poolTitle(ids.length)} className="well flex flex-col gap-2">
       <p className="text-support text-ink-muted">
-        <span className="font-semibold text-ink">{t.poolTitle(ids.length)}.</span> {t.poolHint}
+        <span className="font-semibold text-ink">{t.poolTitle(ids.length)}.</span>{" "}
+        <InfoTip label={t.poolTitle(ids.length)} className="-my-1">
+          {t.poolHint}
+        </InfoTip>
       </p>
       <ul className="flex flex-wrap gap-2">
         {shown.map((id) => (
@@ -258,9 +262,12 @@ function CaseFacts({ loadCase }: { loadCase: LoadCase }) {
             readings of one derivation, and a reader who cannot see both at once
             has no way to notice that the structural factor never moved. */}
         <div className="flex flex-col gap-2">
-          <span className="text-caption font-semibold text-ink-muted">
-            {t.costIndexTitle}
-          </span>
+          <div className="flex items-center gap-1">
+            <span className="text-caption font-semibold text-ink-muted">
+              {t.costIndexTitle}
+            </span>
+            <InfoTip label={t.costIndexTitle}>{t.costIndexHint}</InfoTip>
+          </div>
           <div className="flex flex-wrap items-baseline gap-2">
             <Link
               className="text-body font-medium text-accent underline underline-offset-2"
@@ -272,7 +279,6 @@ function CaseFacts({ loadCase }: { loadCase: LoadCase }) {
               <ExpressionLabel expression={loadCase.cost_index_expression} className="text-body text-ink" />
             ) : null}
           </div>
-          <span className="text-caption text-ink-muted">{t.costIndexHint}</span>
         </div>
       </div>
 
@@ -560,7 +566,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      <PageHeader title={t.title} info={t.subtitle} overflow={<CopyLinkItem />} />
 
       <AISuggestPanel
         tool="dimensionar"
@@ -625,7 +631,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
             />
           ) : null}
           <div className="flex flex-col gap-6 rounded-card" data-drop-zone {...briefDrop}>
-          <StepCard title={t.caseStep} description={t.caseHint}>
+          <StepCard title={t.caseStep} info={t.caseHint}>
             <Select
               label={t.caseLabel}
               value={caseKey}
@@ -652,14 +658,14 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
           {selected ? (
             <StepCard
               title={t.inputsStep}
-              description={t.inputsHint}
+              info={t.inputsHint}
               footer={
                 hasExample ? (
                   <div className="flex flex-wrap items-center gap-3">
                     <Button variant="tonal" size="sm" onClick={applyExample}>
                       {t.useExample}
                     </Button>
-                    <span className="text-support text-ink-muted">{t.exampleHint}</span>
+                    <InfoTip label={t.useExample}>{t.exampleHint}</InfoTip>
                   </div>
                 ) : undefined
               }
@@ -736,7 +742,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
         <ResultPanel busy={live.updating}>
           <StepCard
             title={t.resultStep}
-            description={result ? t.structuralFactorHint : undefined}
+            info={result ? t.structuralFactorHint : undefined}
             actions={
               live.updating ? (
                 <span className="text-caption text-ink-muted">{ptBR.ui.updating}</span>
@@ -784,8 +790,8 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
                           listForSelection(result.solved.map((r) => r.record_id)).ids.length,
                         )}
                       </ButtonLink>
+                      <InfoTip>{t.compareBestHint}</InfoTip>
                     </div>
-                    <p className="text-caption text-ink-muted">{t.compareBestHint}</p>
                     {listForSelection(result.solved.map((r) => r.record_id)).truncated ? (
                       <p className="text-caption text-ink-muted">
                         {t.openCandidatesCapped(MAX_LIST_MATERIALS)}
@@ -796,10 +802,12 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
                 {result.excluded.length > 0 ? (
                   <Card>
                     <CardBody className="flex flex-col gap-2">
-                      <span className="text-body font-medium text-ink">
-                        {t.excludedTitle}
-                      </span>
-                      <span className="text-caption text-ink-muted">{t.excludedHint}</span>
+                      <div className="flex items-center gap-1">
+                        <span className="text-body font-medium text-ink">
+                          {t.excludedTitle}
+                        </span>
+                        <InfoTip label={t.excludedTitle}>{t.excludedHint}</InfoTip>
+                      </div>
                       <ul className="flex flex-col gap-1 text-body text-ink">
                         {result.excluded.map((item) => (
                           <li key={item.record_id}>

@@ -101,6 +101,11 @@ export default function SourcesAdminPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title={ptBR.admin.sourcesTitle}
+        info={
+          <>
+            {t.intro} {canEdit ? t.introActions : null}
+          </>
+        }
         primaryAction={
           canEdit ? (
             <Button
@@ -114,9 +119,6 @@ export default function SourcesAdminPage() {
         }
       />
       <CatalogReadOnlyNotice />
-      <p className="max-w-prose text-support text-ink-muted">
-        {t.intro} {canEdit ? t.introActions : null}
-      </p>
 
       {isLoading ? <LoadingState label={t.loading} /> : null}
       {isError ? <ErrorState title={t.error} onRetry={() => void refetch()} /> : null}
