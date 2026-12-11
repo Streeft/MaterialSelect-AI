@@ -90,6 +90,14 @@ quitados".
 
 ## Média prioridade
 
+**Texto que ainda fica escrito depois da D-272 (explicação atrás do "i").** Ficaram na tela por não haver onde pendurar um
+"i" sem pôr botão dentro de botão: a primeira linha de um `InspectorSection` (`axesHint` e `indexHint`, em Mapas) e de um
+`GuidedBlock` (`rankingHint`, na Seleção), cujo título é o próprio botão que abre a seção; a `description` de `Dialog`, que
+hoje mistura a consequência (fica) com explicação lateral (poderia ir para um `info`, como em `DeliveriesDialog`); as regras
+longas no topo dos editores de composição, designação e curva (`IdentityEditors`, `CurveEditor`), que terminam numa
+consequência; e os textos já dentro de um `<details>`. Reescrever e encurtar as frases (o "i" só mudou onde elas aparecem)
+é trabalho próprio, com o plano de UX.
+
 **L2 entregue (D-242) e L3 entregue (D-243): o laudo emitido sai por e-mail pelo app, com PDF assinado, link com validade e Word/PowerPoint.** ▃ O e-mail **já está ligado** no Fly (`/api/health` mostra `email_provider: smtp`); sem `EMAIL_PROVIDER=smtp` o envio fica "Simulado" e a tela avisa (passo a
 passo em `13-deploy.md` §5-nonies). A conferência de ponta a ponta (reenviar, `Reply-To`) está na checklist pós-deploy, abaixo. Entregue na D-243: anexar o PDF assinado à versão (histórico, hash,
 no e-mail no lugar do `.html`, "Baixar PDF assinado" no link e hash na verificação pública), link com validade (`REPORT_LINK_TTL_DAYS`, 90) e revogação (410

@@ -15743,3 +15743,61 @@ trocava de sinal crescendo a cada quadro. O quadro agora se divide em sub-passos
 também por `useScreenTransition`), estável para todos os presets; `spring.test.ts` reprova o integrador antigo a 30 e 60
 fps. O teste não foi afrouxado. O mapa pronto "Limite de escoamento × Densidade (placa)" deixou ambíguo o botão que
 `e2e/mapas.spec.ts` procurava por nome parcial; o teste passou a pedir o nome exato.
+
+## D-272 — A explicação vai para trás de um "i", e a bolinha para em qualquer altura da borda
+
+**Contexto.** Dois pedidos do autor em 11/12/2026, depois de usar o agente em produção. O primeiro vem do teste de
+usabilidade do TCC, em que os participantes comentaram o volume de texto: cada título tinha um parágrafo embaixo e cada campo
+uma frase, e a tela dizia tudo de uma vez. O pedido foi deixar à vista o que se opera (botões, campos, menus) e levar a
+explicação para um "i" que se lê ao passar o ponteiro. O segundo é da bolinha (D-266): ela só parava nos quatro cantos, e o
+autor quer soltá-la em qualquer altura das bordas laterais.
+
+**Decisão.**
+
+1. **`InfoTip`** (`components/ui/InfoTip.tsx`) é o "i": um botão de 24 px (área de toque de 44 px, `.touch-target`) com a
+   explicação numa bolha em `inverse-surface`, como toda dica (D-136). Abre ao passar o ponteiro, no foco e no toque; um
+   clique fixa a bolha aberta, e é assim que uma tela de toque a lê. Fecha com Esc, ao tirar o ponteiro (com 150 ms de folga
+   para o ponteiro entrar na bolha, WCAG 1.4.13) e com um toque fora.
+2. **O texto nunca sai do documento.** Fechada, a explicação fica em `sr-only` e o botão aponta para ela com
+   `aria-describedby`: o leitor de tela a ouve no foco, sem abrir nada, e a busca na página continua achando. Aberta, o mesmo
+   elemento vira a bolha e sobe para a camada superior do navegador (`popover="manual"`), para que o `overflow` de um cartão
+   ou de uma tabela não a corte; sem suporte a `popover`, é uma caixa `fixed`.
+3. **`info` é explicação, `description` é dado.** `PageHeader`, `Section`, `CardHeader`, `StepCard`, `CollapsibleSection` e
+   `SidePeek` ganham `info`, desenhado como o "i" ao lado do título. `description` continua escrevendo uma linha na tela e
+   passa a ser só para dado: o nome do estudo, uma contagem, uma nota que veio do servidor. As explicações que estavam em
+   `description` passaram para `info`, tela por tela.
+4. **A dica de um campo é o "i" ao lado do rótulo.** `Input`, `NumberInput`, `Select`, `Textarea`, `Combobox`, `Field`,
+   `Checkbox` e `RadioGroup` desenham o `hint` assim, sem mudar quem chama. O campo segue apontando para a dica
+   (`aria-describedby`). O **erro continua escrito embaixo do campo**; com erro, o id que o campo descreve é o do erro e o "i"
+   usa um próprio. Campo sem rótulo visível não tem onde pendurar o "i" e mantém a dica escrita. Os mesmos componentes
+   ganham **`note`**, uma linha escrita embaixo do campo, para o que o leitor precisa ver sem perguntar: a unidade em que o
+   valor é digitado, de onde um valor veio ("massa trazida do Dimensionar"), por que o campo está travado, um limite que foi
+   atingido, o estado de uma sugestão da IA ("Não aplicada até você confirmar"). Treze chamadas que usavam `hint` para isso
+   passaram a `note`.
+5. **O que nunca vai para o "i":** erro, aviso, alerta, estado vazio, carregamento, o selo "Dado de demonstração", "Sugestão
+   da IA, revise", aviso de privacidade ou de licença, a frase de um diálogo de confirmação, e todo dado (valor, unidade,
+   contagem, origem, nota do servidor, motivo de um botão desligado). É o que o leitor precisa ver para agir com segurança.
+6. **Legenda de figura fica.** A `description` do `ChartFrame` é lida por `lib/figureExport.ts` e sai na figura exportada;
+   escondê-la mudaria o arquivo.
+7. **O nome do botão é sempre "Mais informações"**, e o assunto vai em `data-about`. Chamá-lo "Sobre Densidade" daria a dois
+   controles o nome do campo, para o leitor de tela e para quem busca o campo pelo rótulo.
+8. **Esc fecha a dica antes do painel.** Dentro de um diálogo ou painel modal, o Esc com a dica fixada ou em foco é da dica;
+   o seguinte é do painel. O ouvinte fica em `window`, um passo antes do `document` em que a armadilha de foco escuta.
+9. **A bolinha guarda `{ side, y }`**, o lado e a altura como fração de 0 a 1 do trilho, em `msai.agent.place`. O trilho é
+   CSS (`.ds-agent-bubble`, `--agent-y`): começa abaixo da barra superior e termina acima da barra inferior do celular e, à
+   direita, do botão principal da tela; por ser fração, a posição acompanha a janela. Soltar encosta na borda mais próxima,
+   na altura em que foi solta. No teclado, ↑ e ↓ andam um décimo do trilho e ← e → trocam de borda. A chave antiga
+   (`msai.agent.corner`) é lida uma vez e convertida.
+
+**Alternativas recusadas.** O atributo `title` do navegador (não abre no toque nem no teclado, e demora). O `Tooltip` do
+`lib/msds` (uma linha, sem quebra, feito para nomear um ícone). O `Popover` (só abre com clique, e vira folha inferior no
+celular: um gesto a mais para ler uma frase). Apagar os textos (a explicação tem uso; o problema era estar sempre à vista).
+Reescrever os textos nesta decisão (encurtar e padronizar a redação é trabalho próprio, proposto à parte). Bolinha solta em
+qualquer ponto da tela (cobriria conteúdo; o pedido foi "nas laterais").
+
+**Consequências.** Só `apps/web`: nada a implantar além do que a Vercel faz sozinha. Teste que procurava uma explicação pelo
+texto continua achando, porque ela segue no documento. Testes novos em `infoTip.test.tsx` e `bubblePosition.test.ts`;
+`agent.test.tsx` e `e2e/agente.spec.ts` passam a conferir lado e altura. A regra de uso está em
+`.claude/rules/frontend-design-system.md`.
+
+**Numeração.** D-272, Sessão 232 (conferidas em `origin/main`, onde a última é a D-271).

@@ -276,7 +276,9 @@ ficou sem objeto. Três regras que não são questão de gosto:
   `agent_enabled` no `/ai/status`. Tela com ferramenta não desenha painel de sugestão próprio: usa `AISuggestPanel`, que
   registra a tela por `useAgentScreen` e some com a bolinha ligada. A bolinha nunca decide rota nem número: texto é estudo
   novo, os outros gestos são botões, e o que aparece é o que o servidor mandou. `onClose` de um `SidePeek` precisa ser
-  estável (`useCallback`), ou a armadilha de foco devolve o foco ao painel a cada letra.
+  estável (`useCallback`), ou a armadilha de foco devolve o foco ao painel a cada letra. O lugar da bolinha é `{ side, y }`
+  ([D-272](docs/DECISIONS.md)): borda esquerda ou direita e a altura como fração do trilho, que é CSS (`--agent-y`); nunca
+  `top`/`left` em pixels por JS, para a posição acompanhar a janela.
 
 - **Fórmula é KaTeX vindo do backend** ([D-191](docs/DECISIONS.md)): `ExpressionBuilder` para editar índice (cartões arrastáveis por
   HTML5 nativo, com clique e teclado como alternativa) e `ExpressionLabel`/`MathTex` para mostrar. KaTeX (MIT) é a única dependência de
@@ -286,6 +288,13 @@ ficou sem objeto. Três regras que não são questão de gosto:
   nessa ordem, e a trilha em `breadcrumb`; calculadora é `ParamsResultLayout` (`ParamsPanel` + `ResultPanel`); entrada que se
   reabre vai para a URL por `useUrlState`, nunca `setState` no render; carregamento por tipo (`TableSkeleton`, `ChartSkeleton`,
   `SheetSkeleton`); `StatTile` e `formatTyped` são um só. O MSDS é um arquivo por componente em `lib/msds/`, importado de `@/lib/msds`.
+- **Explicação atrás do "i"** ([D-272](docs/DECISIONS.md)): texto que explica o que algo é ou como usar não fica escrito na
+  tela; vai em `info` (`PageHeader`, `Section`, `CardHeader`, `StepCard`, `CollapsibleSection`, `SidePeek`) ou num `InfoTip` ao
+  lado do título ou rótulo que ele explica. `description` é só para dado (nome do estudo, contagem, nota do servidor). O `hint`
+  de um campo já é desenhado como "i" ao lado do rótulo; unidade, origem do valor, motivo de bloqueio e estado vão em `note`,
+  que fica escrito embaixo do campo. Ficam sempre escritos: erro, aviso, estado vazio, carregamento, "Dado
+  de demonstração", "Sugestão da IA, revise", aviso de privacidade, a frase de um diálogo de confirmação e a legenda de figura
+  (`ChartFrame`). `InfoTip` nunca dentro de `<button>`, `<a>`, `<label>`, `<summary>` ou de um título: sempre ao lado.
 
 E as proibições do §13 de [`docs/REDESIGN.md`](docs/REDESIGN.md), que continuam
 valendo depois da Fase 8: nenhuma biblioteca de componentes, **nenhum framework
