@@ -24,10 +24,23 @@ CASES: list[tuple[str, str | None]] = [
     ("Uma coluna comprimida, a mais leve possível", "viga-leve-rigidez"),
     ("Um eixo redondo leve e rígido", "viga-leve-rigidez"),
     ("Um mastro redondo que não flamba", "viga-leve-rigidez"),
+    # D-269 (Bloco 7): the new indices.
+    ("Uma chapa leve e resistente que não quebra", "placa-leve-resistencia"),
+    ("A mola mais leve para um estilingue", "mola-leve"),
+    ("Um eixo de transmissão leve que não torce", "eixo-leve-torcao"),
+    ("Um vaso de pressão que escoe antes de fraturar", "vaso-escoamento-antes-fratura"),
+    ("Um tanque pressurizado que vaze antes de romper", "vaso-vazamento-antes-ruptura"),
+    ("A parede de um trocador de calor", "trocador-calor"),
+    ("Um suporte de instrumento que não empena com o calor", "distorcao-termica"),
+    ("Um material que isola o calor de forma contínua", "isolamento-regime"),
+    ("Uma parede que isola o calor por pouco tempo", "isolamento-transitorio"),
     # Ties on different indices: the rules ask "qual destes casos?".
     ("Uma viga", None),
     ("Um tirante", None),
     ("Uma parede de casa", None),
+    ("Uma placa", None),
+    ("Um vaso de pressão", None),
+    ("Um isolante térmico", None),
 ]
 
 

@@ -1146,6 +1146,10 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 #### Bloco 7: Índices novos (D-267, segunda parte)
 
+> **Entregue em 10/12/2026 (D-269).** Desvios: vaso de pressão e térmicos entram só como formulação, sem caso de carga nem
+> gêmeo de custo (não minimizam massa); o eixo em torção, a mola e a placa por resistência têm caso de carga; não há mapa
+> para a mola leve nem para o isolamento por pouco tempo.
+
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
 | `apps/api/app/db/seed.py` | Modificar | Índices novos no catálogo, cada um com expressão e versão por custo: placa por resistência (σy^1/2/ρ), mola (σy²/E), vaso de pressão por escoamento antes da fratura (K1c/σy) e por vazamento antes da ruptura (K1c²/σy), térmicos (condutividade, difusividade). |

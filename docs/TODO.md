@@ -22,7 +22,8 @@ ligar é o segredo `AGENT_ENABLED=true` no Fly, e então escrever `e2e/agente.sp
 do assistente passa a 12 modelos; a lista de exercícios da disciplina entra em `test_rule_plan_coverage.py` quando chegar).
 Bloco 6, o registro dos pedidos não entendidos e a exportação cifrada de curadoria, feito na D-268 (falta criar o segredo
 `AGENT_EXPORT_PASSPHRASE` antes da primeira exportação, e rodar `limpar_pedidos_agente_todos` ao fim do período de testes).
-Falta, na ordem de corte do desenho: Bloco 7 (índices novos). Em aberto no desenho: a Q6 (data do teste, tamanho
+Bloco 7, os índices novos (placa por resistência, mola, eixo em torção, vaso de pressão e térmicos), feito na D-269 (falta
+rodar `semear_referencia` depois do deploy). Todos os blocos do desenho estão entregues. Em aberto no desenho: a Q6 (data do teste, tamanho
 da turma, pedidos por aluno).
 
 **C1 — popular o catálogo oficial licenciado.** ▆ A fundação de código saiu em

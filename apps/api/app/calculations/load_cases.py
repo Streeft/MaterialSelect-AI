@@ -232,6 +232,27 @@ _LARGURA = DesignVariable(
     help_text="Largura fixada pelo projeto; na placa é a espessura que fica livre.",
     example=0.1,
 )
+_MOMENTO_PLACA = DesignVariable(
+    key="momento",
+    label="Momento fletor máximo",
+    unit="N*m",
+    help_text="Momento no ponto mais solicitado da placa, em toda a largura.",
+    example=100.0,
+)
+_ENERGIA = DesignVariable(
+    key="energia",
+    label="Energia armazenada",
+    unit="J",
+    help_text="Energia elástica que a mola precisa guardar sem escoar.",
+    example=10.0,
+)
+_RIGIDEZ_TORCAO = DesignVariable(
+    key="rigidez_torcao",
+    label="Rigidez à torção exigida",
+    unit="N*m",
+    help_text="Torque por radiano de giro (T/θ) que o eixo precisa sustentar.",
+    example=1000.0,
+)
 _CONSTANTE_FLAMBAGEM = DesignVariable(
     key="constante_flambagem",
     label="Fator de extremidade (n²)",
@@ -701,6 +722,117 @@ LOAD_CASES: tuple[LoadCase, ...] = (
             "poste*",
         ),
         example="Qual material faz um mastro redondo leve que não flamba?",
+    ),
+    # --- D-269 (Bloco 7 do agente) -------------------------------------------
+    LoadCase(
+        key="placa-resistencia",
+        label="Placa em flexão, momento especificado",
+        summary=(
+            "Placa que não pode escoar na face mais solicitada; "
+            "a espessura é livre, o vão e a largura são fixos."
+        ),
+        index_slug="placa-leve-resistencia",
+        cost_index_slug="placa-leve-resistencia-custo",
+        objective_label="Minimizar massa",
+        constraint_label="Momento fletor M suportado sem escoar",
+        free_variable_label="Espessura t",
+        fixed_labels=("Comprimento L", "Largura w", "Momento M"),
+        derivation=(
+            "Objetivo: m = w · L · t · ρ — a área em planta é fixa e a espessura fica livre.",
+            "Restrição: σ_max = 6 · M / (w · t²) ≤ σy na face externa da seção retangular.",
+            "Isolando a variável livre: t = √(6 · M / (w · σy)).",
+            "Substituindo: m = L · √(6 · M · w) · (ρ / σy^(1/2)).",
+            "Minimizar a massa é maximizar σy^(1/2)/ρ: a espessura entra ao quadrado no "
+            "módulo resistente, então o expoente cai de 2/3 (viga) para 1/2.",
+        ),
+        objective_structural="comprimento * sqrt(6 * momento * largura)",
+        objective_unit="kg",
+        free_structural="sqrt(6 * momento / largura)",
+        free_material="1 / sqrt(limite_escoamento)",
+        free_unit="m",
+        variables=(_COMPRIMENTO, _LARGURA, _MOMENTO_PLACA),
+        supports=(),
+        reference=_ASHBY,
+        keywords=(
+            "placa*",
+            "chapa*",
+            "painel*",
+            "paineis",
+            "tampa*",
+            "momento*",
+            "quebr*",
+            "resistent*",
+            "trinc*",
+            "escoar",
+        ),
+        example="Qual o material mais leve para uma chapa resistente que não quebra?",
+    ),
+    LoadCase(
+        key="mola-energia",
+        label="Mola, energia armazenada especificada",
+        summary=(
+            "Mola que guarda uma energia elástica dada sem escoar; "
+            "o volume é livre e a massa é o que se minimiza."
+        ),
+        index_slug="mola-leve",
+        cost_index_slug="mola-leve-custo",
+        objective_label="Minimizar massa",
+        constraint_label="Energia U armazenada sem escoar",
+        free_variable_label="Volume V",
+        fixed_labels=("Energia U",),
+        derivation=(
+            "Objetivo: m = V · ρ.",
+            "Energia elástica por volume, com tensão uniforme: U/V = σ² / (2 · E).",
+            "Restrição: σ ≤ σy, então U ≤ V · σy² / (2 · E).",
+            "Isolando a variável livre: V = 2 · U · E / σy².",
+            "Substituindo: m = 2 · U · (E · ρ / σy²).",
+            "Minimizar a massa é maximizar σy²/(E · ρ). Numa mola helicoidal ou de "
+            "lâmina a tensão não é uniforme: entra um fator de forma constante, que "
+            "muda o número mas não o índice.",
+        ),
+        objective_structural="2 * energia",
+        objective_unit="kg",
+        free_structural="2 * energia",
+        free_material="modulo_young / limite_escoamento ** 2",
+        free_unit="m**3",
+        variables=(_ENERGIA,),
+        supports=(),
+        reference=_ASHBY,
+        keywords=("mola*", "amortec*", "trampolim", "arco", "estilingue"),
+        example="Qual material faz a mola mais leve?",
+    ),
+    LoadCase(
+        key="eixo-torcao",
+        label="Eixo maciço em torção, rigidez especificada",
+        summary=(
+            "Eixo de seção circular maciça que não pode girar mais do que o "
+            "projeto admite; o raio é livre, o comprimento é fixo."
+        ),
+        index_slug="eixo-leve-torcao",
+        cost_index_slug="eixo-leve-torcao-custo",
+        objective_label="Minimizar massa",
+        constraint_label="Rigidez à torção S especificada",
+        free_variable_label="Área da seção A",
+        fixed_labels=("Comprimento L", "Rigidez à torção S"),
+        derivation=(
+            "Objetivo: m = A · L · ρ.",
+            "Restrição: S = T / θ = G · J / L, com J = π · r⁴ / 2 para a seção circular maciça.",
+            "Com A = π · r², J = A² / (2 · π).",
+            "Isolando a variável livre: A = √(2 · π · S · L / G).",
+            "Substituindo: m = √(2 · π · S · L³) · (ρ / G^(1/2)).",
+            "Minimizar a massa é maximizar G^(1/2)/ρ — a forma de E^(1/2)/ρ da viga, "
+            "com o módulo de cisalhamento no lugar do de Young.",
+        ),
+        objective_structural="sqrt(2 * " + _PI + " * rigidez_torcao * comprimento ** 3)",
+        objective_unit="kg",
+        free_structural="sqrt(2 * " + _PI + " * rigidez_torcao * comprimento)",
+        free_material="1 / sqrt(modulo_cisalhamento)",
+        free_unit="m**2",
+        variables=(_COMPRIMENTO, _RIGIDEZ_TORCAO),
+        supports=(),
+        reference=_ASHBY,
+        keywords=("eixo*", "torc*", "tors*", "girar", "transmiss*", "manivela*", "virabrequim"),
+        example="Qual material faz o eixo mais leve que não torce?",
     ),
 )
 

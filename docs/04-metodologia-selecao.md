@@ -64,6 +64,11 @@ autorizados, com **validação dimensional** via `app/calculations/units.py`. A
 dimensão do resultado é derivada percorrendo a mesma árvore com grandezas do
 Pint, em vez de ser declarada à mão.
 
+Os índices do catálogo de referência seguem Ashby; os da [D-269](DECISIONS.md) acrescentam placa por resistência
+(`σy^(1/2)/ρ`), mola (`σy²/(Eρ)` e `σy²/E`), eixo em torção (`G^(1/2)/ρ`), vaso de pressão (`KIc/σy`, `KIc²/σy`),
+trocador de calor (`λσy`), distorção térmica (`λ/α`) e isolamento (`λ` e `a`, a minimizar). Um índice de uma propriedade
+só (isolamento) ordena pela própria propriedade; a reta dele num mapa é vertical ou horizontal.
+
 ## Da expressão à reta
 
 Para um índice `M = C · X^a · Y^b`, tomar o logaritmo dá

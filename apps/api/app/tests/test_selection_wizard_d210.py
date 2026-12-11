@@ -83,7 +83,8 @@ def test_funnel_requires_login(anon_client) -> None:
 
 
 def test_templates_list_the_classic_formulations_then_the_load_cases(client) -> None:
-    """The four of D-210 first, then one per remaining load case (D-267)."""
+    """The four of D-210 first, then one per remaining load case (D-267), then the
+    design criteria without a load case (D-269)."""
     resp = client.get("/api/selection/templates")
     assert resp.status_code == 200, resp.text
     slugs = [t["slug"] for t in resp.json()]
@@ -100,6 +101,13 @@ def test_templates_list_the_classic_formulations_then_the_load_cases(client) -> 
         "viga-circular-rigidez",
         "viga-circular-resistencia",
         "coluna-circular-flambagem",
+        "placa-resistencia",
+        "eixo-torcao",
+        "vaso-escoamento-antes-fratura",
+        "vaso-vazamento-antes-ruptura",
+        "distorcao-termica",
+        "isolamento-regime",
+        "isolamento-transitorio",
     ]
 
 
@@ -129,10 +137,11 @@ def test_a_template_reuses_the_catalogue_index_when_there_is_one(client) -> None
     beam = by_slug["viga-leve-rigida"]
     assert beam["index_slug"] == "viga-leve-rigidez"
     assert beam["index"]["expression"] == indices["viga-leve-rigidez"]["expression"]
-    # The spring has no seeded index: its expression travels as written.
-    spring = by_slug["mola-leve"]
-    assert spring["index_slug"] is None
-    assert spring["index"]["expression"] == template_by_slug("mola-leve").index_expression
+    # D-269: every formulation now names a seeded index, with the seed's expression.
+    for slug in ("mola-leve", "trocador-de-calor", "isolamento-transitorio"):
+        template = by_slug[slug]
+        assert template["index_slug"] is not None, slug
+        assert template["index"]["expression"] == indices[template["index_slug"]]["expression"]
 
 
 @pytest.mark.parametrize("slug", [t.slug for t in STUDY_TEMPLATES])

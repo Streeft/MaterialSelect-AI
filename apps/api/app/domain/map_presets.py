@@ -78,9 +78,10 @@ MAP_PRESETS: tuple[MapPreset, ...] = (
         x="limite_escoamento",
         y="modulo_young",
         index=PresetIndex(
-            name="Mola (σy²/E)",
+            name="Mola compacta",
             expression="limite_escoamento ** 2 / modulo_young",
             goal="maximize",
+            slug="mola-volume",
         ),
     ),
     MapPreset(
@@ -102,9 +103,10 @@ MAP_PRESETS: tuple[MapPreset, ...] = (
         x="coef_expansao_termica",
         y="condutividade_termica",
         index=PresetIndex(
-            name="Distorção térmica (λ/α)",
+            name="Distorção térmica",
             expression="condutividade_termica / coef_expansao_termica",
             goal="maximize",
+            slug="distorcao-termica",
         ),
     ),
     MapPreset(
@@ -114,9 +116,76 @@ MAP_PRESETS: tuple[MapPreset, ...] = (
         x="limite_escoamento",
         y="tenacidade_fratura",
         index=PresetIndex(
-            name="Tolerância a defeito (KIc/σy)",
+            name="Vaso de pressão: escoar antes de fraturar",
             expression="tenacidade_fratura / limite_escoamento",
             goal="maximize",
+            slug="vaso-escoamento-antes-fratura",
+        ),
+    ),
+    # --- D-269 (Bloco 7): um mapa por índice novo de dois eixos ----------------
+    MapPreset(
+        slug="placa-resistencia-densidade",
+        name="Limite de escoamento × Densidade (placa)",
+        description="Placas e chapas leves que não podem escoar.",
+        x="densidade",
+        y="limite_escoamento",
+        index=PresetIndex(
+            name="Placa leve limitada por resistência",
+            expression="sqrt(limite_escoamento) / densidade",
+            goal="maximize",
+            slug="placa-leve-resistencia",
+        ),
+    ),
+    MapPreset(
+        slug="cisalhamento-densidade",
+        name="Módulo de cisalhamento × Densidade",
+        description="Eixos leves e rígidos à torção.",
+        x="densidade",
+        y="modulo_cisalhamento",
+        index=PresetIndex(
+            name="Eixo leve limitado por rigidez à torção",
+            expression="sqrt(modulo_cisalhamento) / densidade",
+            goal="maximize",
+            slug="eixo-leve-torcao",
+        ),
+    ),
+    MapPreset(
+        slug="vazamento-antes-ruptura",
+        name="Tenacidade à fratura × Limite de escoamento (vazar)",
+        description="Vasos de pressão que vazam antes de romper.",
+        x="limite_escoamento",
+        y="tenacidade_fratura",
+        index=PresetIndex(
+            name="Vaso de pressão: vazar antes de romper",
+            expression="tenacidade_fratura ** 2 / limite_escoamento",
+            goal="maximize",
+            slug="vaso-vazamento-antes-ruptura",
+        ),
+    ),
+    MapPreset(
+        slug="condutividade-resistencia",
+        name="Condutividade térmica × Limite de escoamento",
+        description="Trocadores de calor: conduzir calor numa parede que aguenta a pressão.",
+        x="limite_escoamento",
+        y="condutividade_termica",
+        index=PresetIndex(
+            name="Trocador de calor",
+            expression="condutividade_termica * limite_escoamento",
+            goal="maximize",
+            slug="trocador-calor",
+        ),
+    ),
+    MapPreset(
+        slug="condutividade-difusividade",
+        name="Condutividade térmica × Difusividade térmica",
+        description="Isolamento: pouco fluxo em regime permanente ou pouco tempo de travessia.",
+        x="difusividade_termica",
+        y="condutividade_termica",
+        index=PresetIndex(
+            name="Isolamento em regime permanente",
+            expression="condutividade_termica",
+            goal="minimize",
+            slug="isolamento-regime",
         ),
     ),
 )

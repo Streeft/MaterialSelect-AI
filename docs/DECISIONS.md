@@ -15685,3 +15685,48 @@ o pedido foi entendido (modelo respondeu, ou as regras leram uma formulação ou
 **Consequências.** Toca `apps/api` **com migração** (`d268a7e3c1b0`, só acréscimo): depois do merge, **Deploy da API** (a
 migração roda no release) e, para exportar, criar o segredo `AGENT_EXPORT_PASSPHRASE`. Testes novos em `test_agent_log.py`;
 um teste novo em `agent.test.tsx`.
+
+## D-269 — Índices novos: placa por resistência, mola, eixo em torção, vaso de pressão e térmicos
+
+**Contexto.** Bloco 7 de `docs/designs/agente-de-conversa.md` (a segunda parte da D-267). As regras do agente só alcançam
+o que o catálogo tem como formulação; problemas clássicos de Ashby que os alunos escrevem (chapa que não quebra, mola,
+eixo, vaso de pressão, isolamento) caíam numa formulação errada ou em nenhuma.
+
+**Decisão.**
+
+1. **Treze índices novos no seed** (`PERFORMANCE_INDICES`), cada um com expressão, objetivo, hipóteses e fonte (Ashby):
+   placa leve por resistência `σy^(1/2)/ρ`, mola leve `σy²/(Eρ)`, mola compacta `σy²/E`, eixo leve à torção `G^(1/2)/ρ`
+   (cada um dos que minimizam massa com o gêmeo de custo, `· Cm` no denominador), vaso de pressão `KIc/σy` (escoar antes
+   de fraturar) e `KIc²/σy` (vazar antes de romper), trocador de calor `λσy`, distorção térmica `λ/α`, isolamento em regime
+   permanente `λ` (minimizar) e por pouco tempo `a` (minimizar). Nenhuma propriedade nova: o eixo usa `modulo_cisalhamento`.
+2. **Três casos de carga novos** (`load_cases.py`), com derivação e caso numérico conferido à mão: placa em flexão com
+   momento dado (`placa-resistencia`), mola com energia dada (`mola-energia`, tensão uniforme; o fator de forma de uma mola
+   helicoidal muda o número, não o índice) e eixo maciço em torção (`eixo-torcao`). O Solver ganha os esquemas de mola e
+   de eixo (`LoadCaseDiagram`).
+3. **Critérios sem caso de carga.** Vaso de pressão e os térmicos não minimizam massa: não há fator estrutural para
+   fatorar. Entram só como formulação escrita à mão em `study_templates.py`, com o índice do catálogo e as palavras que os
+   alcançam. A regra "todo índice do seed é alcançável" passa a valer por caso de carga **ou** por formulação.
+4. **A mola sai do caso de carga e o trocador ganha índice**: as duas formulações da D-210 passam a nomear um slug do
+   catálogo (a mola mantém o slug `mola-leve`). A galeria do assistente vai de 12 para 19 modelos.
+5. **Mapas prontos** (`map_presets.py`): os três que já desenhavam uma linha sem índice no catálogo (mola, tenacidade,
+   distorção) passam a nomear o slug; cinco novos (placa por resistência, cisalhamento × densidade, vazar antes de romper,
+   condutividade × escoamento, condutividade × difusividade).
+6. **Empate pergunta**, como na D-267: "uma placa", "um vaso de pressão" e "um isolante térmico" têm duas formulações com
+   índices diferentes, e as regras perguntam qual. Os casos estão em `test_rule_plan_coverage.py`.
+
+**Desvios do desenho.** O desenho pedia um caso de carga e um gêmeo de custo para cada índice novo; vaso de pressão e
+térmicos não têm nenhum dos dois, pelo motivo do item 3. Os mapas de isolamento por pouco tempo e da mola leve (três
+propriedades) não foram feitos: um índice de três propriedades não é uma reta num mapa de dois eixos.
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API** e **Administração do banco** →
+`semear_referencia`, que cria os índices que faltam sem mexer nos que existem. Sem o seed, as formulações novas aparecem
+com o índice como expressão escrita (o serviço confere contra o catálogo vivo) e os mapas, sem o slug.
+
+**Correção do E2E na mesma branch.** A suíte de larguras falhou só na CI Linux: um `StatTile` do Painel media 214 px
+numa caixa de 210 px a 1280 px. A captura mostrou o motivo, que não era fonte: os contadores escreviam "−443.838,7%" num
+catálogo de 8 materiais. A mola de `useSpring` (`lib/msds/motion.tsx`) dava um passo de Euler semi-implícito por quadro, e
+com o quadro limitado a 1/30 s (máquina lenta) e `effectsDefault` o amortecimento vezes o passo passa de 2: a velocidade
+trocava de sinal crescendo a cada quadro. O quadro agora se divide em sub-passos de no máximo 1/240 s (`stepSpring`, usado
+também por `useScreenTransition`), estável para todos os presets; `spring.test.ts` reprova o integrador antigo a 30 e 60
+fps. O teste não foi afrouxado. O mapa pronto "Limite de escoamento × Densidade (placa)" deixou ambíguo o botão que
+`e2e/mapas.spec.ts` procurava por nome parcial; o teste passou a pedir o nome exato.
