@@ -32,12 +32,12 @@ from math import isfinite
 #: name in globals.css → hex. The names are the CSS custom properties without
 #: the leading ``--``.
 TOKENS: dict[str, str] = {
-    "surface": "#f1ede5",
+    "surface": "#ffffff",
     "surface-raised": "#ffffff",
-    "surface-sunken": "#ebe7df",
-    "edge": "#ccc6bb",
-    "edge-subtle": "#ddd8ce",
-    "edge-strong": "#a6a094",
+    "surface-sunken": "#f3f5f8",
+    "edge": "#c9cfd9",
+    "edge-subtle": "#e3e7ed",
+    "edge-strong": "#98a0ae",
     "edge-control": "#585e6c",
     "ink": "#171a21",
     "ink-muted": "#4a5162",
