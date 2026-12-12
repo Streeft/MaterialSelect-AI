@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
 import { matchesQuery } from "@/lib/search";
 import { IconChevronDown } from "./icons";
+import { FieldHintTip } from "./Field";
 
 export interface ComboboxOption {
   value: string;
@@ -55,6 +56,7 @@ const MIN_LIST = 96;
 export function Combobox({
   label,
   hint,
+  note,
   error,
   options,
   value,
@@ -69,7 +71,10 @@ export function Combobox({
   "aria-label": ariaLabel,
 }: {
   label?: string;
+  /** Explanation: the "i" by the label (D-272). */
   hint?: string;
+  /** D-272: state or reason the reader must see (a limit reached, a lock); written under the field. */
+  note?: string;
   error?: string;
   options: ComboboxOption[];
   /** The chosen option's value; "" for none. */
@@ -88,6 +93,7 @@ export function Combobox({
   const inputId = id ?? generated;
   const listId = `${inputId}-list`;
   const hintId = hint || error ? `${inputId}-hint` : undefined;
+  const noteId = note && !error ? `${inputId}-note` : undefined;
 
   const selected = options.find((o) => o.value === value) ?? null;
   // The typed search, only meaningful while the reader is typing; otherwise the
@@ -270,14 +276,17 @@ export function Combobox({
   return (
     <div className={cn("msds-field", className)}>
       {label ? (
-        <label htmlFor={inputId} className="msds-field-label">
-          {label}
-          {required ? (
-            <span className="ml-0.5 text-danger" aria-hidden>
-              *
-            </span>
-          ) : null}
-        </label>
+        <div className="flex items-center gap-1">
+          <label htmlFor={inputId} className="msds-field-label">
+            {label}
+            {required ? (
+              <span className="ml-0.5 text-danger" aria-hidden>
+                *
+              </span>
+            ) : null}
+          </label>
+          <FieldHintTip hint={hint} hintId={hintId} error={error} label={label} />
+        </div>
       ) : null}
       <div className="msds-select-wrap">
         <input
@@ -290,7 +299,7 @@ export function Combobox({
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           aria-activedescendant={activeOption ? optionId(active) : undefined}
-          aria-describedby={hintId}
+          aria-describedby={[hintId, noteId].filter(Boolean).join(" ") || undefined}
           aria-invalid={Boolean(error) || undefined}
           aria-label={label ? undefined : ariaLabel}
           required={required}
@@ -324,7 +333,11 @@ export function Combobox({
         <p id={hintId} role="alert" className="msds-field-hint msds-field-hint-error">
           {error}
         </p>
-      ) : hint ? (
+      ) : note ? (
+        <p id={noteId} className="msds-field-hint">
+          {note}
+        </p>
+      ) : hint && !label ? (
         <p id={hintId} className="msds-field-hint">
           {hint}
         </p>

@@ -26,7 +26,7 @@ export function TemplatePicker({
   onApply: (template: StudyTemplate) => void;
 }) {
   return (
-    <Section title={w.title} description={w.hint}>
+    <Section title={w.title} info={w.hint}>
       {failed ? (
         <Alert tone="warning">{w.loadError}</Alert>
       ) : loading || !templates ? (

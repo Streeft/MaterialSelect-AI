@@ -169,7 +169,7 @@ function DashboardContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={
           <MenuButton label={d.actions.exportLabel} icon={<IconDownload />}>
             <MenuItem href={dashboardExportUrl(section, filters)} download hint={d.actions.exportCsvHint}>
@@ -523,7 +523,7 @@ function QualityTab({
       {sources.data ? <SourceQualityChart data={sources.data} /> : null}
       <QualityMixChart slices={overviewQuality} />
       <Card>
-        <CardHeader headingLevel={2} title={d.quality.propertyTableTitle} description={d.quality.propertyTableHint} />
+        <CardHeader headingLevel={2} title={d.quality.propertyTableTitle} info={d.quality.propertyTableHint} />
         <CardBody>
           <TableScroll label={d.quality.propertyTableTitle}>
             <Table>

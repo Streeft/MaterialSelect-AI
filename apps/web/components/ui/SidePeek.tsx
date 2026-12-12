@@ -6,6 +6,7 @@ import { ptBR } from "@/lib/i18n";
 import { ButtonLink, IconButton } from "./Button";
 import { useFocusTrap } from "./focusTrap";
 import { IconClose } from "./icons";
+import { InfoTip } from "./InfoTip";
 
 const t = ptBR.ds;
 
@@ -29,12 +30,15 @@ export function SidePeek({
   title,
   onClose,
   openHref,
+  info,
   children,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   openHref?: string;
+  /** D-272: what the panel is for, behind an "i" beside its title. */
+  info?: ReactNode;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -55,9 +59,12 @@ export function SidePeek({
         className="ds-side-peek"
       >
         <div className="flex items-start gap-2 border-b border-line-divider px-4 py-3">
-          <h2 id={headingId} className="min-w-0 flex-1 truncate text-heading text-ink">
-            {title}
-          </h2>
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <h2 id={headingId} className="min-w-0 truncate text-heading text-ink">
+              {title}
+            </h2>
+            {info ? <InfoTip label={title}>{info}</InfoTip> : null}
+          </div>
           {openHref ? (
             <ButtonLink href={openHref} variant="tonal" size="sm">
               {t.sidePeekOpen}

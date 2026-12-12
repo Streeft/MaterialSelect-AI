@@ -9,7 +9,7 @@ import {
   parseDepthLevel,
   type DepthLevel,
 } from "@/lib/depth";
-import { ButtonGroup, ButtonGroupItem } from "@/components/ui";
+import { ButtonGroup, ButtonGroupItem, InfoTip } from "@/components/ui";
 
 const t = ptBR.depth;
 
@@ -46,7 +46,7 @@ export function DepthLevelPicker({
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-1">
         <ButtonGroup label={t.label}>
           {DEPTH_LEVELS.map((n) => (
             <ButtonGroupItem
@@ -58,7 +58,7 @@ export function DepthLevelPicker({
             />
           ))}
         </ButtonGroup>
-        <span className="text-support text-ink-muted">{t.levelHint[level]}</span>
+        <InfoTip label={t.label}>{t.levelHint[level]}</InfoTip>
       </div>
       {summary && (
         <p className="mt-2 text-support text-ink-muted" aria-live="polite">

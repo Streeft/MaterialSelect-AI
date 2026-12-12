@@ -78,6 +78,7 @@ export { MenuButton, MenuItem } from "./Menu";
 export { CopyLinkItem } from "./CopyLinkItem";
 export { StatTile, type StatTileTone } from "./StatTile";
 export { RemovableChip } from "./RemovableChip";
+export { InfoTip } from "./InfoTip";
 export { PageHeader } from "./PageHeader";
 export { Pagination } from "./Pagination";
 export { PanelHeader } from "./PanelHeader";

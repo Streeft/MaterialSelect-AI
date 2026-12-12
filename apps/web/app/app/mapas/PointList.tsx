@@ -73,7 +73,7 @@ export function PointList({
   }
 
   return (
-    <Section id="pontos" title={t.pointsTitle} description={t.pointsHint} headingLevel={2}>
+    <Section id="pontos" title={t.pointsTitle} info={t.pointsHint} headingLevel={2}>
       {points.length === 0 ? (
         <p className="text-support text-ink-muted">{t.pointsEmpty}</p>
       ) : (

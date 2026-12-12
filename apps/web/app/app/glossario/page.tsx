@@ -138,7 +138,7 @@ function GlossaryPageContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} />
+      <PageHeader title={t.title} info={t.subtitle} />
       <AISuggestPanel
         tool="glossario"
         context={{ q: filter.slice(0, 120), slug: open?.entry ? open.slug : null }}

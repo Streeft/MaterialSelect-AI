@@ -14,6 +14,7 @@ import {
   Button,
   Dialog,
   ErrorState,
+  InfoTip,
   Input,
   LoadingState,
   Textarea,
@@ -48,11 +49,11 @@ export function OrdinalScalesSection() {
 
   return (
     <section aria-labelledby="ordinal-scales-title" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <h2 id="ordinal-scales-title" className="text-title text-ink">
           {t.title}
         </h2>
-        <p className="max-w-prose text-support text-ink-muted">{t.hint}</p>
+        <InfoTip label={t.title}>{t.hint}</InfoTip>
       </div>
       {scales.isLoading ? <LoadingState label={t.loading} /> : null}
       {scales.isError ? (
@@ -255,7 +256,7 @@ function ScaleForm({ scale, onClose }: { scale: OrdinalScale; onClose: () => voi
                     value={row.label}
                     maxLength={80}
                     disabled={existing && asked}
-                    hint={existing && asked ? t.lockedRename : undefined}
+                    note={existing && asked ? t.lockedRename : undefined}
                     onChange={(event) =>
                       setRows((list) =>
                         list.map((r, i) => (i === index ? { ...r, label: event.target.value } : r)),

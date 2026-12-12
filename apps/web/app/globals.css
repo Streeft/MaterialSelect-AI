@@ -2589,8 +2589,8 @@ div[data-surface="rail"] .msds-rail-item {
 @media (prefers-reduced-motion: reduce) { .ds-side-peek { animation: none; } }
 :root[data-motion="reduced"] .ds-side-peek { animation: none; }
 
-/* D-266: the conversation bubble. It rests in a corner of the window: below the
-   top bar, above the phone's bottom bar, and on the right above the Início's
+/* D-266: the conversation bubble. It rests on a side edge of the window: below
+   the top bar, above the phone's bottom bar, and on the right above the Início's
    "Novo" button (.m3-home-fab). Under the scrim (60), so an open panel covers it. */
 .ds-agent-bubble {
   position: fixed; z-index: 50; width: 56px; height: 56px;
@@ -2605,17 +2605,48 @@ div[data-surface="rail"] .msds-rail-item {
 }
 .ds-agent-bubble:focus-visible { outline: 2px solid rgb(var(--m3-primary)); outline-offset: 3px; }
 .ds-agent-bubble[data-dragging="true"] { cursor: grabbing; transition: none; box-shadow: var(--elevation-4); }
-.ds-agent-bubble[data-corner^="top"] { top: 72px; }
-.ds-agent-bubble[data-corner^="bottom"] { bottom: calc(var(--bottom-nav-offset, 0px) + 16px + env(safe-area-inset-bottom)); }
-.ds-agent-bubble[data-corner="bottom-right"] { bottom: calc(var(--bottom-nav-offset, 0px) + 88px + env(safe-area-inset-bottom)); }
-.ds-agent-bubble[data-corner$="left"] { left: 16px; }
-.ds-agent-bubble[data-corner$="right"] { right: 16px; }
+/* Sessão 232: the bubble rests on the left or right edge at any height. The
+   track runs from 72px (under the top bar) down to the bottom margin, and
+   --agent-y (0…1, set by AgentBubble) picks the point on it, so the same place
+   holds on any window size. The right side keeps clear of the Início's "Novo". */
+.ds-agent-bubble {
+  --agent-top: 72px;
+  --agent-bottom: calc(var(--bottom-nav-offset, 0px) + 16px + env(safe-area-inset-bottom));
+  top: calc(var(--agent-top) + (100dvh - var(--agent-top) - var(--agent-bottom) - 56px) * var(--agent-y, 1));
+}
+.ds-agent-bubble[data-side="right"] { --agent-bottom: calc(var(--bottom-nav-offset, 0px) + 88px + env(safe-area-inset-bottom)); }
+.ds-agent-bubble[data-side="left"] { left: 16px; }
+.ds-agent-bubble[data-side="right"] { right: 16px; }
 @media (min-width: 1024px) {
-  .ds-agent-bubble[data-corner$="right"] { right: 24px; }
-  .ds-agent-bubble[data-corner="bottom-right"] { bottom: 96px; }
+  .ds-agent-bubble[data-side="right"] { right: 24px; --agent-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .ds-agent-bubble { transition: none; } }
 :root[data-motion="reduced"] .ds-agent-bubble { transition: none; }
+
+/* D-272: the "i" that keeps an explanation off the screen until it is asked
+   for. The bubble is the snackbar's inverse surface (D-136); open, it sits in
+   the top layer (or `fixed`), placed by InfoTip. */
+.ds-info-tip-wrap { display: inline-flex; align-items: center; flex: none; vertical-align: middle; }
+.ds-info-tip {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none;
+  border-radius: var(--shape-full); color: rgb(var(--ink-subtle)); cursor: help;
+}
+.ds-info-tip:hover, .ds-info-tip[aria-expanded="true"] {
+  color: rgb(var(--m3-primary)); background: rgb(var(--m3-on-surface) / var(--state-hover));
+}
+.ds-info-tip:focus-visible { outline: 2px solid rgb(var(--m3-primary)); outline-offset: 1px; }
+.ds-info-tip-bubble {
+  position: fixed; z-index: 80; inset: auto; margin: 0; border: 0; overflow: visible;
+  width: max-content; max-width: min(22rem, calc(100vw - 16px)); padding: 8px 12px;
+  border-radius: var(--shape-small); box-shadow: var(--elevation-2);
+  background: rgb(var(--m3-inverse-surface)); color: rgb(var(--m3-inverse-on-surface));
+  font-weight: 400; font-family: var(--font-sans); letter-spacing: normal; text-transform: none;
+  text-align: left; white-space: normal; overflow-wrap: anywhere;
+}
+.ds-info-tip-bubble a { color: inherit; text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .ds-info-tip-bubble { animation: msds-fade-in 100ms var(--msds-ease-out) both; }
+}
 
 /* D-209: the views bar — M3 tabs drawn as text with a 3 px indicator (D-137). */
 .ds-views { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border-bottom: 1px solid rgb(var(--border-divider)); }

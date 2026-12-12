@@ -15,6 +15,7 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { IconChevronDown } from "./icons";
+import { InfoTip } from "./InfoTip";
 
 /**
  * Form primitives, styled with MSDS's field classes (D-77) — not delegated to
@@ -74,6 +75,7 @@ function useWiring(explicitId?: string): FieldWiring {
 export function Field({
   label,
   hint,
+  note,
   error,
   required,
   htmlFor,
@@ -82,6 +84,8 @@ export function Field({
 }: {
   label: ReactNode;
   hint?: ReactNode;
+  /** D-272: state, unit or reason the reader must see; written under the control. */
+  note?: ReactNode;
   error?: ReactNode;
   required?: boolean;
   htmlFor?: string;
@@ -91,24 +95,32 @@ export function Field({
   const generated = useId();
   const id = htmlFor ?? generated;
   const hintId = hint ? `${id}-hint` : undefined;
+  const noteId = note ? `${id}-note` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [hintId, noteId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
     <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error) }}>
       <div className={cn("flex flex-col gap-1", className)}>
-        <label htmlFor={id} className="text-caption font-medium text-ink-muted">
-          {label}
-          {required ? (
-            <span className="ml-0.5 text-danger" aria-hidden>
-              *
-            </span>
+        <div className="flex items-center gap-1">
+          <label htmlFor={id} className="text-caption font-medium text-ink-muted">
+            {label}
+            {required ? (
+              <span className="ml-0.5 text-danger" aria-hidden>
+                *
+              </span>
+            ) : null}
+          </label>
+          {hint ? (
+            <InfoTip id={hintId} label={typeof label === "string" ? label : undefined} className="-my-1">
+              {hint}
+            </InfoTip>
           ) : null}
-        </label>
+        </div>
         {children}
-        {hint ? (
-          <p id={hintId} className="text-support text-ink-subtle">
-            {hint}
+        {note ? (
+          <p id={noteId} className="text-support text-ink-subtle">
+            {note}
           </p>
         ) : null}
         {error ? (
@@ -152,10 +164,44 @@ interface FieldTextExtras {
    * `aria-label` instead via the rest spread and leaves this unset.
    */
   label?: string;
-  /** Explanatory text. Replaced by `error` when the value is rejected. */
+  /** Explanatory text: the "i" by the label (D-272). Written under the control only when there is no label. */
   hint?: string;
+  /**
+   * D-272: what the reader must see without asking — the unit the value is
+   * typed in, where a value came from, why the control is locked, a limit that
+   * was reached. Written under the control. Replaced by `error`.
+   */
+  note?: string;
   /** Message shown and announced when the value is rejected. */
   error?: string;
+}
+
+/**
+ * D-272: the field's explanation is an "i" by its label, not a line under the
+ * control. It keeps the id the control points at (`hintId`) while there is no
+ * error; with an error that id is the error's, and the "i" takes one of its own.
+ */
+export function FieldHintTip({
+  hint,
+  hintId,
+  error,
+  label,
+}: {
+  hint?: ReactNode;
+  hintId?: string;
+  error?: ReactNode;
+  label?: ReactNode;
+}) {
+  if (!hint) return null;
+  return (
+    <InfoTip
+      id={error ? undefined : hintId}
+      label={typeof label === "string" ? label : undefined}
+      className="-my-1"
+    >
+      {hint}
+    </InfoTip>
+  );
 }
 
 function FieldLabel({
@@ -163,28 +209,56 @@ function FieldLabel({
   label,
   required,
   unit,
+  hint,
+  hintId,
+  error,
 }: {
   htmlFor: string;
   label?: string;
   required?: boolean;
   /** D-220: the unit shown inside the field, kept in the name a reader hears. */
   unit?: string;
+  hint?: string;
+  hintId?: string;
+  error?: string;
 }) {
   if (!label) return null;
   return (
-    <label htmlFor={htmlFor} className="msds-field-label">
-      {label}
-      {unit ? <span className="sr-only">{` (${unit})`}</span> : null}
-      {required ? (
-        <span className="ml-0.5 text-danger" aria-hidden>
-          *
-        </span>
-      ) : null}
-    </label>
+    <div className="flex items-center gap-1">
+      <label htmlFor={htmlFor} className="msds-field-label">
+        {label}
+        {unit ? <span className="sr-only">{` (${unit})`}</span> : null}
+        {required ? (
+          <span className="ml-0.5 text-danger" aria-hidden>
+            *
+          </span>
+        ) : null}
+      </label>
+      <FieldHintTip hint={hint} hintId={hintId} error={error} label={label} />
+    </div>
   );
 }
 
-function FieldFooter({ hintId, hint, error }: { hintId?: string; hint?: string; error?: string }) {
+function describedBy(...ids: Array<string | undefined>): string | undefined {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
+/** The error, or the note, or — for a control with no visible label to hang an "i" on — the hint. */
+function FieldFooter({
+  hintId,
+  hint,
+  note,
+  noteId,
+  error,
+  labelled,
+}: {
+  hintId?: string;
+  hint?: string;
+  note?: string;
+  noteId?: string;
+  error?: string;
+  labelled: boolean;
+}) {
   if (error) {
     return (
       <p id={hintId} role="alert" className="msds-field-hint msds-field-hint-error">
@@ -192,7 +266,14 @@ function FieldFooter({ hintId, hint, error }: { hintId?: string; hint?: string; 
       </p>
     );
   }
-  if (hint) {
+  if (note) {
+    return (
+      <p id={noteId} className="msds-field-hint">
+        {note}
+      </p>
+    );
+  }
+  if (hint && !labelled) {
     return (
       <p id={hintId} className="msds-field-hint">
         {hint}
@@ -206,24 +287,25 @@ export const Input = forwardRef<
   HTMLInputElement,
   Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> &
     FieldTextExtras & { onChange?: InputHTMLAttributes<HTMLInputElement>["onChange"] }
->(function Input({ label, hint, error, required, className, id, disabled, ...rest }, ref) {
+>(function Input({ label, hint, note, error, required, className, id, disabled, ...rest }, ref) {
   const generated = useId();
   const inputId = id ?? generated;
   const hintId = hint || error ? `${inputId}-hint` : undefined;
+  const noteId = note && !error ? `${inputId}-note` : undefined;
   return (
     <div className={cn("msds-field", className)}>
-      <FieldLabel htmlFor={inputId} label={label} required={required} />
+      <FieldLabel htmlFor={inputId} label={label} required={required} hint={hint} hintId={hintId} error={error} />
       <input
         ref={ref}
         id={inputId}
         required={required}
         disabled={disabled}
         aria-invalid={Boolean(error) || undefined}
-        aria-describedby={hintId}
+        aria-describedby={describedBy(hintId, noteId)}
         {...rest}
         className="msds-control"
       />
-      <FieldFooter hintId={hintId} hint={hint} error={error} />
+      <FieldFooter hintId={hintId} hint={hint} note={note} noteId={noteId} error={error} labelled={Boolean(label)} />
     </div>
   );
 });
@@ -245,10 +327,11 @@ export const NumberInput = forwardRef<
       /** Already readable ("kN/m", "°C"): the caller writes it, this only places it. */
       unit?: string;
     }
->(function NumberInput({ label, hint, error, required, className, id, disabled, unit, ...rest }, ref) {
+>(function NumberInput({ label, hint, note, error, required, className, id, disabled, unit, ...rest }, ref) {
   const generated = useId();
   const inputId = id ?? generated;
   const hintId = hint || error ? `${inputId}-hint` : undefined;
+  const noteId = note && !error ? `${inputId}-note` : undefined;
   const control = (
     <input
       ref={ref}
@@ -257,14 +340,14 @@ export const NumberInput = forwardRef<
       required={required}
       disabled={disabled}
       aria-invalid={Boolean(error) || undefined}
-      aria-describedby={hintId}
+      aria-describedby={describedBy(hintId, noteId)}
       {...rest}
       className="msds-control tabular-nums"
     />
   );
   return (
     <div className={cn("msds-field", className)}>
-      <FieldLabel htmlFor={inputId} label={label} required={required} unit={unit} />
+      <FieldLabel htmlFor={inputId} label={label} required={required} unit={unit} hint={hint} hintId={hintId} error={error} />
       {unit ? (
         <div className="msds-unit-wrap" style={{ "--unit-ch": unit.length } as CSSProperties}>
           {control}
@@ -275,7 +358,7 @@ export const NumberInput = forwardRef<
       ) : (
         control
       )}
-      <FieldFooter hintId={hintId} hint={hint} error={error} />
+      <FieldFooter hintId={hintId} hint={hint} note={note} noteId={noteId} error={error} labelled={Boolean(label)} />
     </div>
   );
 });
@@ -284,13 +367,14 @@ export const Textarea = forwardRef<
   HTMLTextAreaElement,
   Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> &
     FieldTextExtras & { onChange?: TextareaHTMLAttributes<HTMLTextAreaElement>["onChange"] }
->(function Textarea({ label, hint, error, required, className, id, rows = 3, disabled, ...rest }, ref) {
+>(function Textarea({ label, hint, note, error, required, className, id, rows = 3, disabled, ...rest }, ref) {
   const generated = useId();
   const inputId = id ?? generated;
   const hintId = hint || error ? `${inputId}-hint` : undefined;
+  const noteId = note && !error ? `${inputId}-note` : undefined;
   return (
     <div className={cn("msds-field", className)}>
-      <FieldLabel htmlFor={inputId} label={label} required={required} />
+      <FieldLabel htmlFor={inputId} label={label} required={required} hint={hint} hintId={hintId} error={error} />
       <textarea
         ref={ref}
         id={inputId}
@@ -298,11 +382,11 @@ export const Textarea = forwardRef<
         required={required}
         disabled={disabled}
         aria-invalid={Boolean(error) || undefined}
-        aria-describedby={hintId}
+        aria-describedby={describedBy(hintId, noteId)}
         {...rest}
         className="msds-control msds-textarea"
       />
-      <FieldFooter hintId={hintId} hint={hint} error={error} />
+      <FieldFooter hintId={hintId} hint={hint} note={note} noteId={noteId} error={error} labelled={Boolean(label)} />
     </div>
   );
 });
@@ -330,14 +414,15 @@ export const SelectOption = forwardRef<HTMLOptionElement, OptionHTMLAttributes<H
 export const Select = forwardRef<
   HTMLSelectElement,
   Omit<SelectHTMLAttributes<HTMLSelectElement>, "multiple"> & FieldTextExtras
->(function Select({ label, hint, error, required, className, id, disabled, children, ...rest }, ref) {
+>(function Select({ label, hint, note, error, required, className, id, disabled, children, ...rest }, ref) {
   const generated = useId();
   const selectId = id ?? generated;
   const hintId = hint || error ? `${selectId}-hint` : undefined;
+  const noteId = note && !error ? `${selectId}-note` : undefined;
   const SelectElement = "select" as ElementType;
   return (
     <div className={cn("msds-field", className)}>
-      <FieldLabel htmlFor={selectId} label={label} required={required} />
+      <FieldLabel htmlFor={selectId} label={label} required={required} hint={hint} hintId={hintId} error={error} />
       <div className="msds-select-wrap">
         <SelectElement
           ref={ref}
@@ -345,7 +430,7 @@ export const Select = forwardRef<
           required={required}
           disabled={disabled}
           aria-invalid={Boolean(error) || undefined}
-          aria-describedby={hintId}
+          aria-describedby={describedBy(hintId, noteId)}
           {...rest}
           className="msds-control msds-select"
         >
@@ -355,7 +440,7 @@ export const Select = forwardRef<
           <IconChevronDown />
         </span>
       </div>
-      <FieldFooter hintId={hintId} hint={hint} error={error} />
+      <FieldFooter hintId={hintId} hint={hint} note={note} noteId={noteId} error={error} labelled={Boolean(label)} />
     </div>
   );
 });
@@ -366,15 +451,18 @@ export const Checkbox = forwardRef<
   Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "checked" | "onChange"> & {
     label: ReactNode;
     hint?: ReactNode;
+    /** D-272: state or reason the reader must see; written under the box. */
+    note?: ReactNode;
     checked?: boolean;
     onChange?: (e: { target: { checked: boolean } }) => void;
   }
->(function Checkbox({ label, hint, className, id, checked, onChange, ...rest }, ref) {
+>(function Checkbox({ label, hint, note, className, id, checked, onChange, ...rest }, ref) {
   const generated = useId();
   const inputId = id ?? generated;
   const hintId = hint ? `${inputId}-hint` : undefined;
-  return (
-    <div className={cn("flex flex-col", className)}>
+  const noteId = note ? `${inputId}-note` : undefined;
+  const box = (
+    <div className={cn("flex items-center gap-1", note ? undefined : className)}>
       <label htmlFor={inputId} className="msds-checkbox">
         <input
           ref={ref}
@@ -382,7 +470,7 @@ export const Checkbox = forwardRef<
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange?.({ target: { checked: e.target.checked } })}
-          aria-describedby={hintId}
+          aria-describedby={describedBy(hintId, noteId)}
           {...rest}
         />
         <span className="msds-checkbox-box" aria-hidden="true">
@@ -391,10 +479,19 @@ export const Checkbox = forwardRef<
         <span className="msds-checkbox-label">{label}</span>
       </label>
       {hint ? (
-        <p id={hintId} className="ml-[26px] text-support text-ink-subtle">
+        <InfoTip id={hintId} label={typeof label === "string" ? label : undefined} className="-my-1">
           {hint}
-        </p>
+        </InfoTip>
       ) : null}
+    </div>
+  );
+  if (!note) return box;
+  return (
+    <div className={cn("flex flex-col", className)}>
+      {box}
+      <p id={noteId} className="ml-[26px] text-support text-ink-subtle">
+        {note}
+      </p>
     </div>
   );
 });
@@ -433,12 +530,16 @@ export function RadioGroup({
   const hintId = hint ? `${id}-hint` : undefined;
   return (
     <fieldset aria-describedby={hintId} className={cn("flex flex-col gap-1.5", className)}>
-      <legend className="msds-field-label">{legend}</legend>
-      {hint ? (
-        <p id={hintId} className="msds-field-hint">
-          {hint}
-        </p>
-      ) : null}
+      <legend className="msds-field-label">
+        <span className="inline-flex items-center gap-1">
+          {legend}
+          {hint ? (
+            <InfoTip id={hintId} label={typeof legend === "string" ? legend : undefined} className="-my-1">
+              {hint}
+            </InfoTip>
+          ) : null}
+        </span>
+      </legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">{children}</div>
     </fieldset>
   );

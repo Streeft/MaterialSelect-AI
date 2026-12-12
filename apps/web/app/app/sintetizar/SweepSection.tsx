@@ -107,7 +107,7 @@ export function SweepSection({
   return (
     <StepCard
       title={t.title}
-      description={t.description}
+      info={t.description}
       bodyClassName="grid gap-4 sm:grid-cols-2"
       footer={
         <div className="flex flex-wrap items-center gap-3">
@@ -137,7 +137,8 @@ export function SweepSection({
         ) : (
           <Select
             label={t.indexLabel}
-            hint={chosen ? `${chosen.expression} — ${t.indexHint}` : t.indexHint}
+            hint={t.indexHint}
+            note={chosen ? chosen.expression : undefined}
             value={chosen ? String(chosen.id) : ""}
             onChange={(event) => {
               setIndexId((event.target as HTMLSelectElement).value);

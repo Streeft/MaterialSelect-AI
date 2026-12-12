@@ -7,7 +7,7 @@ import { suggestText as t } from "@/lib/i18n-suggest";
 import { atLeast } from "@/lib/design/breakpoints";
 import { useWindowClass } from "@/lib/useWindowClass";
 import type { SuggestAction, SuggestActionType, SuggestTool } from "@/lib/types";
-import { Alert, Button, Card, CardBody, CardHeader, ConfirmDialog, Skeleton } from "@/components/ui";
+import { Alert, Button, Card, CardBody, CardHeader, ConfirmDialog, InfoTip, Skeleton } from "@/components/ui";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { IconSparkle } from "@/components/ui/icons";
 import { useAgentScreen } from "@/components/agent/AgentContext";
@@ -135,12 +135,18 @@ export function AISuggestPanel({
         >
           {t.button}
         </Button>
-        <span
-          id={`${panelId}-hint`}
-          className="min-w-0 break-words text-caption text-ink-muted"
-        >
-          {reason ?? (state.status === "idle" ? t.idleHint : "")}
-        </span>
+        {reason ? (
+          <span
+            id={`${panelId}-hint`}
+            className="min-w-0 break-words text-caption text-ink-muted"
+          >
+            {reason}
+          </span>
+        ) : state.status === "idle" ? (
+          <InfoTip label={t.button} className="-my-1">
+            {t.idleHint}
+          </InfoTip>
+        ) : null}
       </div>
 
       {open && !blocked ? (
@@ -148,7 +154,7 @@ export function AISuggestPanel({
           <CardHeader
             title={t.panelTitle}
             headingLevel={2}
-            description={t.panelSubtitle}
+            info={t.panelSubtitle}
             actions={
               state.status === "ready" || state.status === "error" ? (
                 <Button size="sm" variant="ghost" onClick={again}>

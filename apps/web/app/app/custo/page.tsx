@@ -26,6 +26,7 @@ import {
   EmptyState,
   ErrorState,
   CopyLinkItem,
+  InfoTip,
   NumberInput,
   PageHeader,
   Select,
@@ -293,13 +294,11 @@ function CurveProcessPickers({
       className="well flex flex-col gap-3"
       data-testid="curve-process-pickers"
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <span className="text-body font-medium text-ink">
           {t.curveProcessTitle}
         </span>
-        <span className="text-caption text-ink-muted">
-          {t.curveProcessHint}
-        </span>
+        <InfoTip label={t.curveProcessTitle}>{t.curveProcessHint}</InfoTip>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {pickable.map((curve) => {
@@ -312,7 +311,7 @@ function CurveProcessPickers({
               key={curve.material_id}
               label={t.curveProcessLabel(name)}
               value={chosen === undefined ? "" : String(chosen)}
-              hint={curve.reason ?? undefined}
+              note={curve.reason ?? undefined}
               onChange={(event) => {
                 const value = (event.target as HTMLSelectElement).value;
                 onChange(
@@ -539,7 +538,7 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      <PageHeader title={t.title} info={t.subtitle} overflow={<CopyLinkItem />} />
       {fromStudy ? <Alert tone="info">{t.fromStudy}</Alert> : null}
 
       <AISuggestPanel
@@ -604,7 +603,8 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
             <NumberInput
               label={t.massLabel}
               unit={t.unitKg}
-              hint={fromSolver && mass ? t.massFromSolver : t.massHint}
+              hint={fromSolver && mass ? undefined : t.massHint}
+                note={fromSolver && mass ? t.massFromSolver : undefined}
               value={mass}
               min={0}
               step="any"
@@ -631,7 +631,8 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
             <div className="flex flex-col gap-2 sm:col-span-2">
               <Combobox
                 label={t.compareLabel}
-                hint={others.length >= MAX_COMPARED - 1 ? t.compareLimit : t.compareHint}
+                hint={others.length >= MAX_COMPARED - 1 ? undefined : t.compareHint}
+                note={others.length >= MAX_COMPARED - 1 ? t.compareLimit : undefined}
                 options={addable}
                 value=""
                 clearOnSelect
@@ -661,7 +662,7 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
           </StepCard>
           </div>
 
-          <StepCard title={t.assumptionsStep}>
+          <StepCard title={t.assumptionsStep} info={t.assumptionsHint}>
             {/* Folded, with every value in the summary: the premises are the
                 reader's to change, never hidden from them (D-65, D-86). */}
             <Disclosure
@@ -673,7 +674,6 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
               onOpenChange={setAssumptionsOpen}
             >
               <div className="grid gap-4 pt-2 sm:grid-cols-2">
-                <p className="text-support text-ink-muted sm:col-span-2">{t.assumptionsHint}</p>
                 <NumberInput
                   label={t.writeOffLabel}
                   unit={t.unitYears}
@@ -742,8 +742,10 @@ function CustoScreen({ defaults }: { defaults: DefaultsResult["custo"] }) {
                 ) : null}
                 {result.uncosted.length > 0 ? (
                   <div className="well flex flex-col gap-2">
-                    <span className="text-body font-medium text-ink">{t.uncostedTitle}</span>
-                    <span className="text-caption text-ink-muted">{t.uncostedHint}</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-body font-medium text-ink">{t.uncostedTitle}</span>
+                      <InfoTip label={t.uncostedTitle}>{t.uncostedHint}</InfoTip>
+                    </div>
                     <ul className="flex flex-col gap-1 text-body text-ink">
                       {result.uncosted.map((item) => (
                         <li key={item.process_id}>

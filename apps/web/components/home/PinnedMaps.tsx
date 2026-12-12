@@ -18,7 +18,7 @@ export function PinnedMaps() {
   const pinned = usePinnedMaps();
   if (pinned.length === 0) return null;
   return (
-    <Section title={t.pinnedTitle} description={t.pinnedHint}>
+    <Section title={t.pinnedTitle} info={t.pinnedHint}>
       <ul className="flex flex-wrap gap-2">
         {pinned.map((map) => (
           <li key={map.id}>

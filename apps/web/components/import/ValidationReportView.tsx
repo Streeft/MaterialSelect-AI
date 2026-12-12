@@ -3,6 +3,7 @@ import { ptBR } from "@/lib/i18n";
 import {
   Badge,
   Card,
+  InfoTip,
   TBody,
   THead,
   Table,
@@ -48,10 +49,12 @@ function CellIssuesGrid({ rows }: { rows: RowReport[] }) {
 
   return (
     <div className="min-w-0 space-y-2">
-      <h3 className="text-body font-semibold text-ink">
-        {t.cellsTitle}
-      </h3>
-      <p className="text-caption text-ink-muted">{t.cellsHint}</p>
+      <div className="flex items-center gap-1">
+        <h3 className="text-body font-semibold text-ink">
+          {t.cellsTitle}
+        </h3>
+        <InfoTip label={t.cellsTitle}>{t.cellsHint}</InfoTip>
+      </div>
       <TableScroll label={t.cellsTitle}>
         <Table>
           <THead>

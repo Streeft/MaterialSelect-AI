@@ -204,18 +204,22 @@ describe("A bolinha do assistente (D-266)", () => {
     expect(await screen.findByText("Encontrei 3 materiais que passam em todos os limites.")).toBeInTheDocument();
   });
 
-  it("moves to another corner with the arrow keys and keeps it", async () => {
+  it("walks the edge and switches sides with the arrow keys, and keeps the place", async () => {
     render(wrap(null));
     const bubble = await screen.findByRole("button", { name: t.bubble });
-    expect(bubble).toHaveAttribute("data-corner", "bottom-right");
+    expect(bubble).toHaveAttribute("data-side", "right");
+    expect(bubble.style.getPropertyValue("--agent-y")).toBe("1");
     fireEvent.keyDown(bubble, { key: "ArrowLeft" });
-    expect(bubble).toHaveAttribute("data-corner", "bottom-left");
-    fireEvent.keyDown(bubble, { key: "ArrowUp" });
-    expect(bubble).toHaveAttribute("data-corner", "top-left");
-    expect(window.localStorage.getItem("msai.agent.corner")).toBe("top-left");
+    expect(bubble).toHaveAttribute("data-side", "left");
+    for (let i = 0; i < 5; i += 1) fireEvent.keyDown(bubble, { key: "ArrowUp" });
+    expect(bubble.style.getPropertyValue("--agent-y")).toBe("0.5");
+    expect(JSON.parse(window.localStorage.getItem("msai.agent.place") ?? "null")).toEqual({
+      side: "left",
+      y: 0.5,
+    });
   });
 
-  it("rests in the nearest corner after a drag, without opening", async () => {
+  it("rests on the nearest side after a drag, without opening", async () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 1000 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
     render(wrap(null));
@@ -225,7 +229,7 @@ describe("A bolinha do assistente (D-266)", () => {
     expect(bubble).toHaveAttribute("data-dragging", "true");
     fireEvent.pointerUp(bubble, { pointerId: 1, clientX: 40, clientY: 60 });
     fireEvent.click(bubble);
-    expect(bubble).toHaveAttribute("data-corner", "top-left");
+    expect(bubble).toHaveAttribute("data-side", "left");
     expect(screen.queryByRole("dialog", { name: t.title })).toBeNull();
   });
 

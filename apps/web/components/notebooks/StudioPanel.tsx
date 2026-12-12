@@ -29,6 +29,7 @@ import {
   Button,
   Dialog,
   IconButton,
+  InfoTip,
   Input,
   PanelHeader,
   Spinner,
@@ -205,9 +206,13 @@ export function StudioPanel({
                   );
                 })}
               </div>
-              <p className="text-2xs text-ink-muted">
-                {s.panelHint}
-                {studio.data ? ` ${s.usage(studio.data.usage.used, studio.data.usage.limit)}.` : ""}
+              <p className="flex items-center gap-1 text-2xs text-ink-muted">
+                {studio.data ? (
+                  <span>{`${s.usage(studio.data.usage.used, studio.data.usage.limit)}.`}</span>
+                ) : null}
+                <InfoTip label={t.panels.studio} className="-my-1">
+                  {s.panelHint}
+                </InfoTip>
               </p>
               {catalog.error ? (
                 <Alert tone="danger" role="alert">
@@ -232,12 +237,14 @@ export function StudioPanel({
               ) : null}
 
               <div className="flex flex-col gap-2 border-t border-edge-subtle pt-3">
-                <h3 className="text-body font-semibold text-ink">{t.notes}</h3>
-                {notebook.notes.length > 1 ? (
-                  <p id="notas-ordem-dica" className="text-caption text-ink-muted">
-                    {t.notesOrderHint}
-                  </p>
-                ) : null}
+                <div className="flex items-center gap-1">
+                  <h3 className="text-body font-semibold text-ink">{t.notes}</h3>
+                  {notebook.notes.length > 1 ? (
+                    <InfoTip id="notas-ordem-dica" label={t.notes}>
+                      {t.notesOrderHint}
+                    </InfoTip>
+                  ) : null}
+                </div>
                 {reorder.error ? (
                   <Alert tone="danger" role="alert">
                     {t.notesOrderFailed}

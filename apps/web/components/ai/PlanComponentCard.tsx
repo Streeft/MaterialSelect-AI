@@ -140,7 +140,8 @@ export function PlanComponentCard({
                             {chip}
                           </span>
                         }
-                        hint={constraint.applied ? t.suggestionApplied : t.suggestionNotApplied}
+                        // D-272: whether an AI suggestion counts is state, so it is a `note`, in sight.
+                        note={constraint.applied ? t.suggestionApplied : t.suggestionNotApplied}
                       />
                     ) : (
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

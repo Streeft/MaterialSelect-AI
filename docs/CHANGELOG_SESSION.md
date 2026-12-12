@@ -120,6 +120,34 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 232 — 11/12/26 — A explicação atrás do "i", e a bolinha em qualquer altura da borda (D-272)
+
+**O que.** Dois pedidos do autor depois de usar o agente em produção. (1) **Menos texto na tela.** `InfoTip`
+(`components/ui/InfoTip.tsx`) é um "i" que mostra a explicação ao passar o ponteiro, no foco e no toque; o texto segue no
+documento (`sr-only`, `aria-describedby`). `PageHeader`, `Section`, `CardHeader`, `StepCard`, `CollapsibleSection` e `SidePeek`
+ganham `info` (explicação, no "i") e mantêm `description` (dado, escrito). O `hint` de `Input`, `NumberInput`, `Select`,
+`Textarea`, `Combobox`, `Field`, `Checkbox` e `RadioGroup` vira o "i" ao lado do rótulo; os mesmos componentes ganham `note`,
+uma linha escrita embaixo do campo, para o que não pode sumir (unidade, origem do valor, motivo de bloqueio, limite atingido).
+Varredura das telas: 77 `description` de cabeçalho passaram a `info`, cerca de 60 parágrafos de explicação soltos foram
+para um "i" ao lado do título ou do controle que explicam, e 13 dicas de campo que eram estado ou dado passaram a `note`.
+(2) **Bolinha livre nas bordas.** O lugar deixa de ser um de quatro cantos e passa a `{ side, y }`: borda esquerda ou
+direita e a altura como fração de um trilho em CSS (`--agent-y`). Arrastar solta na altura em que parou; ↑/↓ andam um décimo
+do trilho e ←/→ trocam de borda; a chave antiga do `localStorage` é convertida.
+
+**Por quê.** O teste de usabilidade apontou excesso de texto, e a bolinha presa aos cantos cobria controles que o autor
+queria ver. O que fica sempre escrito, e por quê, está na D-272: erro, aviso, estado vazio, selo de demonstração, "Sugestão
+da IA, revise", aviso de privacidade, frase de diálogo de confirmação, legenda de figura e todo dado.
+
+**O que não mudou.** Nenhuma frase foi reescrita ou apagada, e nenhum arquivo de i18n perdeu texto (só `agentText` ganhou as
+frases da bolinha e `ptBR.ui.info`). Ficaram escritos, por falta de onde pendurar um "i" sem botão dentro de botão: a primeira
+linha de um `GuidedBlock` (Seleção), a `description` dos diálogos e os textos já dentro de um `<details>`. Registrado no
+`TODO.md`. O `InspectorSection` dos Mapas, cujo título também é um botão, ganhou `info`: o "i" fica ao lado do botão, não
+dentro dele, e leva `axesHint` e `indexHint`.
+
+**Testes.** Vitest: 2890 → 2902 (262 arquivos): `infoTip.test.tsx` novo (10 casos), `bubblePosition.test.ts` reescrito,
+`agent.test.tsx` com lado e altura. Playwright: `e2e/agente.spec.ts` troca o caso do canto pelo de qualquer altura das bordas.
+Backend sem mudança. Só `apps/web`: nada a implantar.
+
 ## Sessão 231 — 11/12/26 — O agente ligado, e o teste de ponta a ponta da bolinha (D-266)
 
 **O que.** Em produção: Deploy da API, `AGENT_ENABLED=true` no Fly, `semear_referencia` (`classes: 5, properties: 51,

@@ -33,6 +33,7 @@ import {
   Checkbox,
   EmptyState,
   ErrorState,
+  InfoTip,
   Input,
   RowHeader,
   Section,
@@ -285,9 +286,14 @@ export function SimilarPanel({
             // and would grow past its column instead of letting the rows wrap.
             <fieldset className="well flex min-w-0 flex-col gap-3">
               <legend className="text-body font-medium text-ink">
-                {t.settingsTitle}
+                <span className="inline-flex items-center gap-1">
+                  {t.settingsTitle}
+                  <InfoTip label={t.settingsTitle} className="-my-1">
+                    <span className="block">{t.settingsHint}</span>
+                    <span className="mt-1 block">{t.propertyToleranceHint}</span>
+                  </InfoTip>
+                </span>
               </legend>
-              <p className="text-support text-ink-muted">{t.settingsHint}</p>
               {/* Text with a decimal keypad, not type="number": a pt-BR reader
                   types "2,5", and a number input drops what it cannot parse. */}
               <Input
@@ -299,9 +305,6 @@ export function SimilarPanel({
                 value={toleranceText}
                 onChange={(event) => changeTolerance(event.target.value)}
               />
-              <p className="text-support text-ink-muted">
-                {t.propertyToleranceHint}
-              </p>
               <div className="similar-weights flex flex-col gap-3">
                 {basis.map((slug) => {
                   const name = nameOf(slug);
@@ -523,7 +526,7 @@ export function SimilarPanel({
   return embedded ? (
     body
   ) : (
-    <Section id="semelhantes" title={t.title} description={t.hint}>
+    <Section id="semelhantes" title={t.title} info={t.hint}>
       {body}
     </Section>
   );

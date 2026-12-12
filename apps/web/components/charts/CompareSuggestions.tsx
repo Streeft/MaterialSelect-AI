@@ -13,6 +13,7 @@ import {
   Card,
   CardBody,
   ErrorState,
+  InfoTip,
   ListSkeleton,
 } from "@/components/ui";
 import { resolveClassicPairs } from "@/lib/compareClassics";
@@ -179,6 +180,7 @@ export function CompareSuggestions({
   return (
     <Card>
       <CardBody className="flex flex-col gap-4">
+        {/* D-272: this card is the comparator's empty state, and its line says what to do next: it stays written. */}
         <div className="flex flex-col gap-1">
           <h2 className="text-heading text-ink">{t.title}</h2>
           <p className="max-w-prose text-body text-ink-muted">{t.body}</p>
@@ -200,9 +202,9 @@ export function CompareSuggestions({
             found in this catalogue by name; a pair it lacks is not offered. */}
         {classics.length > 0 && (
           <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex items-center gap-1">
               <h3 className="text-body font-semibold text-ink">{t.classics}</h3>
-              <p className="text-caption text-ink-muted">{t.classicsHint}</p>
+              <InfoTip label={t.classics}>{t.classicsHint}</InfoTip>
             </div>
             <ul className="flex flex-wrap gap-2">
               {classics.map((pair) => (

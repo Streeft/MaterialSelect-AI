@@ -43,7 +43,7 @@ export function EliminatedList({
 }) {
   const groups = groupByReason(records);
   return (
-    <Section id="reprovados" title={t.whyOutTitle} description={t.whyOutHint}>
+    <Section id="reprovados" title={t.whyOutTitle} info={t.whyOutHint}>
       {groups.length === 0 ? (
         <EmptyState title={t.whyOutNone} />
       ) : (

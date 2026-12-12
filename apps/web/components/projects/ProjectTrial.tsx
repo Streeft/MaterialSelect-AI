@@ -54,7 +54,7 @@ export function ProjectTrial({ assemblyId, stamp, hasParts }: { assemblyId: numb
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div>
         <Button
           variant="secondary"
           loading={trial.isFetching}
@@ -65,7 +65,6 @@ export function ProjectTrial({ assemblyId, stamp, hasParts }: { assemblyId: numb
         >
           {asked ? t.again : t.run}
         </Button>
-        <p className="min-w-0 flex-1 basis-64 text-support text-ink-muted">{t.hint}</p>
       </div>
       {trial.isLoading ? <LoadingState label={t.running} /> : null}
       {trial.isError ? <ErrorState title={t.error} error={trial.error} onRetry={() => void trial.refetch()} /> : null}

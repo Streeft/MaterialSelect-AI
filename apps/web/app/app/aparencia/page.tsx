@@ -27,6 +27,7 @@ import {
   DataQualityLegend,
   PageHeader,
   ThemeToggle,
+  InfoTip,
 } from "@/components/ui";
 import { IconCheck } from "@/components/ui/icons";
 import { AIDiagnosticsCard } from "@/components/ai/AIDiagnosticsCard";
@@ -39,9 +40,9 @@ const ROUTE_SWATCH = ["catalogo", "selecao", "mapas", "painel"] as const;
 function Setting({ title, hint, children, wide = false }: { title: string; hint: string; children: ReactNode; wide?: boolean }) {
   return (
     <section className={`flex flex-col gap-3 rounded-card bg-panel p-5 ${wide ? "sm:col-span-2" : ""}`}>
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <h2 className="text-title font-semibold text-ink">{title}</h2>
-        <p className="text-support text-ink-muted">{hint}</p>
+        <InfoTip label={title}>{hint}</InfoTip>
       </div>
       {children}
     </section>
@@ -246,7 +247,7 @@ export default function AppearancePage() {
         eyebrow={false}
         breadcrumb={[{ label: ptBR.account.title, href: "/app/conta" }, { label: t.title }]}
         title={t.title}
-        description={t.description}
+        info={t.description}
       />
       <PaneScaffold
         layout="supporting-pane"

@@ -344,7 +344,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} overflow={<CopyLinkItem />} />
+      <PageHeader title={t.title} info={t.subtitle} overflow={<CopyLinkItem />} />
       {fromStudy ? <Alert tone="info">{t.fromStudy}</Alert> : null}
 
       <div className="flex items-center">
@@ -400,7 +400,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
           {individual ? (
             <div className="flex flex-col gap-6">
               <TrayDropZone onMaterial={addCarriedComponent}>
-              <StepCard title={t.productStep} description={t.productHint}>
+              <StepCard title={t.productStep} info={t.productHint}>
                 <ComponentsTable
                   components={resolvedComponents}
                   materialOptions={materialOptions}
@@ -421,7 +421,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
               </StepCard>
               </TrayDropZone>
 
-              <StepCard title={t.transportStep} description={t.legsHint}>
+              <StepCard title={t.transportStep} info={t.legsHint}>
                 <LegsTable
                   legs={resolvedLegs}
                   modes={modeList}
@@ -500,7 +500,7 @@ function EcoScreen({ defaults }: { defaults: DefaultsResult["eco"] }) {
 
           <StepCard
             title={individual ? t.useStep : t.sharedPremises}
-            description={t.useHint}
+            info={t.useHint}
           >
             <PremisesPanel defaults={defaults} premises={premises} onChange={patchPremises} />
           </StepCard>

@@ -41,7 +41,15 @@ export function CandidateExplorer({ result }: { result: RunResult }) {
   const topSelected = candidates.find((c) => selected.includes(c.record_id) && c.rank === 1)?.record_id;
 
   return (
-    <Section title={w.title} description={w.hint}>
+    <Section
+      title={w.title}
+      info={
+        <>
+          <span className="block">{w.hint}</span>
+          <span className="mt-1 block">{w.eliminatedNote}</span>
+        </>
+      }
+    >
       <div className="space-y-4">
         {isMaterialStudy ? (
           <div
@@ -134,7 +142,6 @@ export function CandidateExplorer({ result }: { result: RunResult }) {
             {w.showAll(candidates.length)}
           </Button>
         )}
-        <p className="text-caption text-ink-muted">{w.eliminatedNote}</p>
       </div>
     </Section>
   );

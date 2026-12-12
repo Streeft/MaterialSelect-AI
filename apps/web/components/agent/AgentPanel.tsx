@@ -75,9 +75,8 @@ export function AgentPanel() {
   }
 
   return (
-    <SidePeek open={agent.open} title={t.title} onClose={close}>
+    <SidePeek open={agent.open} title={t.title} onClose={close} info={t.intro}>
       <div className="flex min-h-full flex-col gap-4">
-        <p className="text-support text-ink-muted">{t.intro}</p>
         <AgentNotice />
         {status && !status.enabled ? (
           <Alert tone="info" role="status">

@@ -164,7 +164,6 @@ export function CustomizePanel({
 
   const index = (
       <div className="flex flex-col gap-3">
-        <p className="text-support text-ink-muted">{t.indexHint}</p>
         <div className="flex flex-col gap-3">
           {state.universe === "process" ? (
             <Alert tone="info">{t.processIndexWarning}</Alert>

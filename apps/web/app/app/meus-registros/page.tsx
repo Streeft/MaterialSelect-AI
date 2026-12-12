@@ -325,7 +325,7 @@ export default function MyRecordsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <PageHeader title={t.title} description={t.subtitle} />
+      <PageHeader title={t.title} info={t.subtitle} />
 
       {/* D-230b: the server reads this person's own records, so the screen sends nothing;
           comparing opens the comparison screen and a route opens a sheet — both links. */}
@@ -432,7 +432,7 @@ export default function MyRecordsPage() {
             }
           >
             {showFavorites ? (
-            <StepCard title={t.favorites} description={t.favoritesHint}>
+            <StepCard title={t.favorites} info={t.favoritesHint}>
               {picked.length > 0 ? (
                 <div
                   role="group"
@@ -480,7 +480,7 @@ export default function MyRecordsPage() {
             ) : null}
 
             {showRecents ? (
-            <StepCard title={t.recents} description={t.recentsHint}>
+            <StepCard title={t.recents} info={t.recentsHint}>
               <BookmarkList
                 bookmarks={recents}
                 emptyTitle={filtering ? t.noMatch : t.recentsEmpty}
@@ -491,7 +491,7 @@ export default function MyRecordsPage() {
           ) : null}
 
           {showOwn ? (
-          <Section title={t.ownRecords} description={t.ownRecordsHint}>
+          <Section title={t.ownRecords} info={t.ownRecordsHint}>
             {ownPicked.length > 0 ? (
               <div
                 role="group"

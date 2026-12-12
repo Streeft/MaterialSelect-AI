@@ -33,6 +33,7 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorState,
+  InfoTip,
   Input,
   NumberInput,
   PageHeader,
@@ -111,7 +112,7 @@ export function LaudoScreen({ studyId }: { studyId: number | null }) {
   if (studyId === null) {
     return (
       <>
-        <PageHeader title={t.title} description={t.description} />
+        <PageHeader title={t.title} info={t.description} />
         <EmptyState
           layout="page"
           title={t.noStudyTitle}
@@ -169,7 +170,8 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
     <>
       <PageHeader
         title={t.title}
-        description={study.data ? study.data.name : t.description}
+        description={study.data ? study.data.name : undefined}
+        info={t.description}
         breadcrumb={[{ label: t.breadcrumbSelection, href: "/app/selecao" }, { label: t.title }]}
         eyebrow={false}
         secondaryActions={
@@ -201,7 +203,6 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
           </Button>
         }
       />
-      <p className="max-w-prose text-body text-ink-muted">{t.description}</p>
       {missing.length > 0 ? (
         <p className="text-caption text-ink-muted" id="laudo-missing">
           {t.issueMissing(missing.join(", "))}
@@ -221,7 +222,7 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <StepCard title={t.engineerTitle} description={t.engineerDescription}>
+        <StepCard title={t.engineerTitle} info={t.engineerDescription}>
             <Input label={t.engineerName} required maxLength={160} value={form.engineer_name} onChange={field("engineer_name")} autoComplete="name" />
             <Input
               label={t.engineerTitleField}
@@ -248,11 +249,11 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
             </div>
         </StepCard>
         <div className="flex flex-col gap-4">
-          <StepCard title={t.clientTitle} description={t.clientDescription}>
+          <StepCard title={t.clientTitle} info={t.clientDescription}>
             <Input label={t.clientName} maxLength={160} value={form.client_name} onChange={field("client_name")} />
             <Input label={t.clientProject} maxLength={160} value={form.client_project} onChange={field("client_project")} />
           </StepCard>
-          <StepCard title={t.partTitle} description={t.partDescription}>
+          <StepCard title={t.partTitle} info={t.partDescription}>
             <div className="grid gap-3 sm:grid-cols-2">
               <NumberInput
                 label={t.partMass}
@@ -346,11 +347,11 @@ function VersionsList({
   const [deliveries, setDeliveries] = useState<IssuedLaudo | null>(null);
   return (
     <section aria-labelledby="laudo-versions" className="flex min-w-0 flex-col gap-3">
-      <div>
+      <div className="flex items-center gap-1">
         <h2 id="laudo-versions" className="text-lg font-semibold text-ink">
           {t.versionsTitle}
         </h2>
-        <p className="text-body text-ink-muted">{t.versionsDescription}</p>
+        <InfoTip label={t.versionsTitle}>{t.versionsDescription}</InfoTip>
       </div>
       {versions.isPending ? (
         <TableSkeleton />

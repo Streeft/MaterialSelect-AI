@@ -34,6 +34,7 @@ import {
   CardHeader,
   EmptyState,
   ErrorState,
+  InfoTip,
   LoadingState,
   MenuButton,
   MenuItem,
@@ -262,7 +263,7 @@ function ReleaseComparison({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <Card>
-        <CardHeader headingLevel={2} title={t.chooseTitle} description={t.direction} />
+        <CardHeader headingLevel={2} title={t.chooseTitle} info={t.direction} />
         <CardBody className="flex flex-col gap-4">
           <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <Select
@@ -412,22 +413,25 @@ function ReleaseComparison({
               data.filtered_total === data.total ? undefined : t.listShowing(data.filtered_total, data.total)
             }
             actions={
-              <MenuButton label={t.exportMenu} icon={<IconDownload className="h-4 w-4" />}>
-                <MenuItem
-                  href={releaseDiffExportUrl(baseSlug, targetSlug, "csv", { tipo, classe, universo })}
-                  download
-                  hint={t.exportCsvHint}
-                >
-                  {t.exportCsv}
-                </MenuItem>
-                <MenuItem
-                  href={releaseDiffExportUrl(baseSlug, targetSlug, "xlsx", { tipo, classe, universo })}
-                  download
-                  hint={t.exportXlsxHint}
-                >
-                  {t.exportXlsx}
-                </MenuItem>
-              </MenuButton>
+              <>
+                <MenuButton label={t.exportMenu} icon={<IconDownload className="h-4 w-4" />}>
+                  <MenuItem
+                    href={releaseDiffExportUrl(baseSlug, targetSlug, "csv", { tipo, classe, universo })}
+                    download
+                    hint={t.exportCsvHint}
+                  >
+                    {t.exportCsv}
+                  </MenuItem>
+                  <MenuItem
+                    href={releaseDiffExportUrl(baseSlug, targetSlug, "xlsx", { tipo, classe, universo })}
+                    download
+                    hint={t.exportXlsxHint}
+                  >
+                    {t.exportXlsx}
+                  </MenuItem>
+                </MenuButton>
+                <InfoTip label={t.exportMenu}>{t.exportScope}</InfoTip>
+              </>
             }
           >
             {diff.isError ? (
@@ -487,7 +491,6 @@ function ReleaseComparison({
                 </Button>
               </nav>
             ) : null}
-            <p className="text-support text-ink-subtle">{t.exportScope}</p>
           </Section>
 
           {openTable && openRecord ? (

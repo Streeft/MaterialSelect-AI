@@ -2,7 +2,7 @@
 
 import type { MapPreset } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
-import { ToggleChip } from "@/components/ui";
+import { InfoTip, ToggleChip } from "@/components/ui";
 
 const t = ptBR.map;
 
@@ -26,10 +26,12 @@ export function MapPresets({
   if (!presets || presets.length === 0) return null;
   return (
     <div className="subsection flex flex-col gap-2">
-      <h3 id="mapas-classicos" className="text-body font-semibold text-ink">
-        {t.presetsTitle}
-      </h3>
-      <p className="text-support text-ink-muted">{t.presetsHint}</p>
+      <div className="flex items-center gap-1">
+        <h3 id="mapas-classicos" className="text-body font-semibold text-ink">
+          {t.presetsTitle}
+        </h3>
+        <InfoTip label={t.presetsTitle}>{t.presetsHint}</InfoTip>
+      </div>
       <div role="group" aria-labelledby="mapas-classicos" className="flex flex-wrap gap-2">
         {presets.map((preset) => {
           const why = preset.available

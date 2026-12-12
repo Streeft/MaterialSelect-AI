@@ -468,7 +468,8 @@ rota nova.
     aparece em todas as telas autenticadas e mantém a conversa quando o usuário
     troca de tela.
 *   **Bolinha.** Um botão redondo, arrastável com mouse, toque ou teclado. Ao
-    soltar, encosta no canto mais próximo. A posição fica em `localStorage`.
+    soltar, encosta na borda lateral mais próxima, na altura em que foi solta
+    (D-272; até então, no canto mais próximo). A posição fica em `localStorage`.
     Não cobre a bandeja nem a barra inferior do celular.
 *   **Painel.** Ao abrir, a bolinha vira um painel com a conversa, as perguntas
     de exemplo, a caixa de texto e os ajustes prontos. O painel é montado
@@ -1089,12 +1090,12 @@ Esses dois feitos na D-270 (`SolveRequest.material_ids`, `lib/studyLinks.ts`).
 
 | Arquivo | Ação | O que muda e por quê |
 | :-- | :-- | :-- |
-| `apps/web/components/agent/AgentBubble.tsx` | Criar | Botão flutuante arrastável por ponteiro e teclado; encosta no canto mais próximo. |
+| `apps/web/components/agent/AgentBubble.tsx` | Criar | Botão flutuante arrastável por ponteiro e teclado; encosta na borda mais próxima, em qualquer altura (D-272). |
 | `apps/web/components/agent/AgentPanel.tsx` | Criar | Painel de conversa sobre `SidePeek`, com mensagens em `ChatLog`/`ChatMessage`, perguntas de exemplo como chips, caixa de texto, ajustes prontos, aviso de modo sem modelo, controle "Não é isso" nas respostas por regras e botão "Sugerir para esta tela" quando há ferramenta aberta. |
 | `apps/web/components/agent/AgentContext.tsx` | Criar | Provedor em que cada página registra ferramenta e estado da tela. |
 | `apps/web/components/agent/useAgent.ts` | Criar | Estado da conversa e chamada à rota; uma chamada por vez, cancelável. No 503, reenvia sozinho até 2 vezes, esperando o `Retry-After`, e depois mostra "Tentar de novo" sem perder o texto. |
 | `apps/web/components/agent/AgentMessage.tsx` | Criar | Desenha uma resposta de plano (com `PlanView`) ou de sugestão (com os cartões de ação). |
-| `apps/web/components/agent/bubblePosition.ts` | Criar | Cálculo do canto e leitura/gravação em `localStorage`. |
+| `apps/web/components/agent/bubblePosition.ts` | Criar | Cálculo do lado e da altura (D-272) e leitura/gravação em `localStorage`. |
 | `apps/web/components/agent/*.test.tsx`, `bubblePosition.test.ts` | Criar | Arrasto, teclado, foco, cota esgotada, "Não é isso", sugestão por clique, reenvio depois de 503. |
 | `apps/web/app/app/layout.tsx` | Modificar | Monta o provedor e a bolinha, ao lado da bandeja. |
 | `apps/web/lib/api.ts` | Modificar | `agentTurn`; leitura de `agent_enabled` em `getAIStatus`. |

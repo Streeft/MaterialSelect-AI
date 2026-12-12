@@ -30,7 +30,7 @@ const t = ptBR.dashboard;
 export function GapsList({ gaps }: { gaps: PropertyCoverage[] }) {
   return (
     <Card>
-      <CardHeader headingLevel={2} title={t.gapsTitle} description={t.gapsHint} />
+      <CardHeader headingLevel={2} title={t.gapsTitle} info={t.gapsHint} />
       <CardBody>
         {gaps.length === 0 ? (
           <EmptyState title={t.gapsEmpty} />

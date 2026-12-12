@@ -378,7 +378,7 @@ function ComparePageContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={selectedMaterials.length > 0 ? <CopyCompareLink getUrl={currentLink} /> : undefined}
       />
 
@@ -452,7 +452,8 @@ function ComparePageContent() {
             ) : (
               <Combobox
                 label={t.addMaterial}
-                hint={materialsFull ? t.limitReached : t.addMaterialHint}
+                hint={materialsFull ? undefined : t.addMaterialHint}
+                note={materialsFull ? t.limitReached : undefined}
                 options={materialOptions}
                 value=""
                 onChange={(value) => toggleMaterial(Number(value))}
@@ -506,7 +507,8 @@ function ComparePageContent() {
                 <Combobox
                   className="min-w-0 flex-[1_1_16rem]"
                   label={compareViewText.bar.addProperty}
-                  hint={propertiesFull ? t.limitReached : compareViewText.bar.addPropertyHint}
+                  hint={propertiesFull ? undefined : compareViewText.bar.addPropertyHint}
+                note={propertiesFull ? t.limitReached : undefined}
                   options={propertyOptions}
                   value=""
                   onChange={(slug) => toggleProperty(slug)}
@@ -649,9 +651,8 @@ function ComparePageContent() {
       </Section>
 
       {ready && (
-        <Section id="computadas" title={t.computed.title} headingLevel={2}>
+        <Section id="computadas" title={t.computed.title} info={t.computed.description} headingLevel={2}>
           <div className="flex flex-col gap-3">
-            <p className="text-support text-ink-subtle">{t.computed.description}</p>
             {indices.isLoading && <LoadingState label={t.computed.loading} />}
             {indices.isError && (
               <ErrorState title={t.computed.error} onRetry={() => void indices.refetch()} />

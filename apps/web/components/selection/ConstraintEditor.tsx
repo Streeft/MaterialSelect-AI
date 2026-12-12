@@ -514,7 +514,7 @@ function ConstraintRowFields({
           // and the placeholder is the only place that says which one.
           <Input
             label={t.unit}
-            hint={prop?.canonical_unit ? prettyUnit(prop.canonical_unit) : undefined}
+            note={prop?.canonical_unit ? prettyUnit(prop.canonical_unit) : undefined}
             className="w-28"
             value={row.unit}
             onChange={(e) => onUpdate({ unit: e.target.value })}
@@ -541,7 +541,7 @@ function ConstraintRowFields({
           <Field
             label={t.labels}
             className="w-56"
-            hint={prop ? undefined : t.labelsPickAttributeFirst}
+            note={prop ? undefined : t.labelsPickAttributeFirst}
           >
             <ClassMultiSelect
               value={row.labels}
@@ -560,7 +560,7 @@ function ConstraintRowFields({
           // One level, from the property's own scale, worst first (D-126).
           <Select
             label={t.minimumLevel}
-            hint={
+            note={
               prop?.scale_text ? t.minimumLevelHint(prop.scale_text) : t.minimumLevelPickPropertyFirst
             }
             className="w-56"

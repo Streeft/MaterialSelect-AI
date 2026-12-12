@@ -778,9 +778,13 @@ function StyleGuide() {
           Routing them through the dictionary would fill it with labels no user
           ever reads and would hide, from whoever reviews this page, that the
           screens themselves take every string from there. */}
-      <Section title={ptBR.styleGuide.forms} headingLevel={2}>
+      <Section
+        title={ptBR.styleGuide.forms}
+        headingLevel={2}
+        info="A explicação de um título ou de um campo fica atrás do «i» (D-272): abre ao passar o ponteiro, no foco e no toque, e fecha com Esc. Erro, aviso e dado continuam escritos na tela."
+      >
         <Card>
-          <CardHeader title="Novo critério" description="Todos os campos são rotulados" />
+          <CardHeader title="Novo critério" info="Todos os campos são rotulados; a dica de cada um está no «i» ao lado do rótulo." />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Nome do estudo"

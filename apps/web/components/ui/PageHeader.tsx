@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
 import { groupForPath, labelForPath } from "@/lib/design/sections";
 import { Breadcrumb, type Crumb } from "./Breadcrumb";
+import { InfoTip } from "./InfoTip";
 import { MenuButton } from "./Menu";
 import { IconMoreHorizontal } from "./icons";
 
@@ -37,6 +38,7 @@ import { IconMoreHorizontal } from "./icons";
 export function PageHeader({
   title,
   description,
+  info,
   actions,
   primaryAction,
   secondaryActions,
@@ -48,7 +50,10 @@ export function PageHeader({
   className,
 }: {
   title: ReactNode;
+  /** A line under the title that is data (a study's name). An explanation goes in `info`. */
   description?: ReactNode;
+  /** D-272: what the screen is for. Not drawn on the page: it opens from the "i" by the title. */
+  info?: ReactNode;
   /** Controls of the whole page, not a card (unordered; prefer the three below). */
   actions?: ReactNode;
   /** The screen's one `primary` (D-91): a `Button`/`ButtonLink` with `variant="primary"`. */
@@ -91,7 +96,12 @@ export function PageHeader({
               {eyebrow}
             </span>
           ) : null}
-          <h1 className="text-2xl font-bold text-ink">{title}</h1>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h1 className="min-w-0 text-2xl font-bold text-ink">{title}</h1>
+            {info ? (
+              <InfoTip label={typeof title === "string" ? title : undefined}>{info}</InfoTip>
+            ) : null}
+          </div>
           {description ? (
             <p className="max-w-prose text-body text-ink-muted">{description}</p>
           ) : null}

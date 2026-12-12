@@ -138,7 +138,7 @@ export default function ProcessDetailPage() {
         <CollapsibleSection
           id="atributos"
           title={t.attributes}
-          description={t.attributesHint}
+          info={t.attributesHint}
           open={attributesOpen}
           onOpenChange={setAttributesOpen}
         >

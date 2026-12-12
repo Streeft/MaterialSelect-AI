@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Block, Button, useReorder } from "@/components/ui";
+import { Block, Button, InfoTip, useReorder } from "@/components/ui";
 import { dashboardText as d } from "@/lib/i18n-dashboard";
 import { useSavedViews } from "@/lib/savedViews";
 import type { SavedViewScope } from "@/lib/types";
@@ -86,8 +86,7 @@ export function LayoutBlocks({
 
   return (
     <section aria-label={label} className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-caption text-ink-muted">{hint}</p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {customised ? (
           <Button
             variant="ghost"
@@ -97,6 +96,7 @@ export function LayoutBlocks({
             {resetLabel}
           </Button>
         ) : null}
+        <InfoTip label={label}>{hint}</InfoTip>
       </div>
       {ordered.map((block, index) => {
         const isHidden = hidden.includes(block.id);

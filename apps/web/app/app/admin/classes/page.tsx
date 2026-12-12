@@ -17,6 +17,7 @@ import {
   EditableText,
   ErrorState,
   IconButton,
+  InfoTip,
   Input,
   LoadingState,
   PageHeader,
@@ -309,10 +310,12 @@ export default function ClassesAdminPage() {
             <span role="status" className="text-caption text-ink-muted">
               {ptBR.admin.classesShown(tree.filter((r) => !r.ancestorOnly).length, classes.length)}
             </span>
+            <InfoTip label={ptBR.admin.classesTitle}>
+              <span className="block">{ptBR.admin.treeHint}</span>
+              <span className="block">{curadoriaText.move.dragHint}</span>
+            </InfoTip>
           </div>
         </div>
-        <p className="text-caption text-ink-muted">{ptBR.admin.treeHint}</p>
-        <p className="text-caption text-ink-muted">{curadoriaText.move.dragHint}</p>
         {dragError ? (
           <Alert tone="danger" role="alert">
             {dragError}

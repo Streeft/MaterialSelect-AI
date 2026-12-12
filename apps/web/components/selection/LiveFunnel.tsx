@@ -2,7 +2,7 @@
 
 import type { FunnelPreview } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
-import { LoadingIndicator } from "@/components/ui";
+import { InfoTip, LoadingIndicator } from "@/components/ui";
 import { FunnelRow } from "./FunnelRow";
 
 const t = ptBR.selection;
@@ -30,9 +30,9 @@ export function LiveFunnel({
 }) {
   return (
     <div className="m3-live-funnel flex flex-col gap-4 rounded-card bg-panel p-5" aria-busy={pending || undefined}>
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <h2 className="text-title font-semibold text-ink">{t.live.title}</h2>
-        <p className="text-support text-ink-muted">{t.live.hint}</p>
+        <InfoTip label={t.live.title}>{t.live.hint}</InfoTip>
       </div>
 
       {failed ? (

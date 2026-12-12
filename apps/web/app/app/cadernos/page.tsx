@@ -177,7 +177,7 @@ export default function NotebooksPage() {
       <PageHeader
         group={ptBR.nav.groupStudy.toLowerCase()}
         title={t.title}
-        description={`${t.description} ${t.privateNote}`}
+        info={`${t.description} ${t.privateNote}`}
         // The empty state carries its own button: two identical ones on one screen is noise (D-156).
         primaryAction={
           notebooks.data?.length === 0 && !archived ? undefined : createButton

@@ -5,7 +5,7 @@ import { ptBR } from "@/lib/i18n";
 import { formatNumber, prettyUnit } from "@/lib/format";
 import { encodeIdList } from "@/lib/idList";
 import { listForSelection, selectionHrefForMaterials } from "@/lib/selectionList";
-import { Alert, Button, ButtonLink } from "@/components/ui";
+import { Alert, Button, ButtonLink, InfoTip } from "@/components/ui";
 
 const t = ptBR.map;
 
@@ -80,9 +80,12 @@ export function SelectionPanel({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {asList ? (
-              <ButtonLink size="sm" variant="primary" href={selectionHrefForMaterials(selectedIds)}>
-                {t.openInSelection} →
-              </ButtonLink>
+              <>
+                <ButtonLink size="sm" variant="primary" href={selectionHrefForMaterials(selectedIds)}>
+                  {t.openInSelection} →
+                </ButtonLink>
+                <InfoTip label={t.openInSelection}>{t.openInSelectionListHint}</InfoTip>
+              </>
             ) : null}
             {universe === "material" && count > 0 ? (
               <ButtonLink
@@ -107,7 +110,6 @@ export function SelectionPanel({
               {t.clearSelection}
             </Button>
           </div>
-          {asList ? <p className="text-support text-ink-muted">{t.openInSelectionListHint}</p> : null}
           {capped ? (
             <p className="text-support text-ink-muted">
               {t.openInSelectionCapped(listForSelection(selectedIds).ids.length)}

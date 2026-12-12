@@ -904,7 +904,7 @@ function MapsPageContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        description={t.subtitle}
+        info={t.subtitle}
         secondaryActions={
           <>
             <Button
@@ -1095,7 +1095,7 @@ function MapsPageContent() {
               {/* Information, not failure: a material outside the map is a fact
                   about the catalogue, and the reader needs the reason to fix it. */}
               {map.data.excluded.length > 0 && (
-                <Section id="excluidos" title={t.excludedTitle} description={t.excludedHint}>
+                <Section id="excluidos" title={t.excludedTitle} info={t.excludedHint}>
                   <Card>
                     <CardBody>
                       <ul className="flex flex-col gap-1 text-body text-ink">
@@ -1177,6 +1177,7 @@ function MapsPageContent() {
               </InspectorSection>
               <InspectorSection
                 title={t.axesTitle}
+                info={t.axesHint}
                 summary={map.data ? `${map.data.y_axis.property_name} × ${map.data.x_axis.property_name}` : null}
                 open={sectionOpen("axes")}
                 onOpenChange={(next) => setSection("axes", next)}
@@ -1215,6 +1216,7 @@ function MapsPageContent() {
                 <InspectorSection
                   key={part}
                   title={t.inspectorParts[part]}
+                  info={part === "index" ? t.indexHint : undefined}
                   summary={partSummary[part]}
                   open={sectionOpen(part)}
                   onOpenChange={(next) => setSection(part, next)}
