@@ -147,6 +147,7 @@ Regras literais por área em [`docs/REGRAS_POR_AREA.md`](docs/REGRAS_POR_AREA.md
 | Demo e seed | Demo e seed | D-71, D-72 |
 | Cadernos e Estúdio | Estúdio e Cadernos | D-92, D-94, D-97, D-98 |
 | Oficina, projeto com peças, bandeja, bancada, ensaio e laudo do projeto | (regras em [`docs/22-oficina.md`](docs/22-oficina.md)) | D-256, D-257, D-258, D-259, D-260, D-261, D-263 |
+| Textos da tela, tema Claro | (guia em [`docs/23-guia-de-voz.md`](docs/23-guia-de-voz.md)) | D-273, D-274 |
 | Cérebro, ingestão, RAG | Cérebro e ingestão | D-47, D-100, D-101 |
 | Cartão CAE | Exportação CAE | D-104, D-112, D-119 |
 | Composição e busca | Composição e busca | D-105 |

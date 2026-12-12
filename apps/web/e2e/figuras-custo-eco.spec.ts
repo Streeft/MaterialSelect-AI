@@ -124,7 +124,7 @@ test("eco: a cascata da diferença B − A mostra um degrau por fase e a barra d
     await expect(figure).toBeVisible();
     // Every phase step reads as a difference with its running total, and B costing more is said
     // in words, not only in colour.
-    const steps = figure.getByRole("img", { name: /: diferença de .+; acumulado / });
+    const steps = figure.getByRole("img", { name: /: diferença de .+, acumulado / });
     expect(await steps.count()).toBeGreaterThanOrEqual(2);
     await expect(steps.filter({ hasText: /./ })).toHaveCount(await steps.count());
     const above = figure.getByRole("img", { name: /\(B acima de A\)/ });

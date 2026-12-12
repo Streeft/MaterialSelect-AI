@@ -22,18 +22,18 @@ export const wizardText = {
   progress: {
     title: "Progresso do estudo",
     count: (done: number, total: number) =>
-      `${done} de ${total} ${total === 1 ? "etapa pronta" : "etapas prontas"}`,
+      `${done} de ${total} ${total === 1 ? "passo pronto" : "passos prontos"}`,
     next: (label: string) => `Continuar: ${label}`,
-    ready: "Tudo pronto para executar",
-    goRun: "Ir para Executar",
-    segment: (label: string, done: boolean) => `${label}: ${done ? "pronta" : "a fazer"}`,
+    ready: "Tudo pronto",
+    goRun: "Último passo",
+    segment: (label: string, done: boolean) => `${label}: ${done ? "pronto" : "a fazer"}`,
   },
   shortcut: {
     run: "Ctrl + Enter executa",
     steps: "Alt + Shift + ← / → troca de passo",
   },
   blockers: {
-    title: "Para executar, falta:",
+    title: "Ainda falta:",
     goToField: "Ir ao campo",
     indexExpressionMissing:
       "Escreva a expressão do índice personalizado, ou escolha outro índice.",
@@ -41,17 +41,17 @@ export const wizardText = {
   templates: {
     title: "Modelos prontos",
     hint:
-      "Formulações clássicas de Ashby: função, objetivo, limites e índice. Nenhum número de material vem no modelo — os valores saem do catálogo.",
+      "Problemas clássicos de Ashby: função, objetivo, limites e índice. Os números dos materiais vêm do catálogo, não do modelo.",
     use: "Usar este modelo",
     useAria: (name: string) => `Usar este modelo: ${name}`,
     index: "Índice",
-    constraint: "Restrição de projeto",
+    constraint: "Limite de projeto",
     freeVariables: "Variável livre",
     missing: (slugs: string) => `Indisponível: o catálogo não tem ${slugs}.`,
     loading: "Carregando os modelos",
     loadError: "Não foi possível carregar os modelos prontos.",
     applied: (name: string) =>
-      `Modelo aplicado: ${name}. Os limites pedem só que os dados do índice existam; ajuste o que quiser e execute.`,
+      `Modelo aplicado: ${name}. Os limites só exigem os dados do índice. Ajuste o que quiser.`,
     goToConstraints: "Ver os limites",
     undo: "Desfazer",
   },
@@ -59,7 +59,7 @@ export const wizardText = {
     tab: "Por material",
     title: "Por que cada material",
     hint:
-      "Cada explicação lê só o que a execução devolveu: os limites, o índice, a classificação e a sensibilidade. Nada é recalculado na tela.",
+      "Cada explicação usa o resultado desta execução: limites, índice, ranking e sensibilidade.",
     toggle: (name: string) => `Por que ${name}?`,
     showAll: (count: number) => `Mostrar todos (${count})`,
     selectAria: (name: string) => `Selecionar ${name}`,
@@ -71,29 +71,29 @@ export const wizardText = {
     compareSelected: "Comparar selecionados",
     compareNeedsTwo: "Marque ao menos dois materiais para comparar.",
     mapNeedsOne: "Marque ao menos um material para abrir no mapa.",
-    processNoMap: "Mapa e comparação valem para materiais; este estudo devolve processos.",
-    noLimits: "Nenhum limite aplicado: continua porque o catálogo inteiro continua.",
+    processNoMap: "Mapa e comparação valem para materiais. Este estudo é de processos.",
+    noLimits: "Sem limites, o catálogo inteiro continua no estudo.",
     passedLimits: (labels: string) => `Passou em todos os limites: ${labels}.`,
-    passedStages: (labels: string) => `Atravessou as etapas: ${labels}.`,
+    passedStages: (labels: string) => `Passou nos estágios: ${labels}.`,
     indexValue: (name: string, value: string) => `Índice ${name}: ${value}.`,
     indexUndefined: (name: string, reason: string) => `Índice ${name} indefinido: ${reason}.`,
     indexUndefinedNoReason: (name: string) => `Índice ${name} indefinido para este material.`,
     ranked: (rank: number, total: number, score: string) =>
-      `Posição ${rank} de ${total} na classificação, nota ${score}.`,
+      `Posição ${rank} de ${total} no ranking, nota ${score}.`,
     heaviest: (parts: string) => `O que mais pesou na nota: ${parts}.`,
     winner: "É o vencedor desta execução.",
     sensitivityTop: (scenarios: string) => `Continua em 1º lugar nos cenários: ${scenarios}.`,
     excluded: (labels: string) =>
-      `Passou nos limites, mas ficou fora da classificação por falta de: ${labels}.`,
-    excludedTitle: "Ficaram fora da classificação",
+      `Passou nos limites, mas ficou fora do ranking por falta de: ${labels}.`,
+    excludedTitle: "Ficaram fora do ranking",
     eliminatedNote:
-      "Quem caiu num limite aparece no funil, em contagem por limite: a resposta da execução não lista um a um os eliminados.",
-    empty: "Nenhum candidato passou nos limites: não há material a explicar.",
+      "Quem caiu num limite entra só na contagem do funil. O app não lista os eliminados um a um.",
+    empty: "Nenhum candidato passou nos limites. Nada a explicar.",
   },
   runs: {
     title: "Execução anterior × atual",
     hint:
-      "Compara a classificação desta execução com a anterior do mesmo estudo, nesta sessão. As diferenças são calculadas no servidor.",
+      "Compara o ranking desta execução com o da anterior do mesmo estudo, nesta sessão.",
     loading: "Comparando as execuções",
     error: "Não foi possível comparar as execuções.",
     winnerChanged: (before: string, after: string) => `O vencedor mudou: ${before} → ${after}.`,
@@ -116,15 +116,15 @@ export const wizardText = {
     onlyChanges: "Mostrar só o que mudou",
     nothingChanged: "Nada mudou entre as duas execuções.",
     unavailableNote:
-      "Esta comparação é só da sessão. Para comparar execuções de dias diferentes, rode o estudo salvo e guarde a execução no histórico.",
+      "Esta comparação é só da sessão. Para comparar dias diferentes, guarde as execuções do estudo salvo no histórico.",
   },
   // D-245: um estudo salvo guarda as execuções que a pessoa escolhe, no servidor.
   history: {
     title: "Histórico do estudo",
     hint: (name: string) =>
-      `Guarde esta execução de «${name}» para compará-la depois, por exemplo antes e depois de uma curadoria do catálogo. Cada versão guarda o que o motor respondeu naquele dia e o estudo como estava.`,
+      `Guarde esta execução de «${name}» para comparar depois, por exemplo antes e depois de uma revisão do catálogo. Cada versão guarda o resultado do dia e o estudo como estava.`,
     labelField: "Nome da versão (opcional)",
-    labelPlaceholder: "por exemplo, antes da curadoria",
+    labelPlaceholder: "por exemplo, antes da revisão",
     keep: "Guardar no histórico",
     keeping: "Guardando…",
     kept: (version: string) => `Execução guardada no histórico: ${version}.`,
@@ -143,7 +143,7 @@ export const wizardText = {
     remove: (version: string) => `Apagar ${version}`,
     removed: "Execução",
     compareTitle: "Comparar duas versões",
-    compareHint: "Escolha duas execuções guardadas. A comparação lê o que cada uma guardou; nada é executado de novo.",
+    compareHint: "Escolha duas execuções guardadas. A comparação usa o que cada uma guardou, sem calcular de novo.",
     before: "Antes",
     after: "Depois",
     needTwo: "Guarde pelo menos duas execuções para comparar.",

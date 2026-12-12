@@ -31,7 +31,7 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Importar materiais" })).toBeVisible();
 
   await page
-    .getByLabel("Selecione um arquivo CSV ou XLSX (até 5 MB).")
+    .getByLabel("Escolha um arquivo CSV ou XLSX (até 5 MB).")
     .setInputFiles(FIXTURE_CSV);
 
   // The upload auto-suggests every column (both headers carry a bracketed
@@ -47,7 +47,7 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
 
   await page.getByRole("button", { name: /Importar linhas válidas/ }).click();
   const doneAlert = page.getByText("Importação concluída").locator("..");
-  await expect(doneAlert).toContainText("2 materiais importados; 0 linhas ignoradas.");
+  await expect(doneAlert).toContainText("2 materiais importados, 0 linhas ignoradas.");
 
   await page.getByRole("link", { name: "Ver no catálogo" }).click();
   // Same reasoning as the /mapas wait below: this is the first visit to
@@ -72,7 +72,7 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
 
   // D-85: the action bar names the next step, and the step lives in the URL,
   // so the browser's Back button moves one step back instead of leaving.
-  const actionBar = page.getByRole("group", { name: "Ações da etapa" });
+  const actionBar = page.getByRole("group", { name: "Ações do passo" });
   const steps = page.getByRole("navigation", { name: "Etapas" });
   // D-88: Objetivo is step 2 and Limites step 3.
   await actionBar.getByRole("button", { name: "Próximo: Objetivo" }).click();
@@ -83,7 +83,7 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
   await page.getByRole("button", { name: "Continuar: critérios e pesos" }).click();
   await page.getByRole("button", { name: "Adicionar critério" }).click();
   // D-87: a single criterion carries the whole budget of 1.
-  await expect(page.getByText("Total 1 de 1 — fechado.")).toBeVisible();
+  await expect(page.getByText("Total 1 de 1. Fechado.")).toBeVisible();
 
   await actionBar.getByRole("button", { name: "Próximo: Limites" }).click();
   await expect(page).toHaveURL(/etapa=restricoes/);
@@ -98,11 +98,11 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
     "step",
   );
 
-  await actionBar.getByRole("button", { name: "Executar seleção" }).click();
+  await actionBar.getByRole("button", { name: "Ver resultados" }).click();
   // The result opens on the winner; the full ranking is one tab away.
   await expect(page.getByRole("heading", { name: /^Vencedor: / })).toBeVisible();
-  await page.getByRole("tab", { name: /Classificação/ }).click();
-  await expect(page.getByRole("heading", { name: "Classificação", exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: /Ranking/ }).click();
+  await expect(page.getByRole("heading", { name: "Ranking", exact: true })).toBeVisible();
 
   const rankRigido = await rankOf(page, MATERIAL_RIGIDO);
   const rankFlexivel = await rankOf(page, MATERIAL_FLEXIVEL);

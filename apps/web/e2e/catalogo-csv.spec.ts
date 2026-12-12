@@ -55,5 +55,5 @@ test("catálogo: um CSV que o servidor interrompeu mostra o aviso na tela", asyn
   expect(download.suggestedFilename()).toBe("catalogo-de-materiais.csv");
   const alert = page.getByRole("alert").filter({ hasText: "O arquivo do catálogo veio cortado" });
   await expect(alert).toBeVisible();
-  await expect(alert).toContainText("Baixe de novo antes de usar os dados");
+  await expect(alert).toContainText("Baixe de novo e não use esta cópia");
 });

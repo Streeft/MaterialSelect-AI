@@ -694,7 +694,7 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
                           value={String(condition.value)}
                         >
                           {condition.note
-                            ? `${condition.label} — ${condition.note}`
+                            ? `${condition.label} · ${condition.note}`
                             : condition.label}
                         </SelectOption>
                       ))}
@@ -813,8 +813,8 @@ function DimensionarScreen({ defaults }: { defaults: DefaultsResult["dimensionar
                           <li key={item.record_id}>
                             {item.name}
                             {item.missing_labels.length > 0
-                              ? ` — ${item.missing_labels.join(", ")}`
-                              : ` — ${item.reason}`}
+                              ? ` · ${item.missing_labels.join(", ")}`
+                              : ` · ${item.reason}`}
                           </li>
                         ))}
                       </ul>

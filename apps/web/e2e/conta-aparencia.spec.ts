@@ -20,7 +20,7 @@ test("aparência: a escolha vai para a conta e vale num aparelho sem nada guarda
 
   await page.goto("/app/aparencia");
   await expect(page.getByRole("heading", { name: "Aparência", level: 1 })).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByText(/Guardado na sua conta|ficam guardados na sua conta/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Salvo na sua conta|ficam salvos na sua conta/)).toBeVisible({ timeout: 30_000 });
 
   await page.getByRole("radio", { name: "Violeta" }).click();
   await page.getByRole("group", { name: "Contraste" }).getByRole("button", { name: "Alto" }).click();
@@ -31,7 +31,7 @@ test("aparência: a escolha vai para a conta e vale num aparelho sem nada guarda
       timeout: 30_000,
     })
     .toMatchObject({ color: "violeta", contrast: "high", motion: "standard", rail: "dark", saved: true });
-  await expect(page.getByText("Guardado na sua conta: vale em todos os aparelhos em que você entrar.")).toBeVisible();
+  await expect(page.getByText("Salvo na sua conta. Vale em todos os aparelhos em que você entrar.")).toBeVisible();
 
   // "Outro aparelho": nada guardado no navegador; ao entrar, a conta decide.
   await page.evaluate((key) => window.localStorage.removeItem(key), KEY);

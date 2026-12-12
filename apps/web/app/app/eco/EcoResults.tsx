@@ -104,7 +104,7 @@ export function Podium({
           {dominance.share !== null ? (
             <>
               {" "}
-              — {formatNumber(dominance.share * 100)}% {t.dominanceShare}
+              · {formatNumber(dominance.share * 100)}% {t.dominanceShare}
             </>
           ) : null}
         </span>

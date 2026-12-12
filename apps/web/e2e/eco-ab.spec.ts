@@ -99,7 +99,7 @@ test("eco: o produto e as premissas também vão no endereço, e um valor igual 
   await expect(page.getByLabel("Massa de uma unidade, Componente 1 (kg)")).toHaveValue("2");
 
   // Restoring the server's defaults takes the premise out of the address.
-  await page.getByRole("button", { name: "Restaurar padrões do servidor" }).click();
+  await page.getByRole("button", { name: "Restaurar padrões" }).click();
   await expect(page.getByLabel("Vida em serviço (anos)")).toHaveValue("10");
   await expect(page).not.toHaveURL(/vida=/);
   await expect(page).toHaveURL(/massa=2/);

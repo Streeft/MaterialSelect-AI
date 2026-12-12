@@ -36,7 +36,7 @@ test("processos: matriz, filtro de massa no backend e comparação guardada no e
 
 test("glossário: do verbete para a Seleção com a propriedade", async ({ page }) => {
   await page.goto("/app/glossario#densidade");
-  const link = page.getByRole("link", { name: "Usar como restrição na Seleção" });
+  const link = page.getByRole("link", { name: "Usar como limite na Seleção" });
   await expect(link).toBeVisible({ timeout: 45_000 });
   await link.click();
   await expect(page).toHaveURL(/\/app\/selecao\?.*restricao=densidade/, { timeout: 60_000 });

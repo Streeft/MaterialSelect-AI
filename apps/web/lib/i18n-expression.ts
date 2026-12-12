@@ -7,34 +7,34 @@
 export const expressionText = {
   title: "Calculadora de índice",
   intro:
-    "Monte a fórmula com os cartões das propriedades e as teclas da calculadora. O visor mostra a fórmula como no livro e diz se ela é válida.",
+    "Monte a fórmula com os cartões e as teclas. O visor mostra como ela fica no livro e se é válida.",
   modeLabel: "Modo de edição",
   modeBuild: "Montar",
   modeType: "Digitar",
   typeLabel: "Expressão (modo avançado)",
   typeHint:
-    "Escreva na sintaxe do sistema: nomes das variáveis, + − * / ** e funções como sqrt( ). A busca de propriedades continua funcionando ao lado.",
+    "Use os nomes das variáveis, + − * / ** e funções como sqrt( ). A busca de propriedades continua ao lado.",
   showNames: "Nomes",
   showSymbols: "Símbolos",
   notationLabel: "Notação do visor",
 
   // Visor
   displayLabel: "Visor da calculadora",
-  displayEmpty: "Nenhuma expressão ainda. Arraste um cartão de propriedade para a fita, clique nele ou digite na busca.",
+  displayEmpty: "Nenhuma expressão ainda. Arraste um cartão para a fita, clique nele ou digite na busca.",
   checking: "Conferindo a expressão…",
   valid: "Expressão válida",
   invalid: "Expressão com problema",
   dimension: "Dimensão",
   unit: "Unidade do resultado",
   dimensionless: "adimensional",
-  powerLaw: "Lei de potência: tem linha de índice reta no mapa log-log.",
-  notPowerLaw: "Tem soma ou subtração: o índice não vira linha reta no mapa log-log.",
-  describeFailed: "Não foi possível conferir a expressão agora. Tente de novo em instantes.",
+  powerLaw: "Lei de potência: linha de índice reta no mapa log-log.",
+  notPowerLaw: "Tem soma ou subtração. O índice não vira linha reta no mapa log-log.",
+  describeFailed: "Não foi possível conferir a expressão. Tente de novo em instantes.",
 
   // Fita
   tapeLabel: "Fita da expressão",
   tapeHint:
-    "Solte aqui os cartões. Setas movem o cursor, Backspace apaga, Delete apaga à frente; números e + − * / ( ) entram direto, e letras abrem a busca.",
+    "Solte os cartões aqui. Setas movem o cursor, Backspace apaga, Delete apaga à frente. Números e + − * / ( ) entram direto. Letras abrem a busca.",
   tapeEmpty: "Solte um cartão aqui",
   cursor: "cursor",
   tokenProperty: (name: string) => `${name}, propriedade`,
@@ -43,7 +43,7 @@ export const expressionText = {
   tokenUnknown: (text: string) => `${text}, não reconhecido`,
   /** Nome de uma peça da fita: distinto da tecla ou do cartão que a criou. */
   tokenPiece: (spoken: string, position: number) => `${spoken}, peça ${position} da fita`,
-  tokenRemoveHint: "Clique para pôr o cursor depois; arraste para mudar de lugar.",
+  tokenRemoveHint: "Clique para pôr o cursor depois. Arraste para mudar de lugar.",
   inserted: (what: string) => `${what} inserido.`,
   removed: "Peça apagada.",
   cleared: "Expressão limpa.",
@@ -89,19 +89,19 @@ export const expressionText = {
 
   // Exemplos e ajuda
   examples: "Exemplos",
-  examplesHint: "Índices clássicos do método de Ashby. Clique para carregar na calculadora.",
+  examplesHint: "Índices clássicos do método de Ashby. Clique para carregar.",
   helpTitle: "Como montar uma expressão",
   helpSteps: [
-    "Procure a propriedade pelo nome, com ou sem acento, ou abra uma categoria da lista.",
-    "Arraste o cartão até a fita, ou clique nele (ou tecle Enter) para inserir onde está o cursor.",
-    "Use as teclas para operar: ÷ divide, × multiplica, xʸ eleva a uma potência, √ tira a raiz. Uma função já abre e fecha o parêntese; escreva o que vai dentro.",
-    "O visor mostra a fórmula como no livro, diz se é válida e qual é a dimensão e a unidade do resultado. Se algo estiver errado, a peça com problema fica marcada.",
-    "Quem já conhece a sintaxe pode passar para Digitar e escrever direto; ao voltar para Montar, o texto vira cartões de novo.",
+    "Busque a propriedade pelo nome, com ou sem acento, ou abra uma categoria.",
+    "Arraste o cartão até a fita. Clicar nele ou teclar Enter insere no cursor.",
+    "Teclas: ÷ divide, × multiplica, xʸ eleva a uma potência, √ tira a raiz. A função já abre e fecha o parêntese. Escreva o que vai dentro.",
+    "O visor mostra a fórmula como no livro e diz se ela é válida. Mostra também a dimensão e a unidade do resultado. A peça com problema fica marcada.",
+    "Se já conhece a sintaxe, use Digitar e escreva direto. Ao voltar para Montar, o texto vira cartões.",
   ],
   helpStudent:
-    "Estudante: um índice de desempenho junta propriedades numa fórmula que se quer maximizar (ou minimizar). E/ρ, por exemplo, premia material rígido e leve num tirante.",
+    "Estudante: um índice de desempenho junta propriedades numa fórmula para maximizar ou minimizar. E/ρ, por exemplo, premia material rígido e leve num tirante.",
   helpEngineer:
-    "Engenheiro: a análise dimensional é feita no servidor, com as unidades canônicas do catálogo; ln, log e eˣ só aceitam argumento adimensional (uma razão).",
+    "Engenheiro: a análise dimensional usa as unidades padrão do catálogo. ln, log e eˣ só aceitam argumento adimensional (uma razão).",
 } as const;
 
 /**

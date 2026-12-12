@@ -152,7 +152,7 @@ test("Link: um vídeo do YouTube pede a transcrição e vira fonte com ela", asy
   const dialog = page.getByRole("dialog", { name: "Adicionar fontes" });
   await dialog.getByRole("tab", { name: "Página da web" }).click();
   await dialog.getByRole("textbox", { name: "Endereço" }).fill(VIDEO);
-  await expect(dialog.getByText("Vídeo do YouTube: o texto da fonte é a transcrição.")).toBeVisible();
+  await expect(dialog.getByText("Vídeo do YouTube. A fonte é a transcrição.")).toBeVisible();
 
   // Sent without the transcript: nothing is stored, and the server answers
   // why it needs the text (and a title — the video's own or the fallback).

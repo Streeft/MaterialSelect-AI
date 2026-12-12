@@ -1102,7 +1102,7 @@ function MapsPageContent() {
                         {map.data.excluded.map((e) => (
                           <li key={e.record_id ?? e.material_id}>
                             <span className="font-medium">{e.name}</span>{" "}
-                            <span className="text-ink-muted">— {e.reason}</span>
+                            <span className="text-ink-muted">· {e.reason}</span>
                           </li>
                         ))}
                       </ul>

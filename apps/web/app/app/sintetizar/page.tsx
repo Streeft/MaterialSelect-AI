@@ -768,7 +768,7 @@ export default function SintetizarPage() {
                     <ul className="flex flex-col gap-1 text-body text-ink">
                       {preview.skipped.map((item) => (
                         <li key={item.slug}>
-                          <span className="font-medium">{item.name}</span> —{" "}
+                          <span className="font-medium">{item.name}</span> ·{" "}
                           {item.reason}
                         </li>
                       ))}

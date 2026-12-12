@@ -5,17 +5,17 @@
  * sentence here, written for the person and saying what to do next.
  */
 export const errorsText = {
-  network: "Não foi possível falar com o servidor. Confira a conexão e tente de novo.",
+  network: "Não foi possível falar com o app. Confira a conexão e tente de novo.",
   unauthorized: "Sua sessão expirou. Entre de novo para continuar.",
   forbidden:
-    "Você não tem permissão para fazer isso. Se precisa deste acesso, fale com quem administra a sua turma.",
+    "Você não tem permissão para isso. Se precisa deste acesso, fale com quem administra a sua turma.",
   notFound:
-    "Não encontramos o que você procurou. Pode ter sido removido ou o endereço está incorreto. Volte à tela anterior ou procure pela busca do topo.",
+    "Não encontramos o que você procurou. Pode ter sido removido, ou o endereço está errado. Volte à tela anterior ou use a busca do topo.",
   conflict: "Esta alteração entrou em conflito com outra. Atualize a página e tente de novo.",
   invalid: "Algum dado não foi aceito. Confira os campos e tente de novo.",
   rateLimited: "Muitas tentativas em pouco tempo. Aguarde um instante e tente de novo.",
-  server: "O servidor teve um problema. A falha foi registrada; tente de novo em instantes.",
-  unknown: "Algo não funcionou. Tente de novo; se continuar, recarregue a página.",
+  server: "O app teve um problema. A falha foi registrada. Tente de novo em instantes.",
+  unknown: "Algo não funcionou. Tente de novo. Se continuar, recarregue a página.",
   /**
    * D-269: the next step that follows the server's own sentence. A 4xx detail
    * says what went wrong ("Faixa invertida") but rarely what to do; in the test
@@ -27,22 +27,22 @@ export const errorsText = {
     conflict: "Atualize a página e tente de novo.",
     rateLimited: "Aguarde um instante e tente de novo.",
     forbidden: "Se precisa deste acesso, fale com quem administra a sua turma.",
-    notFound: "Volte à tela anterior ou procure pela busca do topo.",
+    notFound: "Volte à tela anterior ou use a busca do topo.",
   },
   titles: {
-    network: "Sem conexão com o servidor",
+    network: "Sem conexão",
     unauthorized: "Sessão expirada",
     forbidden: "Acesso negado",
     notFound: "Não encontrado",
-    server: "Problema no servidor",
+    server: "Problema no app",
   },
   materialNotFound: {
     title: "Material não encontrado",
-    description: "Este registro não existe ou foi removido. Volte ao catálogo para procurar outro.",
+    description: "Este material não existe ou foi removido. Volte ao catálogo e procure outro.",
   },
   boundary: {
     title: "Esta tela não abriu",
-    description: "Houve uma falha ao montar esta parte do aplicativo. O menu continua disponível.",
+    description: "Esta parte do app falhou ao abrir. O menu continua funcionando.",
     home: "Ir para o início",
   },
   notFoundPage: {

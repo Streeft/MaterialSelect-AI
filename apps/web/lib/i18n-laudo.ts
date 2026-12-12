@@ -12,7 +12,7 @@ export const laudoText = {
   goToSelection: "Ir para a Seleção",
   studyErrorTitle: "Não foi possível abrir o estudo",
   engineerTitle: "Responsável técnico",
-  engineerDescription: "Texto declarado: aparece na capa e no bloco de assinatura. O sistema não confere registro nem ART.",
+  engineerDescription: "Aparece na capa e no bloco de assinatura como você escrever. O app não confere registro nem ART.",
   engineerName: "Nome",
   engineerTitleField: "Título profissional",
   engineerTitlePlaceholder: "Engenheira mecânica",
@@ -23,22 +23,22 @@ export const laudoText = {
   city: "Cidade de emissão",
   issueDate: "Data de emissão",
   clientTitle: "Cliente",
-  clientDescription: "Opcional. Aparece só no laudo; a verificação pública não mostra o cliente.",
+  clientDescription: "Opcional. Aparece só no laudo. A verificação pública não mostra o cliente.",
   clientName: "Cliente",
   clientProject: "Projeto",
   partTitle: "Peça",
   partDescription:
-    "Com a massa da peça, o laudo estima custo por peça e por lote e o impacto ambiental. Sem ela, essas seções saem como \"não avaliado\".",
+    "Com a massa, o laudo estima o custo por peça e por lote e o impacto ambiental. Sem ela, essas seções saem como \"não avaliado\".",
   partMass: "Massa da peça",
   batch: "Lote",
-  batchHint: "Sem lote, o estimador usa 1.000 peças.",
+  batchHint: "Sem lote, a conta usa 1.000 peças.",
   preview: "Pré-visualizar",
-  previewHint: "Abre o laudo numa aba, com a marca \"RASCUNHO — não emitido\"; imprima de lá.",
+  previewHint: "Abre o laudo numa aba, com a marca \"RASCUNHO — não emitido\". Imprima de lá.",
   issue: "Emitir",
   issueMissing: (fields: string) => `Para emitir, preencha: ${fields}.`,
   confirmTitle: (version: number) => `Emitir a versão ${version} do laudo?`,
   confirmMessage:
-    "Emitir congela esta versão: o laudo é guardado exatamente como está hoje, com código de verificação e QR. Mudanças posteriores no catálogo ou no estudo não o alteram; para corrigir, emita uma nova versão. A assinatura é feita depois, por você, no PDF.",
+    "Emitir congela esta versão. O laudo é salvo como está hoje, com código de verificação e QR. Mudanças no catálogo ou no estudo não alteram o laudo. Para corrigir, emita uma nova versão. Você assina depois, no PDF.",
   confirmLabel: "Emitir e congelar",
   issued: (version: number, code: string) => `Versão ${version} emitida. Código de verificação ${code}.`,
   issueErrorTitle: "Não foi possível emitir o laudo",
@@ -46,7 +46,7 @@ export const laudoText = {
   versionsTable: "Tabela das versões emitidas",
   versionsDescription: "Cada versão é um documento fixo. Abra para imprimir em PDF e assinar.",
   versionsEmpty: "Nenhuma versão emitida ainda.",
-  versionsEmptyHint: "Pré-visualize, confira e emita: a primeira versão aparece aqui.",
+  versionsEmptyHint: "A primeira versão aparece aqui depois que você emitir.",
   versionsError: "Não foi possível listar as versões",
   colVersion: "Versão",
   colIssued: "Emitida em",
@@ -60,20 +60,20 @@ export const laudoText = {
   // --- Word e PowerPoint no visual novo (D-243) ---
   docx: "Baixar Word do estudo atual",
   docxHint:
-    "Cópia editável do estudo como ele está hoje, com os campos acima: capa, resumo executivo, seções, gráficos e anexo técnico. Não é o laudo emitido nem uma versão emitida: não tem código nem QR. Para o Word de uma versão já emitida, use o botão Word na linha da versão.",
+    "Cópia editável do estudo como está hoje, com os campos acima: capa, resumo executivo, seções, gráficos e anexo técnico. Não é uma versão emitida e não tem código nem QR. Para o Word de uma versão emitida, use o botão Word na linha dela.",
   pptx: "Baixar PowerPoint do estudo atual",
   pptxHint:
-    "Apresentação do estudo como ele está hoje, com os campos acima: um slide de resumo e um por seção, com os gráficos, e o anexo técnico no fim (até 60 linhas por tabela; as tabelas inteiras ficam no Word e no laudo emitido).",
+    "Apresentação do estudo como está hoje, com os campos acima: um slide de resumo, um por seção com os gráficos e o anexo técnico no fim, com até 60 linhas por tabela. As tabelas inteiras ficam no Word e no laudo emitido.",
   // --- Word e PowerPoint de uma versão emitida, do que foi congelado (D-252) ---
   versionWord: "Word",
   versionWordLabel: (version: number) => `Word da versão ${version} emitida (cópia do que foi congelado)`,
   versionWordHint:
-    "Cópia editável feita do documento congelado na emissão, não do estudo de hoje: mesmo texto e mesmos números do laudo emitido. A capa diz a versão e o código. Não tem selo nem QR.",
+    "Cópia editável do laudo emitido, não do estudo de hoje. Mesmo texto e mesmos números. A capa diz a versão e o código. Não tem selo nem QR.",
   versionPptx: "PowerPoint",
   versionPptxLabel: (version: number) =>
     `PowerPoint da versão ${version} emitida (cópia do que foi congelado)`,
   versionPptxHint:
-    "Apresentação feita do documento congelado na emissão, não do estudo de hoje. A capa diz a versão e o código; o anexo traz até 60 linhas por tabela.",
+    "Apresentação feita do laudo emitido, não do estudo de hoje. A capa diz a versão e o código. O anexo traz até 60 linhas por tabela.",
   linkHint: "Pré-visualizar, emitir e ver as versões emitidas",
   // --- Envio ao cliente por e-mail (D-242) ---
   colDeliveries: "Envios",
@@ -86,16 +86,16 @@ export const laudoText = {
   deliveriesError: "Não foi possível listar os envios",
   sendTitle: (version: number) => `Enviar a versão ${version} ao cliente`,
   sendDescription:
-    "O cliente recebe um e-mail com o resumo, um link só de leitura com validade, o código de verificação e o laudo em anexo: o PDF assinado, se você já enviou um, ou o HTML emitido.",
-  notConfiguredTitle: "Envio por e-mail não configurado neste servidor",
+    "O cliente recebe um e-mail com resumo, link só de leitura com validade e código de verificação. O laudo vai em anexo: o PDF assinado, se você já enviou um, ou o HTML emitido.",
+  notConfiguredTitle: "Envio por e-mail não configurado",
   notConfigured:
-    "O envio por e-mail não está configurado neste servidor: o envio será apenas simulado e aparecerá no histórico como \"Simulado\". Nada chega ao cliente. Quem administra o servidor liga o e-mail pelas variáveis EMAIL_PROVIDER e SMTP_*.",
-  statusUnknown: "Não foi possível saber se o servidor envia e-mail. Se o envio falhar, o histórico diz o motivo.",
+    "O e-mail não está configurado. O envio é apenas simulado e aparece no histórico como \"Simulado\". Nada chega ao cliente. O administrador liga o e-mail pelas variáveis EMAIL_PROVIDER e SMTP_*.",
+  statusUnknown: "Não foi possível saber se o e-mail está ligado. Se o envio falhar, o histórico diz o motivo.",
   to: "Para",
   toHint: "Até 5 endereços. Digite e tecle Enter, vírgula ou espaço.",
   cc: "Cópia (opcional)",
-  ccHint: "Até 5 endereços; quem já está em \"Para\" não precisa repetir.",
-  addressInvalid: (value: string) => `"${value}" não parece um endereço de e-mail válido.`,
+  ccHint: "Até 5 endereços. Não repita quem já está em \"Para\".",
+  addressInvalid: (value: string) => `"${value}" não parece um e-mail válido.`,
   addressLimit: (max: number) => `No máximo ${max} endereços neste campo.`,
   addressDuplicate: (value: string) => `"${value}" já está na lista.`,
   addressList: (label: string) => `Endereços em ${label}`,
@@ -111,7 +111,7 @@ export const laudoText = {
   previewNote: "Como o cliente vai ler. O botão ganha o link real só no envio.",
   attachment: (name: string) => `Anexo: ${name}.`,
   attachmentSigned: "É o PDF assinado, no lugar do HTML.",
-  attachmentHtml: "Ainda não há PDF assinado: vai o HTML emitido.",
+  attachmentHtml: "Ainda não há PDF assinado. Vai o HTML emitido.",
   linkValidUntil: (date: string) => `O link vale até ${date}.`,
   historyTitle: "Envios desta versão",
   historyEmpty: "Esta versão ainda não foi enviada.",
@@ -131,17 +131,17 @@ export const laudoText = {
   failedAfter: (attempts: number) => `Falhou após ${attempts} tentativas`,
   queueLine: (attempts: number, max: number, next: string | null) =>
     next
-      ? `Tentativa ${attempts} de ${max} falhou; o servidor tenta de novo em ${next}.`
-      : `Tentativa ${attempts} de ${max} falhou; o servidor tenta de novo em instantes.`,
+      ? `Tentativa ${attempts} de ${max} falhou. O app tenta de novo em ${next}.`
+      : `Tentativa ${attempts} de ${max} falhou. O app tenta de novo em instantes.`,
   queuedTitle: "O e-mail ficou na fila",
   queuedToast: (count: number, next: string | null) =>
-    `O servidor de e-mail não respondeu: o envio a ${count === 1 ? "1 endereço" : `${count} endereços`} ficou na fila${next ? ` e será tentado de novo em ${next}` : ""}.`,
+    `O serviço de e-mail não respondeu. O envio a ${count === 1 ? "1 endereço" : `${count} endereços`} ficou na fila${next ? ` e será tentado de novo em ${next}` : ""}.`,
   cancelQueued: "Cancelar envio",
   cancelQueuedLabel: (who: string) => `Cancelar o envio na fila para ${who}`,
-  cancelQueuedToast: "Envio cancelado: nada será enviado.",
+  cancelQueuedToast: "Envio cancelado. Nada será enviado.",
   cancelQueuedErrorTitle: "Não foi possível cancelar o envio",
   queueNote:
-    "Um envio que falha por motivo passageiro (servidor de e-mail fora do ar, tempo esgotado) é tentado de novo sozinho, com esperas cada vez maiores, até o limite de tentativas. Só então fica como Falhou.",
+    "Se o envio falha por motivo passageiro (serviço de e-mail fora do ar, tempo esgotado), o app tenta de novo, com esperas cada vez maiores. No limite de tentativas, fica como Falhou.",
   queuedCount: (count: number) => (count === 1 ? "1 na fila" : `${count} na fila`),
   copyPrefix: "cópia",
   cancel: "Cancelar",
@@ -151,7 +151,7 @@ export const laudoText = {
   sentToast: (count: number) =>
     count === 1 ? "Laudo enviado para 1 destinatário." : `Laudo enviado para ${count} destinatários.`,
   simulatedToast: (count: number) =>
-    `Envio simulado registrado para ${count === 1 ? "1 destinatário" : `${count} destinatários`}: nada foi enviado.`,
+    `Envio simulado registrado para ${count === 1 ? "1 destinatário" : `${count} destinatários`}. Nada foi enviado.`,
   close: "Fechar",
   done: "Concluir",
   // --- PDF assinado (D-243) ---
@@ -162,19 +162,19 @@ export const laudoText = {
   signedActionLabel: (version: number) => `Enviar ou ver o PDF assinado da versão ${version}`,
   signedTitle: (version: number) => `PDF assinado da versão ${version}`,
   signedDescription:
-    "Anexe o PDF que você assinou (à mão, pelo gov.br ou com certificado). Ele fica guardado ao lado desta versão, sem alterar o laudo emitido nem o código. Ao enviar ao cliente, o PDF assinado vai anexado no lugar do HTML, e o link do cliente passa a oferecer \"Baixar PDF assinado\".",
+    "Anexe o PDF que você assinou (à mão, pelo gov.br ou com certificado). Ele fica salvo junto desta versão e não altera o laudo emitido nem o código. No envio ao cliente, o PDF assinado vai no lugar do HTML e o link do cliente mostra \"Baixar PDF assinado\".",
   dropTitle: "Arraste o PDF assinado até aqui",
   dropButton: "Escolher o PDF",
-  dropHint: "Somente PDF, até 10 MB. Enviar outro PDF substitui o atual; o anterior fica no histórico.",
+  dropHint: "Só PDF, até 10 MB. Outro PDF substitui o atual. O anterior fica no histórico.",
   uploadList: "Envio do PDF assinado",
   uploadErrorTitle: "Não foi possível enviar o PDF",
   uploadStatus: {
     sending: "Enviando",
-    reading: "Guardando no servidor…",
+    reading: "Salvando…",
     done: "Enviado",
     failed: "Não enviado",
   },
-  notPdf: (name: string) => `"${name}" não é um PDF: o arquivo não começa com a marca de PDF.`,
+  notPdf: (name: string) => `"${name}" não é um PDF válido.`,
   tooBig: (name: string, mb: number) => `"${name}" passa de ${mb} MB. Reduza o arquivo e tente de novo.`,
   uploadedToast: (name: string) => `PDF assinado enviado: ${name}.`,
   signedCurrent: "PDF atual",
@@ -196,7 +196,7 @@ export const laudoText = {
   deliveriesActionLabel: (version: number) => `Ver os envios da versão ${version} e os links`,
   deliveriesTitle: (version: number) => `Envios da versão ${version}`,
   deliveriesDescription:
-    "Cada envio tem o seu link, com validade. Revogue um link para que ele deixe de abrir o laudo: quem o abrir vê uma página dizendo que o link foi cancelado.",
+    "Cada envio tem o seu link, com validade. Revogue um link para ele parar de abrir o laudo. Quem abrir vê o aviso de que o link foi cancelado.",
   linkStates: {
     ativo: "Link ativo",
     vencido: "Link vencido",
@@ -209,14 +209,14 @@ export const laudoText = {
   notOpened: "Ainda não aberto",
   opened: (count: number, last: string) => `Aberto ${count}× · última em ${last}`,
   openedNote:
-    "Conta as aberturas do link, não as leituras: só a página do laudo conta, sem endereço IP e sem pixel no e-mail.",
+    "Conta as aberturas do link, não as leituras. Só a página do laudo conta, sem endereço IP e sem pixel no e-mail.",
   pdfAttached: "PDF assinado anexado",
   htmlAttached: "HTML anexado",
   revoke: "Revogar link",
   revokeLabel: (who: string) => `Revogar o link do envio para ${who}`,
   revokeTitle: "Revogar este link?",
   revokeMessage:
-    "O link deixa de abrir o laudo agora e não volta: quem o abrir vê uma página dizendo que foi cancelado. O e-mail já enviado e o anexo não mudam. Para o cliente ver de novo, envie outra vez.",
+    "O link deixa de abrir o laudo agora e não volta. Quem abrir vê o aviso de que ele foi cancelado. O e-mail já enviado e o anexo não mudam. Para o cliente ver de novo, envie outra vez.",
   revokeConfirm: "Revogar link",
   revokedToast: "Link revogado.",
   revokeErrorTitle: "Não foi possível revogar o link",
@@ -224,18 +224,18 @@ export const laudoText = {
   resend: "Reenviar",
   resendLabel: (who: string) => `Reenviar o laudo para ${who} com um novo link`,
   resendHint:
-    "Reenviar manda a mesma mensagem às mesmas pessoas, com um link novo e a validade contada de hoje. O link antigo continua como estava; revogue-o à parte se quiser que pare.",
+    "Manda a mesma mensagem às mesmas pessoas, com um link novo e a validade contada de hoje. O link antigo continua como estava. Revogue se quiser que ele pare.",
   resendToast: (count: number) =>
     count === 1 ? "Laudo reenviado a 1 endereço." : `Laudo reenviado a ${count} endereços.`,
   resendSimulatedToast: (count: number) =>
     count === 1
-      ? "Reenvio simulado a 1 endereço: o e-mail ainda não está ligado, nada saiu."
-      : `Reenvio simulado a ${count} endereços: o e-mail ainda não está ligado, nada saiu.`,
+      ? "Reenvio simulado a 1 endereço. Nada saiu porque o e-mail não está ligado."
+      : `Reenvio simulado a ${count} endereços. Nada saiu porque o e-mail não está ligado.`,
   resendErrorTitle: "Não foi possível reenviar",
   replyToMe: (address: string) => `Respostas do cliente chegam em ${address}`,
   replyToMeShort: "Respostas do cliente chegam no meu e-mail",
   replyToMeHint:
-    "O cliente que clicar em Responder escreve para o e-mail da sua conta. Desmarque para usar só o endereço de envio do servidor.",
+    "O cliente que clicar em Responder escreve para o e-mail da sua conta. Desmarque para usar só o endereço de envio do app.",
 } as const;
 
 /** The fields the server requires to issue, in the order the form shows them. */
