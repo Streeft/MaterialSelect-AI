@@ -300,6 +300,10 @@ ficou sem objeto. Três regras que não são questão de gosto:
   `.msds-card`, nunca um `div` branco sem borda. Tom de superfície só o poço (`--surface-well`), e só **dentro** de um quadro
   (cabeçalho de tabela, rodapé, bloco de código); nunca pinte a página nem um quadro inteiro de cinza para "destacar". Mudou
   um token de superfície ou de borda do tema Claro? Repita em `apps/api/app/exporters/laudo_theme.py` (o pytest cobra).
+- **Início quieto e menu pelos destinos** ([D-275](docs/DECISIONS.md)): no Início, alça, olho e "voltar ao padrão" só
+  aparecem com "Personalizar" ligado (`LayoutBlocks customise`); em repouso, bloco vazio ou oculto não é desenhado. Bloco
+  novo do Início devolve `null` quando não tem o que mostrar, nunca um estado vazio grande. Não crie botão flutuante no
+  canto inferior direito: ele é da bolinha. No menu, os destinos vêm antes das listas pessoais e nenhum vai para submenu.
 - **Voz dos textos** ([D-274](docs/DECISIONS.md), guia em [`docs/23-guia-de-voz.md`](docs/23-guia-de-voz.md)): texto de tela
   é curto, fala com "você" e usa palavra comum; termo de engenharia fica, jargão de software sai ("servidor", "canônico",
   "determinístico"); sem travessão nem ponto e vírgula; botão é verbo e objeto. `lib/voz.test.ts` reprova o que dá para

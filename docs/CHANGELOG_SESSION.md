@@ -120,6 +120,20 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 234 — 12/12/26 — Início que mostra conteúdo e menu que começa pelos destinos (D-275)
+
+Etapa 2 do plano de UX, depois das quatro decisões do autor.
+
+- **Início.** A arrumação dos blocos fica atrás do botão "Personalizar"; em repouso não há alça nem olho, e bloco vazio ou
+  oculto não aparece. Sai o bloco "Ou explore os dados" (repetia Mapas e Comparar); o Catálogo entra em "O que você quer
+  fazer?". "Continuar de onde parou" passa à frente do guia. O guia fecha quando o último passo é marcado.
+- **"Novo"** deixa de ser botão flutuante e vira menu no cabeçalho do Início. A bolinha fica sozinha no canto.
+- **Menu.** Estudar, Dados e Administrar vêm antes de Fixados, Favoritos e Recentes. Nada foi escondido.
+- **Testes.** Dois casos novos em `layoutBlocks.test.tsx`. `e2e/agente.spec.ts` esperava a bolinha com uma corrida (lia a
+  posição no meio da animação); agora espera ela parar.
+
+---
+
 ## Sessão 233 — 12/12/26 — Página branca no tema Claro e textos reescritos pelo guia de voz (D-273, D-274)
 
 Dois pedidos do autor. O primeiro: o fundo amarelado do tema Claro cansou; ele quer branco, com os quadros em destaque. O

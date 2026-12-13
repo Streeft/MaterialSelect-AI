@@ -2295,9 +2295,6 @@ div[data-surface="rail"] .msds-rail-item {
   border-color: transparent; border-radius: 16px;
   background: rgb(var(--m3-secondary-container)); color: rgb(var(--m3-on-secondary-container));
 }
-/* The FAB sits in the corner, above the phone's bottom bar while it shows. */
-.m3-home-fab { position: fixed; right: 16px; bottom: calc(var(--bottom-nav-offset, 0px) + 16px); z-index: 30; }
-@media (min-width: 1024px) { .m3-home-fab { right: 24px; bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) {
   .m3-composer-input, .m3-assist-chip { transition: none; }
 }
@@ -2593,8 +2590,8 @@ div[data-surface="rail"] .msds-rail-item {
 :root[data-motion="reduced"] .ds-side-peek { animation: none; }
 
 /* D-266: the conversation bubble. It rests on a side edge of the window: below
-   the top bar, above the phone's bottom bar, and on the right above the Início's
-   "Novo" button (.m3-home-fab). Under the scrim (60), so an open panel covers it. */
+   the top bar, above the phone's bottom bar, and on the right above a
+   screen's floating button. Under the scrim (60), so an open panel covers it. */
 .ds-agent-bubble {
   position: fixed; z-index: 50; width: 56px; height: 56px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2804,6 +2801,12 @@ div[data-surface="rail"] .msds-rail-item {
    "nada por enquanto" — it keeps its place, so moving a block never skips over a blank. */
 .ds-block-body:empty::before { content: attr(data-empty); font-size: 0.75rem; line-height: 1rem;
   color: rgb(var(--ink-muted)); }
+/* D-275: at rest (`data-quiet`) the Início shows content only. A block with nothing
+   to show is not drawn and the grips and the eye wait behind "Personalizar". */
+.ds-blocks[data-quiet] .ds-block:has(.ds-block-body:empty) { display: none; }
+.ds-blocks[data-quiet] .ds-block-grip,
+.ds-blocks[data-quiet] .ds-block-actions { display: none; }
+.ds-blocks[data-quiet] .ds-block:hover { background: transparent; }
 
 /* D-236b: a daily counter in Conta — the native <meter> (the browser reads the
  * ratio, nothing is computed here), on the well with the accent as the fill.

@@ -160,14 +160,15 @@ test("a bolinha para em qualquer altura das bordas, e o lugar fica neste aparelh
   await page.mouse.up();
   await expect(bubble).toHaveAttribute("data-side", "right");
   await expect(panelOf(page)).toBeHidden();
+  // The bubble glides to its place: wait until it rests inside the band, not
+  // for the first frame that is past one end of it.
   await expect
     .poll(async () => {
       const box = await bubble.boundingBox();
-      return box ? Math.round(box.y + box.height / 2) : 0;
+      const centre = box ? Math.round(box.y + box.height / 2) : 0;
+      return centre > 400 && centre < 500;
     })
-    .toBeGreaterThan(400);
-  const dropped = await bubble.boundingBox();
-  expect(dropped && dropped.y + dropped.height / 2).toBeLessThan(500);
+    .toBe(true);
 
   // The keyboard: left switches the edge, up walks it.
   await bubble.focus();

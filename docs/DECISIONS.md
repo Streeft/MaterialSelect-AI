@@ -15877,3 +15877,42 @@ navegador que citam texto, idem. Texto novo entra já no tom do guia; a regra es
 `.claude/rules/frontend-design-system.md`.
 
 **Numeração.** D-274, Sessão 233 (conferidas em `origin/main`, onde a última é a D-272; a D-273 é desta mesma sessão).
+
+## D-275 — O Início mostra conteúdo, e o menu começa pelos destinos
+
+**Contexto.** Etapa 2 do plano de UX (`plano_ux_frontend.md`, propostas B1, B2, B5, B8 e B9), com a decisão do autor de
+12/12/2026: no menu, "quero à vista, não esconda nada". As capturas de tela mostravam três problemas. No Início, blocos
+vazios diziam "nada por enquanto", "Mapas" e "Comparar" apareciam em dois blocos, e a alça e o olho de cada bloco ficavam
+sempre à mão, com um "i" solto explicando a arrumação. No canto inferior direito, a bolinha do assistente (D-266) e o botão
+flutuante "Novo" (D-195) se empilhavam e, no celular, cobriam "Dispensar o guia". No menu, Fixados, Favoritos e Recentes
+ficavam acima dos destinos: vazios, gastavam o topo com instruções; cheios, empurravam "Dados" para fora da tela.
+
+**Decisão.**
+
+1. **Arrumar o Início fica atrás de "Personalizar".** `LayoutBlocks` ganha `customise`. Em repouso, a seção leva
+   `data-quiet`: a alça, o olho e "Voltar à arrumação padrão" não aparecem, bloco oculto não é desenhado e bloco sem
+   conteúdo some (`.ds-block:has(.ds-block-body:empty)`). Com "Personalizar" ligado, tudo volta, cada bloco no seu lugar, e
+   a explicação da arrumação fica no "i" ao lado do botão. A regra da D-232b (um bloco vazio guarda o lugar para que
+   Alt + seta não pule nada) continua valendo onde ela importa: enquanto se arruma. O Painel não muda.
+2. **"Ou explore os dados" sai.** Dois dos três cartões repetiam "O que você quer fazer?". O terceiro, o Catálogo, entra
+   nessa lista ("Consultar o catálogo").
+3. **"Continuar de onde parou" vem antes de "Primeiros passos"** na arrumação padrão. Quem já tem trabalho vê o trabalho;
+   quem não tem, vê o guia, porque o bloco vazio some.
+4. **O guia fecha quando o último passo é marcado.** Vira o botão "Mostrar os primeiros passos", como quando é dispensado.
+   Reaberto depois de concluído, volta com os passos por fazer; reaberto depois de dispensado no meio, mantém o que estava
+   marcado (D-269).
+5. **"Novo" vai para o cabeçalho do Início**, como botão de menu ao lado da saudação. A bolinha fica sozinha no canto. O
+   `FabMenu` continua no design system.
+6. **No menu, os destinos vêm primeiro.** Fixados, Favoritos e Recentes passam para depois de Estudar, Dados e
+   Administrar, no trilho e na gaveta do celular. Nenhum destino foi escondido nem mudou de grupo. O texto de Favoritos
+   vazio cabe em uma linha.
+
+**Alternativas recusadas.** Menu em dois níveis, com "Ferramentas" (recusado pelo autor). Esconder o bloco vazio também
+enquanto se arruma (Alt + seta pularia um bloco invisível). "Novo" dentro do painel da bolinha (a bolinha só existe com o
+agente ligado). Juntar as três listas pessoais numa só (mexe na memória de navegação e nos testes; o ganho já veio de
+mudar a ordem).
+
+**Consequências.** Só `apps/web`. O teste de navegador da bolinha lia a posição no meio da animação e passou a esperar a
+bolinha parar. Testes novos em `layoutBlocks.test.tsx`.
+
+**Numeração.** D-275, Sessão 234 (conferidas no ramo da D-274).
