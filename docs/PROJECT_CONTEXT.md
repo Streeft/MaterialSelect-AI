@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 235 (D-276):** a Seleção começa pelo campo: num estudo intocado, resumo, notas e barra de progresso só aparecem depois da primeira resposta.
+
 **Sessão 234 (D-275):** etapa 2 do plano de UX. No Início, arrumar os blocos fica atrás de "Personalizar" e bloco vazio some; "Novo" vira menu no cabeçalho (a bolinha fica sozinha no canto); o guia fecha quando concluído. No menu, os destinos vêm antes de Fixados, Favoritos e Recentes; nada foi escondido.
 
 **Sessão 233 (D-273, D-274):** tema Claro com página branca (o quadro se separa por borda e sombra, não mais pelo bege da D-90) e todos os textos da tela reescritos pelo guia de voz (`docs/23-guia-de-voz.md`): 736 textos, 5% menos palavras, sem "servidor", "canônico" nem travessão; `lib/voz.test.ts` guarda a regra. O merge pede **Deploy da API** por causa de `laudo_theme.py`.

@@ -15916,3 +15916,28 @@ mudar a ordem).
 bolinha parar. Testes novos em `layoutBlocks.test.tsx`.
 
 **Numeração.** D-275, Sessão 234 (conferidas no ramo da D-274).
+
+## D-276 — A Seleção começa pelo campo
+
+**Contexto.** Etapa 3 do plano de UX (proposta B6). Num estudo novo, antes do primeiro campo a tela mostrava o resumo do
+estudo com quatro linhas vazias ("Ainda não descrita", "Ainda não descrito", "Nenhum limite ainda", "Nenhuma"), a caixa de
+notas e a barra de progresso em zero. Numa tela de 900 px, o primeiro campo aparecia a 700 px do topo; no celular, nenhum
+campo aparecia sem rolar. Quem chegava para fazer um exercício via o estado de um estudo que ainda não existia.
+
+**Decisão.** Enquanto o estudo está **intocado**, o resumo (D-221), as notas (D-122) e a barra de progresso (D-210) não são
+desenhados. Intocado quer dizer: sem nome, sem função, sem objetivo, sem variáveis livres, sem notas, sem limite e no
+universo de materiais. A primeira resposta, em qualquer campo, traz os três de volta, no mesmo lugar e com o mesmo
+comportamento. Os quatro passos e a barra de ações não mudam.
+
+**Medido em captura de tela.** No notebook (1440×900) o primeiro campo passou de 700 px para 380 px do topo. No celular
+(390×844) os três campos da descrição aparecem na primeira tela.
+
+**Alternativas recusadas.** Recolher o resumo numa linha clicável (mais um controle numa tela que tem controles demais, para
+mostrar quatro linhas vazias). Mover as notas para o fim da página (a nota do estudo é lida junto do nome; quando há nome,
+ela está lá). Esconder também os quatro passos (são a navegação).
+
+**Consequências.** Só `apps/web`. Um teste do Vitest que contava "0 de 3 passos prontos" num estudo vazio passou a conferir
+que a barra só aparece depois da primeira resposta. As propostas B3 (faixa "o que fazer agora") e B4 (resultado em camadas)
+seguem no plano.
+
+**Numeração.** D-276, Sessão 235 (conferidas no ramo da D-275).

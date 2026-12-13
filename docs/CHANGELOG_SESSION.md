@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 235 — 12/12/26 — A Seleção começa pelo campo (D-276)
+
+Etapa 3 do plano de UX, proposta B6. Num estudo intocado, o resumo com quatro linhas vazias, a caixa de notas e a barra de
+progresso em zero não aparecem; chegam com a primeira resposta. O primeiro campo subiu de 700 px para 380 px do topo no
+notebook e passou a caber na primeira tela do celular. Um teste do Vitest ajustado; 28 casos de navegador da Seleção e do
+celular passam. B3 e B4 ficam para a sequência.
+
+---
+
 ## Sessão 234 — 12/12/26 — Início que mostra conteúdo e menu que começa pelos destinos (D-275)
 
 Etapa 2 do plano de UX, depois das quatro decisões do autor.
