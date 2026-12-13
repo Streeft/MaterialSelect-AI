@@ -2801,6 +2801,15 @@ div[data-surface="rail"] .msds-rail-item {
    "nada por enquanto" — it keeps its place, so moving a block never skips over a blank. */
 .ds-block-body:empty::before { content: attr(data-empty); font-size: 0.75rem; line-height: 1rem;
   color: rgb(var(--ink-muted)); }
+/* D-277: on a phone the map's tools are one row that scrolls sideways, not
+   three wrapped rows above the figure. */
+@media (max-width: 599px) {
+  .ds-map-main .msds-chart-toolbar > div:last-child {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding-block: 2px;
+  }
+  .ds-map-main .msds-chart-toolbar > div:last-child > * { flex: none; }
+}
 /* D-275: at rest (`data-quiet`) the Início shows content only. A block with nothing
    to show is not drawn and the grips and the eye wait behind "Personalizar". */
 .ds-blocks[data-quiet] .ds-block:has(.ds-block-body:empty) { display: none; }

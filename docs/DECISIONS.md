@@ -15941,3 +15941,31 @@ que a barra só aparece depois da primeira resposta. As propostas B3 (faixa "o q
 seguem no plano.
 
 **Numeração.** D-276, Sessão 235 (conferidas no ramo da D-275).
+
+## D-277 — Nos Mapas, o gráfico vem antes da busca, e no celular as ferramentas cabem em uma linha
+
+**Contexto.** Etapa 4 do plano de UX (proposta B7). No celular (390×844), o gráfico começava a 540 px do topo e era cortado
+pela folha "Controles do mapa": sobravam cerca de 150 px de figura. Antes dele vinham o título, "Salvar" e "Compartilhar",
+a busca "Achar material no mapa" (D-269), o título da figura, o selo, três modos, três botões de ícone em três linhas
+quebradas e a legenda.
+
+**Decisão.**
+
+1. **A busca passa para depois da figura**, em todas as larguras. Ela continua na tela e com o mesmo comportamento
+   (destaca o ponto pelo servidor); só deixou de ocupar a primeira dobra.
+2. **No celular (até 599 px), as ferramentas da figura do mapa ficam em uma linha** que rola de lado (selo, modos, modo de
+   desenho, tabela, baixar), em vez de quebrar em três. Vale só para a figura dos Mapas (`.ds-map-main`).
+
+**Medido em captura de tela.** O gráfico passou a começar a 400 px do topo, e a área visível dele foi de cerca de 150 px
+para cerca de 320 px.
+
+**Alternativas recusadas.** Mover a busca para dentro da folha de controles (a folha é dos eixos e do desenho; achar um
+ponto é ação sobre a figura). Esconder a legenda no celular (ela é o que diz o que é cada cor). Tela cheia para o gráfico
+(mudaria a folha inferior e os gestos de laço; fica para uma decisão própria).
+
+**O que ficou de fora.** A indicação "melhor para cá" quando há índice traçado depende de a API mandar a direção de melhora
+em coordenadas do mapa (ADR 0004: geometria é cálculo do servidor). Está em `docs/TODO.md`.
+
+**Consequências.** Só `apps/web`. Nenhum teste precisou mudar.
+
+**Numeração.** D-277, Sessão 236 (conferidas no ramo da D-276).

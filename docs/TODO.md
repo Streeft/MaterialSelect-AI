@@ -90,6 +90,10 @@ quitados".
 
 ## Média prioridade
 
+**Mapa: dizer de que lado ficam os melhores (plano de UX, B7).** No teste de usabilidade, só 2 de 7 souberam. Com um índice
+traçado, a figura pode indicar a direção de melhora ("melhor para cá"). A direção é geometria: a API precisa mandá-la em
+coordenadas do mapa (ADR 0004), e só então o `AshbyMap` a desenha.
+
 **Textos da API e dos arquivos exportados ainda fora do guia de voz (D-274).** A reescrita cobriu o que está em
 `apps/web`. As mensagens de erro que a API devolve, os rótulos dos arquivos exportados (laudo, CSV, XLSX, DOCX, PPTX) e os
 textos de seed seguem na redação antiga. São outro conjunto de testes (pytest compara vários literais) e, no caso dos

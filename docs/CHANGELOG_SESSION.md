@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 236 — 12/12/26 — O mapa primeiro (D-277)
+
+Etapa 4 do plano de UX, proposta B7. A busca "Achar material no mapa" passa para depois da figura, e no celular as
+ferramentas da figura cabem em uma linha que rola de lado. Em 390×844 o gráfico sobe de 540 px para 400 px do topo e a área
+visível dobra. A indicação de direção ("melhor para cá") fica em `docs/TODO.md`: pede dado novo da API.
+
+---
+
 ## Sessão 235 — 12/12/26 — A Seleção começa pelo campo (D-276)
 
 Etapa 3 do plano de UX, proposta B6. Num estudo intocado, o resumo com quatro linhas vazias, a caixa de notas e a barra de

@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 236 (D-277):** nos Mapas, a figura vem antes da busca e, no celular, as ferramentas da figura ficam em uma linha; a área visível do gráfico dobrou em 390×844.
+
 **Sessão 235 (D-276):** a Seleção começa pelo campo: num estudo intocado, resumo, notas e barra de progresso só aparecem depois da primeira resposta.
 
 **Sessão 234 (D-275):** etapa 2 do plano de UX. No Início, arrumar os blocos fica atrás de "Personalizar" e bloco vazio some; "Novo" vira menu no cabeçalho (a bolinha fica sozinha no canto); o guia fecha quando concluído. No menu, os destinos vêm antes de Fixados, Favoritos e Recentes; nada foi escondido.
