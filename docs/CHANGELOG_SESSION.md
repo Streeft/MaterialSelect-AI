@@ -129,7 +129,7 @@ Etapa 2 do plano de UX, depois das quatro decisões do autor.
   fazer?". "Continuar de onde parou" passa à frente do guia. O guia fecha quando o último passo é marcado.
 - **"Novo"** deixa de ser botão flutuante e vira menu no cabeçalho do Início. A bolinha fica sozinha no canto.
 - **Menu.** Estudar, Dados e Administrar vêm antes de Fixados, Favoritos e Recentes. Nada foi escondido.
-- **Testes.** Dois casos novos em `layoutBlocks.test.tsx`. `e2e/agente.spec.ts` esperava a bolinha com uma corrida (lia a
+- **Testes.** Dois casos novos em `layoutBlocks.test.tsx` e um em `inicio.test.tsx` (o guia que fecha). `e2e/agente.spec.ts` esperava a bolinha com uma corrida (lia a
   posição no meio da animação); agora espera ela parar.
 
 ---
