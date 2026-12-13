@@ -493,7 +493,7 @@ describe("Painel sanduíche", () => {
     // `findAllBy…`: o texto de apoio do campo aparece no host e dentro do
     // shadow root do MWC, como a nota do topo deste arquivo explica.
     expect(
-      (await screen.findAllByShadowText(/só a razão/)).length,
+      (await screen.findAllByShadowText(/Só a razão/)).length,
     ).toBeGreaterThan(0);
   });
 });

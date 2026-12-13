@@ -13,7 +13,7 @@ import { logTicks, makeScale, useChartWidth, useRovingFocus } from "./figureKit"
 const t = {
   chartTitle: "Curva Custo × Lote",
   chartSubtitle:
-    "Variação do custo unitário C(n) com o tamanho do lote de produção n (escala log-log). O lote atual está destacado.",
+    "Como o custo unitário C(n) muda com o tamanho do lote n (escala log-log). O lote atual está destacado.",
   chartAxisBatch: "Tamanho do lote (peças)",
   chartAxisCost: "Custo unitário estimado (unidade monetária)",
   chartCurrentBatch: (n: number) => `Lote atual (${formatNumber(n)} un)`,

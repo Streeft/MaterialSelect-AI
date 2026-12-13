@@ -3,9 +3,9 @@
  * parallel lanes that edit that file do not collide with this one.
  */
 export const ecoExportText = {
-  idle: "Rode a auditoria para poder exportá-la.",
+  idle: "Rode a auditoria para exportar.",
   running: "Gerando arquivo…",
-  htmlHint: "Salva o arquivo; abra-o no navegador para imprimir ou salvar em PDF",
+  htmlHint: "Abra o arquivo no navegador para imprimir ou salvar em PDF",
   csvHint: "Uma tabela por seção, para planilha",
   xlsxHint: "Uma aba por seção, com os números como números",
   docxHint: "Documento com as tabelas por componente e por trecho",

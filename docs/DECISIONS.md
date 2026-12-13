@@ -15801,3 +15801,79 @@ texto continua achando, porque ela segue no documento. Testes novos em `infoTip.
 `.claude/rules/frontend-design-system.md`.
 
 **Numeração.** D-272, Sessão 232 (conferidas em `origin/main`, onde a última é a D-271).
+
+## D-273 — O tema Claro volta a ter página branca, e o quadro se destaca pelo contorno e pela sombra
+
+**Contexto.** Pedido do autor em 12/12/2026: "estou enjoado desta cor amarelada, retorne para a cor branca o fundo, porém
+ache uma forma de deixar destacados os quadros no fundo branco". O bege da página veio na D-90, para separar o painel
+branco da página: no azul-acinzentado da D-38 (`244 246 250`) a borda do cartão media 1,2:1 e sumia. O pedido desfaz a cor,
+mas o problema que a D-90 resolveu continua valendo.
+
+**Decisão.**
+
+1. **Página branca.** `--surface` passa a `255 255 255`, igual a `--surface-raised`. O poço (`--surface-sunken`) vira o único
+   tom de superfície, um grafite frio (`243 245 248`), para o que fica dentro de um quadro: cabeçalho de tabela, rodapé de
+   cartão, bloco de código.
+2. **O quadro se separa pelo contorno e pela sombra.** `--edge` (a borda do painel) escurece para `201 207 217`, 1,57:1
+   sobre o branco. `--shadow-card` passa a ter duas camadas, como uma folha sobre a mesa: uma linha de contato junto à borda
+   de baixo e uma sombra larga e suave. As sombras usam a cor da tinta (`23 26 33`), não mais o marrom do papel.
+3. **Divisórias mais claras que a borda do quadro.** `--edge-subtle` (`227 231 237`) continua sendo a linha entre itens de um
+   mesmo quadro, para que a borda de fora mande mais que as de dentro.
+4. **Nenhum par de contraste piora.** Tudo o que era medido sobre o bege ganha contraste sobre o branco: a cor de destaque
+   mais fraca mede 5,59:1 na página e 5,12:1 no poço; `--ink-subtle`, 6,03:1 e 5,52:1; a borda de controle, 6,50:1 e 5,95:1.
+   `scripts/design/verify-globals-contrast.py` segue passando nas 16 rotas.
+5. **O que acompanha a página:** `--md-sys-color-background` e `surface-container-low` (componentes M3), a cor do navegador
+   (`themeColor` em `app/layout.tsx`), o fundo do app instalado (`app/manifest.ts`), a página sem conexão
+   (`public/offline.html`) e os tokens do laudo impresso (`apps/api/app/exporters/laudo_theme.py`, que
+   `test_laudo_theme.py` obriga a repetir `globals.css`).
+
+**Alternativas recusadas.** Quadro com fundo cinza-claro sobre a página branca (testado em captura de tela: a tela deixa de
+parecer branca, e menus e diálogos, que usam a mesma superfície, ficam cinza). Voltar ao azul-acinzentado da D-38 (a borda
+do cartão sumia). Só clarear o bege (o pedido foi branco). Faixa colorida no topo de cada quadro (enfeite: não diz nada que
+o título já não diga).
+
+**Consequências.** O tema escuro e a ambientação Oficina (D-256) não mudam. Como `laudo_theme.py` é da API, o merge pede o
+workflow **Deploy da API**; até lá o laudo exportado segue com o fundo antigo, sem erro. O laudo impresso passa a sair em
+página branca, que é também o que a regra "tinta sobre branco" do próprio módulo pede.
+
+**Numeração.** D-273, Sessão 233 (conferidas em `origin/main`, onde a última é a D-272).
+
+## D-274 — Um guia de voz, e todos os textos da tela reescritos por ele
+
+**Contexto.** Pedido do autor em 12/12/2026: os textos do app estavam "muito com cara de IA"; ele quer texto "mais
+humanizado, menos palavras e simples pra qualquer usuário entender". A D-272 já tinha tirado a explicação da frente; faltava
+mexer na redação, que ela deixou para depois. As quatro respostas do autor ao plano de UX valem aqui: o leitor é o aluno e o
+engenheiro ao mesmo tempo, e a monografia já foi entregue, então nenhum texto está congelado. O levantamento contou 4.678
+textos e 24.494 palavras em 19 dicionários, com "servidor" em 67 linhas, travessão em 116 e "classificação" disputando com
+"ranking".
+
+**Decisão.**
+
+1. **O guia** fica em [`docs/23-guia-de-voz.md`](23-guia-de-voz.md): dez regras, a tabela de trocas, o glossário e os verbos
+   dos botões. Em resumo: menos palavras; frase de até 16 palavras; "você"; botão é verbo e objeto; erro diz o que houve e o
+   que fazer; sem travessão nem ponto e vírgula; o mesmo nome para a mesma coisa; nunca mudar o sentido nem ficar mais
+   comprido.
+2. **Termo de engenharia fica, jargão de software sai.** "Módulo de Young", "índice de desempenho" e "limite de escoamento"
+   são o assunto do app. "Servidor", "backend", "canônico", "determinístico" e "proveniência" saem: viram "o app", "unidade
+   padrão", "sem IA", "origem", ou somem.
+3. **Um nome por coisa.** "Ranking" (não "classificação"), "índice de desempenho" (não "índice de mérito"), "limite" (não
+   "restrição"), "passo" no assistente da Seleção e "estágio" na lista de estágios, "neste aparelho" (não "neste navegador",
+   salvo quando o limite é mesmo do navegador), "Tente de novo".
+4. **A reescrita** passou pelos 19 dicionários `lib/i18n*.ts` e por 142 arquivos com texto escrito no código: 736 textos
+   mudaram, o total caiu para 23.213 palavras, e nenhuma chave mudou de nome. Cada fatia foi reescrita por um agente e
+   conferida por outro, que desfez o que mudava o sentido.
+5. **O que não mudou de propósito:** "Sugestão da IA, revise" (D-224), "Dado de demonstração" (D-265), os dois textos que
+   espelham a API (`catalog.searchHelpRule` e `fichaText.curveValue.pathReason`), nomes de propriedade, unidades e fórmulas.
+6. **`lib/voz.test.ts`** reprova o que dá para medir: as palavras da tabela de trocas e o travessão entre orações, em
+   qualquer `lib/i18n*.ts`, inclusive num dicionário novo.
+
+**Alternativas recusadas.** Reescrever só as telas principais (o tom ficaria desigual). Trocar o termo técnico por um
+sinônimo popular (o engenheiro deixaria de achar o que procura, e o aluno aprenderia o nome errado). Um teste que medisse
+"cara de IA" por heurística (dá falso positivo; o teste cobra só lista fechada). Reescrever as mensagens da API e os textos
+dos arquivos exportados nesta decisão (são outro leitor e outro conjunto de testes; ficam em `docs/TODO.md`).
+
+**Consequências.** Só `apps/web`. Cinco testes do Vitest que procuravam a redação antiga foram ajustados; os testes de
+navegador que citam texto, idem. Texto novo entra já no tom do guia; a regra está em
+`.claude/rules/frontend-design-system.md`.
+
+**Numeração.** D-274, Sessão 233 (conferidas em `origin/main`, onde a última é a D-272; a D-273 é desta mesma sessão).

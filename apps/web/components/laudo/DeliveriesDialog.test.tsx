@@ -244,7 +244,7 @@ describe("DeliveriesDialog (D-243)", () => {
       const list = await screen.findByRole("list", { name: t.historyTable });
       const item = within(list).getByRole("listitem");
       expect(within(item).getByText(t.statusLabels.na_fila!)).toBeInTheDocument();
-      expect(within(item).getByText(/Tentativa 2 de 5 falhou; o servidor tenta de novo em /)).toBeInTheDocument();
+      expect(within(item).getByText(/Tentativa 2 de 5 falhou\. O app tenta de novo em /)).toBeInTheDocument();
       expect(within(item).getByText(/encerrou a conexão/)).toBeInTheDocument();
       // A message that has not gone has no link, no validity and no openings.
       expect(within(item).queryByText(t.notOpened)).not.toBeInTheDocument();

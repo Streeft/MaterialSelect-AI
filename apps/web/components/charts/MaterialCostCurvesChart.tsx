@@ -13,7 +13,7 @@ import { logTicks, makeScale, useChartWidth, useRovingFocus } from "./figureKit"
 const t = {
   title: "Curva Custo × Lote de cada material",
   description:
-    "Custo unitário de fazer a peça, para cada material comparado, conforme o tamanho do lote (escala log-log). Cada ponto da curva é o processo mais barato naquele lote, salvo nos materiais em que você escolheu o processo: aí a curva é a dele. O lote atual está marcado em cada curva.",
+    "Custo unitário de fazer a peça em cada material, conforme o tamanho do lote (escala log-log). Cada ponto usa o processo mais barato naquele lote. Se você escolheu o processo de um material, a curva usa esse processo. O lote atual está marcado em cada curva.",
   axisBatch: "Tamanho do lote (peças)",
   axisCost: "Custo unitário estimado (unidade monetária)",
   currentBatch: (n: number) => `Lote atual (${formatNumber(n)} un)`,

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 /** The browser toolbar follows the reader's colour scheme: the page paper, or the dark surface. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F1EDE5" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#14161C" },
   ],
 };

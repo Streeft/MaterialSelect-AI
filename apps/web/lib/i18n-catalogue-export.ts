@@ -7,6 +7,6 @@ export const catalogueExportText = {
   saved: (filename: string) => `Arquivo gerado: ${filename}.`,
   truncatedTitle: "O arquivo do catálogo veio cortado",
   truncated: (filename: string) =>
-    `A exportação foi interrompida no servidor e ${filename} está incompleto: a última linha dele diz “# ERRO”. Baixe de novo antes de usar os dados; não confie nesta cópia.`,
+    `A exportação foi interrompida e ${filename} está incompleto. A última linha diz “# ERRO”. Baixe de novo e não use esta cópia.`,
   errorTitle: "Não foi possível exportar o catálogo",
 } as const;

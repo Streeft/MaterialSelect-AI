@@ -29,8 +29,8 @@ for (const name of TEMPLATES) {
     // An `exists` limit reads "<propriedade> definido" in the funnel.
     await expect(funnel.getByText(/definido/).first()).toBeVisible({ timeout: 15_000 });
 
-    const actionBar = page.getByRole("group", { name: "Ações da etapa" });
-    const run = actionBar.getByRole("button", { name: "Executar seleção" });
+    const actionBar = page.getByRole("group", { name: "Ações do passo" });
+    const run = actionBar.getByRole("button", { name: "Ver resultados" });
     await expect(run).toBeEnabled({ timeout: 15_000 });
     await run.click();
 

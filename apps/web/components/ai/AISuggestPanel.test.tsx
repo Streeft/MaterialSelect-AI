@@ -441,7 +441,7 @@ describe("AISuggestPanel — número escolhido pela IA (D-234)", () => {
     await user.click(screen.getByRole("button", { name: /densidade relativa: 0,25/ }));
     const dialog = screen.getByRole("dialog", { name: t.confirmTitle });
     expect(dialog).toBeTruthy();
-    expect(dialog.textContent).toContain("sugestão a revisar");
+    expect(dialog.textContent).toContain("Revise antes de usar");
     expect(onAction).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole("button", { name: t.confirmAction }));

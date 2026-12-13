@@ -7,9 +7,9 @@ export const flowText = {
   notes: {
     studyLabel: "Notas do estudo",
     studyHint:
-      "Texto livre para lembrar por que o estudo está montado assim. É salvo com o estudo e vai no arquivo exportado.",
+      "Anote por que montou o estudo assim. A nota é salva com ele e vai no arquivo exportado.",
     stageLabel: "Nota deste estágio",
-    stageHint: "Por que este critério? Texto puro, até 2.000 caracteres.",
+    stageHint: "Por que este critério? Só texto, até 2.000 caracteres.",
     placeholder: "Escreva uma nota…",
     none: "sem nota",
     counter: (used: number, max: number) => `${used} de ${max} caracteres`,
@@ -17,20 +17,20 @@ export const flowText = {
   },
   file: {
     exportItem: "Estudo (arquivo JSON)",
-    exportHint: "Para guardar ou enviar a outra pessoa; reabre pelo botão Importar estudo.",
+    exportHint: "Para guardar ou enviar a alguém. Abra de novo em Importar estudo.",
     importButton: "Importar estudo",
     importing: "Importando…",
     importHelp:
-      "Aceita só arquivos de estudo exportados por esta ferramenta (.json, até 256 KB). Nada do arquivo é executado: ele é conferido e salvo como um estudo seu.",
+      "Só estudos exportados por este app (.json, até 256 KB). O app confere o arquivo e salva como um estudo seu. Nada dele é executado.",
     importDone: (name: string) => `Estudo «${name}» importado. Ele está na lista acima.`,
-    tooBig: "O arquivo passa de 256 KB; não é um estudo exportado.",
+    tooBig: "O arquivo passa de 256 KB. Não é um estudo exportado.",
     notJson: "Escolha um arquivo .json de estudo exportado.",
     readFailed: "Não foi possível ler o arquivo.",
   },
   copy: {
     button: "Copiar tabela",
     done: "Tabela copiada. Cole em uma planilha.",
-    failed: "O navegador não permitiu copiar. Selecione a tabela e copie manualmente.",
+    failed: "O navegador não deixou copiar. Selecione a tabela e copie à mão.",
     absent: "Ausente",
     columnRank: "Posição",
     columnName: "Nome",

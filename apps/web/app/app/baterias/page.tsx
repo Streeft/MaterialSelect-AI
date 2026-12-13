@@ -764,7 +764,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
                     */}
                     <Card>
                       <CardHeader
-                        title={`${t.cellSpecs} — ${design.chemistry.name}`}
+                        title={`${t.cellSpecs} · ${design.chemistry.name}`}
                         description={design.chemistry.description}
                         headingLevel={4}
                       />
@@ -951,7 +951,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
 
                           <div className="flex flex-col gap-1.5 rounded-lg bg-surface-sunken p-3">
                             <span className="text-caption font-semibold text-ink">
-                              Diretrizes de Gerenciamento Térmico:
+                              Gerenciamento térmico:
                             </span>
                             <ul className="list-inside list-disc text-caption text-ink-muted">
                               {design.thermal_guidelines.map((guide, idx) => (
@@ -1042,7 +1042,7 @@ function BateriasScreen({ defaults }: { defaults: DefaultsResult["baterias"] }) 
                       <TableScroll label={t.comparisonTableTitle}>
                         <Table>
                           <TableCaption>
-                            Comparativo determinístico das {comparison.items.length}{" "}
+                            Comparativo das {comparison.items.length}{" "}
                             químicas do catálogo para {targetEnergy} kWh e{" "}
                             {targetPower} kW. {t.currencyNote}
                           </TableCaption>

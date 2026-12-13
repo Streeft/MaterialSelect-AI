@@ -19,12 +19,12 @@ export const fichaText = {
   ordinals: {
     title: "Propriedades ordinais",
     hint:
-      "Nível deste material em cada escala ordenada, do pior ao melhor. A escala é a cadastrada no catálogo: nenhum nível é estimado, e a escala não vira número.",
+      "Nível deste material em cada escala do catálogo, do pior ao melhor. Nenhum nível é estimado, e a escala não vira número.",
     loading: "Carregando as propriedades ordinais…",
     error: "Não foi possível carregar as propriedades ordinais deste material.",
     none: "Nenhuma propriedade ordinal definida no catálogo",
     noneHint:
-      "Sem escala cadastrada não quer dizer nível baixo: o catálogo só não define, ainda, nenhuma propriedade ordinal.",
+      "Sem escala cadastrada não quer dizer nível baixo. O catálogo ainda não define nenhuma propriedade ordinal.",
     scaleLabel: (name: string) => `Escala de ${name}, do pior ao melhor`,
     levelLabel: "Nível deste material",
     thisLevel: "nível deste material",
@@ -35,12 +35,12 @@ export const fichaText = {
     noSource: "Fonte não informada",
     condition: (text: string) => `Condição: ${text}`,
     note: (text: string) => `Nota: ${text}`,
-    demo: "Dado fictício (demonstração)",
+    demo: "Dado de demonstração",
   },
   curveValue: {
     title: "Ler um valor da curva",
     hint: (xLabel: string) =>
-      `Informe o valor de ${xLabel.toLowerCase()} e a unidade. O servidor devolve só o ponto que a fonte declarou exatamente ali; nada é interpolado nem estimado entre pontos.`,
+      `Informe o valor de ${xLabel.toLowerCase()} e a unidade. O app mostra só o ponto que a fonte declarou exatamente ali. Nada é interpolado nem estimado.`,
     fieldAt: (xLabel: string) => `Valor de ${xLabel.toLowerCase()}`,
     fieldUnit: "Unidade",
     submit: "Ler valor",
@@ -61,16 +61,16 @@ export const fichaText = {
       "Esta curva é uma trajetória (ex.: laço de histerese): o mesmo x pode ter mais de um y, conforme o trecho do caminho. Ler um valor num x é ambíguo, e nada é interpolado nem escolhido; consulte a tabela de pontos, na ordem declarada pela fonte.",
     // D-175: o valor lido vai no endereço; o que chega no link e não vale é dito.
     linkInvalidAt: (raw: string) =>
-      `O valor «${raw}» que veio no link não é um número, e foi ignorado. Digite um número; a vírgula decimal é aceita.`,
+      `O valor «${raw}» que veio no link não é um número e foi ignorado. Digite um número. A vírgula decimal é aceita.`,
     linkInvalidUnit: (raw: string) =>
-      `A unidade «${raw}» que veio no link não é aceita neste eixo, então o valor não foi lido. Escolha a unidade e leia de novo.`,
+      `A unidade «${raw}» que veio no link não é aceita neste eixo, e o valor não foi lido. Escolha a unidade e leia de novo.`,
   },
   path: {
     /** The footer line that explains the arrows, the start and the end. */
     direction:
-      "Sentido do caminho: do primeiro ao último ponto de cada série, na ordem declarada pela fonte. As setas apontam o sentido; o anel marca o início e o losango, o fim.",
+      "Sentido do caminho: do primeiro ao último ponto de cada série, na ordem declarada pela fonte. As setas mostram o sentido. O anel marca o início e o losango, o fim.",
     figureLabel: (title: string) =>
-      `${title}. Trajetória, percorrida do primeiro ao último ponto de cada série. A tabela de pontos equivalente abre pelo botão “Tabela”.`,
+      `${title}. Trajetória, percorrida do primeiro ao último ponto de cada série. O botão “Tabela” abre a tabela de pontos.`,
     seriesOrder: "percorrida do primeiro ao último ponto",
     columnOrder: "Ordem no caminho",
   },
@@ -85,7 +85,7 @@ export const fichaText = {
     similarSummary: "Materiais parecidos pelas propriedades que você escolher",
     goToSimilar: "Buscar materiais parecidos",
     mapHint:
-      "O gráfico só é carregado quando você abre esta seção. O mapa completo tem todos os materiais e os outros eixos.",
-    foldedHint: "Seção dobrada: abra para carregar o conteúdo.",
+      "O gráfico só carrega quando você abre esta seção. O mapa completo tem todos os materiais e os outros eixos.",
+    foldedHint: "Seção fechada. Abra para ver o conteúdo.",
   },
 } as const;

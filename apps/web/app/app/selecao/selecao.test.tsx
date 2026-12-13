@@ -740,7 +740,7 @@ describe("exemplo em um clique (D-85)", () => {
     render(wrap(<SelectionPage />));
     await waitFor(() => expect(listPerformanceIndices).toHaveBeenCalled());
     expect(screen.getByShadowRole("button", { name: t.loadExample })).toBeDisabled();
-    expect(screen.queryByText(/O exemplo não pôde ser carregado/)).toBeNull();
+    expect(screen.queryByText(/Não foi possível carregar o exemplo/)).toBeNull();
   });
 
   it("refuses to load half an example, naming what the catalogue lacks", async () => {
@@ -749,7 +749,7 @@ describe("exemplo em um clique (D-85)", () => {
     await waitFor(() => expect(screen.getByShadowRole("button", { name: t.loadExample })).toBeEnabled());
     await user.click(screen.getByShadowRole("button", { name: t.loadExample }));
 
-    expect(screen.getByText(/O exemplo não pôde ser carregado/)).toHaveTextContent("viga-leve-rigidez");
+    expect(screen.getByText(/Não foi possível carregar o exemplo/)).toHaveTextContent("viga-leve-rigidez");
     expect(screen.getByShadowRole("textbox", { name: t.studyName })).toHaveValue("");
   });
 });

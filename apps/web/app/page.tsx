@@ -17,13 +17,13 @@ import { ptBR } from "@/lib/i18n";
  * someone who hasn't clicked yet.
  */
 export const metadata: Metadata = {
-  title: `${ptBR.appName} — seleção de materiais pelo método de Ashby`,
+  title: `${ptBR.appName} · seleção de materiais pelo método de Ashby`,
   description:
-    "Da função do componente ao relatório de seleção. Nenhuma propriedade é inventada: todo número veio de um valor cadastrado ou de um cálculo determinístico, com a origem à vista.",
+    "Da função do componente ao relatório de seleção. Nenhuma propriedade é inventada: todo número vem de um valor cadastrado ou de um cálculo, e mostra a origem.",
   openGraph: {
-    title: `${ptBR.appName} — seleção de materiais pelo método de Ashby`,
+    title: `${ptBR.appName} · seleção de materiais pelo método de Ashby`,
     description:
-      "Limites que eliminam candidatos à vista, índice de mérito auditável e a proveniência de cada valor.",
+      "Veja quais limites eliminam candidatos, confira o índice de desempenho e a origem de cada valor.",
     type: "website",
   },
 };

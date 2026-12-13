@@ -50,7 +50,7 @@ test("laço no mapa, 'Abrir na Seleção' e o funil só com esses materiais", as
   expect(new URL(page.url()).searchParams.has("materiais")).toBe(false);
 
   // O funil, calculado no servidor, conta exatamente os materiais do laço.
-  const actionBar = page.getByRole("group", { name: "Ações da etapa" });
+  const actionBar = page.getByRole("group", { name: "Ações do passo" });
   const counter = actionBar.locator('[aria-live="polite"]').filter({ hasText: "Candidatos restantes" });
   await expect(counter).toContainText(new RegExp(`Candidatos restantes\\s*${picked}\\s*de\\s*\\d+`), {
     timeout: 30_000,

@@ -223,7 +223,7 @@ describe("comparador: último estudo executado (D-250)", () => {
     runs.latest.mockRejectedValueOnce(new Error("falhou")).mockResolvedValue(null);
     mount();
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /tentar novamente/i }));
+    fireEvent.click(screen.getByRole("button", { name: /tentar de novo/i }));
     expect(await screen.findByText(compareViewText.empty.noRunTitle)).toBeInTheDocument();
   });
 

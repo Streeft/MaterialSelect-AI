@@ -19,16 +19,16 @@ export const caeText = {
     "lsdyna-plastic": "LS-DYNA elastoplástico (*MAT_PIECEWISE_LINEAR_PLASTICITY)",
   },
   requirements: {
-    loading: "Lendo do servidor o que este formato exige…",
+    loading: "Lendo o que este formato exige…",
     error:
-      "Não foi possível ler o que este formato exige. O servidor ainda recusa, por escrito, um cartão que o cadastro não preenche.",
+      "Não foi possível ler o que este formato exige. Se faltar dado no cadastro, o arquivo não é gerado e o app diz o que falta.",
     some: (names: string) =>
-      `Este formato exige: ${names}. Sem qualquer um deles o arquivo não é gerado, e nenhum campo vira zero ou fica em branco.`,
-    none: "Este formato não exige propriedade mínima: leva as propriedades cadastradas e escreve as que faltam como ausentes.",
+      `Este formato exige: ${names}. Se faltar um deles, o arquivo não é gerado. Nenhum campo vira zero ou fica em branco.`,
+    none: "Este formato não exige propriedade mínima. Leva as propriedades cadastradas e marca as que faltam como ausentes.",
     plasticExtra:
-      "Exige também a curva tensão–deformação e a série escolhidas abaixo. A curva precisa declarar se é de engenharia ou verdadeira, ter a temperatura da série e ter, no material, a curva do módulo de Young × temperatura declarada; o servidor recusa e escreve o que falta.",
+      "Exige também a curva tensão–deformação e a série escolhidas abaixo. A curva precisa dizer se é de engenharia ou verdadeira e ter a temperatura da série. O material precisa ter a curva do módulo de Young × temperatura. Se faltar algo, o app recusa e diz o que falta.",
     maxPoints: (n: string) =>
-      `A tabela plástica admite até ${n} pontos; os pontos não são reamostrados nem descartados.`,
+      `A tabela plástica aceita até ${n} pontos. Os pontos não são reamostrados nem descartados.`,
   },
   curve: {
     label: "Curva tensão–deformação",
@@ -38,16 +38,16 @@ export const caeText = {
     errorTitle: "Não foi possível ler as curvas do material",
     noneTitle: "Este material não tem curva tensão–deformação cadastrada",
     noneBody:
-      "O cartão elastoplástico exige uma curva tensão–deformação do material, e o arquivo não é gerado sem ela. Cadastre ou importe a curva na ficha do material, ou escolha um formato elástico ou térmico.",
+      "O cartão elastoplástico exige uma curva tensão–deformação. Sem ela, o arquivo não é gerado. Cadastre ou importe a curva na ficha do material, ou escolha um formato elástico ou térmico.",
     option: (title: string, series: number) =>
-      `${title} — ${series === 1 ? "1 série" : `${series} séries`}`,
+      `${title} (${series === 1 ? "1 série" : `${series} séries`})`,
     chooseFirst: "Escolha a curva para baixar o cartão elastoplástico.",
   },
   series: {
     label: "Série da curva",
     placeholder: "Escolha a série",
-    hint: "A curva tem mais de uma série; a exportação nunca escolhe a série por você.",
-    single: "A curva tem uma só série; é ela que vai para o cartão.",
+    hint: "A curva tem mais de uma série. A exportação nunca escolhe a série por você.",
+    single: "A curva tem uma só série. É ela que vai para o cartão.",
     loading: "Lendo as séries da curva…",
     errorTitle: "Não foi possível ler as séries da curva",
     unnamed: (position: number) => `Série ${position + 1}`,

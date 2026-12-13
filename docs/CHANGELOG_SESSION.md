@@ -120,6 +120,27 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 233 — 12/12/26 — Página branca no tema Claro e textos reescritos pelo guia de voz (D-273, D-274)
+
+Dois pedidos do autor. O primeiro: o fundo amarelado do tema Claro cansou; ele quer branco, com os quadros em destaque. O
+segundo: os textos do app pareciam escritos por máquina; ele quer menos palavras e frases que qualquer pessoa entenda.
+
+- **Tema (D-273).** `--surface` volta a branco em `globals.css`. O quadro passa a se separar pela borda, que escureceu
+  (`--edge` 201 207 217, 1,57:1 no branco), e por uma sombra de duas camadas na cor da tinta. O poço virou um grafite frio,
+  usado só dentro de quadros. Acompanham: `themeColor`, `manifest.ts`, `offline.html`, os papéis M3 de fundo e
+  `apps/api/app/exporters/laudo_theme.py` (o laudo impresso sai em página branca). Um quadro cinza sobre a página branca foi
+  testado em captura de tela e recusado.
+- **Textos (D-274).** Guia novo em `docs/23-guia-de-voz.md`. Reescrita dos 19 dicionários `lib/i18n*.ts` e de 142 arquivos
+  com texto no código: 736 textos mudaram, de 24.494 para 23.213 palavras, nenhuma chave renomeada. Saem "servidor",
+  "canônico", "determinístico", "proveniência", o travessão e quase todo ponto e vírgula; "classificação" vira "ranking".
+- **Testes.** `lib/voz.test.ts` (novo, 11 casos) cobra a lista de trocas e o travessão. Cinco testes do Vitest e os de
+  navegador que citavam a redação antiga foram ajustados. `verify-globals-contrast.py` passa nas 16 rotas;
+  `test_laudo_theme.py` passa.
+- **Deploy.** O PR toca `apps/api` (só `laudo_theme.py`): depois do merge, rodar **Deploy da API**.
+- **Fica para depois:** as mensagens da API e os textos dos arquivos exportados não passaram pela reescrita (`docs/TODO.md`).
+
+---
+
 ## Sessão 232 — 11/12/26 — A explicação atrás do "i", e a bolinha em qualquer altura da borda (D-272)
 
 **O que.** Dois pedidos do autor depois de usar o agente em produção. (1) **Menos texto na tela.** `InfoTip`

@@ -7,13 +7,13 @@ export const suggestText = {
   button: "Sugestão da IA",
   panelTitle: "Sugestão da IA",
   panelSubtitle:
-    "Próximos passos para esta tela. Nada é aplicado sozinho: cada botão só age quando você clica, e todo número vem do servidor.",
+    "Próximos passos para esta tela. Nada muda sem o seu clique. Todo número vem do app.",
   /** Why the button is off while the layer is off. */
-  off: "A IA está desligada neste servidor; a tela funciona sem ela.",
+  off: "A IA está desligada. A tela funciona sem ela.",
   /** A calculator screen whose request is not complete yet: the reason the result card gives is not repeated. */
   needsBrief: "Complete os dados da tela para pedir sugestões.",
   /** Admin: the server needs the name of what is being written. */
-  needsName: "Escreva o nome primeiro: a sugestão parte dele.",
+  needsName: "Escreva o nome primeiro. A sugestão parte dele.",
   /** Beside the button, before the first ask: the quota is spent only on a click. */
   idleHint: "Só consulta a IA quando você clica.",
   loading: "Pedindo sugestões à IA…",
@@ -24,15 +24,15 @@ export const suggestText = {
   rateLimitedTitle: "Limite de uso da IA",
   retry: "Tentar de novo",
   empty: "Nenhuma sugestão para esta tela agora.",
-  stale: "A tela mudou depois desta resposta. Peça de novo para sugestões do que você vê agora.",
+  stale: "A tela mudou depois desta resposta. Peça de novo.",
   askAgain: "Pedir de novo",
   degradedTitle: "Sugestões das regras locais",
   degradedFallback:
-    "A IA não pôde responder agora; estas sugestões vêm das regras do próprio sistema, sem o modelo.",
-  cached: "Resposta guardada há pouco; não gastou a sua cota.",
+    "A IA não respondeu agora. Estas sugestões vêm das regras do app, sem IA.",
+  cached: "Resposta guardada há pouco. Não gastou a sua cota.",
   simulated: "Provedor simulado",
   rejected: (n: number) =>
-    n === 1 ? "O servidor descartou 1 ação por não passar na conferência." : `O servidor descartou ${n} ações por não passarem na conferência.`,
+    n === 1 ? "O app descartou 1 ação que não passou na conferência." : `O app descartou ${n} ações que não passaram na conferência.`,
   rejectedTitle: "Ações descartadas",
   actionsLabel: (title: string) => `Ações de «${title}»`,
   applied: (label: string) => `Aplicado: ${label}`,
@@ -44,7 +44,7 @@ export const suggestText = {
    */
   confirmTitle: "Aplicar a sugestão da IA?",
   confirmMessage: (label: string) =>
-    `A IA propôs «${label}». Esse número não vem de um cálculo, de um cenário nem do que você escreveu: é uma sugestão a revisar. Ao aplicar, o servidor refaz a conta com ele e você pode voltar ao valor anterior.`,
+    `A IA propôs «${label}». Esse número não vem de cálculo, de cenário nem do seu texto. Revise antes de usar. Se aplicar, o app refaz a conta e você pode voltar ao valor anterior.`,
   confirmAction: "Aplicar e revisar",
   reviewMark: "revise antes de usar",
 } as const;
@@ -56,7 +56,7 @@ export const suggestText = {
 export const agentText = {
   bubble: "Abrir o assistente",
   bubbleHint:
-    "Arraste para qualquer altura da borda esquerda ou direita. Com o teclado: setas para cima e para baixo sobem e descem; para os lados trocam de borda.",
+    "Arraste pela borda esquerda ou direita. No teclado, setas para cima e para baixo sobem e descem. Setas para os lados trocam de borda.",
   moved: (side: string, height: string) => `Assistente na borda ${side}, ${height}.`,
   sides: { left: "esquerda", right: "direita" },
   bands: { top: "em cima", middle: "no meio", bottom: "embaixo" },
@@ -65,11 +65,11 @@ export const agentText = {
   you: "Você",
   agent: "Assistente",
   intro:
-    "Descreva o que precisa selecionar, com ou sem números. O app monta o estudo pelas regras e só consulta a IA quando elas não bastam. Todo número vem do servidor.",
+    "Conte o que você precisa escolher, com ou sem números. O app monta o estudo pelas regras e só usa a IA quando elas não bastam. Todo número vem do app.",
   noModel:
-    "A IA está desligada neste servidor: as respostas vêm só das regras do app, e pedidos que elas não entendem ficam sem resposta.",
+    "A IA está desligada. As respostas vêm só das regras do app. O que elas não entendem fica sem resposta.",
   logNotice:
-    "Pedidos que o assistente não entender são guardados sem o seu nome, para melhorar o assistente. O texto de um pedido que usa a IA vai ao provedor de IA.",
+    "Guardamos sem o seu nome os pedidos que o assistente não entende, para melhorá-lo. Quando um pedido usa a IA, o texto dele vai ao provedor de IA.",
   examplesLabel: "Perguntas de exemplo",
   inputLabel: "Escreva o seu pedido",
   placeholder: "Ex.: viga leve e rígida, até 80 °C, ao ar livre",
@@ -86,14 +86,14 @@ export const agentText = {
   openInSelection: "Abrir na Seleção",
   rulesBadge: "Pelas regras",
   modelBadge: "Pela IA",
-  busyTitle: "O servidor está ocupado",
+  busyTitle: "O app está ocupado",
   busyRetrying: (attempt: number, max: number) =>
-    `O servidor está ocupado; tentando de novo (${attempt} de ${max})…`,
-  busyGaveUp: "O servidor continua ocupado. O seu texto foi mantido; tente de novo em instantes.",
+    `O app está ocupado. Tentando de novo (${attempt} de ${max})…`,
+  busyGaveUp: "O app continua ocupado. Seu texto não se perdeu. Tente de novo em instantes.",
   errorTitle: "Não foi possível responder",
   errorFallback: "O assistente não respondeu agora.",
   retry: "Tentar de novo",
   suggestGone:
-    "Esta sugestão era da tela anterior. Peça de novo nesta tela para aplicar uma ação.",
+    "Esta sugestão era da tela anterior. Peça de novo nesta tela.",
   emptySuggestions: "Nenhuma sugestão para esta tela agora.",
 } as const;

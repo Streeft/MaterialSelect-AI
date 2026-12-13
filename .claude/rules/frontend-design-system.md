@@ -295,6 +295,15 @@ ficou sem objeto. Três regras que não são questão de gosto:
   que fica escrito embaixo do campo. Ficam sempre escritos: erro, aviso, estado vazio, carregamento, "Dado
   de demonstração", "Sugestão da IA, revise", aviso de privacidade, a frase de um diálogo de confirmação e a legenda de figura
   (`ChartFrame`). `InfoTip` nunca dentro de `<button>`, `<a>`, `<label>`, `<summary>` ou de um título: sempre ao lado.
+- **Página branca no tema Claro** ([D-273](docs/DECISIONS.md)): `--surface` e `--surface-raised` são o mesmo branco, então um
+  quadro **não se separa pelo fundo**: separa pela borda (`--border-panel`) e por `--shadow-card`. Quadro novo usa `Card` ou
+  `.msds-card`, nunca um `div` branco sem borda. Tom de superfície só o poço (`--surface-well`), e só **dentro** de um quadro
+  (cabeçalho de tabela, rodapé, bloco de código); nunca pinte a página nem um quadro inteiro de cinza para "destacar". Mudou
+  um token de superfície ou de borda do tema Claro? Repita em `apps/api/app/exporters/laudo_theme.py` (o pytest cobra).
+- **Voz dos textos** ([D-274](docs/DECISIONS.md), guia em [`docs/23-guia-de-voz.md`](docs/23-guia-de-voz.md)): texto de tela
+  é curto, fala com "você" e usa palavra comum; termo de engenharia fica, jargão de software sai ("servidor", "canônico",
+  "determinístico"); sem travessão nem ponto e vírgula; botão é verbo e objeto. `lib/voz.test.ts` reprova o que dá para
+  medir. Texto novo entra em `lib/i18n*.ts` já nesse tom.
 
 E as proibições do §13 de [`docs/REDESIGN.md`](docs/REDESIGN.md), que continuam
 valendo depois da Fase 8: nenhuma biblioteca de componentes, **nenhum framework

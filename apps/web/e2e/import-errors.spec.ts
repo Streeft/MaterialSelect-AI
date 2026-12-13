@@ -13,7 +13,7 @@ test("uma linha sem nome é rejeitada, não importada como vazio", async ({ page
   await page.goto("/app/importar");
 
   await page
-    .getByLabel("Selecione um arquivo CSV ou XLSX (até 5 MB).")
+    .getByLabel("Escolha um arquivo CSV ou XLSX (até 5 MB).")
     .setInputFiles(FIXTURE_CSV);
 
   await expect(page.getByRole("heading", { name: "Mapeie as colunas" })).toBeVisible();

@@ -15,7 +15,7 @@ export const dashboardText = {
 
   filters: {
     title: "Filtros do painel",
-    hint: "Valem para todas as abas, menos Minha atividade. Ficam no endereço da página, então o link reproduz a vista.",
+    hint: "Valem para todas as abas, menos Minha atividade. O link da página leva os filtros junto.",
     classe: "Classe",
     allClasses: "Todas as classes",
     subclasse: "Subclasse",
@@ -39,7 +39,7 @@ export const dashboardText = {
   // D-209: os blocos da visão geral, que a pessoa reordena e oculta.
   blocks: {
     label: "Blocos da visão geral",
-    hint: "Arraste pela alça ⋮⋮ ou use Alt + seta para mudar a ordem; o olho oculta um bloco. A ordem fica guardada na sua conta.",
+    hint: "Arraste pela alça ⋮⋮ ou use Alt + seta para mudar a ordem. O olho oculta um bloco, e a ordem fica salva na sua conta.",
     cobertura: "Cobertura",
     indicadores: "Indicadores",
     composicao: "Composição do catálogo",
@@ -54,13 +54,13 @@ export const dashboardText = {
   // D-250: o que cada versão (release) do catálogo trouxe, guardado na importação.
   releases: {
     title: "O catálogo, versão a versão",
-    hint: "Quantos valores com número e quantas ausências declaradas cada versão importada trouxe, na ordem em que entraram. As contagens são da versão inteira, guardadas quando ela foi importada: só o filtro de demonstração vale aqui.",
+    hint: "Valores com número e ausências declaradas de cada versão, na ordem de importação. A contagem é da versão inteira, então aqui só vale o filtro de demonstração.",
     figure: "Valores por versão do catálogo",
     loading: "Lendo o histórico das versões…",
     error: "Não foi possível ler o histórico das versões.",
     empty: "Nenhuma versão do catálogo foi importada ainda.",
     emptyHint:
-      "Cada importação de uma versão do catálogo oficial (ou das versões de demonstração) guarda aqui o que trouxe; com duas ou mais, a evolução aparece.",
+      "Cada versão importada do catálogo, oficial ou de demonstração, aparece aqui. Com duas ou mais, dá para ver a evolução.",
     filled: "Valores com número",
     missing: "Ausências declaradas",
     columnRelease: "Versão",
@@ -92,7 +92,7 @@ export const dashboardText = {
     catalogue: "Ver no catálogo",
     exportLabel: "Exportar",
     exportCsv: "Tabelas desta aba (CSV)",
-    exportCsvHint: "Com os filtros aplicados; cada célula escapada no servidor",
+    exportCsvHint: "Com os filtros aplicados",
   },
 
   kpi: {
@@ -113,7 +113,7 @@ export const dashboardText = {
 
   composition: {
     title: "Composição do catálogo",
-    hint: "Área proporcional ao número de materiais: classes e, dentro delas, subclasses. Clique para abrir no catálogo.",
+    hint: "Cada área é proporcional ao número de materiais da classe ou subclasse. Clique para abrir no catálogo.",
     figure: "Composição por classe e subclasse",
     unnamed: "Sem subclasse",
     columnClass: "Classe",
@@ -121,7 +121,7 @@ export const dashboardText = {
     columnMaterials: "Materiais",
     columnShare: "Participação",
     open: (label: string) => `${label}: abrir no catálogo`,
-    empty: "Nenhum material para compor.",
+    empty: "Nenhum material a mostrar.",
   },
 
   property: {
@@ -140,8 +140,8 @@ export const dashboardText = {
     histogramTitle: "Histograma",
     histogramHint: (log: boolean) =>
       log
-        ? "Faixas iguais em escala logarítmica, calculadas no servidor (Freedman–Diaconis)."
-        : "Faixas iguais em escala linear, calculadas no servidor (Freedman–Diaconis).",
+        ? "Faixas iguais em escala logarítmica (Freedman–Diaconis)."
+        : "Faixas iguais em escala linear (Freedman–Diaconis).",
     histogramFigure: (name: string) => `Histograma de ${name}`,
     histogramEmpty: "Nenhum material filtrado tem valor desta propriedade.",
     bin: "Faixa",
@@ -152,7 +152,7 @@ export const dashboardText = {
 
   top: {
     title: "Ranking",
-    hint: "Os melhores (ou piores) materiais filtrados por uma propriedade ou por um índice de desempenho, ordenados no servidor.",
+    hint: "Os melhores ou piores materiais filtrados, por uma propriedade ou por um índice de desempenho.",
     target: "Ordenar por",
     groupProperties: "Propriedades",
     groupIndices: "Índices de desempenho",
@@ -175,10 +175,10 @@ export const dashboardText = {
   correlation: {
     title: "Correlação entre propriedades",
     hint: (minPairs: number) =>
-      `ρ de Spearman (por postos), calculado no servidor só sobre os materiais que têm as duas propriedades. Com menos de ${minPairs} pares, a célula fica sem ρ. Clique numa célula para abrir o par no mapa.`,
+      `ρ de Spearman (por postos), só com os materiais que têm as duas propriedades. Com menos de ${minPairs} pares, a célula fica sem ρ. Clique numa célula para abrir o par no mapa.`,
     figure: "Matriz de correlação de Spearman",
     pick: "Propriedades da matriz",
-    pickHint: "Escolha as colunas; sem escolha, o servidor usa as 12 mais preenchidas do nível.",
+    pickHint: "Escolha as colunas. Sem escolha, entram as 12 mais preenchidas do nível.",
     reset: "Voltar ao padrão",
     all: "Todas do nível",
     noRho: "dados insuficientes",
@@ -204,7 +204,7 @@ export const dashboardText = {
   correlationByClass: {
     title: "Correlação por classe",
     hint: (minPairs: number) =>
-      `A mesma matriz dentro de cada classe, lado a lado. Sem escolha acima, as seis propriedades mais preenchidas do nível; com escolha, as mesmas da matriz acima. Uma classe pequena fica sem ρ onde não tem ${minPairs} pares — não é correlação zero, é falta de dado.`,
+      `A mesma matriz para cada classe. Usa as propriedades escolhidas acima ou, sem escolha, as seis mais preenchidas do nível. Com menos de ${minPairs} pares, a célula fica sem ρ por falta de dado (não vira zero).`,
     figure: (className: string) => `Matriz de correlação de Spearman — ${className}`,
     panelTitle: (className: string, materials: number) =>
       `${className} (${materials === 1 ? "1 material" : `${materials.toLocaleString("pt-BR")} materiais`})`,
@@ -212,20 +212,20 @@ export const dashboardText = {
     error: "Não foi possível calcular a correlação por classe.",
     empty: "Nenhuma classe passa pelos filtros.",
     omitted: (n: number) =>
-      n === 1 ? "Mais 1 classe ficou de fora; filtre por classe para vê-la." : `Mais ${n.toLocaleString("pt-BR")} classes ficaram de fora; filtre por classe para vê-las.`,
+      n === 1 ? "Mais 1 classe ficou de fora. Filtre por classe para vê-la." : `Mais ${n.toLocaleString("pt-BR")} classes ficaram de fora. Filtre por classe para vê-las.`,
     region: "Correlação por classe, uma matriz por classe",
   },
 
   processes: {
     familiesTitle: "Processos por família",
-    familiesHint: "Quantos processos ativos há em cada família e quantos materiais filtrados eles alcançam.",
+    familiesHint: "Processos ativos em cada família e quantos materiais filtrados eles alcançam.",
     familiesFigure: "Processos por família",
     columnFamily: "Família",
     columnGroup: "Grupo",
     columnProcesses: "Processos",
     columnReach: "Materiais alcançados",
     byProcessTitle: "Materiais por processo",
-    byProcessHint: "Todos os processos ativos, do mais usado ao menos usado entre os materiais filtrados. Clique para abrir o processo.",
+    byProcessHint: "Processos ativos, do mais ao menos usado nos materiais filtrados. Clique para abrir o processo.",
     byProcessFigure: "Materiais por processo",
     columnProcess: "Processo",
     columnMaterials: "Materiais",
@@ -242,7 +242,7 @@ export const dashboardText = {
 
   quality: {
     sourcesTitle: "Qualidade por fonte",
-    sourcesHint: "De onde vêm os valores com número e com que procedência, fonte a fonte.",
+    sourcesHint: "Valores de cada fonte: medidos, importados, estimados ou ausentes.",
     sourcesFigure: "Qualidade por fonte",
     columnSource: "Fonte",
     columnMaterials: "Materiais",
@@ -257,7 +257,7 @@ export const dashboardText = {
   },
 
   activity: {
-    intro: "Só os seus números: estudos, gráficos e cadernos que você criou, o que você alterou e quanto usou da IA.",
+    intro: "Só os seus números: o que você criou, o que alterou e quanto usou da IA.",
     studies: "Estudos",
     charts: "Gráficos salvos",
     notebooks: "Cadernos",
@@ -265,7 +265,7 @@ export const dashboardText = {
     aiToday: "IA hoje",
     aiTodayNote: (used: number, limit: number) => `${used.toLocaleString("pt-BR")} de ${limit.toLocaleString("pt-BR")} consultas`,
     aiTodayDetail: (artifacts: number, fetches: number, fetchLimit: number) =>
-      `${artifacts.toLocaleString("pt-BR")} artefatos · ${fetches.toLocaleString("pt-BR")} de ${fetchLimit.toLocaleString("pt-BR")} buscas externas`,
+      `${artifacts.toLocaleString("pt-BR")} gerações · ${fetches.toLocaleString("pt-BR")} de ${fetchLimit.toLocaleString("pt-BR")} buscas externas`,
     monthsTitle: "O que você criou, mês a mês",
     monthsHint: "Estudos, gráficos salvos e cadernos dos últimos 12 meses.",
     monthsFigure: "Criações por mês",
@@ -277,10 +277,10 @@ export const dashboardText = {
     aiFigure: "Consultas à IA por dia",
     columnDay: "Dia",
     columnRequests: "Consultas",
-    columnArtifacts: "Artefatos",
+    columnArtifacts: "Gerações",
     columnFetches: "Buscas externas",
     recentTitle: "Suas últimas alterações",
-    recentEmpty: "Nenhuma alteração registrada na auditoria ainda.",
+    recentEmpty: "Nenhuma alteração sua registrada ainda.",
     actions: { CRIADO: "Criou", ATUALIZADO: "Alterou", EXCLUIDO: "Excluiu" } as Record<string, string>,
     entities: {
       material: "material",

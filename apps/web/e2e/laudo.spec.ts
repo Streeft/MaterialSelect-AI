@@ -101,7 +101,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await page.getByRole("button", { name: "Enviar a versão 1 ao cliente por e-mail" }).click();
   const send = page.getByRole("dialog", { name: "Enviar a versão 1 ao cliente" });
   await expect(send).toBeVisible();
-  await expect(send.getByText("Envio por e-mail não configurado neste servidor")).toBeVisible();
+  await expect(send.getByText("Envio por e-mail não configurado")).toBeVisible();
   // D-249: replies reach the engineer, said next to the preview, and switchable.
   const replyTo = send.getByRole("checkbox", { name: /^Respostas do cliente chegam em / });
   await expect(replyTo).toBeChecked({ timeout: 30_000 });
