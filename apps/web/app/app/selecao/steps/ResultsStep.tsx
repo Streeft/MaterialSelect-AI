@@ -88,7 +88,7 @@ export function ResultsStep({
           </>
         )}
       </div>
-      <ResultsView result={result} />
+      <ResultsView result={result} reportStudyId={exportStudyId ?? null} />
       {previous && <RunComparison previous={previous} current={result} runKey={runKey} />}
       {savedStudy && onKept ? (
         <RunHistory studyId={savedStudy.id} studyName={savedStudy.name} onKept={onKept} />

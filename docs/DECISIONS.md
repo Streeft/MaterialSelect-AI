@@ -15969,3 +15969,36 @@ em coordenadas do mapa (ADR 0004: geometria é cálculo do servidor). Está em `
 **Consequências.** Só `apps/web`. Nenhum teste precisou mudar.
 
 **Numeração.** D-277, Sessão 236 (conferidas no ramo da D-276).
+
+## D-278 — Próximos passos no resultado da Seleção
+
+**Contexto.** Etapa 3 do plano de UX, proposta B3. No resumo do resultado, o caminho que segue depois da seleção estava
+espalhado: um botão "Ver candidatos no mapa" ao lado de "Comparar candidatos" e da bandeja, e uma linha de links soltos
+("Continuar com estes candidatos em Dimensionar · Custo · Eco", D-270). O laudo do estudo (D-241) não aparecia ali. No
+teste de usabilidade, quem terminava a seleção não sabia o que fazer em seguida.
+
+**Decisão.**
+
+1. **Uma faixa "Próximos passos"** logo abaixo dos cinco primeiros, numerada e na ordem do método: Ver no mapa,
+   Dimensionar, Custo, Eco, Laudo. Cada passo é um link que leva os candidatos na ordem do resultado e, no Dimensionar e
+   no mapa, o índice do estudo, como na D-269 e na D-270. Um resultado de processos vai do mapa direto ao laudo.
+2. **O laudo só abre com o estudo salvo.** Sem estudo salvo, o passo fica tracejado e a frase "Salve o estudo para fazer o
+   laudo." aparece abaixo da faixa, ligada a ele por `aria-describedby`.
+3. **O passo aberto fica marcado neste aparelho**, para este conjunto de candidatos (`localStorage`, chave pelos
+   identificadores na ordem do resultado): o número vira um visto, e o leitor de tela ouve "Já aberto.". Um resultado novo
+   começa sem nada marcado. Nada vai para o servidor.
+4. **Comparar e bandeja continuam** como ações secundárias, abaixo da faixa.
+
+**A proposta B4 (resultado em camadas)** já estava atendida desde a D-85: cartão do vencedor primeiro, os cinco primeiros
+no Resumo e o resto em abas (Ranking, Por material, Eliminados, Sensibilidade, Origem dos dados). Nada mudou ali.
+
+**Alternativas recusadas.** Marcar como feito só quando a outra tela termina um cálculo (exigiria que cada calculadora
+avisasse a Seleção; abrir já é o sinal útil para quem se orienta). Guardar o progresso no estudo salvo, no servidor (é
+orientação de navegação, não dado do estudo). Um botão principal único "Próximo passo" (escondia os outros quatro, e a
+ordem varia por pessoa).
+
+**Consequências.** Só `apps/web`: `components/selection/NextSteps.tsx` (novo), `ResultsView` ganha `reportStudyId`, e
+`ResultsStep` passa o estudo salvo. Os textos `viewOnMap` e `continueIn` saíram de `lib/i18n.ts`; o teste do caminho
+principal clica em "Ver no mapa" dentro da faixa.
+
+**Numeração.** D-278, Sessão 237.

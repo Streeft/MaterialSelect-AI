@@ -901,10 +901,16 @@ export const ptBR = {
     delete: "Excluir",
     runSaved: "Executar",
     emptyResults: "Nenhum candidato após os limites.",
-    viewOnMap: "Ver candidatos no mapa",
     compareCandidates: "Comparar candidatos",
+    // D-278: o caminho depois do resultado, na ordem do método.
+    nextSteps: {
+      title: "Próximos passos",
+      map: "Ver no mapa",
+      report: "Laudo",
+      reportNeedsSave: "Salve o estudo para fazer o laudo.",
+      opened: "Já aberto.",
+    },
     // D-270: o estudo segue para as calculadoras com os seus parâmetros na URL.
-    continueIn: "Continuar com estes candidatos em",
     continueSolver: "Dimensionar",
     continueCost: "Custo",
     continueEco: "Eco",

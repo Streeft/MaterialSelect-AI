@@ -300,6 +300,8 @@ ficou sem objeto. Três regras que não são questão de gosto:
   `.msds-card`, nunca um `div` branco sem borda. Tom de superfície só o poço (`--surface-well`), e só **dentro** de um quadro
   (cabeçalho de tabela, rodapé, bloco de código); nunca pinte a página nem um quadro inteiro de cinza para "destacar". Mudou
   um token de superfície ou de borda do tema Claro? Repita em `apps/api/app/exporters/laudo_theme.py` (o pytest cobra).
+- **Próximos passos no resultado** ([D-278](docs/DECISIONS.md)): o caminho depois da Seleção é a faixa `NextSteps`
+  (mapa, Dimensionar, Custo, Eco, laudo). Ação nova que leva o estudo adiante entra ali como passo, não como botão solto.
 - **Início quieto e menu pelos destinos** ([D-275](docs/DECISIONS.md)): no Início, alça, olho e "voltar ao padrão" só
   aparecem com "Personalizar" ligado (`LayoutBlocks customise`); em repouso, bloco vazio ou oculto não é desenhado. Bloco
   novo do Início devolve `null` quando não tem o que mostrar, nunca um estado vazio grande. Não crie botão flutuante no

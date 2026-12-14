@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 237 — 14/12/26 — Próximos passos no resultado (D-278)
+
+Etapa 3 do plano de UX, proposta B3. No resumo do resultado da Seleção, uma faixa numerada "Próximos passos" (Ver no mapa,
+Dimensionar, Custo, Eco, Laudo) substitui o botão do mapa e a linha de links soltos. O laudo pede o estudo salvo. O passo
+aberto fica marcado neste aparelho, para aqueles candidatos. A proposta B4 já estava atendida (D-85). Testes: três casos
+novos em `selection.test.tsx`; o caminho principal no navegador passa pela faixa.
+
+---
+
 ## Sessão 236 — 12/12/26 — O mapa primeiro (D-277)
 
 Etapa 4 do plano de UX, proposta B7. A busca "Achar material no mapa" passa para depois da figura, e no celular as
