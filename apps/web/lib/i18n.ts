@@ -910,6 +910,14 @@ export const ptBR = {
       reportNeedsSave: "Salve o estudo para fazer o laudo.",
       opened: "Já aberto.",
     },
+    // D-279: a pergunta de uma linha no fim da seleção; a resposta vai sem nome.
+    outcome: {
+      question: "Conseguiu o que queria?",
+      yes: "Sim",
+      partly: "Em parte",
+      no: "Não",
+      thanks: "Obrigado. A resposta foi guardada sem o seu nome.",
+    },
     // D-270: o estudo segue para as calculadoras com os seus parâmetros na URL.
     continueSolver: "Dimensionar",
     continueCost: "Custo",

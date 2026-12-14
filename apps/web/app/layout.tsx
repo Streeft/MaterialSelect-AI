@@ -10,6 +10,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { RegisterServiceWorker } from "@/components/layout/RegisterServiceWorker";
 import { SectionTheme } from "@/components/layout/SectionTheme";
+import { UsageVitals } from "@/components/layout/UsageVitals";
 import { ptBR } from "@/lib/i18n";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 import { APPEARANCE_BOOTSTRAP_SCRIPT } from "@/lib/appearance";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SectionTheme />
         <RegisterServiceWorker />
+        <UsageVitals />
         <Providers>{children}</Providers>
       </body>
     </html>

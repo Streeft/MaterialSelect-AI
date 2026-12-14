@@ -173,6 +173,13 @@ leitura (D-70) e o domínio dos eixos calculado no backend. Detalhe da tela em
 e `plan_snapshot` (estrutura do plano, nenhum valor de propriedade). **Não tem chave para `user`** nem identificador de
 conversa, de propósito: um registro não se liga a um aluno. Índices por `created_at` (a limpeza por prazo) e `outcome`.
 
+## Medição de uso real (D-279)
+
+`usage_event` guarda eventos de uso sem quem: `created_at`, `kind` (`vital`, `info_open`, `answer`), `route` (a tela, com
+os ids trocados por `[id]` e sem *query string*), `name` (o Web Vital, o rótulo do "i" ou `selecao`) e `value` (ms, CLS, ou
+1/0,5/0 na resposta; nulo no "i"). **Sem chave para `user`, sem sessão, IP nem texto digitado.** Índices por `created_at`
+(a limpeza por prazo, `USAGE_EVENTS_RETENTION_DAYS`) e `kind`.
+
 ## Migrations
 
 O schema é versionado com Alembic (`apps/api/alembic/versions/`). A migration

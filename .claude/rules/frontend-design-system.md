@@ -302,6 +302,9 @@ ficou sem objeto. Três regras que não são questão de gosto:
   um token de superfície ou de borda do tema Claro? Repita em `apps/api/app/exporters/laudo_theme.py` (o pytest cobra).
 - **Próximos passos no resultado** ([D-278](docs/DECISIONS.md)): o caminho depois da Seleção é a faixa `NextSteps`
   (mapa, Dimensionar, Custo, Eco, laudo). Ação nova que leva o estudo adiante entra ali como passo, não como botão solto.
+- **Medição de uso** ([D-279](docs/DECISIONS.md)): só por `trackUsage` (`lib/usage.ts`), com tipo, nome curto e número;
+  nunca texto digitado, id de registro nem nada da pessoa. O "i" (`InfoTip`) já conta a leitura pelo `label`: dê um rótulo
+  que nomeie o assunto. Estado por aparelho em `lib/localStore.ts`.
 - **Início quieto e menu pelos destinos** ([D-275](docs/DECISIONS.md)): no Início, alça, olho e "voltar ao padrão" só
   aparecem com "Personalizar" ligado (`LayoutBlocks customise`); em repouso, bloco vazio ou oculto não é desenhado. Bloco
   novo do Início devolve `null` quando não tem o que mostrar, nunca um estado vazio grande. Não crie botão flutuante no

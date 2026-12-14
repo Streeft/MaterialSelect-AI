@@ -36,6 +36,7 @@ import { encodeIdList } from "@/lib/idList";
 import { mapHrefForStudy } from "@/app/app/mapas/mapUrl";
 import { CopyTableButton } from "./CopyTableButton";
 import { NextSteps, nextStepsKey, type NextStep } from "./NextSteps";
+import { OutcomeQuestion, outcomeKey } from "./OutcomeQuestion";
 import { FunnelRow, percent } from "./FunnelRow";
 import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
 import { wizardText } from "@/lib/i18n-selection-wizard";
@@ -474,6 +475,9 @@ export function ResultsView({
                       <TakeManyToTrayButton ids={candidates.map((c) => c.record_id)} />
                     ) : null}
                   </div>
+                )}
+                {candidates.length > 0 && (
+                  <OutcomeQuestion storageKey={outcomeKey(rankedIds(result))} />
                 )}
               </>
             )}

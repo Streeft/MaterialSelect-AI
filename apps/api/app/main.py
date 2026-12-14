@@ -79,6 +79,7 @@ from app.routers import (
     sources,
     synthesis,
     tray,
+    usage,
 )
 
 
@@ -340,6 +341,8 @@ app.include_router(billing.router, prefix="/api")
 # Verificação pública de laudo emitido (D-241): só leitura, sem login, para quem
 # escaneou o QR de um PDF assinado. Diz estudo, versão, data e engenheiro; nada mais.
 app.include_router(laudos.router, prefix="/api")
+# Medição de uso real (D-279): pública como `health`, sem quem, limitada por taxa e tamanho.
+app.include_router(usage.router, prefix="/api")
 # `curves` antes de `materials`: mesmo caminho de uma curva, com a unidade do
 # parâmetro da família (TM4-e); a primeira rota registrada responde.
 app.include_router(
