@@ -16002,3 +16002,46 @@ ordem varia por pessoa).
 principal clica em "Ver no mapa" dentro da faixa.
 
 **Numeração.** D-278, Sessão 237.
+
+## D-279 — Medir o uso real: uma tabela de eventos sem quem
+
+**Contexto.** Etapa 5 do plano de UX (`plano_ux_frontend.md`, propostas C1, D2 e D3), aprovada na decisão 3 do autor em
+12/12/2026: o período de teste do TCC passou e medir o uso real é aceito. Até aqui só havia o Lighthouse da CI, que é
+laboratório: nada dizia quanto a tela leva no aparelho de quem usa, quais "i" (D-272) as pessoas abrem, nem se o caminho da
+Seleção leva ao que se queria.
+
+**Decisão.**
+
+1. **Uma tabela só, `usage_event`, sem quem**: `created_at`, `kind`, `route`, `name`, `value`. **Sem `user_id`, sessão, IP
+   nem texto digitado.** `route` é o caminho com os ids trocados por `[id]` e sem *query string* (`lib/usage.ts`,
+   `routePattern`), então nomeia uma tela, nunca um registro. Três tipos:
+   - `vital` (C1): LCP, INP, CLS, FCP e TTFB de cada carga de página, pelo `useReportWebVitals` do Next
+     (`components/layout/UsageVitals.tsx`), na unidade do navegador (ms; CLS sem unidade);
+   - `info_open` (D2): um "i" que ficou aberto 800 ms, uma vez por montagem, pelo rótulo (`usageName`, um *slug* ASCII). O
+     ponteiro que só passa por cima não conta;
+   - `answer` (D3): "Conseguiu o que queria?" no fim do resumo do resultado da Seleção, logo abaixo dos próximos passos
+     (D-278), com Sim, Em parte e Não, gravados como 1, 0,5 e 0. O aparelho lembra a resposta para aqueles candidatos, e a
+     pergunta só volta com um resultado novo (`OutcomeQuestion`).
+2. **Rota pública e estreita**: `POST /api/usage/events`, um lote de 1 a 20 eventos, corpo de até 8 KB lido cru (o
+   `sendBeacon` manda `text/plain`, porque um *beacon* não faz *preflight* de CORS), contrato estrito (`extra="forbid"`,
+   padrões de rota e nome, valor finito de 0 a 600 000, e cada tipo com seus nomes e valores), balde próprio de taxa
+   (`RATE_LIMIT_USAGE_PER_MINUTE`, 30) e sempre 204 sem corpo. Pública como `/api/health`, porque uma carga de página é
+   medida antes e depois do login. Um erro de banco sai no log só com o nome da classe e a resposta segue 204.
+3. **O navegador não espera**: os eventos vão para uma fila e saem num `sendBeacon` só quando a página fica oculta ou fecha,
+   ou ao juntar dez. Sem `sendBeacon` (os testes, navegador muito antigo), nada sai.
+4. **Desligável e com prazo**: `USAGE_EVENTS_ENABLED=false` faz a rota responder 204 sem gravar;
+   `USAGE_EVENTS_RETENTION_DAYS` (180) é o teto. Ações novas em `admin-banco.yml`: `resumo_uso` imprime contagem, média,
+   mediana e p75 por tipo, tela e nome dos últimos 30 dias (`app/domain/usage_summary.py`, percentil por interpolação linear
+   entre as posições vizinhas); `limpar_uso_vencido` apaga o que passou do prazo. Como as linhas não têm quem nem texto, o
+   resumo pode ir ao log público, ao contrário dos pedidos do agente (D-268), que saem cifrados.
+
+**Alternativas recusadas.** Um serviço de terceiros de análise (manda dado de quem usa para fora, e o plano pede a própria
+API). Três tabelas, uma por proposta (o mesmo formato com outro nome). Guardar a sessão para contar visitas (vira histórico
+por pessoa, sem necessidade). Contar todo "i" que abre (um ponteiro que passa por cima abre a bolha e não é leitura).
+
+**Consequências.** Toca `apps/api` **com migração** (`d279b4c2e8a1`, só acréscimo): depois do merge, **Deploy da API** (a
+migração roda no *release*). Testes novos em `test_usage_events.py` (rota, contrato, taxa, limpeza e o resumo conferido à
+mão), `lib/usage.test.ts`, `infoTip.test.tsx` e `selection.test.tsx`. O `localStorage` dos próximos passos virou
+`lib/localStore.ts`, usado também pela pergunta.
+
+**Numeração.** D-279, Sessão 238.

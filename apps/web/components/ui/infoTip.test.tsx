@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ptBR } from "@/lib/i18n";
 import { CardHeader, Checkbox, Input, InfoTip, PageHeader, Section, SidePeek } from "@/components/ui";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/catalogo" }));
+
+const trackUsage = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/usage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/usage")>()),
+  trackUsage,
+}));
 
 const TEXT = "Só existem valores cadastrados ou importados.";
 
@@ -149,5 +155,51 @@ describe("the explanation moves behind the «i» (D-272)", () => {
     const box = screen.getByRole("checkbox", { name: "Incluir demonstração" });
     await user.click(about("Incluir demonstração"));
     expect(box).not.toBeChecked();
+  });
+});
+
+describe("InfoTip: contagem de leitura (D-279)", () => {
+  it("conta uma vez o \"i\" que ficou aberto para ser lido, pelo rótulo", () => {
+    cleanup();
+    vi.useFakeTimers();
+    try {
+      trackUsage.mockClear();
+      render(<InfoTip label="Módulo de Young">{TEXT}</InfoTip>);
+      const button = about("Módulo de Young");
+      act(() => fireEvent.pointerEnter(button.parentElement as HTMLElement, { pointerType: "mouse" }));
+      act(() => vi.advanceTimersByTime(300));
+      expect(trackUsage).not.toHaveBeenCalledWith("info_open", "modulo-de-young");
+      act(() => vi.advanceTimersByTime(600));
+      expect(trackUsage).toHaveBeenCalledWith("info_open", "modulo-de-young");
+      act(() => fireEvent.click(button));
+      act(() => fireEvent.click(button));
+      act(() => vi.advanceTimersByTime(2000));
+      // Only this hint's calls: a hint left open by an earlier test may count too.
+      const mine = trackUsage.mock.calls.filter((call) => call[1] === "modulo-de-young");
+      expect(mine).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("um ponteiro que só passa por cima não conta", () => {
+    cleanup();
+    vi.useFakeTimers();
+    try {
+      trackUsage.mockClear();
+      render(<InfoTip label="Coeficiente de Poisson">{TEXT}</InfoTip>);
+      const button = about("Coeficiente de Poisson");
+      const wrap = button.parentElement as HTMLElement;
+      act(() => fireEvent.pointerEnter(button, { pointerType: "mouse" }));
+      act(() => vi.advanceTimersByTime(200));
+      act(() => fireEvent.pointerLeave(wrap, { pointerType: "mouse" }));
+      // The leave closes it after its 150 ms grace; the read timer goes with it.
+      act(() => vi.advanceTimersByTime(200));
+      act(() => vi.advanceTimersByTime(2000));
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(trackUsage).not.toHaveBeenCalledWith("info_open", "coeficiente-de-poisson");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

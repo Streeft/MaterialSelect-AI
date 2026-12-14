@@ -12,11 +12,14 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
+import { trackUsage, usageName } from "@/lib/usage";
 import { IconInfo } from "./icons";
 
 const GAP = 6;
 const MARGIN = 8;
 const LEAVE_DELAY_MS = 150;
+/** D-279: an "i" counts as read when it stays open this long, once per mount. */
+const READ_AFTER_MS = 800;
 
 type TopLayer = HTMLElement & { showPopover?: () => void; hidePopover?: () => void };
 
@@ -85,6 +88,18 @@ export function InfoTip({
   }, [cancelLeave]);
 
   useEffect(() => cancelLeave, [cancelLeave]);
+
+  // D-279 (D2 of the UX plan): count an "i" that stayed open to be read, by its
+  // label and screen, never who. A pointer passing over it does not count.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!open || counted.current) return;
+    const timer = setTimeout(() => {
+      counted.current = true;
+      trackUsage("info_open", usageName(label));
+    }, READ_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [open, label]);
 
   // Open: lift the bubble to the top layer and put it by the button, inside the window.
   useLayoutEffect(() => {

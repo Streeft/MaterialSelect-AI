@@ -120,6 +120,16 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 238 — 14/12/26 — Medir o uso real (D-279)
+
+Etapa 5 do plano de UX, propostas C1, D2 e D3. Uma tabela nova na API, `usage_event`, guarda eventos sem quem: Web Vitals por
+tela, os "i" que ficaram abertos para ser lidos e a resposta a "Conseguiu o que queria?", que entra no fim do resumo do
+resultado da Seleção. O navegador junta tudo e manda num `sendBeacon` quando a página fica oculta. Rota pública e estreita,
+com balde de taxa próprio; resumo e limpeza pelo `admin-banco.yml`. Migração `d279b4c2e8a1`: Deploy da API depois do merge.
+Testes: 23 casos novos no backend e 9 no frontend.
+
+---
+
 ## Sessão 237 — 14/12/26 — Próximos passos no resultado (D-278)
 
 Etapa 3 do plano de UX, proposta B3. No resumo do resultado da Seleção, uma faixa numerada "Próximos passos" (Ver no mapa,

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { ptBR } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
+import { useLocalString, writeLocalString } from "@/lib/localStore";
 import { IconCheck, IconChevronRight } from "@/components/ui/icons";
 
 const t = ptBR.selection;
@@ -23,27 +24,6 @@ export function nextStepsKey(ids: number[]): string {
   return STORAGE_PREFIX + ids.join(",").slice(0, 300);
 }
 
-const listeners = new Set<() => void>();
-/** What was opened when storage refuses to keep it (private mode, full quota). */
-const memory = new Map<string, string>();
-
-function readRaw(key: string): string {
-  try {
-    return window.localStorage.getItem(key) ?? memory.get(key) ?? "";
-  } catch {
-    return memory.get(key) ?? "";
-  }
-}
-
-function subscribe(onChange: () => void): () => void {
-  listeners.add(onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    listeners.delete(onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
 function parseOpened(raw: string): string[] {
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
@@ -53,28 +33,17 @@ function parseOpened(raw: string): string[] {
   }
 }
 
-function writeOpened(key: string, opened: string[]): void {
-  const raw = JSON.stringify(opened);
-  memory.set(key, raw);
-  try {
-    window.localStorage.setItem(key, raw);
-  } catch {
-    // The strip still works until the page is closed; it just forgets after.
-  }
-  listeners.forEach((l) => l());
-}
-
 /**
  * D-278: the path after a result, in the method's order (map, sizing, cost,
  * eco, report), as one numbered strip. A step opened from here is ticked on
  * this device for this set of candidates, so the reader sees where they are.
  */
 export function NextSteps({ steps, storageKey }: { steps: NextStep[]; storageKey: string }) {
-  const raw = useSyncExternalStore(subscribe, () => readRaw(storageKey), () => "");
+  const raw = useLocalString(storageKey);
   const opened = useMemo(() => parseOpened(raw), [raw]);
 
   const markOpened = (id: string) => {
-    if (!opened.includes(id)) writeOpened(storageKey, [...opened, id]);
+    if (!opened.includes(id)) writeLocalString(storageKey, JSON.stringify([...opened, id]));
   };
 
   return (

@@ -21,7 +21,7 @@ from app.domain.errors import RateLimitedError
 from app.domain.rate_limit import FixedWindowLimiter
 from app.domain.session_token import hash_session_token
 
-Bucket = Literal["auth", "ai", "exports", "notebooks"]
+Bucket = Literal["auth", "ai", "exports", "notebooks", "usage"]
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,7 @@ _RULES: dict[Bucket, _BucketRule] = {
     "ai": _BucketRule("rate_limit_ai_per_minute", "pedidos à IA"),
     "exports": _BucketRule("rate_limit_exports_per_minute", "exportações"),
     "notebooks": _BucketRule("rate_limit_notebooks_per_minute", "alterações nos cadernos"),
+    "usage": _BucketRule("rate_limit_usage_per_minute", "medições de uso"),
 }
 
 _limiter = FixedWindowLimiter(window_seconds=60.0)

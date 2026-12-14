@@ -47,6 +47,8 @@ on:
           - limpar_pedidos_agente_vencidos
           - limpar_pedidos_agente_todos
           - exportar_pedidos_agente
+          - resumo_uso
+          - limpar_uso_vencido
       email:
         description: "E-mail da conta revisora no import oficial; lista também aceita em conceder/revogar"
         required: false
@@ -246,6 +248,16 @@ jobs:
               openssl enc -aes-256-cbc -pbkdf2 -salt -in "$plain" -out "$plain.enc" -pass env:AGENT_EXPORT_PASSPHRASE
               rm -f "$plain"
               echo "Para abrir: openssl enc -d -aes-256-cbc -pbkdf2 -in pedidos_agente.csv.enc -out pedidos_agente.csv"
+              ;;
+            resumo_uso)
+              # D-279: as medições de uso não têm quem nem texto digitado; o
+              # resumo (contagem, média, mediana e p75 por tela) vai ao log.
+              python -m app.admin.usage_summary --days 30
+              ;;
+            limpar_uso_vencido)
+              # D-279: apaga as medições mais antigas que
+              # USAGE_EVENTS_RETENTION_DAYS (180 por padrão).
+              python -m app.admin.purge_usage_events
               ;;
             conceder)
               exigir_email

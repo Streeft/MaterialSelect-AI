@@ -11,6 +11,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // D-269: the candidate's sheet opened beside the result reads the material.
 const getMaterial = vi.fn();
+const trackUsage = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/usage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/usage")>()),
+  trackUsage,
+}));
+
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
   getMaterial: (id: number) => getMaterial(id),
@@ -721,5 +727,29 @@ describe("ResultsView: próximos passos (D-278)", () => {
     const again = screen.getByRole("navigation", { name: n.title });
     expect(within(again.querySelector('[data-step="dimensionar"]') as HTMLElement).getByText(n.opened)).toBeInTheDocument();
     expect(within(again.querySelector('[data-step="mapa"]') as HTMLElement).queryByText(n.opened)).not.toBeInTheDocument();
+  });
+});
+
+describe("ResultsView: a pergunta de uma linha (D-279)", () => {
+  const o = ptBR.selection.outcome;
+
+  it("pergunta no fim, envia o número sem nome e agradece uma vez por resultado", async () => {
+    window.localStorage.clear();
+    trackUsage.mockClear();
+    const user = userEvent.setup();
+    const { unmount, container } = render(<ResultsView result={makeResult()} />);
+    const group = screen.getByRole("group", { name: o.question });
+    const violations = await findA11yViolations(container);
+    expect(violations, describeViolations(violations)).toHaveLength(0);
+
+    await user.click(within(group).getByRole("button", { name: o.partly }));
+    expect(trackUsage).toHaveBeenCalledWith("answer", "selecao", 0.5);
+    expect(screen.getByRole("status")).toHaveTextContent(o.thanks);
+    expect(screen.queryByRole("group", { name: o.question })).not.toBeInTheDocument();
+
+    unmount();
+    render(<ResultsView result={makeResult()} />);
+    expect(screen.queryByRole("group", { name: o.question })).not.toBeInTheDocument();
+    expect(trackUsage).toHaveBeenCalledTimes(1);
   });
 });

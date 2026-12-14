@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     rate_limit_ai_per_minute: int = 30
     rate_limit_exports_per_minute: int = 30
     rate_limit_notebooks_per_minute: int = 60
+    # D-279: the browser's batches of usage events (Web Vitals, "i" opened, the
+    # one-line question). A page sends a few per visit; this only stops a loop.
+    rate_limit_usage_per_minute: int = 30
     # D-242: laudo e-mails per user and per hour (a window of its own, counted by
     # the account and not by the session). Zero or less means no limit.
     rate_limit_email_per_hour: int = 10
@@ -135,6 +138,12 @@ class Settings(BaseSettings):
     # for curation; this is the ceiling on how long a row lives. The purge
     # (``python -m app.admin.purge_agent_requests``) deletes what is older.
     agent_log_retention_days: int = Field(default=180, ge=1, le=3650)
+    # D-279: measurement of real use (stage 5 of the UX plan). One table of
+    # anonymous events (kind, screen, name, value; never who); off with false,
+    # and then the route still answers 204 and writes nothing. The rows live
+    # at most this many days (``python -m app.admin.purge_usage_events``).
+    usage_events_enabled: bool = True
+    usage_events_retention_days: int = Field(default=180, ge=1, le=3650)
     # How long the catalogue summary the prompts carry (properties, indices,
     # classes, ordinal scales) is reused before being read again.
     ai_context_cache_seconds: float = 60.0

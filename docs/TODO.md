@@ -90,6 +90,10 @@ quitados".
 
 ## Média prioridade
 
+**Ler a medição de uso (D-279).** Com algumas semanas de uso, rodar `resumo_uso` no `admin-banco.yml` e levar ao plano de UX:
+telas com LCP ou INP ruins no p75 (C4, C7, C5 e C3 da etapa 6), os "i" mais abertos (texto que deveria estar na tela) e a
+parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
+
 **Mapa: dizer de que lado ficam os melhores (plano de UX, B7).** No teste de usabilidade, só 2 de 7 souberam. Com um índice
 traçado, a figura pode indicar a direção de melhora ("melhor para cá"). A direção é geometria: a API precisa mandá-la em
 coordenadas do mapa (ADR 0004), e só então o `AshbyMap` a desenha.
