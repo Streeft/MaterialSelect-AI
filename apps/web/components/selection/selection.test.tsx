@@ -665,5 +665,61 @@ describe("ResultsView: o estudo segue para Dimensionar, Custo e Eco (D-270)", ()
   it("um resultado de processos não oferece as calculadoras de material", () => {
     render(<ResultsView result={makeResult({ universe: "process" })} />);
     expect(screen.queryByRole("link", { name: ptBR.selection.continueSolver })).not.toBeInTheDocument();
+    // D-278: it still goes from the map to the report.
+    const steps = screen.getByRole("navigation", { name: ptBR.selection.nextSteps.title });
+    expect(within(steps).getAllByRole("listitem").map((li) => li.dataset.step)).toEqual(["mapa", "laudo"]);
+  });
+});
+
+describe("ResultsView: próximos passos (D-278)", () => {
+  const n = ptBR.selection.nextSteps;
+
+  it("mostra o caminho na ordem do método, e o laudo pede o estudo salvo", async () => {
+    window.localStorage.clear();
+    const { container } = render(<ResultsView result={makeResult()} />);
+    const steps = screen.getByRole("navigation", { name: n.title });
+    expect(within(steps).getAllByRole("listitem").map((li) => li.dataset.step)).toEqual([
+      "mapa",
+      "dimensionar",
+      "custo",
+      "eco",
+      "laudo",
+    ]);
+    expect(within(steps).getByRole("link", { name: /Ver no mapa/ }).getAttribute("href")).toContain("/app/mapas");
+    expect(within(steps).queryByRole("link", { name: /Laudo/ })).not.toBeInTheDocument();
+    expect(within(steps).getByText(n.reportNeedsSave)).toBeInTheDocument();
+
+    const violations = await findA11yViolations(container);
+    expect(violations, describeViolations(violations)).toHaveLength(0);
+  });
+
+  it("com o estudo salvo, o laudo abre para ele", () => {
+    render(<ResultsView result={makeResult()} reportStudyId={42} />);
+    const steps = screen.getByRole("navigation", { name: n.title });
+    expect(within(steps).getByRole("link", { name: /Laudo/ })).toHaveAttribute(
+      "href",
+      "/app/selecao/laudo?estudo=42",
+    );
+    expect(within(steps).queryByText(n.reportNeedsSave)).not.toBeInTheDocument();
+  });
+
+  it("marca o passo aberto, neste aparelho, para estes candidatos", async () => {
+    window.localStorage.clear();
+    const user = userEvent.setup();
+    const { unmount } = render(<ResultsView result={makeResult()} />);
+    const steps = screen.getByRole("navigation", { name: n.title });
+    const solver = within(steps).getByRole("link", { name: /Dimensionar/ });
+    solver.addEventListener("click", (e) => e.preventDefault());
+    expect(within(steps).queryByText(n.opened)).not.toBeInTheDocument();
+
+    await user.click(solver);
+    const item = steps.querySelector('[data-step="dimensionar"]') as HTMLElement;
+    expect(within(item).getByText(n.opened)).toBeInTheDocument();
+
+    unmount();
+    render(<ResultsView result={makeResult()} />);
+    const again = screen.getByRole("navigation", { name: n.title });
+    expect(within(again.querySelector('[data-step="dimensionar"]') as HTMLElement).getByText(n.opened)).toBeInTheDocument();
+    expect(within(again.querySelector('[data-step="mapa"]') as HTMLElement).queryByText(n.opened)).not.toBeInTheDocument();
   });
 });

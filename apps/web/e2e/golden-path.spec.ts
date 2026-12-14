@@ -120,7 +120,11 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
   // on demand — several seconds, well past a default expect timeout — before
   // the client-side transition completes.
   await page.getByRole("tab", { name: "Resumo" }).click();
-  await page.getByRole("link", { name: "Ver candidatos no mapa" }).click();
+  // D-278: the map is the first of the next steps; the study is saved, so the
+  // report step is a link too.
+  const nextSteps = page.getByRole("navigation", { name: "Próximos passos" });
+  await expect(nextSteps.getByRole("link", { name: /Laudo/ })).toHaveAttribute("href", /\/app\/selecao\/laudo\?estudo=/);
+  await nextSteps.getByRole("link", { name: /Ver no mapa/ }).click();
   await page.waitForURL(/\/mapas/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Mapas de propriedades" })).toBeVisible();
   await expect(page.locator(".js-plotly-plot .main-svg").first()).toBeVisible({

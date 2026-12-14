@@ -35,6 +35,7 @@ import { copyTablesText } from "@/lib/i18n-copy-tables";
 import { encodeIdList } from "@/lib/idList";
 import { mapHrefForStudy } from "@/app/app/mapas/mapUrl";
 import { CopyTableButton } from "./CopyTableButton";
+import { NextSteps, nextStepsKey, type NextStep } from "./NextSteps";
 import { FunnelRow, percent } from "./FunnelRow";
 import { ExpressionLabel } from "@/components/expression/ExpressionLabel";
 import { wizardText } from "@/lib/i18n-selection-wizard";
@@ -354,43 +355,52 @@ function rankedIds(result: RunResult): number[] {
   return result.candidates.map((c) => c.record_id);
 }
 
-/** "Continuar com estes candidatos em Dimensionar · Custo · Eco" — links, so a new tab works too. */
-function StudyContinuation({ ids, indexExpression }: { ids: number[]; indexExpression: string | null }) {
-  const cost = costHrefForStudy(ids);
-  const eco = ecoHrefForStudy(ids);
-  const linkClass = "text-accent underline underline-offset-2";
-  return (
-    <p className="text-support text-ink-muted">
-      {t.continueIn}{" "}
-      <Link className={linkClass} href={solverHrefForStudy(ids, indexExpression)}>
-        {t.continueSolver}
-      </Link>
-      {cost ? (
-        <>
-          {" · "}
-          <Link className={linkClass} href={cost}>
-            {t.continueCost}
-          </Link>
-        </>
-      ) : null}
-      {eco ? (
-        <>
-          {" · "}
-          <Link className={linkClass} href={eco}>
-            {t.continueEco}
-          </Link>
-        </>
-      ) : null}
-    </p>
-  );
+/**
+ * D-278: the path after this result — map, sizing, cost, eco, report — each
+ * step carrying the candidates in the ranking's order (D-270). A process run
+ * has no material calculators, so it goes from the map to the report.
+ */
+function studySteps(result: RunResult, reportStudyId: number | null): NextStep[] {
+  const ids = rankedIds(result);
+  const topId = result.ranking?.ranked.find((r) => r.rank === 1)?.record_id;
+  const material = result.universe === "material";
+  const steps: NextStep[] = [
+    {
+      id: "mapa",
+      label: t.nextSteps.map,
+      // D-269: with the study's index, the map opens with its line drawn.
+      href: mapHrefForStudy(ids, topId, material ? (result.index ?? null) : null),
+    },
+  ];
+  if (material) {
+    steps.push({
+      id: "dimensionar",
+      label: t.continueSolver,
+      href: solverHrefForStudy(ids, result.index?.expression ?? null),
+    });
+    const cost = costHrefForStudy(ids);
+    if (cost) steps.push({ id: "custo", label: t.continueCost, href: cost });
+    const eco = ecoHrefForStudy(ids);
+    if (eco) steps.push({ id: "eco", label: t.continueEco, href: eco });
+  }
+  steps.push({
+    id: "laudo",
+    label: t.nextSteps.report,
+    href: reportStudyId ? `/app/selecao/laudo?estudo=${reportStudyId}` : null,
+    blockedHint: t.nextSteps.reportNeedsSave,
+  });
+  return steps;
 }
 
 export function ResultsView({
   result,
   initialTab,
+  reportStudyId = null,
 }: {
   result: RunResult;
   initialTab?: ResultsTab;
+  /** The saved study, when there is one: the report step opens only for it. */
+  reportStudyId?: number | null;
 }) {
   const [tab, setTab] = useState<ResultsTab>(() => initialTab ?? tabFromHash() ?? "resumo");
   const { funnel, candidates, index, ranking } = result;
@@ -405,10 +415,6 @@ export function ResultsView({
       .filter((v) => v.value === null)
       .map((v) => [v.record_id, v.undefined_reason] as const) ?? [],
   );
-
-  // Carry the surviving candidates over to the visual surfaces. The top-ranked
-  // material is highlighted on the map so the two views tell the same story.
-  const topId = ranking?.ranked.find((r) => r.rank === 1)?.record_id;
 
   const withContributions = ranking?.ranked.filter((r) => r.contributions.length > 0) ?? [];
   // Weights are per criterion and identical across materials, so any ranked row
@@ -448,19 +454,14 @@ export function ResultsView({
                   undefinedReasonById={undefinedReasonById}
                   onOpen={setPeek}
                 />
-      {candidates.length > 0 && (
+                {candidates.length > 0 && (
+                  <NextSteps
+                    steps={studySteps(result, reportStudyId)}
+                    storageKey={nextStepsKey(rankedIds(result))}
+                  />
+                )}
+                {candidates.length > 0 && (
                   <div className="flex flex-wrap gap-3">
-                    <ButtonLink
-                      // D-269: with the study's index, the map opens with its line drawn.
-                      href={mapHrefForStudy(
-                        candidates.map((c) => c.record_id),
-                        topId,
-                        result.universe === "material" ? (index ?? null) : null,
-                      )}
-                      variant="secondary"
-                    >
-                      {t.viewOnMap}
-                    </ButtonLink>
                     <ButtonLink
                       href={`/app/comparar?materiais=${encodeIdList(candidates.map((c) => c.record_id))}`}
                       variant="secondary"
@@ -474,11 +475,6 @@ export function ResultsView({
                     ) : null}
                   </div>
                 )}
-                {/* D-270: the study goes on to the calculators with its parameters in their URL —
-                    the candidates in the ranking's order, and the index for Dimensionar. */}
-                {result.universe === "material" ? (
-                  <StudyContinuation ids={rankedIds(result)} indexExpression={index?.expression ?? null} />
-                ) : null}
               </>
             )}
             <p className="text-caption text-ink-muted">
