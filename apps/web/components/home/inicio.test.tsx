@@ -144,6 +144,25 @@ describe("FirstUseGuide (D-222)", () => {
     expect(JSON.parse(window.localStorage.getItem(GUIDE_KEY)!).dismissed).toBe(false);
   });
 
+  it("fecha quando o último passo é marcado e reabre com os passos por fazer (D-275)", async () => {
+    window.localStorage.removeItem(GUIDE_KEY);
+    const user = userEvent.setup();
+    render(<FirstUseGuide />);
+    for (const step of t.guideSteps) {
+      await user.click(await screen.findByLabelText(step.label));
+    }
+    expect(screen.queryByText(t.guideTitle)).not.toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem(GUIDE_KEY)!)).toEqual({
+      done: t.guideSteps.map((step) => step.id),
+      dismissed: true,
+    });
+
+    await user.click(await screen.findByShadowRole("button", { name: t.guideReopen }));
+    expect(await screen.findByText(t.guideTitle)).toBeInTheDocument();
+    expect(await screen.findByLabelText(t.guideSteps[0]!.label)).not.toBeChecked();
+    expect(screen.getByText(t.guideProgress(0, t.guideSteps.length))).toBeInTheDocument();
+  });
+
   it("funciona sem armazenamento", async () => {
     const spy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");

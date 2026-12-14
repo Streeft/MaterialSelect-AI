@@ -39,6 +39,11 @@ export function OverviewBlocks({ blocks }: { blocks: readonly OverviewBlock[] })
  * renders nothing (a "Retomar" with nothing to resume) keeps its place and says
  * so in one line (`emptyLabel`, written by the CSS on the empty body): hiding
  * it would make Alt+↓ move a block past something the reader cannot see.
+ *
+ * With `customise` the screen is quiet until the reader asks to arrange it: the
+ * grips, the eye and the reset sit behind one "Personalizar" button, and at rest
+ * a hidden or empty block is not drawn. Every block is back, in place, while
+ * arranging, so the rule above still holds where blocks move.
  */
 export function LayoutBlocks({
   scope,
@@ -47,6 +52,7 @@ export function LayoutBlocks({
   hint,
   resetLabel,
   emptyLabel,
+  customise,
 }: {
   scope: SavedViewScope;
   blocks: readonly OverviewBlock[];
@@ -55,12 +61,16 @@ export function LayoutBlocks({
   resetLabel: string;
   /** What a block whose content renders nothing says, in one line. */
   emptyLabel?: (name: string) => string;
+  /** The button that opens and closes arranging. Without it the blocks are always arrangeable. */
+  customise?: { open: string; close: string };
 }) {
   const saved = useSavedViews(scope);
   const defaults = blocks.map((block) => block.id);
   const stored = saved.layout?.config;
   // A local copy answers at once; the account catches up behind it.
   const [local, setLocal] = useState<{ order: string[]; hidden: string[] } | null>(null);
+  const [arranging, setArranging] = useState(false);
+  const quiet = Boolean(customise) && !arranging;
   const order = normalise(local?.order ?? stored?.blocks ?? defaults, defaults);
   const hidden = local?.hidden ?? stored?.hidden ?? [];
 
@@ -85,9 +95,13 @@ export function LayoutBlocks({
     hidden.length > 0 || order.some((id, index) => id !== defaults[index]);
 
   return (
-    <section aria-label={label} className="flex flex-col gap-2">
+    <section
+      aria-label={label}
+      data-quiet={quiet ? "" : undefined}
+      className="ds-blocks flex flex-col gap-2"
+    >
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {customised ? (
+        {customised && !quiet ? (
           <Button
             variant="ghost"
             size="sm"
@@ -96,10 +110,21 @@ export function LayoutBlocks({
             {resetLabel}
           </Button>
         ) : null}
-        <InfoTip label={label}>{hint}</InfoTip>
+        {customise ? (
+          <Button
+            variant={arranging ? "secondary" : "ghost"}
+            size="sm"
+            aria-pressed={arranging}
+            onClick={() => setArranging((on) => !on)}
+          >
+            {arranging ? customise.close : customise.open}
+          </Button>
+        ) : null}
+        {quiet ? null : <InfoTip label={label}>{hint}</InfoTip>}
       </div>
       {ordered.map((block, index) => {
         const isHidden = hidden.includes(block.id);
+        if (quiet && isHidden) return null;
         return (
           <Block
             key={block.id}

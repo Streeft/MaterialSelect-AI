@@ -118,7 +118,7 @@ export const ptBR = {
     pinnedEmpty: "Nada fixado ainda.",
     // D-232b (F6): the starred records, from the account, under "Fixados".
     groupFavorites: "Favoritos",
-    favoritesEmpty: "Use a estrela de uma ficha para trazê-la para cá.",
+    favoritesEmpty: "Use a estrela de uma ficha.",
     favoritesAll: "Ver todos os favoritos",
     recentsEmpty: "As páginas que você abrir aparecem aqui.",
   },
@@ -4170,6 +4170,8 @@ export const ptBR = {
       label: "Blocos do Início",
       hint: "Arraste pela alça ⋮⋮ ou use Alt + seta para mudar a ordem. O olho oculta um bloco. A arrumação fica salva na sua conta.",
       reset: "Voltar à arrumação padrão",
+      customise: "Personalizar",
+      customiseDone: "Concluir",
       empty: (name: string) => `${name}: nada por enquanto.`,
       names: {
         guia: "Primeiros passos",
@@ -4179,13 +4181,8 @@ export const ptBR = {
         atalhos: "O que você quer fazer?",
         novidades: "Novidades do catálogo",
         mapas: "Mapas fixados",
-        explorar: "Ou explore os dados",
       },
     },
-    exploreTitle: "Ou explore os dados",
-    catalogHint: "Materiais, propriedades e a origem de cada valor.",
-    mapsHint: "Mapa de Ashby com envelopes por classe e linhas de índice.",
-    compareHint: "Tabela, barras, radar e mapa de calor sobre valores normalizados.",
     importHint: "Planilha CSV ou XLSX, conferida linha por linha.",
     // D-222: o que o início devolve a quem volta, sem endpoint novo — o rascunho
     // da seleção vive neste navegador, o mapa vem das páginas vistas, o caderno
@@ -4210,6 +4207,7 @@ export const ptBR = {
       { href: "/app/mapas", label: "Ver o mapa de Ashby", hint: "Envelopes por classe e linhas de índice." },
       { href: "/app/dimensionar", label: "Dimensionar uma peça", hint: "Do caso de carga à massa e ao material que atende." },
       { href: "/app/cadernos", label: "Estudar com suas fontes", hint: "Um caderno que responde só com o que você anexou." },
+      { href: "/app/catalogo", label: "Consultar o catálogo", hint: "Materiais, propriedades e a origem de cada valor." },
       { href: "/app/importar", label: "Importar uma planilha", hint: "CSV ou XLSX, conferido linha por linha." },
     ],
     // Guia de primeiro uso: dispensável, lembrado só neste aparelho.

@@ -15,7 +15,7 @@ vi.mock("@/lib/api", () => ({
 
 const { LayoutBlocks } = await import("./OverviewBlocks");
 
-function mount() {
+function mount(customise?: { open: string; close: string }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -25,6 +25,7 @@ function mount() {
         hint="Arraste para mudar a ordem."
         resetLabel="Voltar ao padrão"
         emptyLabel={(name) => `${name}: nada por enquanto.`}
+        customise={customise}
         blocks={[
           { id: "a", name: "Bloco A", node: <p>conteúdo A</p> },
           { id: "vazio", name: "Bloco vazio", node: null },
@@ -77,6 +78,42 @@ describe("LayoutBlocks no Início (D-232b)", () => {
       scope: "inicio",
       kind: "layout",
       config: { blocks: ["vazio", "a", "b"], hidden: [] },
+    });
+  });
+
+  describe("com o botão Personalizar (D-275)", () => {
+    const customise = { open: "Personalizar", close: "Concluir" };
+
+    it("em repouso marca a seção como quieta e não desenha bloco oculto", async () => {
+      stored.splice(0, stored.length, {
+        id: 2,
+        scope: "inicio",
+        name: "Layout",
+        kind: "layout",
+        config: { filters: {}, blocks: ["a", "vazio", "b"], hidden: ["b"] },
+        position: 0,
+        created_at: "2026-12-12T00:00:00Z",
+        updated_at: "2026-12-12T00:00:00Z",
+      });
+      mount(customise);
+      const section = screen.getByRole("region", { name: "Blocos do Início" });
+      expect(section).toHaveAttribute("data-quiet");
+      await waitFor(() => expect(screen.queryByText("conteúdo B")).not.toBeInTheDocument());
+      expect(screen.getByText("conteúdo A")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Voltar ao padrão" })).not.toBeInTheDocument();
+    });
+
+    it("Personalizar traz os blocos ocultos, o voltar ao padrão e a explicação", async () => {
+      mount(customise);
+      const toggle = screen.getByRole("button", { name: "Personalizar" });
+      expect(toggle).toHaveAttribute("aria-pressed", "false");
+      fireEvent.click(toggle);
+      const section = screen.getByRole("region", { name: "Blocos do Início" });
+      expect(section).not.toHaveAttribute("data-quiet");
+      expect(screen.getByRole("button", { name: "Concluir" })).toHaveAttribute("aria-pressed", "true");
+      await waitFor(() => expect(screen.getAllByRole("button", { name: /Bloco B/ }).length).toBeGreaterThan(0));
+      expect(await screen.findByRole("button", { name: "Voltar ao padrão" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Mais informações" })).toBeInTheDocument();
     });
   });
 });

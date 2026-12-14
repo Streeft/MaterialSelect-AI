@@ -984,7 +984,7 @@ function MapsPageContent() {
           under it on a phone — where the map still comes first, because the
           default axes already draw one. */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
-        <div className="flex min-w-0 flex-col gap-4" {...mapDrop}>
+        <div className="ds-map-main flex min-w-0 flex-col gap-4" {...mapDrop}>
           {universe === "material" ? (
             <TrayStrip
               hint={ptBR.tray.bench.mapHint}
@@ -1033,15 +1033,8 @@ function MapsPageContent() {
 
           {map.data && (
             <>
-              {/* D-269: find a point by name; it is highlighted by the server. */}
-              <MapSearch
-                points={map.data.points}
-                recordLabel={universe === "process" ? t.columnProcess : undefined}
-                onFind={(id, name) => {
-                  if (!highlightIds.includes(id)) setHighlighted(id, name, true);
-                  setFocusId(id);
-                }}
-              />
+              {/* D-277: the map first. The search follows it, so on a phone the
+                  figure is what the first screen shows. */}
               <AshbyMap
                 map={map.data}
                 displayScale={displayScale}
@@ -1065,6 +1058,15 @@ function MapsPageContent() {
                 onDragLine={(point, phase) => void handleDragLine(point, phase)}
                 reportExport
                 recordLabel={universe === "process" ? t.columnProcess : undefined}
+              />
+              {/* D-269: find a point by name; it is highlighted by the server. */}
+              <MapSearch
+                points={map.data.points}
+                recordLabel={universe === "process" ? t.columnProcess : undefined}
+                onFind={(id, name) => {
+                  if (!highlightIds.includes(id)) setHighlighted(id, name, true);
+                  setFocusId(id);
+                }}
               />
 
               <PointList

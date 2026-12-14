@@ -24,13 +24,15 @@ const STEPS = [
 
 export default function HomePage() {
   return (
-    // pb-24: the "Novo" FAB floats in the corner; the last row must scroll clear of it.
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6">
       {/* D-86: one thing to do first, said once. D-195: it is a box to write in,
           the way a Google app starts, and the study opens with it filled in. */}
       <section aria-labelledby="home-title" className="m3-home-hero max-w-3xl space-y-4">
         <div className="space-y-2">
-          <Greeting />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Greeting />
+            <NewMenu />
+          </div>
           <p className="font-mono text-2xs uppercase tracking-eyebrow text-brand-700">{ptBR.appName}</p>
           <div className="flex items-center gap-1">
             <h1 id="home-title" className="text-display text-ink">
@@ -67,7 +69,6 @@ export default function HomePage() {
         </ol>
       </Disclosure>
 
-      <NewMenu />
     </div>
   );
 }

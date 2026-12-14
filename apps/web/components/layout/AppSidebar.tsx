@@ -798,7 +798,9 @@ export function AppSidebar() {
               />
             </li>
           </ul>
-          {!collapsed && <MemorySections pathname={pathname} idPrefix="nav-rail" />}
+          {/* D-275: the destinations come first. What the reader pinned, starred
+              and just visited follows them, so an empty list no longer takes the
+              top of the menu and a long one no longer pushes "Dados" off screen. */}
           {groups.map((group) => (
             <NavGroupList
               key={group.id}
@@ -808,6 +810,7 @@ export function AppSidebar() {
               collapsed={collapsed}
             />
           ))}
+          {!collapsed && <MemorySections pathname={pathname} idPrefix="nav-rail" />}
         </nav>
 
         {/* D-202: `shrink-0` keeps the footer whole; it is the list above that
@@ -883,7 +886,6 @@ export function AppSidebar() {
                   <NavLink item={HOME} active={isActive(pathname, HOME.href)} />
                 </li>
               </ul>
-              <MemorySections pathname={pathname} idPrefix="nav-drawer" />
               {groups.map((group) => (
                 <NavGroupList
                   key={group.id}
@@ -892,6 +894,7 @@ export function AppSidebar() {
                   idPrefix="nav-drawer"
                 />
               ))}
+              <MemorySections pathname={pathname} idPrefix="nav-drawer" />
             </nav>
             <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-rail-edge/10 pt-3">
               <UserFooter />

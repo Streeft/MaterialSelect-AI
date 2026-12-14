@@ -943,6 +943,19 @@ function SelectionWizard() {
       {text}
     </button>
   );
+  // D-276: a study nobody has touched has no summary to show. Four rows saying
+  // "not described yet", the notes box and a bar at zero pushed the first field
+  // below the fold; they arrive with the first answer.
+  const untouched =
+    !state.name.trim() &&
+    !state.functionText.trim() &&
+    !state.objectiveText.trim() &&
+    !state.studyNotes.trim() &&
+    !stepSummaries.function &&
+    !stepSummaries.objective &&
+    !stepSummaries.constraints &&
+    state.universe !== "process" &&
+    state.freeVariables.trim() === "";
   const docProperties: PropertyItem[] = [
     {
       id: "funcao",
@@ -1008,6 +1021,7 @@ function SelectionWizard() {
           />
         }
         properties={
+          untouched ? undefined : (
           <div className="flex flex-col gap-3">
             <PropertyList items={docProperties} />
             <Textarea
@@ -1020,6 +1034,7 @@ function SelectionWizard() {
               onChange={(e) => dispatch({ type: "text", field: "studyNotes", value: e.target.value })}
             />
           </div>
+          )
         }
       >
       <div className="space-y-4">
@@ -1049,12 +1064,14 @@ function SelectionWizard() {
           </p>
         )}
 
-        <WizardProgress
-          items={progressItems}
-          current={step}
-          runStep={LAST_INPUT_STEP}
-          onSelect={(next) => goToStep(next)}
-        />
+        {untouched ? null : (
+          <WizardProgress
+            items={progressItems}
+            current={step}
+            runStep={LAST_INPUT_STEP}
+            onSelect={(next) => goToStep(next)}
+          />
+        )}
 
         <Stepper
           compact

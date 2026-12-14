@@ -71,7 +71,11 @@ function write(state: GuideState): void {
  * guide never comes back by itself.
  */
 export function reopenFirstUseGuide(): void {
-  write({ ...parse(readRaw()), dismissed: false });
+  const state = parse(readRaw());
+  // D-275: a guide that closed because every step was done opens with the
+  // steps to do again; one that was dismissed halfway keeps what was ticked.
+  const finished = state.done.length >= ptBR.home.guideSteps.length;
+  write({ done: finished ? [] : state.done, dismissed: false });
 }
 
 /**
@@ -115,14 +119,14 @@ export function FirstUseGuide() {
                   label={step.label}
                   hint={step.hint}
                   checked={checked}
-                  onChange={(e) =>
-                    update({
-                      ...state,
-                      done: e.target.checked
-                        ? [...state.done, step.id]
-                        : state.done.filter((id) => id !== step.id),
-                    })
-                  }
+                  onChange={(e) => {
+                    const done = e.target.checked
+                      ? [...state.done, step.id]
+                      : state.done.filter((id) => id !== step.id);
+                    // D-275: the last tick closes the guide. It is a list of
+                    // things to do, and a finished list has nothing to say.
+                    update({ done, dismissed: state.dismissed || done.length >= total });
+                  }}
                 />
                 <Link href={step.href} className="touch-target text-caption text-accent underline">
                   {t.guideOpen}

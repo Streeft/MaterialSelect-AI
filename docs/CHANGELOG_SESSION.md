@@ -120,6 +120,37 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 236 — 12/12/26 — O mapa primeiro (D-277)
+
+Etapa 4 do plano de UX, proposta B7. A busca "Achar material no mapa" passa para depois da figura, e no celular as
+ferramentas da figura cabem em uma linha que rola de lado. Em 390×844 o gráfico sobe de 540 px para 400 px do topo e a área
+visível dobra. A indicação de direção ("melhor para cá") fica em `docs/TODO.md`: pede dado novo da API.
+
+---
+
+## Sessão 235 — 12/12/26 — A Seleção começa pelo campo (D-276)
+
+Etapa 3 do plano de UX, proposta B6. Num estudo intocado, o resumo com quatro linhas vazias, a caixa de notas e a barra de
+progresso em zero não aparecem; chegam com a primeira resposta. O primeiro campo subiu de 700 px para 380 px do topo no
+notebook e passou a caber na primeira tela do celular. Um teste do Vitest ajustado; 28 casos de navegador da Seleção e do
+celular passam. B3 e B4 ficam para a sequência.
+
+---
+
+## Sessão 234 — 12/12/26 — Início que mostra conteúdo e menu que começa pelos destinos (D-275)
+
+Etapa 2 do plano de UX, depois das quatro decisões do autor.
+
+- **Início.** A arrumação dos blocos fica atrás do botão "Personalizar"; em repouso não há alça nem olho, e bloco vazio ou
+  oculto não aparece. Sai o bloco "Ou explore os dados" (repetia Mapas e Comparar); o Catálogo entra em "O que você quer
+  fazer?". "Continuar de onde parou" passa à frente do guia. O guia fecha quando o último passo é marcado.
+- **"Novo"** deixa de ser botão flutuante e vira menu no cabeçalho do Início. A bolinha fica sozinha no canto.
+- **Menu.** Estudar, Dados e Administrar vêm antes de Fixados, Favoritos e Recentes. Nada foi escondido.
+- **Testes.** Dois casos novos em `layoutBlocks.test.tsx` e um em `inicio.test.tsx` (o guia que fecha). `e2e/agente.spec.ts` esperava a bolinha com uma corrida (lia a
+  posição no meio da animação); agora espera ela parar.
+
+---
+
 ## Sessão 233 — 12/12/26 — Página branca no tema Claro e textos reescritos pelo guia de voz (D-273, D-274)
 
 Dois pedidos do autor. O primeiro: o fundo amarelado do tema Claro cansou; ele quer branco, com os quadros em destaque. O

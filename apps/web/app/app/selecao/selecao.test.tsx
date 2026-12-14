@@ -1214,8 +1214,13 @@ describe("assistente em passos (D-210)", () => {
   it("counts the steps that are ready in the progress bar", async () => {
     const user = userEvent.setup();
     render(wrap(<SelectionPage />));
-    expect(screen.getByText(w.progress.count(0, 3))).toBeInTheDocument();
+    // D-276: an untouched study shows no summary, no notes and no bar at zero.
+    expect(screen.queryByText(w.progress.count(0, 3))).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(flowText.notes.studyLabel)).not.toBeInTheDocument();
+    expect(screen.queryByText(w.doc.notDescribed)).not.toBeInTheDocument();
     await user.type(screen.getByShadowRole("textbox", { name: t.studyName }), "Viga");
+    expect(screen.getByLabelText(flowText.notes.studyLabel)).toBeInTheDocument();
+    expect(screen.getByText(w.doc.notDescribed)).toBeInTheDocument();
     expect(screen.getByText(w.progress.count(1, 3))).toBeInTheDocument();
     await user.click(screen.getByShadowRole("button", { name: w.progress.next(t.stepObjective) }));
     expect(stepButton(t.stepObjective)).toHaveAttribute("aria-current", "step");
