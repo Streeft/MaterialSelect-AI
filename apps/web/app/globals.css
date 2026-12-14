@@ -2805,6 +2805,9 @@ div[data-surface="rail"] .msds-rail-item {
    three wrapped rows above the figure. */
 @media (max-width: 599px) {
   .ds-map-main .msds-chart-toolbar > div:last-child {
+    /* Positioned, so the screen-reader-only labels inside (absolute) are clipped
+       with the row instead of widening the page. */
+    position: relative;
     flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     padding-block: 2px;
   }
