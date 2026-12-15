@@ -234,6 +234,28 @@ describe('"Levar para a bandeja" (D-258)', () => {
     expect(await screen.findByRole("dialog", { name: t.title })).toBeInTheDocument();
   });
 
+  it("D-280: o botão muda no toque, antes do servidor responder", async () => {
+    api.getTray.mockResolvedValue(tray([]));
+    let answer: (value: TrayData) => void = () => {};
+    api.putTrayItems.mockReturnValue(new Promise<TrayData>((resolve) => (answer = resolve)));
+    const user = userEvent.setup();
+    renderTray(<TakeToTrayButton target={target} />);
+    await user.click(await screen.findByRole("button", { name: t.takeNamed("Aço 1020") }));
+    expect(await screen.findByRole("button", { name: /Aço 1020: na bandeja/ })).toHaveAttribute("aria-pressed", "true");
+    await act(async () => answer(tray([STEEL])));
+    expect(await screen.findByText(t.taken("Aço 1020"))).toBeInTheDocument();
+  });
+
+  it("D-280: se o servidor recusa, a bandeja volta como estava e a tela diz por quê", async () => {
+    api.getTray.mockResolvedValue(tray([]));
+    api.putTrayItems.mockRejectedValue(new Error("rede"));
+    const user = userEvent.setup();
+    renderTray(<TakeToTrayButton target={target} />);
+    await user.click(await screen.findByRole("button", { name: t.takeNamed("Aço 1020") }));
+    expect(await screen.findByText(t.writeError)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.takeNamed("Aço 1020") })).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("o que já está lá não é pedido de novo ao servidor", async () => {
     api.getTray.mockResolvedValue(tray([STEEL]));
     const user = userEvent.setup();

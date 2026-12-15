@@ -120,6 +120,16 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 239 — 15/12/26 — Rapidez (D-280)
+
+Etapa 6 do plano de UX, propostas C4, C7, C5 e C3. Levar para a bandeja e favoritar mudam a tela no toque e desfazem, com
+aviso, se o servidor recusar. O resultado da Seleção pré-carrega, com o navegador ocioso, as listas que a tela de Mapas pede.
+A classificação e os eliminados desenham 100 linhas por vez, com "Mostrar mais". No catálogo e na família, a página
+anterior fica esmaecida e marcada como ocupada enquanto a próxima chega, em vez de sumir. Só frontend. Testes: 13 casos
+novos.
+
+---
+
 ## Sessão 238 — 14/12/26 — Medir o uso real (D-279)
 
 Etapa 5 do plano de UX, propostas C1, D2 e D3. Uma tabela nova na API, `usage_event`, guarda eventos sem quem: Web Vitals por

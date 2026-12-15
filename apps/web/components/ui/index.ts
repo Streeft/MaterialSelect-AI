@@ -11,6 +11,7 @@ export { Alert, type AlertTone } from "./Alert";
 export { Badge, ClassBadge, type BadgeTone } from "./Badge";
 export { DemoDataBadge } from "./DemoDataBadge";
 export { Bar } from "./Bar";
+export { ROW_CHUNK, ShowMoreRows, useRowChunks } from "./ShowMoreRows";
 export { Breadcrumb, type Crumb } from "./Breadcrumb";
 export {
   Button,

@@ -305,6 +305,10 @@ ficou sem objeto. Três regras que não são questão de gosto:
 - **Medição de uso** ([D-279](docs/DECISIONS.md)): só por `trackUsage` (`lib/usage.ts`), com tipo, nome curto e número;
   nunca texto digitado, id de registro nem nada da pessoa. O "i" (`InfoTip`) já conta a leitura pelo `label`: dê um rótulo
   que nomeie o assunto. Estado por aparelho em `lib/localStore.ts`.
+- **Rapidez** ([D-280](docs/DECISIONS.md)): ação pequena que grava (bandeja, estrela) muda a tela no toque e, se o
+  servidor recusar, volta como estava **e diz**; nunca desfaça calado. Lista que pode passar de 100 linhas usa
+  `useRowChunks`/`ShowMoreRows` (linhas de verdade, sem janela rolante); a cópia sai do dado, não do que está desenhado.
+  Lista paginada pelo servidor mantém a página anterior esmaecida com `aria-busy` enquanto a próxima chega.
 - **Início quieto e menu pelos destinos** ([D-275](docs/DECISIONS.md)): no Início, alça, olho e "voltar ao padrão" só
   aparecem com "Personalizar" ligado (`LayoutBlocks customise`); em repouso, bloco vazio ou oculto não é desenhado. Bloco
   novo do Início devolve `null` quando não tem o que mostrar, nunca um estado vazio grande. Não crie botão flutuante no

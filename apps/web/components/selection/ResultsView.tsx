@@ -12,6 +12,8 @@ import {
   Bar,
   ButtonLink,
   Card,
+  ShowMoreRows,
+  useRowChunks,
   CardBody,
   DemoDataBadge,
   EmptyState,
@@ -34,6 +36,7 @@ import { funnelTsv, stagesTsv } from "@/lib/copyTables";
 import { copyTablesText } from "@/lib/i18n-copy-tables";
 import { encodeIdList } from "@/lib/idList";
 import { mapHrefForStudy } from "@/app/app/mapas/mapUrl";
+import { usePrefetchMapData } from "@/app/app/mapas/prefetch";
 import { CopyTableButton } from "./CopyTableButton";
 import { NextSteps, nextStepsKey, type NextStep } from "./NextSteps";
 import { OutcomeQuestion, outcomeKey } from "./OutcomeQuestion";
@@ -405,6 +408,10 @@ export function ResultsView({
 }) {
   const [tab, setTab] = useState<ResultsTab>(() => initialTab ?? tabFromHash() ?? "resumo");
   const { funnel, candidates, index, ranking } = result;
+  // D-280 (C7): the map is the first next step; warm its lists while the result is read.
+  usePrefetchMapData(candidates.length > 0 && result.universe === "material");
+  // D-280 (C5): the ranking is drawn in parts of 100; the copy still takes every row.
+  const rows = useRowChunks(candidates.length);
   // P0-1: the per-stage summary only appears when there is a pipeline to
   // summarise. For a single-stage study the funnel below already *is* the
   // pipeline, and a one-row table above it would say the same thing twice.
@@ -518,7 +525,7 @@ export function ResultsView({
                 </Tr>
               </THead>
               <TBody>
-                {candidates.map((c) => {
+                {candidates.slice(0, rows.shown).map((c) => {
                   const reason = undefinedReasonById.get(c.record_id);
                   return (
                     <Tr key={c.record_id} className={c.rank === 1 ? "bg-success-soft" : undefined}>
@@ -563,6 +570,13 @@ export function ResultsView({
               </TBody>
             </Table>
           </TableScroll>
+          <ShowMoreRows
+            shown={rows.shown}
+            total={candidates.length}
+            chunk={rows.chunk}
+            onMore={rows.more}
+            onAll={rows.all}
+          />
         </Section>
       )}
 

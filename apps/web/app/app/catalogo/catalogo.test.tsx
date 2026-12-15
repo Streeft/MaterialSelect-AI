@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 // See the note in components/layout/layout.test.tsx: MWC button roles live
 // inside a shadow root, invisible to plain @testing-library/react queries.
 import { screen, within } from "shadow-dom-testing-library";
@@ -70,6 +70,9 @@ const search = vi.hoisted(() => ({
   reject: null as null | { message: string; status: number },
   // D-217: more materials, to make the catalogue longer than one page.
   extra: [] as MaterialListItem[],
+  // D-280: while set, the next answer waits until `release()` is called.
+  hold: false,
+  release: () => {},
 }));
 
 interface Question {
@@ -142,6 +145,11 @@ vi.mock("@/lib/api", () => ({
   listMaterials: () => Promise.resolve(materials),
   searchMaterials: (q: Question) => {
     searchSpy.calls.push(q);
+    if (search.hold) {
+      return new Promise((resolve) => {
+        search.release = () => resolve(answer(q));
+      });
+    }
     return search.reject
       ? Promise.reject(Object.assign(new Error(search.reject.message), { status: search.reject.status }))
       : Promise.resolve(answer(q));
@@ -371,9 +379,29 @@ describe("páginas, contagens e ordem (D-217)", () => {
     search.composition = null;
     search.reject = null;
     search.extra = [];
+    search.hold = false;
     searchSpy.calls = [];
     savedViews.list = [];
     window.history.replaceState(null, "", "/app/catalogo");
+  });
+
+  it("D-280: enquanto a próxima página chega, a anterior fica, esmaecida e marcada como ocupada", async () => {
+    search.extra = many(60);
+    const { user, table } = await renderCatalog();
+    const list = table.closest("[aria-busy], .flex.min-w-0.flex-col") as HTMLElement;
+    expect(list).not.toHaveAttribute("aria-busy");
+
+    search.hold = true;
+    const nav = screen.getByShadowRole("navigation", { name: ptBR.ds.pagination });
+    await user.click(within(nav).getByShadowRole("button", { name: ptBR.ds.nextPage }));
+    await waitFor(() => expect(list).toHaveAttribute("aria-busy", "true"));
+    expect(list.className).toContain("opacity-60");
+    // The old rows stay on screen: nothing blanks.
+    expect(within(table).getAllByShadowRole("row")).toHaveLength(51);
+
+    await act(async () => search.release());
+    await waitFor(() => expect(list).not.toHaveAttribute("aria-busy"));
+    expect(list.className).toContain("opacity-100");
   });
 
   it("mostra uma página de 50 e anda para a próxima pela URL", async () => {

@@ -1796,6 +1796,8 @@ export const ptBR = {
       "Registros próprios não passaram pela revisão de fonte e licença do catálogo compartilhado.",
     addFavorite: "Favoritar",
     removeFavorite: "Desfavoritar",
+    // D-280: a estrela muda no toque; se o servidor recusar, ela volta e a tela diz.
+    favoriteError: "Não deu para salvar o favorito. A estrela voltou como estava.",
     favorited: "Favoritado",
     universeMaterial: "Material",
     universeProcess: "Processo",
@@ -3728,6 +3730,10 @@ export const ptBR = {
   },
 
   ui: {
+    // D-280: listas longas desenhadas por partes.
+    rowsShown: (shown: number, total: number) => `Mostrando ${shown} de ${total}.`,
+    showMore: (n: number) => `Mostrar mais ${n}`,
+    showAll: "Mostrar todos",
     // D-264: a result row keeps its secondary figures folded.
     showDetails: "Detalhes",
     hideDetails: "Fechar",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { EliminatedRecord, SelectionUniverse } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { materialHref } from "@/lib/ai/plan";
-import { Badge, EmptyState, Section } from "@/components/ui";
+import { Badge, EmptyState, Section, ShowMoreRows, useRowChunks } from "@/components/ui";
 
 const t = ptBR.selection;
 
@@ -62,25 +62,7 @@ export function EliminatedList({
                       <Badge tone="neutral">{t.whyOutMissingCount(missing)}</Badge>
                     )}
                   </summary>
-                  <ul className="space-y-1 px-4 pb-3">
-                    {group.records.map((r) => (
-                      <li key={r.record_id} className="flex flex-wrap items-baseline gap-x-2">
-                        {universe === "material" ? (
-                          <Link href={materialHref(r.record_id)} className="font-medium text-brand hover:underline">
-                            {r.name}
-                          </Link>
-                        ) : (
-                          <span>{r.name}</span>
-                        )}
-                        <span className="text-caption text-ink-muted">{r.class_name}</span>
-                        {r.missing_data && (
-                          <span className="text-caption italic text-ink-muted">
-                            {t.whyOutMissing}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  <GroupRecords records={group.records} universe={universe} />
                 </details>
               </li>
             );
@@ -88,5 +70,44 @@ export function EliminatedList({
         </ul>
       )}
     </Section>
+  );
+}
+
+/** One group's records, drawn in parts of 100 (D-280): a reason can hold most of a catalogue. */
+function GroupRecords({
+  records,
+  universe,
+}: {
+  records: EliminatedRecord[];
+  universe: SelectionUniverse;
+}) {
+  const rows = useRowChunks(records.length);
+  return (
+    <div className="space-y-2 px-4 pb-3">
+      <ul className="space-y-1">
+        {records.slice(0, rows.shown).map((r) => (
+          <li key={r.record_id} className="flex flex-wrap items-baseline gap-x-2">
+            {universe === "material" ? (
+              <Link href={materialHref(r.record_id)} className="font-medium text-brand hover:underline">
+                {r.name}
+              </Link>
+            ) : (
+              <span>{r.name}</span>
+            )}
+            <span className="text-caption text-ink-muted">{r.class_name}</span>
+            {r.missing_data && (
+              <span className="text-caption italic text-ink-muted">{t.whyOutMissing}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <ShowMoreRows
+        shown={rows.shown}
+        total={records.length}
+        chunk={rows.chunk}
+        onMore={rows.more}
+        onAll={rows.all}
+      />
+    </div>
   );
 }

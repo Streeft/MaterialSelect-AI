@@ -5,6 +5,7 @@ import {
   TRAY_DRAG_TYPE,
   carriesTrayTarget,
   isInTray,
+  optimisticTray,
   readTrayDrag,
   targetInput,
   trayDragProps,
@@ -109,5 +110,36 @@ describe("leituras da bandeja (D-258)", () => {
   it("o pedido leva só o alvo", () => {
     expect(targetInput({ kind: "material", id: 7, name: "Pinho" })).toEqual({ material_id: 7 });
     expect(targetInput({ kind: "process", id: 3, name: "Fundição" })).toEqual({ process_id: 3 });
+  });
+});
+
+describe("bandeja otimista (D-280, C4)", () => {
+  const base: Tray = {
+    items: [item({ id: 5, record_id: 7, position: 3 })],
+    tools: [],
+    max_items: 40,
+  };
+
+  it("o que entra aparece na hora, no fim, sem link e com id provisório", () => {
+    const next = optimisticTray(base, [{ kind: "material", id: 9, name: "Aço 1020" }]);
+    expect(next.items).toHaveLength(2);
+    const added = next.items[1]!;
+    expect(added).toMatchObject({ record_id: 9, name: "Aço 1020", compartment: "material", position: 4, href: null });
+    expect(added.id).toBeLessThan(0);
+  });
+
+  it("um processo vai para as ferramentas; o que já está lá não se repete; o original não muda", () => {
+    const next = optimisticTray(base, [
+      { kind: "material", id: 7, name: "Pinho" },
+      { kind: "process", id: 3, name: "Fresamento" },
+    ]);
+    expect(next.items.map((i) => i.record_id)).toEqual([7, 3]);
+    expect(next.items[1]!.compartment).toBe("ferramenta");
+    expect(base.items).toHaveLength(1);
+  });
+
+  it("sem nome (vários de uma vez), mostra reticências até o servidor responder", () => {
+    const next = optimisticTray(base, [{ kind: "material", id: 9, name: "" }]);
+    expect(next.items[1]!.name).toBe("…");
   });
 });

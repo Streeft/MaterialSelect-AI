@@ -16045,3 +16045,47 @@ mão), `lib/usage.test.ts`, `infoTip.test.tsx` e `selection.test.tsx`. O `localS
 `lib/localStore.ts`, usado também pela pergunta.
 
 **Numeração.** D-279, Sessão 238.
+
+## D-280 — Rapidez: a tela muda no toque, o resto chega antes
+
+**Contexto.** Etapa 6 do plano de UX (`plano_ux_frontend.md`), propostas C4, C7, C5 e C3. A medição da D-279 acabou de
+entrar no ar e ainda não tem semanas de dados; as quatro propostas são pequenas, não dependem dela e foram feitas agora. O
+`resumo_uso` diz depois quais telas ainda pedem mais.
+
+**Decisão.**
+1. **C4, resposta no toque.** "Levar para a bandeja" (`usePutInTray`, `lib/tray.ts`) põe o registro no cache da bandeja na
+   hora, como item provisório (`optimisticTray`: id negativo, sem link, no fim do compartimento padrão); o botão, a contagem
+   e o painel mudam antes do servidor responder. Recusa devolve a bandeja como estava e o aviso diz por quê; a resposta do
+   servidor substitui tudo. A estrela da ficha (`FavoriteButton`) mostra na hora o estado pedido, a partir das variáveis da
+   própria mutação, sem tocar no cache; recusa apaga as variáveis, a estrela volta sozinha e a tela diz ("Não deu para
+   salvar o favorito. A estrela voltou como estava."). Um segundo toque durante a escrita é ignorado. Isto revoga a regra
+   antiga do `FavoriteButton` ("desligada enquanto grava, nunca otimista"): o risco que ela evitava, uma estrela acesa que o
+   servidor recusou, agora é desfeito e dito. "Fixar mapa" já era imediato (fica no aparelho, D-221) e não mudou.
+2. **C7, pré-carregar o próximo passo.** Com o resultado da Seleção na tela e ao menos um candidato de material,
+   `usePrefetchMapData` (`app/app/mapas/prefetch.ts`) busca, quando o navegador fica ocioso, as listas que a tela de Mapas
+   pede antes de desenhar (propriedades, classes, índices, mapas clássicos), com as mesmas chaves de cache dela. O pedido do
+   mapa em si fica com o mapa: depende de eixos que só aquela tela monta. O código da rota já vem pelo `Link` do passo,
+   que o Next pré-carrega quando aparece.
+3. **C5, listas longas por partes.** A classificação do resultado e cada grupo de eliminados desenham 100 linhas por vez,
+   com "Mostrar mais N" e "Mostrar todos" (`useRowChunks` e `ShowMoreRows`, `components/ui/ShowMoreRows.tsx`, o mesmo
+   desenho que a tabela do Comparar já usava). Escolhido no lugar de janela rolante (linhas recicladas ao rolar): toda
+   linha desenhada é linha de verdade, então "localizar na página", a contagem de linhas do leitor de tela e o teclado
+   seguem valendo, e "Copiar tabela" continua levando tudo, porque copia do dado. O catálogo e a família já eram paginados
+   no servidor (50 por página, D-217) e não mudaram.
+4. **C3, a lista não pisca.** O cartão que cresce até virar a ficha já existe (D-148). O que faltava era filtrar e paginar
+   sem a lista sumir ou pular: no catálogo e na página da família, enquanto a próxima página chega, a anterior fica na
+   tela, esmaecida (opacidade 60 %, `duration-slow`) e com `aria-busy`, e volta ao normal quando a resposta chega. Sob
+   "movimento reduzido" muda sem transição. A API de View Transitions segue fora, pelos motivos da D-141.
+
+**Alternativas recusadas.** Virtualização (`@tanstack/react-virtual`): pacote novo e as perdas de acessibilidade do item 3,
+para listas que já são paginadas ou cabem em partes. Pré-carregar o mapa inteiro com eixos adivinhados (pedido caro que
+quase nunca seria o que a tela monta). Estrela otimista pelo cache (`onMutate` com `setQueryData`): o cache de
+`my-records` traz registros inteiros, e um favorito provisório teria de inventar o material.
+
+**Consequências.** Só frontend; nenhum workflow depois do merge além do deploy automático da Vercel. Testes novos:
+`lib/tray.test.ts` (bandeja provisória), `Tray.test.tsx` (toque e recusa), `FavoriteButton.test.tsx`,
+`ShowMoreRows.test.tsx`, `prefetch.test.tsx`, `selection.test.tsx` (classificação com 150) e `catalogo.test.tsx` (página
+anterior esmaecida e ocupada).
+
+**Numeração.** D-280, Sessão 239.
+
