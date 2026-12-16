@@ -775,7 +775,7 @@ function PalettePanel({
   failed: boolean;
   query: string;
   onQuery: (q: string) => void;
-  searchRef: RefObject<HTMLInputElement>;
+  searchRef: RefObject<HTMLInputElement | null>;
   onInsertVariable: (v: ExpressionVariable) => void;
   onInsertFunction: (name: string, spoken: string) => void;
   onInsertConstant: (name: string, spoken: string) => void;

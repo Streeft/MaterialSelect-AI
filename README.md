@@ -219,7 +219,7 @@ Monorepo com backend e frontend desacoplados e um contrato de tipos único:
 | Pasta | O quê |
 |---|---|
 | `apps/api` | FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, Pint. SQLite em desenvolvimento e nos testes; PostgreSQL em produção. |
-| `apps/web` | Next.js 16 (App Router, build com `--webpack`), React 18, TypeScript estrito, Tailwind, TanStack Query. Sistema de design próprio (MSDS), sem biblioteca de componentes; Plotly só para os mapas. |
+| `apps/web` | Next.js 16 (App Router, build com `--webpack`), React 19, TypeScript estrito, Tailwind, TanStack Query. Sistema de design próprio (MSDS), sem biblioteca de componentes; Plotly só para os mapas. |
 | `packages/shared-types` | O contrato de tipos canônico, importado por `apps/web` via npm workspace. |
 | `docs/` | Documentação, decisões ([`DECISIONS.md`](docs/DECISIONS.md)) e ADRs. |
 

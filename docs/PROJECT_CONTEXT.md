@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 240 (D-281):** React 19.3 (etapa 7 do plano de UX, C6), com uma cópia só do React na árvore e uma correção de tipo no `ExpressionBuilder`. Nada muda na tela. Só frontend.
+
 **Sessão 239 (D-280):** rapidez, etapa 6 do plano de UX: bandeja e estrela respondem no toque e desfazem com aviso se o servidor recusar (C4); o resultado da Seleção pré-carrega as listas da tela de Mapas (C7); classificação e eliminados em partes de 100 (C5); catálogo e família mantêm a página anterior esmaecida e ocupada enquanto a próxima chega (C3). Só frontend.
 
 **Sessão 238 (D-279):** medição de uso real, etapa 5 do plano de UX: `usage_event` sem quem (Web Vitals por tela, "i" lidos e "Conseguiu o que queria?" no fim da Seleção), `POST /api/usage/events` pública e estreita, resumo e limpeza no `admin-banco.yml`. Toca `apps/api` com migração (`d279b4c2e8a1`): **Deploy da API** depois do merge.
