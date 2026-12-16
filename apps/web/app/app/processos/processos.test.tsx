@@ -265,8 +265,8 @@ function wrap(node: ReactNode) {
   return <QueryClientProvider client={client}>{node}</QueryClientProvider>;
 }
 
-const { default: ProcessesPage } = await import("./page");
-const { default: ProcessDetailPage } = await import("./[slug]/page");
+const { default: ProcessesPage } = await import("./ProcessesView");
+const { default: ProcessDetailPage } = await import("./[slug]/ProcessView");
 const { default: ProcessFamilyPage } = await import("./familia/[slug]/page");
 
 describe("a lista de processos", () => {

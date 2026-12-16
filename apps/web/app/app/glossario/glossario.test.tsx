@@ -46,7 +46,7 @@ vi.mock("@/lib/api", () => ({
   listProperties: () => api.properties(),
 }));
 
-const { default: GlossaryPage } = await import("./page");
+const { default: GlossaryPage } = await import("./GlossaryView");
 
 function wrap(node: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

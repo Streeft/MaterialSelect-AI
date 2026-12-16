@@ -1540,13 +1540,14 @@ const { default: CatalogPage } = await import("./catalogo/page");
 const { default: ReleaseChangesPage } = await import("./catalogo/releases/page");
 const { default: MapsPage } = await import("./mapas/page");
 const { default: ComparePage } = await import("./comparar/page");
-const { default: MaterialPage } = await import("./materiais/[id]/page");
+// D-282: the page is a server component that warms the cache; the screen is the client view.
+const { default: MaterialPage } = await import("./materiais/[id]/MaterialSheet");
 const { default: StylePage } = await import("./estilo/page");
 const { default: DashboardPage } = await import("./painel/page");
 const { default: SelectionPage } = await import("./selecao/page");
 const { default: ImportPage } = await import("./importar/page");
-const { default: ProcessesPage } = await import("./processos/page");
-const { default: ProcessDetailPage } = await import("./processos/[slug]/page");
+const { default: ProcessesPage } = await import("./processos/ProcessesView");
+const { default: ProcessDetailPage } = await import("./processos/[slug]/ProcessView");
 const { default: ProcessFamilyPage } =
   await import("./processos/familia/[slug]/page");
 const { default: MaterialFamilyPage } = await import("./catalogo/[slug]/page");

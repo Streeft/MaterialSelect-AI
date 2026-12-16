@@ -16115,3 +16115,42 @@ build e E2E) é a verificação. Nenhum workflow depois do merge além do deploy
 
 **Numeração.** D-281, Sessão 240.
 
+## D-282 — Páginas de leitura que chegam com o conteúdo no HTML
+
+**Contexto.** Etapa 7 do plano de UX, proposta C2. Toda tela do `/app` é um componente de cliente atrás do `AuthGate`. O
+primeiro HTML trazia só "Verificando sessão…"; o conteúdo vinha depois do JavaScript, da pergunta pela sessão e das
+consultas da própria página, uma depois da outra. Nas páginas de leitura (Glossário, ficha de material, Processos) é esse
+encadeamento que pesa no LCP.
+
+**Decisão.** O servidor do Next faz as mesmas perguntas à API, com o cookie de sessão de quem lê, e entrega as respostas ao
+TanStack Query por `HydrationBoundary`. Os componentes de cliente não mudam: já renderizam preenchidos, no servidor e no
+navegador. Peça única em `lib/server/prefetch.tsx`:
+- **Onde fica a API.** `API_PROXY_TARGET` em produção (o navegador passa pelo `/api` da própria Vercel), senão
+  `NEXT_PUBLIC_API_URL` absoluto. Sem nenhum dos dois, não busca nada.
+- **O que leva.** Só o cookie `msai_session`, nenhum outro cabeçalho do navegador.
+- **Nada aqui é obrigatório.** Tempo limite de 1,5 s por grupo de consultas. Recusa, erro, demora ou ausência de cookie
+  deixam a consulta de fora, e a tela pergunta no navegador como antes. Sem sessão válida, o portão funciona igual e o HTML
+  não leva dado nenhum.
+- **Navegação dentro do app não espera o servidor.** Pedido RSC (`rsc: 1` ou `next-router-prefetch`) pula a busca: o cache
+  do navegador já serve, e uma ida ao servidor só atrasaria.
+- **O casco também.** O layout do `/app` busca, no mesmo grupo, a sessão, a assinatura, "Meus registros", a bandeja e o
+  estado da IA. Deixadas para o navegador, essas consultas respondiam durante a hidratação de uma página e a página
+  encontrava dados que o HTML do servidor não tinha (erro de hidratação em Comparar e Meus registros, achado na conferência
+  de todas as rotas).
+- **Páginas.** Glossário (verbetes e propriedades), ficha de material (a ficha sem escolha de unidade, sob a chave
+  `["material", id, null]` da tela, e as propriedades), lista de Processos (classes e processos) e ficha de processo. Cada
+  `page.tsx` virou servidor e a tela foi para um arquivo próprio (`GlossaryView`, `MaterialSheet`, `ProcessesView`,
+  `ProcessView`). Com unidade escolhida na URL, a ficha pergunta no navegador.
+- **O catálogo fica para depois.** A lista lê filtros, página e ordem da URL e usa `placeholderData`; montar a mesma chave
+  no servidor duplicaria essa lógica. O casco já chega pronto nele, como em todas as telas.
+
+**Segurança.** As páginas com `cookies()` são dinâmicas e privadas. O service worker não guarda HTML (D-142), então um HTML
+com dados da conta não fica em cache. A conferência com o servidor de E2E confirmou: sem cookie ou com cookie inválido, o
+HTML mostra "Verificando sessão…" e nenhum verbete.
+
+**Consequências.** Só frontend. Todas as rotas do `/app` passam a ser dinâmicas (`ƒ` no build): o layout lê o cookie, então cada abertura de página é renderizada na Vercel em vez de servida como casca estática. Testes: 6 de Vitest para a peça do servidor; os testes das telas passaram a importar a
+tela, não a página. Conferência no navegador: 31 rotas do `/app` abertas sem erro de console nem de hidratação. Nenhum
+workflow depois do merge além do deploy automático da Vercel.
+
+**Numeração.** D-282, Sessão 241.
+

@@ -54,7 +54,7 @@ vi.mock("@/components/material/MaterialCurves", () => ({ MaterialCurves: () => n
 vi.mock("@/components/material/MaterialOrdinals", () => ({ MaterialOrdinals: () => null }));
 vi.mock("@/components/material/EquivalenceSection", () => ({ EquivalenceSection: () => null }));
 
-const { default: MaterialPage } = await import("./page");
+const { default: MaterialPage } = await import("./MaterialSheet");
 
 /** D-214: duplicating lives in the header's "⋯" menu now, not as a button of its own. */
 async function chooseDuplicate() {

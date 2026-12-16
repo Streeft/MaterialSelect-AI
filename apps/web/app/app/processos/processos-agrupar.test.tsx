@@ -88,7 +88,7 @@ vi.mock("@/lib/api", () => ({
   getMyRecords: () => Promise.resolve({ favorites: [], recents: [], own_records: [] }),
 }));
 
-const { default: ProcessesPage } = await import("./page");
+const { default: ProcessesPage } = await import("./ProcessesView");
 
 function setup(search = "") {
   window.history.replaceState(null, "", `/app/processos${search}`);

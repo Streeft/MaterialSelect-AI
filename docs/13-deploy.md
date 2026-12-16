@@ -280,7 +280,7 @@ nem do CORS.
 
    | Variável | Valor | Por quê |
    |---|---|---|
-   | `API_PROXY_TARGET` | `https://materialselect-ai.fly.dev` | Destino do `rewrites()`. Lida na configuração, então vale no build. |
+   | `API_PROXY_TARGET` | `https://materialselect-ai.fly.dev` | Destino do `rewrites()`. Lida na configuração, então vale no build. Também é por onde o servidor do Next pergunta à API para montar as páginas de leitura ([D-282](DECISIONS.md)); sem ela, as telas só perguntam no navegador. |
    | `NEXT_PUBLIC_API_URL` | *(vazio)* | Vazio faz o cliente chamar `/api/...` na própria origem. Deixe a variável existir com valor vazio — ver §0. |
 
 4. *Redeploy* depois de definir as duas. **`NEXT_PUBLIC_*` é entrada de build**:
