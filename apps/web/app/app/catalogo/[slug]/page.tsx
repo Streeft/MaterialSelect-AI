@@ -224,7 +224,13 @@ function MaterialFamilyContent() {
                   {hasChildren ? f.emptyFolderWithChildren : f.emptyFolder}
                 </p>
               ) : (
-                <div className="flex min-w-0 flex-col gap-3">
+                // D-280 (C3): the last page stays, faded and busy, while the next one loads.
+                <div
+                  aria-busy={materials.isPlaceholderData || undefined}
+                  className={`flex min-w-0 flex-col gap-3 transition-opacity duration-slow ease-emphasized motion-reduce:transition-none ${
+                    materials.isPlaceholderData ? "opacity-60" : "opacity-100"
+                  }`}
+                >
                   <MaterialList materials={shown} />
                   <Pagination
                     page={url.pagina}

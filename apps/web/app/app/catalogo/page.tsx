@@ -567,7 +567,15 @@ function CatalogPageContent() {
               }
             />
           ) : (
-            <div ref={listRef} className="flex min-w-0 flex-col gap-3">
+            // D-280 (C3): while the next page loads the last one stays, faded and marked busy,
+            // so the list neither blanks nor jumps; it comes back to full as the answer lands.
+            <div
+              ref={listRef}
+              aria-busy={materials.isPlaceholderData || undefined}
+              className={`flex min-w-0 flex-col gap-3 transition-opacity duration-slow ease-emphasized motion-reduce:transition-none ${
+                materials.isPlaceholderData ? "opacity-60" : "opacity-100"
+              }`}
+            >
               {previewItem ? (
                 <PaneScaffold
                   layout="list-detail"

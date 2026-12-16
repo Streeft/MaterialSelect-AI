@@ -6,6 +6,8 @@ import { addFavorite, getMyRecords, removeFavorite } from "@/lib/api";
 import { ptBR } from "@/lib/i18n";
 import { IconButton } from "@/components/ui";
 import { IconStar } from "@/components/ui/icons";
+import { useAnnounce } from "@/components/ui/Announcer";
+import { useOptionalSnackbar } from "@/components/ui/Snackbar";
 
 const t = ptBR.myRecords;
 
@@ -30,9 +32,10 @@ function isFavorited(data: MyRecords | undefined, universe: Universe, recordId: 
  * both mutations write the server's whole answer back into this one cache
  * entry, so un-starring from the page updates the star on the sheet behind it.
  *
- * Disabled while the write is in flight — not hidden and not optimistic. An
- * optimistic star that the server then refused would tell the reader they had
- * bookmarked something they had not.
+ * Optimistic (D-280, C4): the star shows the state the click asked for at once, from the
+ * mutation's own variables, and the cache is untouched until the server answers. A refusal drops
+ * the variables, so the star goes back by itself, and the screen says so: a star that silently
+ * flipped back would be the misleading one. A second click while the first is in flight is ignored.
  */
 export function FavoriteButton({
   universe,
@@ -45,11 +48,18 @@ export function FavoriteButton({
   const { data } = useQuery({ queryKey: MY_RECORDS_KEY, queryFn: getMyRecords });
   const favorited = isFavorited(data, universe, recordId);
 
+  const snackbar = useOptionalSnackbar();
+  const announce = useAnnounce();
   const mutation = useMutation({
-    mutationFn: () =>
-      favorited ? removeFavorite(universe, recordId) : addFavorite(universe, recordId),
+    mutationFn: (next: boolean) =>
+      next ? addFavorite(universe, recordId) : removeFavorite(universe, recordId),
     onSuccess: (fresh) => client.setQueryData(MY_RECORDS_KEY, fresh),
+    onError: () => {
+      if (snackbar) snackbar.notify({ message: t.favoriteError });
+      else announce(t.favoriteError);
+    },
   });
+  const shown = mutation.isPending ? mutation.variables : favorited;
 
   return (
     <IconButton
@@ -57,15 +67,16 @@ export function FavoriteButton({
       // has to be announced, and `toggle`/`selected` is what puts
       // `aria-pressed` on the button.
       toggle
-      selected={favorited}
+      selected={shown}
       // The name says what the click will do, and `aria-pressed` says what
       // the state is. Both, because a name alone
       // makes a listener infer the state from a verb.
-      label={favorited ? t.removeFavorite : t.addFavorite}
-      disabled={mutation.isPending}
-      onClick={() => mutation.mutate()}
-      className={favorited ? "text-accent" : undefined}
-      icon={<IconStar filled={favorited} />}
+      label={shown ? t.removeFavorite : t.addFavorite}
+      onClick={() => {
+        if (!mutation.isPending) mutation.mutate(!favorited);
+      }}
+      className={shown ? "text-accent" : undefined}
+      icon={<IconStar filled={shown} />}
     />
   );
 }

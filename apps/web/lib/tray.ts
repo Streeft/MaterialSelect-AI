@@ -53,13 +53,59 @@ export function isInTray(tray: Tray | undefined, target: TrayTarget): boolean {
   return Boolean(tray?.items.some((item) => item.kind === target.kind && item.record_id === target.id));
 }
 
-/** Puts records in the tray. The caller says what happened (notice, announcement). */
+/**
+ * The tray as it will be once `targets` are in, before the server says so (D-280, C4): each new
+ * record becomes a placeholder item at the end of its default compartment, with a negative id and
+ * no link. Records already there are left alone. The server's answer replaces all of it.
+ */
+export function optimisticTray(tray: Tray, targets: TrayTarget[]): Tray {
+  const items: TrayItem[] = [...tray.items];
+  let lastPosition = items.reduce((max, item) => Math.max(max, item.position), -1);
+  targets.forEach((target, i) => {
+    if (isInTray({ ...tray, items }, target)) return;
+    lastPosition += 1;
+    items.push({
+      id: -(i + 1),
+      kind: target.kind,
+      compartment: target.kind === "material" ? "material" : "ferramenta",
+      position: lastPosition,
+      record_id: target.id,
+      tool: null,
+      name: target.name || "…",
+      detail: null,
+      href: null,
+      unavailable: false,
+    });
+  });
+  return { ...tray, items };
+}
+
+/**
+ * Puts records in the tray. The caller says what happened (notice, announcement).
+ *
+ * Optimistic (D-280, C4): the tray in the cache gains the records at the touch, so the button,
+ * the count and the panel change at once; a refusal puts the tray back as it was and the caller's
+ * `onError` says why. The server's answer is what stays.
+ */
 export function usePutInTray() {
-  const write = useTrayWrite();
+  const client = useQueryClient();
+  const write = useMutation({
+    mutationFn: (targets: TrayTarget[]) => putTrayItems(targets.map(targetInput)),
+    onMutate: async (targets) => {
+      await client.cancelQueries({ queryKey: TRAY_KEY });
+      const previous = client.getQueryData<Tray>(TRAY_KEY);
+      if (previous) client.setQueryData(TRAY_KEY, optimisticTray(previous, targets));
+      return { previous };
+    },
+    onError: (_error, _targets, context) => {
+      if (context?.previous) client.setQueryData(TRAY_KEY, context.previous);
+    },
+    onSuccess: (tray) => client.setQueryData(TRAY_KEY, tray),
+  });
   return {
     pending: write.isPending,
     put: (targets: TrayTarget[], onDone?: (tray: Tray) => void, onError?: (error: unknown) => void) =>
-      write.mutate(() => putTrayItems(targets.map(targetInput)), { onSuccess: onDone, onError }),
+      write.mutate(targets, { onSuccess: onDone, onError }),
   };
 }
 

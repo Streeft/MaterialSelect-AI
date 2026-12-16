@@ -753,3 +753,26 @@ describe("ResultsView: a pergunta de uma linha (D-279)", () => {
     expect(trackUsage).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("ResultsView: classificação longa por partes (D-280, C5)", () => {
+  it("desenha 100 linhas e oferece o resto", async () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({
+      record_id: i + 1,
+      name: `Liga ${i + 1}`,
+      class_name: "Metais",
+      index_value: 150 - i,
+      score: null,
+      rank: i + 1,
+    }));
+    const user = userEvent.setup();
+    const { container } = render(
+      <ResultsView result={makeResult({ candidates: many, index: null })} initialTab="ranking" />,
+    );
+    const table = block(container, "candidatos");
+    expect(within(table).getAllByRole("row")).toHaveLength(101); // header + 100
+    expect(within(table).getByText(ptBR.ui.rowsShown(100, 150))).toBeInTheDocument();
+    await user.click(within(table).getByRole("button", { name: ptBR.ui.showMore(50) }));
+    expect(within(table).getAllByRole("row")).toHaveLength(151);
+    expect(within(table).queryByText(ptBR.ui.rowsShown(100, 150))).not.toBeInTheDocument();
+  });
+});
