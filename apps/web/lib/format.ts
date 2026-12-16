@@ -26,15 +26,19 @@ export function formatNumber(value: number): string {
   if (abs >= 1e6 || abs < 1e-3) {
     // Scientific notation, e.g. 2,1 × 10¹¹. The exponent is a real superscript
     // (D-80): "10^11" is how a keyboard writes it, not how a reader reads it.
-    const exponent = Math.floor(Math.log10(abs));
-    const mantissa = value / Math.pow(10, exponent);
-    const power = String(exponent)
+    // D-282: rounded by `toExponential`, which the language defines on the exact value,
+    // so Node (the server's HTML) and the browser write the same digits; a mantissa
+    // computed by division (2,5749999…) was rounded differently by each one's Intl.
+    const [digits = "0", exp = "0"] = value.toExponential(2).split("e");
+    const mantissa = Number(digits);
+    const power = String(Number(exp))
       .split("")
       .map((char) => SUPERSCRIPT[char] ?? char)
       .join("");
     return `${mantissa.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} × 10${power}`;
   }
-  return value.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+  // Same reason: `toFixed` rounds the exact value, and `toLocaleString` then only writes it.
+  return Number(value.toFixed(4)).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 }
 
 /**

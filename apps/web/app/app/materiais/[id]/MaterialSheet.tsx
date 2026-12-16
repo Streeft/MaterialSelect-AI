@@ -1,7 +1,7 @@
 "use client";
 
 import { describeApiError, isNotFound } from "@/lib/errors";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -91,6 +91,17 @@ const DEFAULT_OPEN: Record<string, boolean> = {
   fontes: true,
 };
 
+/** The section the address names (`#curvas`), or "" when it names none. */
+function readHashSection(): string {
+  const hash = window.location.hash.replace(/^#/, "");
+  return SECTION_IDS.includes(hash) ? hash : "";
+}
+
+function subscribeHash(onChange: () => void): () => void {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 export default function MaterialSheet() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
@@ -143,18 +154,20 @@ export default function MaterialSheet() {
   // the long ones (similar, the map, equivalences, ordinals, curves) start
   // folded and are only mounted — so only requested — once opened. An address
   // that names one (`#curvas`) opens it.
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    const open: Record<string, boolean> = { ...DEFAULT_OPEN };
-    const hash = typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
-    if (SECTION_IDS.includes(hash)) open[hash] = true;
-    return open;
-  });
+  // D-282: the `#` never reaches the server. It is read as an external value that is ""
+  // there and during hydration, so the sheet first draws as the server did and opens the
+  // named section right after; a choice the reader makes on that section wins over it.
+  const hashSection = useSyncExternalStore(subscribeHash, readHashSection, () => "");
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => ({
+    ...DEFAULT_OPEN,
+  }));
+  const isOpen = (id: string) => openSections[id] ?? id === hashSection;
   // D-214: asked for only when the reader opens the "Onde este material fica"
   // section, not on every visit to a sheet.
   const chart = useQuery({
     queryKey: ["chart", "densidade", "modulo_young"],
     queryFn: () => getChart("densidade", "modulo_young"),
-    enabled: openSections.mapa === true,
+    enabled: isOpen("mapa"),
   });
 
   const canEditCatalog = useCanEditCatalog();
@@ -212,7 +225,7 @@ export default function MaterialSheet() {
 
   const sectionProps = (id: string) => ({
     id,
-    open: openSections[id] === true,
+    open: isOpen(id),
     onOpenChange: (next: boolean) => setOpenSections((current) => ({ ...current, [id]: next })),
   });
   const openSection = (id: string) => setOpenSections((current) => ({ ...current, [id]: true }));
@@ -220,10 +233,9 @@ export default function MaterialSheet() {
   // section existed, so once the sheet is here, go there.
   const loadedId = data?.id;
   useEffect(() => {
-    if (loadedId === undefined) return;
-    const hash = window.location.hash.replace(/^#/, "");
-    if (SECTION_IDS.includes(hash)) document.getElementById(hash)?.scrollIntoView?.();
-  }, [loadedId]);
+    if (loadedId === undefined || hashSection === "") return;
+    document.getElementById(hashSection)?.scrollIntoView?.();
+  }, [loadedId, hashSection]);
 
   const outline = data
     ? [

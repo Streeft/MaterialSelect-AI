@@ -11,6 +11,7 @@ import {
 import { agentText as t } from "@/lib/i18n-suggest";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { IconSparkle } from "@/components/ui/icons";
+import { useHydrated } from "@/lib/useHydrated";
 import { useAgentContext } from "./AgentContext";
 import {
   DEFAULT_PLACE,
@@ -57,8 +58,9 @@ export function AgentBubble() {
   const agent = useAgentContext();
   const announce = useAnnounce();
   const hintId = useId();
-  // The bubble draws only after the status query answered, in the browser, so
-  // reading the stored place at the first render cannot mismatch the server's HTML.
+  // D-282: the status can arrive from the server now, so the bubble waits for hydration
+  // (`useHydrated`) and reads the stored place only in the browser, at its first render there.
+  const hydrated = useHydrated();
   const [place, setPlace] = useState<BubblePlace>(() =>
     typeof window === "undefined" ? DEFAULT_PLACE : readPlace(),
   );
@@ -66,7 +68,7 @@ export function AgentBubble() {
   const drag = useRef<{ x: number; y: number; moved: boolean; pointer: number } | null>(null);
   const suppressClick = useRef(false);
 
-  if (!agent || !agent.enabled) return null;
+  if (!agent || !agent.enabled || !hydrated) return null;
 
   function moveTo(next: BubblePlace) {
     setPlace(next);

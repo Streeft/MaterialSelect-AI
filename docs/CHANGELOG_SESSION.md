@@ -126,7 +126,9 @@ Etapa 7 do plano de UX, proposta C2. Glossário, ficha de material, lista de Pro
 conteúdo no HTML, e todas as telas do app deixam de abrir em "Verificando sessão…": o servidor do Next pergunta à API, com
 o cookie de sessão de quem lê, e entrega as respostas ao cache das telas. Se a API demora mais de 1,5 s ou recusa, a tela
 pergunta no navegador como antes. Navegar dentro do app não passa pelo servidor. O catálogo fica para um passo seguinte.
-Só frontend. Testes: 6 casos novos.
+A bolinha do agente espera a página hidratar, a ficha abre a seção do `#` depois de chegar, e os números em notação
+científica são arredondados igual no servidor e no navegador. Só frontend. Testes: 6 casos novos e uma suíte de E2E que
+abre todas as telas e falha em erro de hidratação.
 
 ---
 
