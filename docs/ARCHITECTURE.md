@@ -485,7 +485,7 @@ Google).
 ### Frontend
 | Biblioteca | Papel |
 |---|---|
-| Next.js 16 (App Router), React 18 | Rotas e build (`--webpack`, [D-51](DECISIONS.md)) |
+| Next.js 16 (App Router), React 19 ([D-281](DECISIONS.md)) | Rotas e build (`--webpack`, [D-51](DECISIONS.md)) |
 | TypeScript estrito | `strict` + `noUncheckedIndexedAccess` |
 | TanStack Query | Estado de servidor |
 | Plotly (`react-plotly.js`) | Só desenha os mapas; as demais figuras são SVG próprio |

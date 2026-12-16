@@ -16089,3 +16089,29 @@ anterior esmaecida e ocupada).
 
 **Numeração.** D-280, Sessão 239.
 
+## D-281 — React 19
+
+**Contexto.** Etapa 7 do plano de UX, proposta C6. O Next 16 já avisa ao iniciar que o suporte ao React 18 está obsoleto
+e sai no Next 17; ficar no 18 trava as próximas atualizações do Next. O plano pedia conferir antes o `react-plotly.js` e
+a biblioteca de testes.
+
+**Decisão.** `react` e `react-dom` 19.3, `@types/react` 19.3 e `@types/react-dom` 19.3, num PR só, sem mudar
+comportamento. O que foi conferido:
+- **Dependências.** `react-plotly.js` 2.6 declara `react ^18 || ^19`; `@testing-library/react` 16, TanStack Query 5,
+  `react-hook-form` 7 e o Next 16 aceitam o 19. Um `npm dedupe` deixou uma cópia só do React na árvore (sem ele, o
+  pacote antigo içado na raiz continuava servindo o Query, o Next e os testes). O mesmo `dedupe` subiu versões de correção
+  de dependências indiretas (`semver`, `ws`, `postcss`, `qs` e outras), sem mudança de versão maior.
+- **O que o 19 remove.** O app não usa `defaultProps` em componente de função, `propTypes`, `ReactDOM.render`,
+  `findDOMNode` nem contexto legado. `forwardRef` segue valendo. Não há elementos personalizados (*custom elements*), que
+  no 19 passam a receber propriedades em vez de atributos, então essa mudança não alcança o MSDS.
+- **Tipos.** No 19, `useRef<T>(null)` devolve `RefObject<T | null>`; um só lugar declarava `RefObject<HTMLInputElement>`
+  (`ExpressionBuilder`) e passou a aceitar `null`.
+
+**Fora desta decisão.** Usar o que o 19 traz (`useOptimistic`, `useDeferredValue` nos filtros, `use`): entra quando uma
+tela pedir, não em lote. A C2 (páginas de leitura renderizadas no servidor) é o passo seguinte da etapa 7.
+
+**Consequências.** Só frontend e `package-lock.json`. Nenhum teste novo: o portão inteiro (typecheck, lint, Vitest,
+build e E2E) é a verificação. Nenhum workflow depois do merge além do deploy automático da Vercel.
+
+**Numeração.** D-281, Sessão 240.
+

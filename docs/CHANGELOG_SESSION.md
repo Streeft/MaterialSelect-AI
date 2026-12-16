@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 240 — 16/12/26 — React 19 (D-281)
+
+Etapa 7 do plano de UX, proposta C6. `react`, `react-dom` e os tipos sobem para a 19.3, com uma cópia só do React na árvore
+(`npm dedupe`). Uma correção de tipo no `ExpressionBuilder` (`RefObject` que aceita `null`). Nada muda para quem usa. O Next
+16 avisava que o React 18 sai no Next 17. Testes: nenhum novo; o portão inteiro passou.
+
+---
+
 ## Sessão 239 — 15/12/26 — Rapidez (D-280)
 
 Etapa 6 do plano de UX, propostas C4, C7, C5 e C3. Levar para a bandeja e favoritar mudam a tela no toque e desfazem, com

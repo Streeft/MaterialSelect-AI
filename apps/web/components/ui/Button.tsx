@@ -77,8 +77,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
   { variant = "secondary", size = "md", loading = false, icon, className, children, type, disabled, ...rest },
-  // MSDS's `Button` is a plain function component, not built with
-  // `forwardRef` — it never receives a `ref` at all in React 18. No call
+  // MSDS's `Button` is a plain function component that does nothing with a
+  // `ref` (in React 19 it would arrive as a prop, and is ignored). No call
   // site in this app reads a ref off `Button` (confirmed by grep before this
   // rewrite), so `ref` is accepted for type-compatibility with existing
   // callers and intentionally not forwarded further.
