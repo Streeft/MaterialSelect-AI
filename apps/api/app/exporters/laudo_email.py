@@ -52,7 +52,7 @@ class LaudoEmail:
 
 
 def default_subject(study_name: str, version: int) -> str:
-    return f"Laudo de engenharia — {study_name} (versão {version})"
+    return f"Laudo de engenharia: {study_name} (versão {version})"
 
 
 def _e(value: object) -> str:
@@ -76,7 +76,7 @@ def _attachment_sentence(mail: LaudoEmail) -> str:
 
 def _engineer_line(mail: LaudoEmail) -> str:
     if mail.engineer_title:
-        return f"{mail.engineer_name} — {mail.engineer_title}"
+        return f"{mail.engineer_name}, {mail.engineer_title}"
     return mail.engineer_name
 
 

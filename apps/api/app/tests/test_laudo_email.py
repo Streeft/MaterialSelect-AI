@@ -226,7 +226,7 @@ class TestRenderedMessage:
         assert "Olá," in html
         assert "Material recomendado" in html and "Liga de alumínio 6061" in html
         assert "Suporte leve (versão 2)" in html
-        assert "Ana Souza — Engenheira mecânica" in html
+        assert "Ana Souza, Engenheira mecânica" in html
         assert 'href="https://app.exemplo.com/api/laudos/enviados/tok"' in html
         assert "Abrir o laudo" in html
         assert "ABCD-EF01-2345" in html and "laudos/verificar/abc" in html
@@ -265,14 +265,14 @@ class TestRenderedMessage:
             "Segue, conforme combinado.",
             "Material recomendado: Liga de alumínio 6061",
             "Estudo: Suporte leve (versão 2)",
-            "Engenheiro responsável: Ana Souza — Engenheira mecânica",
+            "Engenheiro responsável: Ana Souza, Engenheira mecânica",
             "https://app.exemplo.com/api/laudos/enviados/tok",
             "ABCD-EF01-2345",
         ):
             assert part in text
 
     def test_the_default_subject_names_study_and_version(self) -> None:
-        assert default_subject("Suporte", 3) == "Laudo de engenharia — Suporte (versão 3)"
+        assert default_subject("Suporte", 3) == "Laudo de engenharia: Suporte (versão 3)"
 
     def test_the_recommended_name_is_read_back_from_a_real_laudo(self, client) -> None:
         issued = _issue(client)
@@ -325,7 +325,7 @@ class TestMockProvider:
         assert body["recipients"] == ["cliente@empresa.com.br"]
         assert body["cc"] == ["copia@empresa.com.br"]
         assert (
-            body["subject"] == f"Laudo de engenharia — Estudo do laudo (versão {issued['version']})"
+            body["subject"] == f"Laudo de engenharia: Estudo do laudo (versão {issued['version']})"
         )
         assert body["message"] == "Segue o laudo."
         assert body["error"] is None and body["sent_by"] == "pesquisador@example.com"
@@ -382,7 +382,7 @@ class TestMockProvider:
         )
         assert response.status_code == 200, response.text
         body = response.json()
-        assert body["subject"].startswith("Laudo de engenharia — Estudo do laudo")
+        assert body["subject"].startswith("Laudo de engenharia: Estudo do laudo")
         assert "Ana Souza" in body["html"] and "Oi &lt;b&gt;você&lt;/b&gt;" in body["html"]
         assert body["attachment_name"] == "laudo-estudo-do-laudo-v1.html"
         assert body["provider"] == "mock" and body["email_configured"] is False

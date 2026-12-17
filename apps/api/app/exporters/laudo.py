@@ -22,7 +22,7 @@ delimit those slots, :func:`laudo_digest` empties them and hashes, and anyone
 holding the stored HTML can recompute the code.
 
 A preview (not issued) has no seal and carries the watermark
-"RASCUNHO — não emitido" on every printed page.
+"RASCUNHO, não emitido" on every printed page.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ SEAL_OPEN = "<!--selo-->"
 SEAL_CLOSE = "<!--/selo-->"
 _SEAL_SLOT = re.compile(re.escape(SEAL_OPEN) + r".*?" + re.escape(SEAL_CLOSE), re.DOTALL)
 
-DRAFT_MARK = "RASCUNHO — não emitido"
+DRAFT_MARK = "RASCUNHO, não emitido"
 
 _MONTHS = (
     "janeiro",
@@ -474,7 +474,7 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
     engineer = doc.engineer
     engineer_line = engineer.name
     if engineer.name and engineer.title:
-        engineer_line = f"{engineer.name} — {engineer.title}"
+        engineer_line = f"{engineer.name}, {engineer.title}"
     when = long_date(engineer.issue_date) if engineer.issue_date else None
     place = ", ".join(p for p in (engineer.city, when) if p) or None
     hero = (
@@ -495,7 +495,7 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
         '<div class="sheet cover">'
         '<div class="cover-band">'
         '<div class="eyebrow">Laudo de engenharia · seleção de materiais</div>'
-        f"<h1>Laudo de engenharia — {_e(doc.study_name)}</h1>"
+        f"<h1>Laudo de engenharia: {_e(doc.study_name)}</h1>"
         + (f'<p class="lead">{_e(doc.description)}</p>' if doc.description else "")
         + "</div>"
         '<div class="cover-body">'
@@ -515,8 +515,8 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
         )
         + '<div class="cover-foot">'
         f"<div>{status}"
-        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect AI — cálculo '
-        "determinístico, proveniência rastreável.</p></div>"
+        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect AI: cálculo '
+        "sem IA, com a origem de cada valor.</p></div>"
         f'<div class="seal">{SEAL_OPEN}{SEAL_CLOSE}</div>'
         "</div></div></div>"
     )
@@ -667,8 +667,8 @@ def _narrative(doc: LaudoDocument, number: int) -> str:
     if doc.narrative_note:
         parts.append(f'<p class="narrative-note">{_e(doc.narrative_note)}</p>')
     parts.append(
-        '</div><p class="caption">A IA só interpreta: todo número deste laudo foi calculado '
-        "pelo servidor, de forma determinística.</p></section>"
+        '</div><p class="caption">A IA só interpreta. Os números deste laudo são calculados '
+        "pelo app, não estimados pela IA.</p></section>"
     )
     return "".join(parts)
 
@@ -714,11 +714,11 @@ def _annex(doc: LaudoDocument, first_number: int) -> str:
         f'<h2><span class="num">{first_number}.</span>Anexo técnico</h2>'
         '<p class="annex-intro support">As tabelas completas do estudo, para auditoria: '
         "o problema, os limites e o funil, os candidatos, as contribuições, os excluídos "
-        "por dado ausente, a sensibilidade e a proveniência de cada valor.</p>"
+        "por dado ausente, a sensibilidade e a origem de cada valor.</p>"
         f'<div class="notices">{notices}</div>'
         f"{sheets}"
-        '<footer class="colophon">Gerado por MaterialSelect AI — seleção de materiais pela '
-        "metodologia de Ashby, com cálculo determinístico e proveniência rastreável.</footer>"
+        '<footer class="colophon">Gerado por MaterialSelect AI: seleção de materiais pela '
+        "metodologia de Ashby, com cálculo sem IA e a origem de cada valor.</footer>"
         "</div>"
     )
 
@@ -748,7 +748,7 @@ def render_laudo(doc: LaudoDocument, *, draft: bool) -> str:
     body.append("".join(middle))
     body.append(_annex(doc, number))
     watermark = f'<div class="watermark" aria-hidden="true">{_e(DRAFT_MARK)}</div>' if draft else ""
-    title = f"Laudo de engenharia — {doc.study_name}"
+    title = f"Laudo de engenharia: {doc.study_name}"
     return (
         "<!doctype html>"
         '<html lang="pt-BR">'

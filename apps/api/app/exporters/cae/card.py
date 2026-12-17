@@ -251,7 +251,7 @@ def _card_value(quantity: CaeQuantity, system: UnitSystem, stored: CatalogueValu
             quantity=quantity,
             unit=unit,
             omitted_reason=(
-                f"não exportado: a unidade canônica '{stored.canonical_unit}' "
+                f"não exportado: a unidade padrão '{stored.canonical_unit}' "
                 f"não se converte em {unit}"
             ),
             **provenance,

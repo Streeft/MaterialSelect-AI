@@ -33,7 +33,7 @@ export const laudoText = {
   batch: "Lote",
   batchHint: "Sem lote, a conta usa 1.000 peças.",
   preview: "Pré-visualizar",
-  previewHint: "Abre o laudo numa aba, com a marca \"RASCUNHO — não emitido\". Imprima de lá.",
+  previewHint: "Abre o laudo numa aba, com a marca \"RASCUNHO, não emitido\". Imprima de lá.",
   issue: "Emitir",
   issueMissing: (fields: string) => `Para emitir, preencha: ${fields}.`,
   confirmTitle: (version: number) => `Emitir a versão ${version} do laudo?`,

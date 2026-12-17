@@ -53,7 +53,7 @@ function delivery(over: Partial<LaudoDelivery> = {}): LaudoDelivery {
     issued_report_id: 5,
     recipients: ["cliente@empresa.com.br"],
     cc: [],
-    subject: "Laudo de engenharia — Suporte leve (versão 2)",
+    subject: "Laudo de engenharia: Suporte leve (versão 2)",
     message: null,
     status: "enviado",
     provider: "smtp",
@@ -87,7 +87,7 @@ const sendButton = () => screen.getByRole("button", { name: t.sendAction });
 beforeEach(() => {
   getEmailStatus.mockReset().mockResolvedValue({ email_provider: "smtp", email_configured: true });
   previewLaudoEmail.mockReset().mockResolvedValue({
-    subject: "Laudo de engenharia — Suporte leve (versão 2)",
+    subject: "Laudo de engenharia: Suporte leve (versão 2)",
     html: "<!doctype html><html><body><p>Olá,</p></body></html>",
     text: "Olá,",
     attachment_name: "laudo-suporte-leve-v2.html",
@@ -198,7 +198,7 @@ describe("SendLaudoDialog (D-242)", () => {
 
   it("lets replies reach the engineer, says where, and lets that be switched off (D-249)", async () => {
     previewLaudoEmail.mockResolvedValue({
-      subject: "Laudo de engenharia — Suporte leve (versão 2)",
+      subject: "Laudo de engenharia: Suporte leve (versão 2)",
       html: "<p>Olá,</p>",
       text: "Olá,",
       attachment_name: "laudo-suporte-leve-v2.html",

@@ -42,7 +42,7 @@ ISSUED_COPY_NOTE = (
     "documento congelado na emissão, não os de hoje. O laudo emitido, com o selo e o QR, segue "
     "sendo o PDF assinado: esta cópia não os carrega."
 )
-FOOTER = "Gerado por MaterialSelect AI — cálculo determinístico, proveniência rastreável."
+FOOTER = "Gerado por MaterialSelect AI: cálculo sem IA, com a origem de cada valor."
 
 #: Usable width of an A4 page with 0.8 in margins, in inches.
 PAGE_WIDTH_IN = 6.67
@@ -491,7 +491,7 @@ def _footer(doc, study_name: str) -> None:
         paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         _write(
             paragraph,
-            f"Laudo de engenharia — {study_name} · cópia editável · página ",
+            f"Laudo de engenharia: {study_name} · cópia editável · página ",
             size=8,
             color=token("ink-muted"),
         )
@@ -523,7 +523,7 @@ def _cover(doc, document: LaudoDocument) -> None:
     )
     _para(
         cell,
-        f"Laudo de engenharia — {document.study_name}",
+        f"Laudo de engenharia: {document.study_name}",
         size=24,
         bold=True,
         color=white,
@@ -536,7 +536,7 @@ def _cover(doc, document: LaudoDocument) -> None:
     engineer = document.engineer
     engineer_line = engineer.name
     if engineer.name and engineer.title:
-        engineer_line = f"{engineer.name} — {engineer.title}"
+        engineer_line = f"{engineer.name}, {engineer.title}"
     when = long_date(engineer.issue_date) if engineer.issue_date else None
     place = ", ".join(part for part in (engineer.city, when) if part) or None
     facts = [
@@ -581,7 +581,7 @@ def _cover(doc, document: LaudoDocument) -> None:
         )
     else:
         _write(
-            note, "Versão editável — não emitida. ", size=9.5, bold=True, color=STATUS["warn"].ink
+            note, "Versão editável, não emitida. ", size=9.5, bold=True, color=STATUS["warn"].ink
         )
         _write(note, EDITABLE_NOTE, size=9, color=token("ink-muted"))
 
@@ -632,7 +632,7 @@ def _narrative(doc, document: LaudoDocument, number: int) -> None:
         _para(doc, document.narrative_note, size=8.5, color=token("ink-muted"), before=4)
     _para(
         doc,
-        "A IA só interpreta: todo número deste laudo foi calculado pelo servidor, de forma determinística.",
+        "A IA só interpreta. Os números deste laudo são calculados pelo app, não estimados pela IA.",
         size=8,
         color=token("ink-subtle"),
         before=4,
@@ -675,7 +675,7 @@ def _annex(doc, document: LaudoDocument, number: int) -> None:
         doc,
         "As tabelas completas do estudo, para auditoria: o problema, os limites e o funil, os "
         "candidatos, as contribuições, os excluídos por dado ausente, a sensibilidade e a "
-        "proveniência de cada valor.",
+        "origem de cada valor.",
         size=9.5,
         color=token("ink-muted"),
         after=6,
@@ -722,7 +722,7 @@ def render_laudo_docx(document: LaudoDocument) -> bytes:
 
     doc = Document()
     _style_document(doc)
-    doc.core_properties.title = xml_legal(f"Laudo de engenharia — {document.study_name}")
+    doc.core_properties.title = xml_legal(f"Laudo de engenharia: {document.study_name}")
     doc.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect AI")
     doc.core_properties.subject = (
         f"Laudo de engenharia (cópia editável da versão emitida {document.version}, "

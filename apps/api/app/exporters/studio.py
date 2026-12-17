@@ -80,7 +80,7 @@ NO_ATTRIBUTION_LABEL = "sem atribuição registrada"
 
 def render(artifact: ArtifactOut, fmt: str, notebook_title: str) -> tuple[bytes, str]:
     """One ready artifact as the bytes of ``fmt`` and its media type."""
-    subtitle = f"Caderno “{notebook_title}” — Estúdio do MaterialSelect AI"
+    subtitle = f"Caderno “{notebook_title}”, Estúdio do MaterialSelect AI"
     if fmt == "svg":
         draw = infographic_svg if artifact.tool == "infographic" else mindmap_svg
         return draw(artifact, subtitle).encode("utf-8"), _MEDIA["svg"]
@@ -121,7 +121,7 @@ def _reference(citation: CitationOut) -> str:
         )
         where += f", {pages}"
     if citation.heading:
-        where += f" — {citation.heading}"
+        where += f", {citation.heading}"
     return where
 
 
@@ -311,7 +311,7 @@ def _docx(artifact: ArtifactOut, subtitle: str) -> bytes:
             answer = question["answer_index"]
             text = f"{number}. {chr(97 + answer)}) {question['options'][answer]}"
             if question["explanation"]:
-                text += f" — {question['explanation']}"
+                text += f". {question['explanation']}"
             doc.add_paragraph(_xml(f"{text} {_marks(question['citations'])}".strip()))
     elif artifact.tool == "audio":
         doc.add_heading("Roteiro", level=2)

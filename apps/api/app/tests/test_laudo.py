@@ -63,7 +63,7 @@ class TestStructure:
     def test_the_document_reads_cover_summary_sections_then_annex(self, client) -> None:
         text = _preview(client, _study(client))
         order = [
-            "<h1>Laudo de engenharia — Estudo do laudo",
+            "<h1>Laudo de engenharia: Estudo do laudo",
             'id="resumo"',
             "Por que este material",
             'id="comparacao"',
