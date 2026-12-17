@@ -188,8 +188,8 @@ def _tokenize(query: str) -> list[_Token]:
             word = match.group("word")
             if word.startswith(_COMPARISON_START):
                 raise SearchQueryError(
-                    f"'{word}' parece parte de uma condição de composição. Escreva-a junta, "
-                    "sem espaços — por exemplo, comp:Cr>=12."
+                    f"'{word}' parece parte de uma condição de composição. Escreva tudo junto, sem "
+                    "espaços. Por exemplo: comp:Cr>=12."
                 )
             prefix, colon, value = word.partition(":")
             if colon and prefix.isalpha():
@@ -290,7 +290,7 @@ def _field_atom(field: str, value: str, *, quoted: bool) -> Atom:
             return SystemAtom(resolve_system(value))
         if not value.strip():
             raise SearchQueryError(
-                "'designacao:' precisa de um código — por exemplo, designacao:S30400."
+                "'designacao:' precisa de um código. Por exemplo: designacao:S30400."
             )
         return DesignationAtom(designation_key(value), phrase=quoted)
     except (CompositionError, DesignationError) as exc:

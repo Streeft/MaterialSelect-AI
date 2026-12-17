@@ -67,10 +67,10 @@ class TestBuilder:
         ("points", "message"),
         [
             ([(0, 0)], "ao menos 2 pontos"),
-            ([(0, 0), (math.inf, 1)], "não finito"),
-            ([(0, 0), (1, math.nan)], "não finito"),
-            ([(0, 0), (True, 1)], "não numérico"),
-            ([(0, 0), ("1", 1)], "não numérico"),
+            ([(0, 0), (math.inf, 1)], "número finito"),
+            ([(0, 0), (1, math.nan)], "número finito"),
+            ([(0, 0), (True, 1)], "não é um número"),
+            ([(0, 0), ("1", 1)], "não é um número"),
             ([(0, 0), (2, 1), (1, 2)], "x tem de crescer"),
             ([(0, 0), (1, 1), (1, 2)], "x tem de crescer"),
             ([(0, 0), (1, 300, 280, None)], "um lado só"),
@@ -82,7 +82,7 @@ class TestBuilder:
             _stress_strain(points)
 
     def test_an_axis_the_kind_does_not_admit_is_refused(self) -> None:
-        with pytest.raises(CurveError, match="não admitida"):
+        with pytest.raises(CurveError, match="não serve"):
             _stress_strain([(0, 0), (1, 1)], x_quantity="temperatura", x_unit="K")
 
     @pytest.mark.parametrize("unit", ["parsecs", "m"])
@@ -228,7 +228,7 @@ class TestDrawing:
         assert drawn.series[0].points[1].y_original == 200e6
 
     def test_a_unit_outside_the_axis_list_is_refused(self) -> None:
-        with pytest.raises(DisplayUnitError, match="Admitidas"):
+        with pytest.raises(DisplayUnitError, match="Use uma destas"):
             draw_curve(
                 CurveKind.TENSAO_DEFORMACAO,
                 "deformacao",

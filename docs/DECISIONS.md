@@ -16317,3 +16317,26 @@ registro próprio, na Administração e na bandeja.
 
 **Numeração.** D-289, Sessão 248.
 
+## D-290 — Os erros de curvas e composição falam como a tela (A6, quinta onda)
+
+**Contexto.** Quinta onda da A6 (D-286): as recusas de curvas (`domain/curves.py`, `curve_service`), de composição
+(`domain/composition.py`) e da busca por campo (`domain/search_query.py`). Duas frases desta área a tela repete palavra por
+palavra: a razão da curva em trajetória (`PATH_AMBIGUOUS`, D-118), que `i18n-ficha.ts` copia, e a regra da busca por
+composição (`RULE_TEXT`, D-105), que `i18n.ts` copia. Os testes que conferem as duas cópias mudam no mesmo PR.
+
+**Decisão.**
+- **Sem travessão e sem ponto e vírgula.** "Faixa com um lado só; a fonte tem de dar…" vira "A faixa tem um lado só.
+  Preencha o mínimo e o máximo." Os exemplos de sintaxe saem do travessão para "Por exemplo: comp:Cr>=12."
+- **O que fazer em cada recusa.** "Troque os dois", "Ponha os pontos em ordem e tire os repetidos", "Mude o valor para a
+  legenda distinguir as duas", "Use uma destas: …" (no lugar de "admitidas").
+- **A trajetória:** "Esta curva é uma trajetória, como um laço de histerese: o mesmo x pode ter mais de um y, conforme o
+  trecho do caminho. Por isso o app não lê um valor num x, nem interpola nem escolhe um. Veja a tabela de pontos, na ordem
+  da fonte." O princípio (nada é escolhido nem interpolado) continua dito, porque é o motivo da recusa.
+- **A regra da composição** guarda todo o conteúdo, inclusive quando falta o dado, em frases curtas sem travessão.
+- **Fora desta onda:** a recusa de unidade de leitura de propriedade ("Admitidas: …") e as mensagens da busca na web
+  (`integrations/gemini_search.py`), que vão com o Estúdio e a IA.
+
+**Consequências.** Backend, as duas cópias na tela e os testes que conferem os trechos. Depois do merge, **Deploy da API**.
+
+**Numeração.** D-290, Sessão 249.
+

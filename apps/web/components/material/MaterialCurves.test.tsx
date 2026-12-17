@@ -133,10 +133,10 @@ describe("MaterialCurves (D-106)", () => {
     nav.query = "curva=11&curva_y=furlong";
     api.listMaterialCurves.mockResolvedValue(curveList);
     api.getMaterialCurve.mockRejectedValue(
-      new ApiError("Unidade 'furlong' não é admitida no eixo y (Tensão).", 400),
+      new ApiError("Unidade 'furlong' não serve no eixo y (Tensão).", 400),
     );
     mount();
-    expect(await screen.findByText(/não é admitida no eixo y/)).toBeInTheDocument();
+    expect(await screen.findByText(/não serve no eixo y/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /tentar/i }));
     expect(nav.replace).toHaveBeenCalledWith("/app/materiais/2?curva=11", { scroll: false });
   });

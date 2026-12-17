@@ -58,7 +58,7 @@ export const fichaText = {
     ruleLabel: "Regra da leitura",
     pathTitle: "Leitura de valor indisponível nesta trajetória",
     pathReason:
-      "Esta curva é uma trajetória (ex.: laço de histerese): o mesmo x pode ter mais de um y, conforme o trecho do caminho. Ler um valor num x é ambíguo, e nada é interpolado nem escolhido; consulte a tabela de pontos, na ordem declarada pela fonte.",
+      "Esta curva é uma trajetória, como um laço de histerese: o mesmo x pode ter mais de um y, conforme o trecho do caminho. Por isso o app não lê um valor num x, nem interpola nem escolhe um. Veja a tabela de pontos, na ordem da fonte.",
     // D-175: o valor lido vai no endereço; o que chega no link e não vale é dito.
     linkInvalidAt: (raw: string) =>
       `O valor «${raw}» que veio no link não é um número e foi ignorado. Digite um número. A vírgula decimal é aceita.`,

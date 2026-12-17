@@ -178,7 +178,7 @@ class CurveService:
     def _writable_material(self, material_id: int):
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         ensure_identity_writable(
             material,
             can_edit_shared=self.can_edit_shared,
@@ -368,7 +368,7 @@ class CurveService:
     def _load(self, material_id: int, curve_id: int) -> MaterialCurve:
         curve = self.repo.get(material_id, curve_id)
         if curve is None:
-            raise NotFoundError(f"Curva não encontrada: {curve_id}")
+            raise NotFoundError("Curva não encontrada. Ela pode ter sido apagada.")
         return curve
 
     def _draw(

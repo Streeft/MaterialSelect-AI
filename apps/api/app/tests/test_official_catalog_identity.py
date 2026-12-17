@@ -136,7 +136,7 @@ def test_the_bundle_fills_designations_and_composition(tmp_path: Path, db_sessio
         (
             "material_compositions.ndjson",
             {"material_external_id": "mat-ss", "element": "Ni", "state": "balance", "max": 70},
-            "não carrega número",
+            "não leva número",
         ),
         (
             "material_compositions.ndjson",
