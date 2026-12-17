@@ -137,7 +137,7 @@ describe("comparador: limiar e computadas (D-128)", () => {
 
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
     expect(lastRequest()?.highlight_threshold_pct).toBe(10);
-    expect(screen.getByLabelText(ptBR.compare.threshold.label)).toHaveValue(10);
+    expect(screen.getByLabelText(new RegExp(`^${ptBR.compare.threshold.label}`))).toHaveValue(10);
   });
 
   it("descarta um limiar inválido da URL: sem destaque, sem conserto", async () => {
@@ -153,7 +153,7 @@ describe("comparador: limiar e computadas (D-128)", () => {
     const user = userEvent.setup();
     mount();
 
-    const field = await screen.findByLabelText(ptBR.compare.threshold.label);
+    const field = await screen.findByLabelText(new RegExp(`^${ptBR.compare.threshold.label}`));
     await user.type(field, "7.5");
     await user.click(screen.getByRole("button", { name: ptBR.compare.threshold.apply }));
 
@@ -166,7 +166,7 @@ describe("comparador: limiar e computadas (D-128)", () => {
     const user = userEvent.setup();
     mount();
 
-    const field = await screen.findByLabelText(ptBR.compare.threshold.label);
+    const field = await screen.findByLabelText(new RegExp(`^${ptBR.compare.threshold.label}`));
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
     const before = requests.length;
     await user.type(field, "0");

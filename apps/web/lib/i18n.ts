@@ -360,7 +360,7 @@ export const ptBR = {
     // The cell-by-cell view of the rows that did not pass.
     cellsTitle: "Células com problema",
     cellsHint:
-      "As linhas que não passaram, com a célula do problema marcada. Célula vazia continua vazia, nunca vira zero.",
+      "As linhas que não passaram, com a célula do problema marcada. Célula vazia continua vazia.",
     cellsOther: "Outros problemas da linha",
     cellsMore: (n: number) => `Mais ${n} ${n === 1 ? "linha com problema" : "linhas com problema"} no relatório acima.`,
     cellProblem: "Problema nesta célula",
@@ -989,7 +989,7 @@ export const ptBR = {
     menuItem: "Cartão de material para CAE…",
     title: "Cartão de material para CAE",
     description:
-      "O arquivo leva só as propriedades cadastradas, no sistema de unidades escolhido. O que falta fica de fora, com um comentário, e nunca vira zero nem valor padrão.",
+      "O arquivo leva só as propriedades cadastradas, no sistema de unidades escolhido. O que falta fica de fora, com um comentário.",
     formatLabel: "Formato",
     unitsLabel: "Sistema de unidades",
     unitsHint:
@@ -1146,7 +1146,7 @@ export const ptBR = {
     columnNext: "Seguir para",
     excludedTitle: "Fora deste dimensionamento",
     excludedHint:
-      "Falta valor em alguma propriedade que o caso exige. O app não estima, e valor ausente nunca vira zero.",
+      "Falta valor em alguma propriedade que o caso exige.",
     unitNote:
       "A unidade de cada resposta é calculada a partir das unidades padrão.",
     // O aviso do custo não é o mesmo aviso: a dimensão sai como massa porque
@@ -1323,16 +1323,19 @@ export const ptBR = {
     dutyHint: "Fração do tempo em que a peça consome energia.",
     lifeLabel: "Vida em serviço",
     travelLabel: "Distância percorrida na vida",
-    intensityLabel: "Intensidade de uso (MJ por kg por km)",
-    carbonPerEnergyLabel: "Carbono por energia (kg CO₂/MJ)",
+    intensityLabel: "Intensidade de uso",
+    // A4: the unit sits inside the field (D-220), not in the label.
+    unitIntensity: "MJ/(kg·km)",
+    carbonPerEnergyLabel: "Carbono por energia",
+    unitCarbonPerEnergy: "kg CO₂/MJ",
     carbonPerEnergyHint:
-      "Da rede elétrica para produto estático, do combustível para móvel. Sem este valor, o uso tem energia e fica sem carbono. Valor ausente não vira zero.",
+      "Da rede elétrica para produto estático, do combustível para móvel. Sem este valor, o uso tem energia e fica sem carbono.",
     eolLabel: "Fim de vida",
     eolRecycle: "Reciclagem",
     eolLandfill: "Aterro",
     eolIncineration: "Incineração",
     eolHint:
-      "Cada rota usa o fator cadastrado no material. Rota sem fator fica indisponível, com o motivo, e nunca vira zero.",
+      "Cada rota usa o fator cadastrado no material. Rota sem fator fica indisponível, com o motivo.",
     eolNoFactor: "sem fator no catálogo",
     noDelta: "Sem diferença: falta o número de um dos lados.",
     // D-121: o produto é uma lista de componentes e de trechos.
@@ -1342,7 +1345,6 @@ export const ptBR = {
     componentLegend: (n: number) => `Componente ${n}`,
     componentNameLabel: "Nome (opcional)",
     componentNameHint: "Ex.: tampa, carcaça, parafusos. Sem nome, vale o do material.",
-    unitMassLabel: "Massa de uma unidade (kg)",
     quantityLabel: "Quantidade",
     addComponent: "Adicionar componente",
     removeComponent: (n: number) => `Remover componente ${n}`,
@@ -1749,7 +1751,7 @@ export const ptBR = {
         legendTitle: "Legenda",
         legendLine: (index: string) => `Linha: ${index} em cada passo calculado`,
         legendPoint: "Ponto: um passo da varredura com índice calculado",
-        legendBreak: "Linha interrompida: passo sem índice (nunca é ligado nem vira zero)",
+        legendBreak: "Linha interrompida: passo sem índice",
         tableCaption: (index: string) => `Origem da varredura: ${index} em cada passo`,
         columnStep: "Passo",
         columnIndex: "Índice",
@@ -1955,7 +1957,6 @@ export const ptBR = {
     },
     quantity: "Quantidade",
     unitMass: "Massa de cada uma",
-    unitMassHint: "Em quilogramas. Em branco, fica sem valor.",
     material: "Material",
     materialHint: "Escolha no catálogo. Em branco, fica sem material.",
     materialNone: "Sem material escolhido",
@@ -2830,7 +2831,7 @@ export const ptBR = {
       officialReadOnly:
         "Registro do catálogo oficial licenciado. Aqui não dá para editar a composição nem as designações.",
       compositionRule:
-        "Digite em % em massa, como a fonte escreveu. Resto e ausente ficam sem número. O app não calcula o resto, e dado ausente nunca vira zero. A condição (ex.: fundido, laminado) é opcional. Linhas com a mesma condição formam uma composição. Cada linha precisa da qualidade do dado e de uma fonte, cadastrada ou nova. “Salvar linha” salva só aquela linha. “Salvar” substitui a composição inteira, de todas as condições.",
+        "Digite em % em massa, como a fonte escreveu. Resto e ausente ficam sem número. O app não calcula o resto. A condição (ex.: fundido, laminado) é opcional. Linhas com a mesma condição formam uma composição. Cada linha precisa da qualidade do dado e de uma fonte, cadastrada ou nova. “Salvar linha” salva só aquela linha. “Salvar” substitui a composição inteira, de todas as condições.",
       designationRule:
         "Informe cada código com a sua fonte. Uma designação não indica equivalência com outro material. Salvar substitui todas as designações.",
       rowLabel: (n: number) => `Linha ${n}`,
@@ -2899,7 +2900,7 @@ export const ptBR = {
   curves: {
     title: "Curvas",
     hint:
-      "Curvas como a fonte declarou: tensão–deformação, dependência de temperatura ou de taxa, fadiga e fluência. O app não interpola nem reduz a curva a um valor só.",
+      "Curvas como a fonte declarou: tensão–deformação, dependência de temperatura ou de taxa, fadiga e fluência.",
     loading: "Carregando curvas…",
     error: "Não foi possível carregar as curvas deste material.",
     curveError: "Não foi possível desenhar esta curva.",
@@ -3467,7 +3468,7 @@ export const ptBR = {
     },
     // D-128: limiar de destaque e propriedades computadas.
     threshold: {
-      label: "Destacar diferenças acima de (%)",
+      label: "Destacar diferenças acima de",
       hint: "Dispersão = (maior − menor) ÷ maior valor em módulo. Ex.: 10.",
       apply: "Destacar",
       clear: "Remover destaque",
@@ -3629,7 +3630,7 @@ export const ptBR = {
     MEDIDO: "Medido diretamente, com a condição de ensaio registrada.",
     IMPORTADO: "Veio de um conjunto de dados externo, com a fonte registrada.",
     ESTIMADO: "Inferido, não medido. Confira antes de decidir com base nele.",
-    AUSENTE: "Nenhum valor cadastrado. O app não preenche o que falta.",
+    AUSENTE: "Nenhum valor cadastrado.",
     NAO_REGISTRADO: "Nenhum registro para este par. Ninguém preencheu ainda.",
   },
 
@@ -3999,7 +4000,7 @@ export const ptBR = {
     unknown: "não informado",
     missingTitle: "Sem valor cadastrado",
     missingBody:
-      "Não há valor medido, importado ou estimado para esta propriedade neste material. O app não inventa um.",
+      "Não há valor medido, importado ou estimado para esta propriedade neste material.",
   },
 
   indexCard: {

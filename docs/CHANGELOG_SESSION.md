@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 243 — 17/12/26 — Estado em vez de aviso (D-284)
+
+Proposta A4 da etapa 8 do plano de UX. Dezenove frases deixam de repetir "nunca vira zero" e parecidos onde a célula, a
+fase ou a lista de excluídos já mostram a ausência. Três campos passam a mostrar a unidade dentro deles. O guia de voz ganha
+a regra. Só frontend.
+
+---
+
 ## Sessão 242 — 17/12/26 — Catálogo que chega pronto (D-283)
 
 Fim da C2, etapa 7 do plano de UX. O catálogo chega com a página de materiais que o endereço pede (busca, filtros, página

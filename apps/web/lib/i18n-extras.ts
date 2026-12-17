@@ -7,7 +7,7 @@ export function differenceFor(label: string) {
   return {
     energyTitle: `Diferença ${label} − A por fase em energia (cascata)`,
     carbonTitle: `Diferença ${label} − A por fase em carbono (cascata)`,
-    description: `Cada degrau é a diferença de uma fase (${label} menos A). Sobe quando ${label} gasta mais na fase e desce quando gasta menos. A última coluna é a diferença total. Fase sem dado em A ou em ${label} aparece tracejada, com o motivo. Nunca vira zero.`,
+    description: `Cada degrau é a diferença de uma fase (${label} menos A). Sobe quando ${label} gasta mais na fase e desce quando gasta menos. A última coluna é a diferença total. Fase sem dado em A ou em ${label} aparece tracejada, com o motivo.`,
     figureLabel: (quantity: string) => `Cascata da diferença ${label} − A de ${quantity} por fase`,
     columnContribution: `Diferença (${label} − A)`,
     columnRunning: "Acumulado",
@@ -35,7 +35,7 @@ export const ecoPhaseI18n = {
     energyTitle: "Contribuição por fase em energia (cascata)",
     carbonTitle: "Contribuição por fase em carbono (cascata)",
     description:
-      "Cada degrau é uma fase do ciclo de vida e começa onde a anterior terminou. A última coluna é o total. Fase sem dado aparece tracejada, no nível anterior, com o motivo. Nunca vira zero.",
+      "Cada degrau é uma fase do ciclo de vida e começa onde a anterior terminou. A última coluna é o total. Fase sem dado aparece tracejada, no nível anterior, com o motivo.",
     figureLabel: (quantity: string) => `Cascata de ${quantity} por fase do ciclo de vida`,
     quantityEnergy: "energia",
     quantityCarbon: "carbono",

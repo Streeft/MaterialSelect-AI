@@ -201,7 +201,7 @@ describe("comparador: o link leva limiar e índices (D-163)", () => {
       "sqrt(modulo_young) / densidade",
     );
     await user.click(screen.getByRole("button", { name: ptBR.compare.computed.custom.add }));
-    await user.type(screen.getByLabelText(ptBR.compare.threshold.label), "7.5");
+    await user.type(screen.getByLabelText(new RegExp(`^${ptBR.compare.threshold.label}`)), "7.5");
     await user.click(screen.getByRole("button", { name: ptBR.compare.threshold.apply }));
 
     await waitFor(() => expect(writtenLink().searchParams.get("limiar")).toBe("7.5"));

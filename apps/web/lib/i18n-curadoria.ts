@@ -24,7 +24,7 @@ export const curadoriaText = {
     actionFor: (label: string) => `Editar fonte: ${label}`,
     title: (label: string) => `Editar a fonte “${label}”`,
     hint:
-      "Só os dados da referência. O rótulo, a licença e quem revisou mudam em Administrar › Fontes. Campo em branco fica como “ninguém registrou”. O app não preenche nada sozinho.",
+      "Só os dados da referência. O rótulo, a licença e quem revisou mudam em Administrar › Fontes. Campo em branco fica como “ninguém registrou”.",
     authors: "Autores",
     authorsHint: "Como sai na referência: SOBRENOME, Nome; SOBRENOME, Nome. Ou uma instituição.",
     titleField: "Título",

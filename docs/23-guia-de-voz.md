@@ -53,6 +53,11 @@ Corte ou reescreva quando encontrar:
 - "Simplesmente", "basta", "facilmente", "de forma rápida".
 - Voz passiva que esconde quem faz: "será exibido", "foi realizado".
 - Explicar como o app funciona por dentro em vez de dizer o que a pessoa ganha.
+- Princípio do método repetido como aviso ("nunca vira zero", "nada é interpolado",
+  "o app não inventa") onde a tela já mostra o estado: a célula "ausente", a fase
+  tracejada, o material entre os excluídos. Diga o que acontece; o estado diz o resto.
+- Unidade escrita no rótulo ou numa frase ("Em quilogramas", "(kg CO₂/MJ)"): ela vai
+  dentro do campo, com `unit` (D-220).
 
 ## Trocas
 
