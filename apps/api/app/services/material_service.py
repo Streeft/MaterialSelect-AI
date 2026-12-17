@@ -582,7 +582,7 @@ class MaterialService:
     def get_material_detail(self, material_id: int) -> MaterialDetail:
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         return MaterialDetail(
             id=material.id,
             name=material.name,
@@ -669,7 +669,7 @@ class MaterialService:
         """
         original = self.repo.get_material(material_id)
         if original is None or not original.is_active:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         if original.owner_id is None or original.owner_id != self.viewer_id:
             raise ValidationError(
                 "Só é possível duplicar um registro próprio. Para ajustar um material do "
@@ -677,7 +677,7 @@ class MaterialService:
             )
         if original.is_synthesized or original.synthesis is not None:
             raise ValidationError(
-                "Um registro sintetizado não é duplicado: refaça a síntese no Sintetizador."
+                "Um registro sintetizado não é duplicado. Refaça a síntese no Sintetizador."
             )
 
         copy = Material(
@@ -745,7 +745,9 @@ class MaterialService:
             candidate = f"{name[: 200 - len(suffix)]}{suffix}"
             if not self.repo.name_exists(candidate):
                 return candidate
-        raise ConflictError(f"Já existem muitas cópias de: {name}")
+        raise ConflictError(
+            f"Já existem muitas cópias de “{name}”. Apague alguma antes de duplicar de novo."
+        )
 
     def create_material(self, payload: MaterialCreate) -> MaterialDetail:
         """Create a material and its property values.
@@ -759,14 +761,16 @@ class MaterialService:
             # could ever read back, so it is refused where it is representable
             # rather than written and lost.
             raise ValidationError(
-                "Um registro próprio precisa de um usuário; nenhum foi identificado."
+                "Um registro próprio precisa de um usuário. Entre na sua conta e tente de novo."
             )
         if not payload.is_own_record and not self.can_edit_shared:
             raise CatalogReadOnlyError()
         if self.repo.get_class(payload.class_id) is None:
-            raise NotFoundError(f"Classe não encontrada: {payload.class_id}")
+            raise NotFoundError("Classe não encontrada. Escolha outra.")
         if self.repo.name_exists(payload.name):
-            raise ConflictError(f"Já existe um material com o nome: {payload.name}")
+            raise ConflictError(
+                f"Já existe um material chamado “{payload.name}”. Escolha outro nome."
+            )
         self._ensure_unique_slugs(payload.values)
 
         material = Material(
@@ -805,7 +809,7 @@ class MaterialService:
         """Apply a partial update to a material's identity fields."""
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         self._ensure_writable(material)
         before = self._identity_snapshot(material)
 
@@ -813,11 +817,13 @@ class MaterialService:
         if "name" in data and data["name"] is not None:
             new_name = data["name"].strip()
             if self.repo.name_exists(new_name, exclude_id=material_id):
-                raise ConflictError(f"Já existe um material com o nome: {new_name}")
+                raise ConflictError(
+                    f"Já existe um material chamado “{new_name}”. Escolha outro nome."
+                )
             material.name = new_name
         if "class_id" in data and data["class_id"] is not None:
             if self.repo.get_class(data["class_id"]) is None:
-                raise NotFoundError(f"Classe não encontrada: {data['class_id']}")
+                raise NotFoundError("Classe não encontrada. Escolha outra.")
             material.class_id = data["class_id"]
         if "subclass" in data:
             material.subclass = data["subclass"]
@@ -847,7 +853,7 @@ class MaterialService:
         """Soft-delete a material by setting ``is_active`` to False."""
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         self._ensure_writable(material)
         was_active = material.is_active
         material.is_active = False
@@ -875,7 +881,7 @@ class MaterialService:
         for material_id in ids:
             material = self.repo.get_material(material_id)
             if material is None or not material.is_active:
-                raise NotFoundError(f"Material não encontrado: {material_id}")
+                raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
             if material.owner_id is None or material.owner_id != self.viewer_id:
                 raise ValidationError(
                     "Só é possível excluir registros próprios por aqui. Um material do "
@@ -993,7 +999,7 @@ class MaterialService:
         for row in material.composition:
             if row.id == entry_id:
                 return row
-        raise NotFoundError(f"Linha de composição não encontrada: {entry_id}")
+        raise NotFoundError("Linha de composição não encontrada. Ela pode ter sido apagada.")
 
     @staticmethod
     def _normalize_composition_in(entry_in: CompositionEntryIn) -> NormalizedComposition:
@@ -1030,7 +1036,9 @@ class MaterialService:
         if entry_in.source_id is not None:
             source = self.repo.get_source(entry_in.source_id)
             if source is None:
-                raise ValidationError(f"Fonte não encontrada: {entry_in.source_id}.")
+                raise ValidationError(
+                    "Fonte não encontrada. Escolha outra ou escreva o rótulo de uma nova."
+                )
             if source.is_demo and not material.is_demo:
                 # A demonstration source is fictitious: a real record choosing
                 # it would pass a made-up provenance off as a real one.
@@ -1146,7 +1154,7 @@ class MaterialService:
         """
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         self._ensure_writable(material)
         return material
 
@@ -1232,7 +1240,7 @@ class MaterialService:
         """Replace all property values of a material with the provided set."""
         material = self.repo.get_material(material_id)
         if material is None:
-            raise NotFoundError(f"Material não encontrado: {material_id}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         self._ensure_writable(material)
         self._ensure_unique_slugs(values)
         before = self._values_snapshot(material)

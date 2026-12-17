@@ -154,7 +154,7 @@ describe("EcoExportMenu (D-91, D-172)", () => {
     const user = userEvent.setup();
     const download = vi
       .fn()
-      .mockRejectedValueOnce(new ApiError("Material não encontrado: 7", 404))
+      .mockRejectedValueOnce(new ApiError("Material não encontrado. Ele pode ter sido apagado.", 404))
       .mockResolvedValueOnce(file);
     const saveFile = vi.fn();
     wrap(<EcoExportMenu brief={brief} download={download} saveFile={saveFile} />);
@@ -164,7 +164,7 @@ describe("EcoExportMenu (D-91, D-172)", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(ecoExportText.errorTitle);
-    expect(alert).toHaveTextContent("Material não encontrado: 7");
+    expect(alert).toHaveTextContent("Material não encontrado. Ele pode ter sido apagado.");
     expect(saveFile).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: ptBR.exports.title }));

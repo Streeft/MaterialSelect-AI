@@ -16296,3 +16296,24 @@ linhas demais guarda "tem mais de N linhas", que três testes conferem. Depois d
 
 **Numeração.** D-288, Sessão 247.
 
+## D-289 — Os erros dos materiais falam como a tela (A6, quarta onda)
+
+**Contexto.** Quarta onda da A6 (D-286): as recusas dos materiais, das propriedades, das classes e da bandeja
+(`material_service`, `property_service`, `taxonomy_service` e `tray_service`). São 65 recusas, lidas na ficha, no cadastro de
+registro próprio, na Administração e na bandeja.
+
+**Decisão.**
+- **Sem identificador interno na frase.** "Material não encontrado: 7" vira "Material não encontrado. Ele pode ter sido
+  apagado." O mesmo vale para propriedade, classe, linha de composição, fonte, processo e item da bandeja.
+- **O nome fica quando a pessoa o escreveu ou veio no endereço.** "Já existe um material chamado “X”. Escolha outro nome."
+  "A classe “x” não existe no catálogo." (o 404 da página da família repete o que veio no endereço, e um teste confere).
+- **O que fazer**, onde a frase não dizia: "Escolha outra", "Entre na sua conta e tente de novo", "Apague alguma antes de
+  duplicar de novo", "Use letras ou números no nome".
+- **Glossário:** "unidade canônica" vira "unidade padrão". "Slug" fica nas recusas da Administração, onde a tela mostra esse
+  campo.
+
+**Consequências.** Só backend, com dois *mocks* de teste do frontend atualizados para o texto novo. Depois do merge,
+**Deploy da API**.
+
+**Numeração.** D-289, Sessão 248.
+

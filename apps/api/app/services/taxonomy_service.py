@@ -47,7 +47,7 @@ class TaxonomyService:
         by_slug = {cls.slug: (cls, count) for cls, count in rows}
         found = by_slug.get(slug)
         if found is None:
-            raise NotFoundError(f"Classe não encontrada: {slug}")
+            raise NotFoundError(f"A classe “{slug}” não existe no catálogo.")
         cls, direct_count = found
 
         slug_by_id = {c.id: c.slug for c, _ in rows}
@@ -85,9 +85,11 @@ class TaxonomyService:
     def create_class(self, payload: MaterialClassIn) -> MaterialClassOut:
         slug = self._resolve_slug(payload)
         if self.repo.slug_exists(slug):
-            raise ConflictError(f"Já existe uma classe com o slug: {slug}")
+            raise ConflictError(f"Já existe uma classe com o slug “{slug}”. Escolha outro nome.")
         if self.repo.name_exists(payload.name):
-            raise ConflictError(f"Já existe uma classe com o nome: {payload.name}")
+            raise ConflictError(
+                f"Já existe uma classe chamada “{payload.name}”. Escolha outro nome."
+            )
         self._validate_parent(payload.parent_id)
 
         obj = MaterialClass(
@@ -114,14 +116,16 @@ class TaxonomyService:
     def update_class(self, class_id: int, payload: MaterialClassIn) -> MaterialClassOut:
         obj = self.repo.get(class_id)
         if obj is None:
-            raise NotFoundError(f"Classe não encontrada: {class_id}")
+            raise NotFoundError("Classe não encontrada. Ela pode ter sido apagada.")
         before = self._snapshot(obj)
 
         slug = self._resolve_slug(payload)
         if self.repo.slug_exists(slug, exclude_id=class_id):
-            raise ConflictError(f"Já existe uma classe com o slug: {slug}")
+            raise ConflictError(f"Já existe uma classe com o slug “{slug}”. Escolha outro nome.")
         if self.repo.name_exists(payload.name, exclude_id=class_id):
-            raise ConflictError(f"Já existe uma classe com o nome: {payload.name}")
+            raise ConflictError(
+                f"Já existe uma classe chamada “{payload.name}”. Escolha outro nome."
+            )
         self._validate_parent(payload.parent_id, class_id=class_id)
 
         obj.name = payload.name.strip()
@@ -159,7 +163,7 @@ class TaxonomyService:
         sent = payload.model_fields_set
         obj = self.repo.get(class_id)
         if obj is None:
-            raise NotFoundError(f"Classe não encontrada: {class_id}")
+            raise NotFoundError("Classe não encontrada. Ela pode ter sido apagada.")
         before = self._snapshot(obj)
         if "parent_id" in sent:
             self._validate_parent(payload.parent_id, class_id=class_id)
@@ -167,7 +171,7 @@ class TaxonomyService:
         if "name" in sent and payload.name is not None:
             name = payload.name.strip()
             if self.repo.name_exists(name, exclude_id=class_id):
-                raise ConflictError(f"Já existe uma classe com o nome: {name}")
+                raise ConflictError(f"Já existe uma classe chamada “{name}”. Escolha outro nome.")
             obj.name = name
         if "description" in sent:
             text = (payload.description or "").strip()
@@ -189,7 +193,7 @@ class TaxonomyService:
     def delete_class(self, class_id: int) -> None:
         obj = self.repo.get(class_id)
         if obj is None:
-            raise NotFoundError(f"Classe não encontrada: {class_id}")
+            raise NotFoundError("Classe não encontrada. Ela pode ter sido apagada.")
         if self.repo.material_count(class_id) > 0:
             raise ConflictError("Não é possível excluir uma classe em uso por materiais.")
         if self.repo.child_count(class_id) > 0:
@@ -223,7 +227,9 @@ class TaxonomyService:
     def _resolve_slug(self, payload: MaterialClassIn) -> str:
         slug = (payload.slug or slugify(payload.name)).strip()
         if not slug:
-            raise ValidationError("Não foi possível gerar um slug a partir do nome.")
+            raise ValidationError(
+                "Não foi possível gerar o slug a partir do nome. Use letras ou números no nome."
+            )
         return slug
 
     def _validate_parent(self, parent_id: int | None, class_id: int | None = None) -> None:
@@ -234,7 +240,7 @@ class TaxonomyService:
             raise ValidationError("Uma classe não pode ser pai de si mesma.")
         parent = self.repo.get(parent_id)
         if parent is None:
-            raise NotFoundError(f"Classe pai não encontrada: {parent_id}")
+            raise NotFoundError("Classe pai não encontrada. Escolha outra.")
         # Walk up the ancestry to detect a cycle (parent is a descendant of self).
         if class_id is not None:
             ancestor = parent
