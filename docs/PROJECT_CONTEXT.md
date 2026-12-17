@@ -677,6 +677,8 @@ Deploy da API.
 
 **Sessão 242 (D-283):** o catálogo chega com a página de materiais do endereço no HTML (fim da C2). A leitura do endereço vive em `app/app/catalogo/question.ts` e `lib/urlCodecs.ts`, usados pelo servidor e pela tela. Só frontend.
 
+**Sessão 243 (D-284):** A máquina da API no Fly desliga ociosa e liga na próxima requisição (`min_machines_running = 0`), para cortar custo; a primeira requisição leva alguns segundos. A defesa do TCC já aconteceu e o app está em manutenção; para uma apresentação futura, abrir o site 1–2 min antes ou voltar `min_machines_running = 1` (`docs/13-deploy.md`). Sem código de app.
+
 **Sessão 241 (D-282):** Glossário, ficha de material, Processos e ficha de processo chegam com o conteúdo no HTML, e o casco do app (sessão, assinatura, registros, bandeja) chega pronto em toda tela; `e2e/hidratacao.spec.ts` guarda que nenhuma tela desencontra do HTML do servidor (etapa 7 do plano de UX, C2). Peça única em `lib/server/prefetch.tsx`; falha ou demora fazem a tela perguntar no navegador como antes. Só frontend.
 
 **Sessão 240 (D-281):** React 19.3 (etapa 7 do plano de UX, C6), com uma cópia só do React na árvore e uma correção de tipo no `ExpressionBuilder`. Nada muda na tela. Só frontend.

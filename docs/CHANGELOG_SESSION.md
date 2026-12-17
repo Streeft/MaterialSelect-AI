@@ -135,6 +135,13 @@ Fim da C2, etapa 7 do plano de UX. O catálogo chega com a página de materiais 
 e ordem) já no HTML. A leitura do endereço passou a existir uma vez só, em código que o servidor e a tela usam juntos. Só
 frontend. Testes: 3 casos novos.
 
+## Sessão 243 — 17/12/26 — Máquina da API desliga ociosa (D-284)
+
+Para cortar o custo do Fly, `fly.toml` passa a `auto_stop_machines = "stop"`, `auto_start_machines = true` e
+`min_machines_running = 0`: a máquina desliga sem tráfego e liga na próxima requisição (alguns segundos de arranque, com o
+Neon acordando). Revê o sempre-ligado anterior. O sempre-ligado existia para a defesa do TCC, que já aconteceu. Roteiro para apresentação futura em `docs/13-deploy.md`: abrir o site 1–2 min antes ou
+voltar `min_machines_running = 1`. Sem código de app.
+
 ---
 
 ## Sessão 241 — 16/12/26 — Leitura que chega pronta (D-282)
