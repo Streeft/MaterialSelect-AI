@@ -576,6 +576,7 @@ function ComparePageContent() {
           >
             <NumberInput
               label={t.threshold.label}
+              unit="%"
               hint={t.threshold.hint}
               error={thresholdInvalid ? t.threshold.invalid : undefined}
               value={thresholdText}

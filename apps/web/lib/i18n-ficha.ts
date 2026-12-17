@@ -40,7 +40,7 @@ export const fichaText = {
   curveValue: {
     title: "Ler um valor da curva",
     hint: (xLabel: string) =>
-      `Informe o valor de ${xLabel.toLowerCase()} e a unidade. O app mostra só o ponto que a fonte declarou exatamente ali. Nada é interpolado nem estimado.`,
+      `Informe o valor de ${xLabel.toLowerCase()} e a unidade. O app mostra só o ponto que a fonte declarou exatamente ali.`,
     fieldAt: (xLabel: string) => `Valor de ${xLabel.toLowerCase()}`,
     fieldUnit: "Unidade",
     submit: "Ler valor",

@@ -16198,3 +16198,28 @@ Vercel.
 **Consequências.** A primeira requisição após a ociosidade leva alguns segundos (contêiner + Neon acordando). Para uma apresentação futura: abrir o site 1–2 min antes ou voltar temporariamente `min_machines_running = 1` e `auto_stop_machines = false`, com `fly deploy`. Sem código de app. Depois do merge: workflow **Deploy da API** para aplicar o `fly.toml`.
 
 **Numeração.** D-284, Sessão 243.
+
+## D-285 — O estado diz o que o aviso dizia (A4)
+
+**Contexto.** Proposta A4 da etapa 8 do plano de UX. No teste de usabilidade, o texto pesou. Uma parte dele repetia em
+formulário um princípio do método ("valor ausente nunca vira zero", "nada é interpolado", "o app não inventa"), que a tela
+já mostra pelo estado: a célula escrita "ausente", a fase tracejada com o motivo, o material listado entre os excluídos.
+Outra parte escrevia a unidade no rótulo ("Carbono por energia (kg CO₂/MJ)") quando o campo já sabe mostrá-la dentro dele
+(D-220).
+
+**Decisão.**
+- **Sai a frase de princípio onde o estado já diz o mesmo.** Dezenove frases de `lib/i18n*.ts` perdem a cauda ("nunca
+  vira zero", "o app não preenche", "não estima"); o que a frase promete de concreto (fica de fora, com o motivo, aparece
+  tracejada) continua escrito. O princípio segue onde ele é o assunto: a página Sobre e a explicação da ausência na ficha.
+- **A unidade vai para dentro do campo** em Intensidade de uso (`MJ/(kg·km)`), Carbono por energia (`kg CO₂/MJ`) e no
+  limiar do Comparar (`%`). O leitor de tela continua ouvindo a unidade no nome do campo. Saem duas chaves sem uso
+  (`unitMassLabel`, `unitMassHint`).
+- **O guia de voz ganha a regra**, na lista do que denuncia texto de máquina.
+- **Fica como está** a razão da curva em trajetória (`pathReason`): ela repete a frase que a API devolve, e um teste exige
+  que as duas sejam iguais. Muda junto com a API, na A6.
+
+**Consequências.** Só frontend. Testes: os que procuravam os três campos pelo rótulo exato passam a aceitar a unidade
+depois dele. Contagem sem mudança.
+
+**Numeração.** D-285, Sessão 244.
+

@@ -23,7 +23,7 @@ export const caeText = {
     error:
       "Não foi possível ler o que este formato exige. Se faltar dado no cadastro, o arquivo não é gerado e o app diz o que falta.",
     some: (names: string) =>
-      `Este formato exige: ${names}. Se faltar um deles, o arquivo não é gerado. Nenhum campo vira zero ou fica em branco.`,
+      `Este formato exige: ${names}. Se faltar um deles, o arquivo não é gerado.`,
     none: "Este formato não exige propriedade mínima. Leva as propriedades cadastradas e marca as que faltam como ausentes.",
     plasticExtra:
       "Exige também a curva tensão–deformação e a série escolhidas abaixo. A curva precisa dizer se é de engenharia ou verdadeira e ter a temperatura da série. O material precisa ter a curva do módulo de Young × temperatura. Se faltar algo, o app recusa e diz o que falta.",

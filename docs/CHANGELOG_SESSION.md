@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 244 — 17/12/26 — Estado em vez de aviso (D-285)
+
+Proposta A4 da etapa 8 do plano de UX. Dezenove frases deixam de repetir "nunca vira zero" e parecidos onde a célula, a
+fase ou a lista de excluídos já mostram a ausência. Três campos passam a mostrar a unidade dentro deles. O guia de voz ganha
+a regra. Só frontend.
+
+---
+
 ## Sessão 243 — 17/12/26 — Neon no plano Free
 
 Para cortar custo, a organização no Neon voltou do plano Launch para o Free: em dezembro o compute ficou ativo quase o tempo

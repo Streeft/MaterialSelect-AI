@@ -167,7 +167,7 @@ export const dashboardText = {
     direction: (direction: "maior" | "menor") =>
       direction === "maior" ? "Melhor = maior valor." : "Melhor = menor valor.",
     without: (n: number) =>
-      n === 0 ? "" : n === 1 ? "1 material sem valor ficou de fora (não vira zero)." : `${n.toLocaleString("pt-BR")} materiais sem valor ficaram de fora (não viram zero).`,
+      n === 0 ? "" : n === 1 ? "1 material sem valor ficou de fora." : `${n.toLocaleString("pt-BR")} materiais sem valor ficaram de fora.`,
     empty: "Nenhum material filtrado tem valor para ordenar.",
     demo: "demonstração",
   },
@@ -204,7 +204,7 @@ export const dashboardText = {
   correlationByClass: {
     title: "Correlação por classe",
     hint: (minPairs: number) =>
-      `A mesma matriz para cada classe. Usa as propriedades escolhidas acima ou, sem escolha, as seis mais preenchidas do nível. Com menos de ${minPairs} pares, a célula fica sem ρ por falta de dado (não vira zero).`,
+      `A mesma matriz para cada classe. Usa as propriedades escolhidas acima ou, sem escolha, as seis mais preenchidas do nível. Com menos de ${minPairs} pares, a célula fica sem ρ por falta de dado.`,
     figure: (className: string) => `Matriz de correlação de Spearman — ${className}`,
     panelTitle: (className: string, materials: number) =>
       `${className} (${materials === 1 ? "1 material" : `${materials.toLocaleString("pt-BR")} materiais`})`,

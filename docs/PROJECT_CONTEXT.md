@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 244 (D-285):** estado em vez de aviso (A4). Frases que repetiam "nunca vira zero" onde a tela já mostra a ausência ficaram mais curtas, e três campos levam a unidade dentro deles. Só frontend.
+
 **Sessão 242 (D-283):** o catálogo chega com a página de materiais do endereço no HTML (fim da C2). A leitura do endereço vive em `app/app/catalogo/question.ts` e `lib/urlCodecs.ts`, usados pelo servidor e pela tela. Só frontend.
 
 **Sessão 243 (D-284):** A máquina da API no Fly desliga ociosa e liga na próxima requisição (`min_machines_running = 0`), para cortar custo; a primeira requisição leva alguns segundos. A defesa do TCC já aconteceu e o app está em manutenção; para uma apresentação futura, abrir o site 1–2 min antes ou voltar `min_machines_running = 1` (`docs/13-deploy.md`). Sem código de app.

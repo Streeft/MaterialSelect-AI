@@ -86,6 +86,7 @@ export function PremisesPanel({
             />
             <NumberInput
               label={t.intensityLabel}
+              unit={t.unitIntensity}
               value={premises.intensity}
               min={0}
               step="any"
@@ -95,6 +96,7 @@ export function PremisesPanel({
         )}
         <NumberInput
           label={t.carbonPerEnergyLabel}
+          unit={t.unitCarbonPerEnergy}
           hint={t.carbonPerEnergyHint}
           value={premises.carbonPerEnergy}
           min={0}

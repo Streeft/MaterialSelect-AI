@@ -376,8 +376,8 @@ describe("Auditoria ambiental", () => {
     // No disclosure: every premise is a field on screen, already filled.
     expect(await screen.findByShadowLabelText(new RegExp(`^${t.lifeLabel}`))).toHaveValue(10);
     expect(screen.getByShadowLabelText(new RegExp(`^${t.travelLabel}`))).toHaveValue(200000);
-    expect(screen.getByShadowLabelText(t.intensityLabel)).toHaveValue(0.0025);
-    expect(screen.getByShadowLabelText(t.carbonPerEnergyLabel)).toHaveValue(0.07);
+    expect(screen.getByShadowLabelText(new RegExp(`^${t.intensityLabel}`))).toHaveValue(0.0025);
+    expect(screen.getByShadowLabelText(new RegExp(`^${t.carbonPerEnergyLabel}`))).toHaveValue(0.07);
     expect(screen.getByText("Premissas iniciais da auditoria.")).toBeInTheDocument();
   });
 
