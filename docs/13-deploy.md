@@ -78,6 +78,21 @@ computação acabou). O custo é um *connect* por requisição, aceitável nesta
 de `OperationalError` do D-195 continuam valendo. É variável do app: `fly secrets
 set DB_POOL_MODE=queue`, se um dia for preciso.
 
+**Plano e tamanho do compute (17/12/2026).** Em 17/12/2026 a organização voltou do
+plano pago Launch para o **Free**. Na primeira quinzena de dezembro o compute tinha
+ficado ativo quase o tempo todo (≈389 h em 16 dias), e o Launch cobra por CU-hora.
+O Free dá **100 CU-hora por projeto por mês**, 1 GB de armazenamento por projeto e
+5 GB de transferência, e suspende o compute depois de 5 minutos ocioso, sem opção
+de desligar. Para isso caber no mês inteiro, o compute de leitura e escrita
+(`ep-spring-thunder-b6o5gbbh`) ficou **fixo em 0,25 CU**, mínimo e máximo, quando
+antes podia subir até 2 CU. Assim cada hora ativa gasta 0,25 CU-hora, e as 100 dão
+≈400 h. O custo é velocidade: telas pesadas e ingestões grandes do Cérebro ficam
+mais lentas. Se ficar lento demais, 0,5 CU dobra no máximo o gasto por hora. Se a
+cota acabar, o Neon suspende o compute até o mês virar e a API para de responder,
+então vigie o consumo no painel antes de uma ingestão longa. Os agentes podem
+consultar e operar o projeto pelo servidor MCP do Neon (`.mcp.json`, login por
+OAuth) e pelas skills `neon` e `neon-postgres` em `.claude/skills/`.
+
 ## 2. Fly.io (API)
 
 > **Sem terminal?** O §5-bis faz este passo e o `fly deploy` abaixo por dois

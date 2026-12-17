@@ -835,7 +835,7 @@ no ar, com login pelo Google funcionando de ponta a ponta:
 |---|---|---|
 | Frontend | Vercel | <https://materialselect.com.br> (domínio oficial, D-262); o antigo <https://material-select-ai-web.vercel.app> segue ativo por causa dos laudos já emitidos |
 | API | Fly.io (`gru`) | <https://materialselect-ai.fly.dev> |
-| Postgres | Neon (`sa-east-1`) | — |
+| Postgres | Neon (`sa-east-1`), plano Free desde 17/12/2026, compute fixo em 0,25 CU ([13-deploy.md §1](13-deploy.md)) | — |
 
 O roteiro completo está em [13-deploy.md](13-deploy.md) e o desenho em
 [D-52](DECISIONS.md). O que importa saber aqui:
@@ -1303,7 +1303,7 @@ que mais afetam quem for mexer no código:
 | Texto dos livros do Cérebro enviado ao Gemini no plano gratuito, onde o Google pode usá-lo para melhorar os produtos | Risco aceito pelo autor ao escolher busca por vetores ([D-101](DECISIONS.md)); a alternativa sem envio é a busca só por palavras, que continua funcionando sozinha. Material na lista de remoção **nunca** é enviado: o `embed` lê `removidos.txt` e, sem conseguir lê-lo, não envia nada. |
 | Texto dos livros do Cérebro num log público do Actions (um traceback do SQLAlchemy imprime SQL e parâmetros) | Aconteceu uma vez, na primeira `ingerir` de 06/10 (execução 37415600025). Os CLIs do Cérebro imprimem só a classe de um erro de banco, sem traceback, e o motor tem `hide_parameters=True` ([D-101](DECISIONS.md), atualização de 06/10). O log publicado foi apagado pelo dono em 06/10/2026, pela interface do Actions ([TODO](TODO.md), "Débitos já quitados"); apagar não desfaz uma cópia feita enquanto esteve público. |
 | Banda de Git LFS do plano gratuito (1 GB/mês; passar dela bloqueia o LFS da conta inteira até o mês virar) | `ingerir` baixa só o que o banco não tem (`lfs_plan`); a primeira ingestão completa gasta ≈528 MB e não deve ser repetida no mesmo mês sem necessidade ([D-101](DECISIONS.md), [13-deploy.md §5-septies](13-deploy.md)). |
-| Limites do Neon gratuito (suposto 0,5 GB e 5 GB/mês de transferência) e memória da VM de 512 MB | Vetores de 768 dimensões (≈96 MB de base a 18 mil trechos), índice em memória medido em ≈100 MB por processo, e o `status` avisa acima de 80% de 0,5 GB. **O autor ainda confirma** os limites no painel do Neon e a memória no painel do Fly depois da primeira consulta. |
+| Limites do Neon gratuito (100 CU-hora, 1 GB e 5 GB/mês de transferência por projeto, conferidos na documentação do Neon em 17/12/2026) e memória da VM de 512 MB | Vetores de 768 dimensões (≈96 MB de base a 18 mil trechos), índice em memória medido em ≈100 MB por processo, e o `status` avisa acima de 80% de 0,5 GB, abaixo do teto real de 1 GB. O compute fica fixo em 0,25 CU para as 100 CU-hora cobrirem o mês ([13-deploy.md §1](13-deploy.md)); se a cota acabar, o banco para até o mês virar. **O autor ainda confirma** a memória no painel do Fly depois da primeira consulta. |
 | Cérebro sem execução noturna (D-203) | O `schedule` foi retirado de `conhecimento.yml` (cota do Neon estourada); os vetores só saem rodando `embeddings` à mão, e o `status` mostra quanto falta ([13-deploy.md §5-septies](13-deploy.md)). |
 | Uso sem cobrança | Portão binário ligado ([D-46](DECISIONS.md)), checkout testado ao vivo em modo de teste — falta só configurar `STRIPE_API_KEY`/`STRIPE_WEBHOOK_SECRET`/`STRIPE_PRICE_ID` em **modo de produção** para vender de verdade. |
 
