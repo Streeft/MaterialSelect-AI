@@ -130,7 +130,7 @@ def test_xlsx_that_inflates_past_the_cap_is_refused_before_opening(monkeypatch):
 
 def test_too_many_columns_is_refused():
     header = ";".join(f"c{i}" for i in range(readers.MAX_COLUMNS + 1))
-    with pytest.raises(ValidationError, match="colunas; o limite é"):
+    with pytest.raises(ValidationError, match="colunas, e o limite é"):
         readers.read_csv(f"{header}\n".encode() + b"x\n", max_rows=10)
 
 

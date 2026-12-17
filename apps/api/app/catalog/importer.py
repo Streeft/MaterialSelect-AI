@@ -714,8 +714,8 @@ class OfficialCatalogImporter:
         if dataset is not None:
             if dataset.source_sha256 != meta["source_sha256"]:
                 raise OfficialCatalogImportError(
-                    "O slug do dataset já existe com outro source_sha256; "
-                    "use um slug de versão distinto."
+                    "O slug do dataset já existe com outro source_sha256. "
+                    "Use outro slug de versão."
                 )
             if dataset.license_label != meta["license_label"]:
                 raise OfficialCatalogImportError(
@@ -737,8 +737,8 @@ class OfficialCatalogImporter:
             )
             if committed_manifests and committed_manifests != {self.bundle.manifest_sha256}:
                 raise OfficialCatalogImportError(
-                    "A versão já foi importada com outro manifest_sha256; "
-                    "um bundle canônico diferente exige novo slug/versão."
+                    "A versão já foi importada com outro manifest_sha256. "
+                    "Um bundle diferente pede outro slug ou versão."
                 )
         else:
             dataset = CatalogDataset(
@@ -806,7 +806,7 @@ class OfficialCatalogImporter:
         holder = self.db.execute(select(model.id).where(model.slug == slug)).scalar_one_or_none()
         if holder is not None and holder != owner_id:
             raise OfficialCatalogImportError(
-                f"Slug {slug!r} já pertence a outro registro; revise o mapeamento antes do import."
+                f"Slug {slug!r} já pertence a outro registro. Revise o mapeamento antes do import."
             )
 
     def _existing_ref(self, external_table: str, external_id: str) -> CatalogRecordRef | None:
@@ -1333,7 +1333,7 @@ class OfficialCatalogImporter:
             if slug_collision is not None:
                 raise OfficialCatalogImportError(
                     f"Slug de processo {row['slug']!r} já existe sem identidade "
-                    "externa deste dataset; revise o mapeamento antes do import."
+                    "externa deste dataset. Revise o mapeamento antes do import."
                 )
 
             process = Process(
@@ -1525,8 +1525,8 @@ class OfficialCatalogImporter:
                         and float(current_value) != float(official_value)
                     ):
                         raise OfficialCatalogImportError(
-                            f"Modal {row['slug']!r} já existe com {field} divergente; "
-                            "revise a identidade antes do import."
+                            f"Modal {row['slug']!r} já existe com {field} divergente. "
+                            "Revise a identidade antes do import."
                         )
                     if current_value is None and official_value is not None:
                         setattr(existing, field, float(official_value))

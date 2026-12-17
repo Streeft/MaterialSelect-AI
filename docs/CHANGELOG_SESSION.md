@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 247 — 17/12/26 — Erros dos importadores na voz da tela (D-288)
+
+Terceira onda da A6. As recusas de "Importar dados" seguem o guia de voz e dizem o que fazer. As do importador do catálogo
+oficial, que só aparecem no log da administração, perdem o ponto e vírgula e guardam os nomes técnicos. Depois do merge,
+Deploy da API.
+
+---
+
 ## Sessão 246 — 17/12/26 — Erros da Seleção na voz da tela (D-287)
 
 Segunda onda da A6. As recusas da Seleção perdem ponto e vírgula e travessão, trocam "classificação" por "ranking" e

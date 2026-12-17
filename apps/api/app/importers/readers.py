@@ -47,14 +47,16 @@ MAX_XLSX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 
 
 def _too_many_rows(what: str, max_rows: int) -> ValidationError:
-    return ValidationError(f"{what} tem mais de {max_rows} linhas de dados; o limite é {max_rows}.")
+    return ValidationError(
+        f"{what} tem mais de {max_rows} linhas de dados. Divida em arquivos menores."
+    )
 
 
 def _check_width(width: int) -> None:
     if width > MAX_COLUMNS:
         raise ValidationError(
-            f"O arquivo tem {width} colunas; o limite é {MAX_COLUMNS}. "
-            "Remova as colunas que não serão importadas."
+            f"O arquivo tem {width} colunas, e o limite é {MAX_COLUMNS}. "
+            "Apague as colunas que você não vai importar."
         )
 
 
@@ -121,7 +123,9 @@ def _decode_csv(data: bytes) -> str:
     try:
         return data.decode("latin-1")
     except UnicodeDecodeError as exc:
-        raise ValidationError("Não foi possível decodificar o arquivo CSV (tente UTF-8).") from exc
+        raise ValidationError(
+            "Não foi possível ler o CSV. Salve o arquivo em UTF-8 e envie de novo."
+        ) from exc
 
 
 def _sniff_delimiter(text: str) -> str:
@@ -167,12 +171,14 @@ def read_xlsx(data: bytes, max_rows: int, sheet_name: str | None = None) -> Tabu
     try:
         workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except Exception as exc:  # openpyxl raises various types for corrupt files
-        raise ValidationError("Arquivo XLSX inválido ou corrompido.") from exc
+        raise ValidationError(
+            "Não foi possível abrir o XLSX. Salve a planilha de novo e envie outra vez."
+        ) from exc
 
     try:
         sheet_names = list(workbook.sheetnames)
         if sheet_name is not None and sheet_name not in sheet_names:
-            raise ValidationError(f"Aba não encontrada: {sheet_name}")
+            raise ValidationError(f"A aba “{sheet_name}” não está no arquivo. Escolha outra.")
         sheet = workbook[sheet_name] if sheet_name else workbook[sheet_names[0]]
 
         # A read-only sheet pads every row to its *declared* width. Cap that
@@ -190,7 +196,7 @@ def read_xlsx(data: bytes, max_rows: int, sheet_name: str | None = None) -> Tabu
         workbook.close()
 
     if not header:
-        raise ValidationError("A aba selecionada está vazia.")
+        raise ValidationError("A aba escolhida está vazia.")
     headers = [str(h).strip() if h is not None else "" for h in header]
     return TabularData(headers=headers, rows=rows, sheet_names=sheet_names, sheet_name=sheet.title)
 
@@ -201,12 +207,14 @@ def _check_xlsx_expansion(data: bytes) -> None:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             declared = sum(info.file_size for info in archive.infolist())
     except zipfile.BadZipFile as exc:
-        raise ValidationError("Arquivo XLSX inválido ou corrompido.") from exc
+        raise ValidationError(
+            "Não foi possível abrir o XLSX. Salve a planilha de novo e envie outra vez."
+        ) from exc
     if declared > MAX_XLSX_UNCOMPRESSED_BYTES:
         limit_mb = MAX_XLSX_UNCOMPRESSED_BYTES // (1024 * 1024)
         raise ValidationError(
-            f"O XLSX descompactado passa de {limit_mb} MB; reduza a planilha "
-            "ou exporte só a aba a importar como CSV."
+            f"O XLSX descompactado passa de {limit_mb} MB. Reduza a planilha "
+            "ou exporte como CSV só a aba que vai importar."
         )
 
 
@@ -226,7 +234,9 @@ def read_json(data: bytes, max_rows: int, sheet_name: str | None = None) -> Tabu
     try:
         payload = json.loads(data.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValidationError("JSON inválido ou não decodificável em UTF-8.") from exc
+        raise ValidationError(
+            "Não foi possível ler o JSON. Confira o formato e salve em UTF-8."
+        ) from exc
 
     if not isinstance(payload, list):
         raise ValidationError("O JSON precisa ser uma lista de objetos.")
@@ -236,7 +246,7 @@ def read_json(data: bytes, max_rows: int, sheet_name: str | None = None) -> Tabu
         raise ValidationError("Cada elemento da lista precisa ser um objeto.")
     if len(payload) > max_rows:
         raise ValidationError(
-            f"O arquivo tem {len(payload)} linhas de dados; o limite é {max_rows}."
+            f"O arquivo tem {len(payload)} linhas de dados, e o limite é {max_rows}."
         )
 
     headers: list[str] = []
@@ -282,7 +292,9 @@ def read_sqlite(data: bytes, max_rows: int, sheet_name: str | None = None) -> Ta
             if not table_names:
                 raise ValidationError("O arquivo SQLite não tem nenhuma tabela.")
             if sheet_name is not None and sheet_name not in table_names:
-                raise ValidationError(f"Tabela não encontrada: {sheet_name}")
+                raise ValidationError(
+                    f"A tabela “{sheet_name}” não está no arquivo. Escolha outra."
+                )
             table = sheet_name or table_names[0]
 
             # Table names read back from sqlite_master are not thereby safe:
@@ -302,12 +314,14 @@ def read_sqlite(data: bytes, max_rows: int, sheet_name: str | None = None) -> Ta
             _check_width(len(headers))
             raw_rows = [list(row) for row in cursor.fetchall()]
         except sqlite3.DatabaseError as exc:
-            raise ValidationError("Arquivo SQLite inválido ou corrompido.") from exc
+            raise ValidationError(
+                "Não foi possível abrir o arquivo SQLite. Ele pode estar corrompido."
+            ) from exc
         finally:
             conn.close()
 
     if not raw_rows:
-        raise ValidationError("A tabela selecionada está vazia.")
+        raise ValidationError("A tabela escolhida está vazia.")
     if len(raw_rows) > max_rows:
         raise _too_many_rows("A tabela", max_rows)
     return TabularData(headers=headers, rows=raw_rows, sheet_names=table_names, sheet_name=table)

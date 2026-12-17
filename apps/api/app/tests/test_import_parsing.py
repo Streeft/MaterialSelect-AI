@@ -327,7 +327,7 @@ def test_read_sqlite_unknown_table_name():
         conn.commit()
         conn.close()
         data = db_path.read_bytes()
-    with pytest.raises(ValidationError, match="Tabela não encontrada"):
+    with pytest.raises(ValidationError, match="não está no arquivo"):
         read_sqlite(data, max_rows=10, sheet_name="inexistente")
 
 

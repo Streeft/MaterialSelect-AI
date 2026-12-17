@@ -16274,3 +16274,25 @@ merge, **Deploy da API**.
 
 **Numeração.** D-287, Sessão 246.
 
+## D-288 — Os erros dos importadores falam como a tela (A6, terceira onda)
+
+**Contexto.** Terceira onda da A6 (D-286). Há dois importadores, com leitores diferentes. O de "Importar dados"
+(`app/importers`) responde na tela a quem envia uma planilha. O do catálogo oficial (`app/catalog`) só aparece no log do
+workflow de administração (`importar_catalogo`), e quem o lê é quem monta o bundle.
+
+**Decisão.**
+- **Importar dados, pelo guia inteiro.** Sem ponto e vírgula e sem travessão, palavra comum ("ler" em vez de "decodificar",
+  "escolhida" em vez de "selecionada", "faixa" em vez de "intervalo") e o que fazer em cada recusa: "Não foi possível ler o
+  CSV. Salve o arquivo em UTF-8 e envie de novo." "A aba “X” não está no arquivo. Escolha outra." "Importação não
+  encontrada. Envie o arquivo de novo." As linhas com problema dizem o que preencher ("Sem classe nesta linha e sem classe
+  padrão. Preencha uma das duas.").
+- **Os nomes de campo ficam** onde a pessoa precisa achá-los no formulário ou no arquivo (`source_license_label`,
+  `source_review_confirmed`), como no limite de colunas e de linhas.
+- **Catálogo oficial, só a pontuação.** O leitor monta o bundle e precisa dos nomes técnicos (`manifest_sha256`, slug,
+  versão), que ficam. Saem os pontos e vírgulas, e cada recusa termina no que fazer.
+
+**Consequências.** Só backend. Dois testes de `pytest.raises(match=...)` passam a procurar o trecho novo. A recusa de
+linhas demais guarda "tem mais de N linhas", que três testes conferem. Depois do merge, **Deploy da API**.
+
+**Numeração.** D-288, Sessão 247.
+
