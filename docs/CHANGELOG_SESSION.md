@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 242 — 17/12/26 — Máquina da API desliga ociosa (D-283)
+
+Para cortar o custo do Fly, `fly.toml` passa a `auto_stop_machines = "stop"`, `auto_start_machines = true` e
+`min_machines_running = 0`: a máquina desliga sem tráfego e liga na próxima requisição (alguns segundos de arranque, com o
+Neon acordando). Revê o sempre-ligado anterior. Roteiro da banca em `docs/13-deploy.md`: abrir o site 1–2 min antes ou
+voltar `min_machines_running = 1`. Sem código de app.
+
+---
+
 ## Sessão 241 — 16/12/26 — Leitura que chega pronta (D-282)
 
 Etapa 7 do plano de UX, proposta C2. Glossário, ficha de material, lista de Processos e ficha de processo chegam com o

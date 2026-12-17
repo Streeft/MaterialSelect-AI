@@ -16163,3 +16163,12 @@ workflow depois do merge além do deploy automático da Vercel.
 
 **Numeração.** D-282, Sessão 241.
 
+## D-283 — A máquina da API desliga quando ociosa
+
+**Contexto.** O `fly.toml` mantinha a máquina sempre ligada (`auto_stop_machines = false`, `min_machines_running = 1`), escolha consciente de pagar por previsibilidade na banca. O custo do Fly (cerca de R$ 80 somados ao Neon) ficou fora do orçamento.
+
+**Decisão (usuário, 17/12/2026).** `auto_stop_machines = "stop"`, `auto_start_machines = true`, `min_machines_running = 0`: a máquina desliga ociosa e liga na próxima requisição. Revê a escolha de ficar sempre ligado. Concorrência, checks, VM e deploy não mudam.
+
+**Consequências.** A primeira requisição após a ociosidade leva alguns segundos (contêiner + Neon acordando). Para a defesa: abrir o site 1–2 min antes ou voltar temporariamente `min_machines_running = 1` e `auto_stop_machines = false`, com `fly deploy`. Sem código de app. Depois do merge: workflow **Deploy da API** para aplicar o `fly.toml`.
+
+**Numeração.** D-283, Sessão 242.

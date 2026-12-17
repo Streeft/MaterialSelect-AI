@@ -35,19 +35,18 @@ primary_region = "gru"
   internal_port = 8080
   force_https = true
 
-  # As duas linhas que decidem se a banca vê a ferramenta ou uma tela branca.
+  # Custo acima de previsibilidade (D-283, decisão do usuário, 17/12/2026).
   #
-  # O padrão do Fly é hibernar a máquina sem tráfego e acordá-la na próxima
-  # requisição, o que custa alguns segundos — aceitável para um hobby, péssimo
-  # no meio de uma apresentação, e pior ainda aqui porque a primeira coisa que
-  # a aplicação faz é `/auth/me`: o avaliador olharia para "Verificando
-  # sessão…" enquanto a máquina liga.
-  #
-  # Manter uma máquina sempre de pé custa mais do que zero. É uma escolha
-  # consciente de trocar centavos por previsibilidade no dia que importa.
-  auto_stop_machines = false
+  # Até a D-283 a máquina ficava sempre de pé (`auto_stop_machines = false`,
+  # `min_machines_running = 1`): escolha consciente de trocar centavos por
+  # previsibilidade na banca. Agora a máquina DESLIGA quando ociosa e liga
+  # sozinha na próxima requisição, para cortar o custo do Fly. A primeira
+  # requisição após a ociosidade leva alguns segundos (arranque do contêiner
+  # mais o Neon acordando). Para a defesa: abrir o site 1–2 min antes, ou
+  # voltar temporariamente `min_machines_running = 1` (ver docs/13-deploy.md).
+  auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
   # Quantas requisições o proxy do Fly entrega de uma vez a esta máquina
   # (D-231). Eram 40/60, e nenhuma máquina de 1 GB aguenta 60 telas pesadas
