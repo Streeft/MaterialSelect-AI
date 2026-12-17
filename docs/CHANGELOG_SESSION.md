@@ -124,7 +124,7 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 Para cortar o custo do Fly, `fly.toml` passa a `auto_stop_machines = "stop"`, `auto_start_machines = true` e
 `min_machines_running = 0`: a máquina desliga sem tráfego e liga na próxima requisição (alguns segundos de arranque, com o
-Neon acordando). Revê o sempre-ligado anterior. Roteiro da banca em `docs/13-deploy.md`: abrir o site 1–2 min antes ou
+Neon acordando). Revê o sempre-ligado anterior. O sempre-ligado existia para a defesa do TCC, que já aconteceu. Roteiro para apresentação futura em `docs/13-deploy.md`: abrir o site 1–2 min antes ou
 voltar `min_machines_running = 1`. Sem código de app.
 
 ---

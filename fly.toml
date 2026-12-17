@@ -39,10 +39,11 @@ primary_region = "gru"
   #
   # Até a D-283 a máquina ficava sempre de pé (`auto_stop_machines = false`,
   # `min_machines_running = 1`): escolha consciente de trocar centavos por
-  # previsibilidade na banca. Agora a máquina DESLIGA quando ociosa e liga
+  # previsibilidade para a defesa do TCC. A defesa já aconteceu e agora o custo
+  # pesa mais. Agora a máquina DESLIGA quando ociosa e liga
   # sozinha na próxima requisição, para cortar o custo do Fly. A primeira
   # requisição após a ociosidade leva alguns segundos (arranque do contêiner
-  # mais o Neon acordando). Para a defesa: abrir o site 1–2 min antes, ou
+  # mais o Neon acordando). Para uma apresentação futura: abrir o site 1–2 min antes, ou
   # voltar temporariamente `min_machines_running = 1` (ver docs/13-deploy.md).
   auto_stop_machines = "stop"
   auto_start_machines = true

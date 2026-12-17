@@ -675,7 +675,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
-**Sessão 242 (D-283):** A máquina da API no Fly desliga ociosa e liga na próxima requisição (`min_machines_running = 0`), para cortar custo; a primeira requisição leva alguns segundos. Na banca, abrir o site 1–2 min antes ou voltar `min_machines_running = 1` (`docs/13-deploy.md`). Sem código de app.
+**Sessão 242 (D-283):** A máquina da API no Fly desliga ociosa e liga na próxima requisição (`min_machines_running = 0`), para cortar custo; a primeira requisição leva alguns segundos. A defesa do TCC já aconteceu e o app está em manutenção; para uma apresentação futura, abrir o site 1–2 min antes ou voltar `min_machines_running = 1` (`docs/13-deploy.md`). Sem código de app.
 
 **Sessão 241 (D-282):** Glossário, ficha de material, Processos e ficha de processo chegam com o conteúdo no HTML, e o casco do app (sessão, assinatura, registros, bandeja) chega pronto em toda tela; `e2e/hidratacao.spec.ts` guarda que nenhuma tela desencontra do HTML do servidor (etapa 7 do plano de UX, C2). Peça única em `lib/server/prefetch.tsx`; falha ou demora fazem a tela perguntar no navegador como antes. Só frontend.
 
