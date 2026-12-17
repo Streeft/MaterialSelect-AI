@@ -65,8 +65,8 @@ def check_promotable(db: Session, dataset: CatalogDataset) -> None:
     """
     if not dataset.is_active:
         raise ReleasePromotionError(
-            f"A versão {dataset.slug!r} já foi substituída e está inativa; "
-            "reimportá-la não a reativa."
+            f"A versão {dataset.slug!r} já foi substituída e está inativa. "
+            "Importá-la de novo não a reativa."
         )
     newer = [
         other.slug

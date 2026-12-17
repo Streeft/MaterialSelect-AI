@@ -106,14 +106,14 @@ class ImportService:
             raise ValidationError("O arquivo está vazio.")
         if len(data) > settings.max_upload_bytes:
             limit_mb = settings.max_upload_bytes / (1024 * 1024)
-            raise ValidationError(f"Arquivo excede o limite de {limit_mb:.0f} MB.")
+            raise ValidationError(f"O arquivo passa do limite de {limit_mb:.0f} MB.")
 
         safe_name = sanitize_filename(filename)
         extension = Path(safe_name).suffix.lower()
         if extension not in ALLOWED_EXTENSIONS:
             raise ValidationError(
-                f"Extensão não suportada: {extension or '(nenhuma)'} — "
-                "use .csv, .xlsx, .json ou .sqlite/.db."
+                f"Extensão não suportada: {extension or '(nenhuma)'}. "
+                "Use .csv, .xlsx, .json ou .sqlite/.db."
             )
         # Map extensions to format strings; .db and .sqlite both use sqlite reader
         extension_to_format = {
@@ -318,7 +318,9 @@ class ImportService:
 
         name, was_sanitized = sanitize_text_cell(cell(mapping.name_column))
         if was_sanitized:
-            warnings.append("Nome continha caracteres de fórmula e foi sanitizado.")
+            warnings.append(
+                "O nome começava como fórmula de planilha. O app tirou esses caracteres."
+            )
         if not name:
             issues.append(RowIssue(column=mapping.name_column, message="Nome vazio."))
             return RowReport(row_number=row_number, name=None, status="error", issues=issues)
@@ -367,7 +369,10 @@ class ImportService:
                     )
             elif mapping.default_class_id is None:
                 issues.append(
-                    RowIssue(column=mapping.class_column, message="Classe vazia e sem padrão.")
+                    RowIssue(
+                        column=mapping.class_column,
+                        message="Sem classe nesta linha e sem classe padrão. Preencha uma das duas.",
+                    )
                 )
 
         # Property values: parse + full domain validation (dry run). The
@@ -483,7 +488,7 @@ class ImportService:
                     (
                         None,
                         RowIssue(
-                            message=f"Intervalo incompleto para '{slug}' (min e max são obrigatórios)."
+                            message=f"A faixa de '{slug}' está incompleta. Preencha o mínimo e o máximo."
                         ),
                     )
                 )
@@ -506,14 +511,13 @@ class ImportService:
             return
         if not mapping.source_license_label or not mapping.source_license_label.strip():
             raise ValidationError(
-                f"A fonte '{mapping.source_label}' ainda não existe no catálogo — "
-                "informe a licença/procedência (source_license_label) antes de importar."
+                f"A fonte '{mapping.source_label}' ainda não está no catálogo. Informe "
+                "a licença e a origem (source_license_label) antes de importar."
             )
         if mapping.source_contains_third_party_data and not mapping.source_review_confirmed:
             raise ValidationError(
-                f"A fonte '{mapping.source_label}' foi marcada como possivelmente "
-                "contendo dado de terceiro protegido — confirme a revisão humana "
-                "(source_review_confirmed) antes de incorporar."
+                f"A fonte '{mapping.source_label}' pode ter dado protegido de terceiros. "
+                "Confirme a revisão humana (source_review_confirmed) antes de importar."
             )
 
     def commit(self, job_id: int) -> CommitResult:
@@ -648,7 +652,7 @@ class ImportService:
     def get_report(self, job_id: int) -> ValidationReport:
         job = self.repo.get_job(job_id)
         if job is None:
-            raise NotFoundError(f"Importação não encontrada: {job_id}")
+            raise NotFoundError("Importação não encontrada. Envie o arquivo de novo.")
         if not job.report:
             raise ValidationError("Esta importação ainda não foi validada.")
         rows = [RowReport.model_validate(r) for r in job.report.get("rows", [])]
@@ -676,7 +680,9 @@ class ImportService:
 
     def create_template(self, payload: TemplateIn) -> TemplateOut:
         if self.repo.template_name_exists(payload.name):
-            raise ConflictError(f"Já existe um modelo com o nome: {payload.name}")
+            raise ConflictError(
+                f"Já existe um modelo chamado “{payload.name}”. Escolha outro nome."
+            )
         template = ImportMappingTemplate(
             name=payload.name.strip(),
             description=payload.description,
@@ -697,7 +703,7 @@ class ImportService:
     def _job_in_status(self, job_id: int, allowed: set[ImportStatus]) -> ImportJob:
         job = self.repo.get_job(job_id)
         if job is None:
-            raise NotFoundError(f"Importação não encontrada: {job_id}")
+            raise NotFoundError("Importação não encontrada. Envie o arquivo de novo.")
         if job.status not in allowed:
             raise ConflictError(
                 f"Operação não permitida no estado atual da importação ({job.status.value})."
@@ -708,7 +714,7 @@ class ImportService:
         path = Path(job.stored_path)
         if not path.is_file():
             raise ValidationError(
-                "Arquivo da importação não está mais disponível; envie novamente."
+                "O arquivo desta importação não está mais disponível. Envie de novo."
             )
         return read_tabular(
             path.read_bytes(), job.file_format, settings.max_import_rows, sheet_name
