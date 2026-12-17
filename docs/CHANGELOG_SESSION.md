@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 242 — 17/12/26 — Catálogo que chega pronto (D-283)
+
+Fim da C2, etapa 7 do plano de UX. O catálogo chega com a página de materiais que o endereço pede (busca, filtros, página
+e ordem) já no HTML. A leitura do endereço passou a existir uma vez só, em código que o servidor e a tela usam juntos. Só
+frontend. Testes: 3 casos novos.
+
+---
+
 ## Sessão 241 — 16/12/26 — Leitura que chega pronta (D-282)
 
 Etapa 7 do plano de UX, proposta C2. Glossário, ficha de material, lista de Processos e ficha de processo chegam com o
