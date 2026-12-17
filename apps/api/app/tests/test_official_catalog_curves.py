@@ -183,7 +183,7 @@ def _with_curve(**changes) -> dict[str, list[dict]]:
         ({"x": {"quantity": "deformacao"}}, "exige quantity e unit"),
         ({"y": {"quantity": "tensao", "unit": "megafoo"}}, "Unidade desconhecida"),
         ({"y": {"quantity": "tensao", "unit": "kg"}}, "incompatíveis"),
-        ({"x": {"quantity": "temperatura", "unit": "K"}}, "não admitida"),
+        ({"x": {"quantity": "temperatura", "unit": "K"}}, "não serve"),
         ({"raw_sha256": "xyz"}, "raw_sha256"),
         (
             {"parameter": None},
@@ -195,7 +195,7 @@ def _with_curve(**changes) -> dict[str, list[dict]]:
         ),
         (
             {"series": [{"parameter": 20, "points": [[0, 0], [1, "NaN"]]}]},
-            "não numérico",
+            "não é um número",
         ),
         (
             {"series": [{"parameter": 20, "points": [[0, 0], [1, 300, 310, 320]]}]},
@@ -221,5 +221,5 @@ def test_a_duplicate_curve_identity_is_refused(tmp_path: Path) -> None:
 def test_non_finite_json_is_refused(tmp_path: Path) -> None:
     """``Infinity`` is not JSON, but Python's encoder writes it; the builder still refuses it."""
     files = _with_curve(series=[{"parameter": 20, "points": [[0, 0], [1, float("inf")]]}])
-    with pytest.raises(OfficialCatalogImportError, match="não finito"):
+    with pytest.raises(OfficialCatalogImportError, match="número finito"):
         validate_semantics(verify_bundle(_bundle(tmp_path, files)))

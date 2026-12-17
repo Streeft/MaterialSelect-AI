@@ -73,7 +73,7 @@ class TestDomain:
         assert reading.y is None and reading.y_min is None and reading.position is None
 
     def test_a_wrong_dimension_or_unit_is_refused(self) -> None:
-        with pytest.raises(Exception, match="Admitidas"):
+        with pytest.raises(Exception, match="Use uma destas"):
             _read(20, "psi")
         with pytest.raises(CurveError):
             _read(float("nan"))

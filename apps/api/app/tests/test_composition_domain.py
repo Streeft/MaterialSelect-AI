@@ -72,7 +72,7 @@ class TestBuildingARow:
     @pytest.mark.parametrize("state", [{"is_balance": True}, {"is_missing": True}])
     def test_a_number_on_balance_or_absence_is_refused(self, state: dict) -> None:
         # "Fe: resto = 71,2" would be 100 − Σ written down as if a source had said it.
-        with pytest.raises(CompositionError, match="não carrega número"):
+        with pytest.raises(CompositionError, match="não leva número"):
             build_composition_entry("Fe", value_nominal=71.2, unit="%", **state)
 
     def test_balance_and_missing_at_once_is_a_contradiction(self) -> None:
@@ -84,11 +84,11 @@ class TestBuildingARow:
         [
             ({}, "informe mínimo, máximo ou valor nominal"),
             ({"value_max": 1.0}, "falta a unidade"),
-            ({"value_min": 20.0, "value_max": 18.0, "unit": "%"}, "faixa invertida"),
+            ({"value_min": 20.0, "value_max": 18.0, "unit": "%"}, "maior que o máximo"),
             ({"value_min": 1.0, "value_max": 2.0, "value_nominal": 3.0, "unit": "%"}, "nominal"),
             ({"value_max": 120.0, "unit": "%"}, "0–100"),
             ({"value_max": 1.0, "unit": "at%"}, "Unidade de composição não aceita"),
-            ({"value_max": float("nan"), "unit": "%"}, "não finito"),
+            ({"value_max": float("nan"), "unit": "%"}, "número finito"),
         ],
     )
     def test_invalid_rows_are_refused_with_a_reason(self, kwargs: dict, message: str) -> None:

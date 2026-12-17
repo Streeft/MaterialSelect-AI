@@ -166,7 +166,7 @@ class TestCurve:
         ("query", "fragment"),
         [
             ("unidade_parametro=psi", "parâmetro da família"),
-            ("unidade_parametro=furlong", "Admitidas"),
+            ("unidade_parametro=furlong", "Use uma destas"),
         ],
     )
     def test_a_parameter_unit_the_quantity_refuses_is_400(
@@ -199,8 +199,8 @@ class TestCurve:
     @pytest.mark.parametrize(
         ("query", "fragment"),
         [
-            ("unidade_y=kg/m**3", "Admitidas"),
-            ("unidade_x=furlong", "Admitidas"),
+            ("unidade_y=kg/m**3", "Use uma destas"),
+            ("unidade_x=furlong", "Use uma destas"),
             ("escala=semilog", "desconhecida"),
         ],
     )
@@ -386,7 +386,7 @@ class TestExportParameterUnit:
 
     @pytest.mark.parametrize(
         ("unit", "fragment"),
-        [("psi", "parâmetro da família"), ("furlong", "Admitidas")],
+        [("psi", "parâmetro da família"), ("furlong", "Use uma destas")],
     )
     def test_a_unit_the_quantity_refuses_is_400(
         self, client, db_session: Session, unit: str, fragment: str

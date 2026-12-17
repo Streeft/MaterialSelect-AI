@@ -95,7 +95,7 @@ class TestBuilder:
         )
 
     def test_a_path_refuses_a_band(self) -> None:
-        with pytest.raises(CurveError, match="trajetória não admite faixa"):
+        with pytest.raises(CurveError, match="trajetória não aceita faixa"):
             build_curve(
                 CurveKind.TENSAO_DEFORMACAO,
                 x_quantity="deformacao",
@@ -151,7 +151,7 @@ class TestDrawingAndReading:
         assert not any("Trajetória" in note for note in drawn.notes)
 
     def test_reading_a_value_on_a_path_is_refused_never_chosen(self) -> None:
-        with pytest.raises(CurveError, match="ambíguo"):
+        with pytest.raises(CurveError, match="não lê um valor"):
             read_at_declared_x(
                 "deformacao", "tensao", None, [_data()], at=0.4, at_unit="%", path_kind="path"
             )
@@ -214,7 +214,7 @@ class TestApi:
         response = client.get(f"/api/materials/{mid}/curvas/{cid}/valor?em=0.4&unidade_em=%25")
         assert response.status_code == 422
         detail = response.json()["detail"]
-        assert "trajetória" in detail and "nada é interpolado" in detail
+        assert "trajetória" in detail and "nem interpola" in detail
         assert PATH_AMBIGUOUS in detail
 
     def test_the_points_file_says_trajectory_and_keeps_the_order(self, client, db_session) -> None:

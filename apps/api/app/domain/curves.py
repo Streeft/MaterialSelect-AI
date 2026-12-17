@@ -192,10 +192,9 @@ class NormalizedCurve:
 
 #: What a path curve answers when asked for one value per x (D-118).
 PATH_AMBIGUOUS = (
-    "Esta curva é uma trajetória (ex.: laço de histerese): o mesmo x pode ter "
-    "mais de um y, conforme o trecho do caminho. Ler um valor num x é ambíguo, "
-    "e nada é interpolado nem escolhido; consulte a tabela de pontos, na ordem "
-    "declarada pela fonte."
+    "Esta curva é uma trajetória, como um laço de histerese: o mesmo x pode ter mais de um y, "
+    "conforme o trecho do caminho. Por isso o app não lê um valor num x, nem interpola nem "
+    "escolhe um. Veja a tabela de pontos, na ordem da fonte."
 )
 
 
@@ -208,10 +207,10 @@ def require_function(path_kind: str, what: str) -> None:
 def _number(value: object, what: str) -> float:
     """A finite float, or the reason it is not one. ``True`` is not 1."""
     if isinstance(value, bool) or not isinstance(value, int | float):
-        raise CurveError(f"{what}: valor não numérico ({value!r}).")
+        raise CurveError(f"{what}: o valor {value!r} não é um número.")
     number = float(value)
     if not math.isfinite(number):
-        raise CurveError(f"{what}: valor não finito ({value!r}).")
+        raise CurveError(f"{what}: o valor {value!r} não é um número finito.")
     return number
 
 
@@ -226,7 +225,8 @@ def _quantity(key: str | None, allowed: tuple[str, ...], what: str) -> AxisQuant
     if key not in allowed:
         names = ", ".join(allowed)
         raise CurveError(
-            f"{what}: grandeza {key!r} não admitida para este tipo de curva ({names})."
+            f"{what}: a grandeza {key!r} não serve para este tipo de curva. Use uma destas: "
+            f"{names}."
         )
     return QUANTITIES[key]
 
@@ -269,14 +269,15 @@ def build_curve(
     spec = KINDS[kind]
     if path_kind not in PATH_KINDS:
         raise CurveError(
-            f"Tipo de traçado desconhecido: {path_kind!r} (admitidos: {', '.join(PATH_KINDS)})."
+            f"Tipo de traçado desconhecido: {path_kind!r}. "
+            f"Use um destes: {', '.join(PATH_KINDS)}."
         )
     is_path = path_kind == "path"
     if strain_measure is not None:
         if strain_measure not in STRAIN_MEASURES:
             raise CurveError(
-                f"Medida de tensão–deformação desconhecida: {strain_measure!r} "
-                f"(admitidas: {', '.join(STRAIN_MEASURES)})."
+                f"Medida de tensão–deformação desconhecida: {strain_measure!r}. "
+                f"Use uma destas: {', '.join(STRAIN_MEASURES)}."
             )
         if kind is not CurveKind.TENSAO_DEFORMACAO:
             raise CurveError(
@@ -285,8 +286,8 @@ def build_curve(
     if modulus_kind is not None:
         if modulus_kind not in MODULUS_KINDS:
             raise CurveError(
-                f"Tipo de módulo desconhecido: {modulus_kind!r} "
-                f"(admitidos: {', '.join(MODULUS_KINDS)})."
+                f"Tipo de módulo desconhecido: {modulus_kind!r}. "
+                f"Use um destes: {', '.join(MODULUS_KINDS)}."
             )
         if y_quantity != "modulo":
             raise CurveError("O tipo de módulo só se declara numa curva cujo eixo y é um módulo.")
@@ -300,7 +301,7 @@ def build_curve(
     if not series:
         raise CurveError("Curva sem nenhuma série de pontos.")
     if len(series) > MAX_SERIES:
-        raise CurveError(f"Curva com {len(series)} séries; o máximo é {MAX_SERIES}.")
+        raise CurveError(f"Curva com {len(series)} séries, e o máximo é {MAX_SERIES}.")
 
     x_method = y_method = ""
     built: list[NormalizedSeries] = []
@@ -310,12 +311,12 @@ def build_curve(
         points = list(item.points)
         if len(points) < MIN_POINTS_PER_SERIES:
             raise CurveError(
-                f"{where}: uma curva precisa de ao menos {MIN_POINTS_PER_SERIES} pontos; "
-                "um ponto só é um valor escalar, não uma curva."
+                f"{where}: uma curva precisa de ao menos {MIN_POINTS_PER_SERIES} pontos. Um ponto "
+                "só é um valor de propriedade, não uma curva."
             )
         if len(points) > MAX_POINTS_PER_SERIES:
             raise CurveError(
-                f"{where}: {len(points)} pontos; o máximo é {MAX_POINTS_PER_SERIES} por série."
+                f"{where}: {len(points)} pontos, e o máximo é {MAX_POINTS_PER_SERIES} por série."
             )
 
         parameter_fields: dict[str, float | str | None] = {
@@ -340,8 +341,8 @@ def build_curve(
             normalized, method = _convert(raw, item.parameter_unit, pq, f"{where}, parâmetro")
             if normalized in seen_parameters:
                 raise CurveError(
-                    f"{where}: o mesmo valor de {lower_first(pq.name)} já está em outra série; "
-                    "a legenda não teria como distingui-las."
+                    f"{where}: o mesmo valor de {lower_first(pq.name)} já está em outra série. "
+                    "Mude o valor para a legenda distinguir as duas."
                 )
             seen_parameters.add(normalized)
             parameter_fields = {
@@ -360,13 +361,11 @@ def build_curve(
             y = _number(point.y, f"{at}, y")
             if is_path and (point.y_min is not None or point.y_max is not None):
                 raise CurveError(
-                    f"{at}: uma trajetória não admite faixa (y mín./y máx.); a faixa só "
-                    "tem sentido numa curva com um y por x."
+                    f"{at}: uma trajetória não aceita faixa (y mín. e y máx.). Faixa só vale numa "
+                    "curva com um y por x."
                 )
             if (point.y_min is None) != (point.y_max is None):
-                raise CurveError(
-                    f"{at}: faixa com um lado só; a fonte tem de dar o mínimo e o máximo."
-                )
+                raise CurveError(f"{at}: a faixa tem um lado só. Preencha o mínimo e o máximo.")
             y_min = _number(point.y_min, f"{at}, y mín.") if point.y_min is not None else None
             y_max = _number(point.y_max, f"{at}, y máx.") if point.y_max is not None else None
             if y_min is not None and y_max is not None and not (y_min <= y <= y_max):
@@ -388,8 +387,8 @@ def build_curve(
                 and x_norm <= previous_x
             ):
                 raise CurveError(
-                    f"{at}: x tem de crescer ao longo da série (curva de {lower_first(spec.label)}); "
-                    "pontos fora de ordem ou repetidos não são reordenados."
+                    f"{at}: x tem de crescer ao longo da série (curva de "
+                    f"{lower_first(spec.label)}). Ponha os pontos em ordem e tire os repetidos."
                 )
             previous_x = x_norm
             normalized_points.append(
@@ -531,9 +530,8 @@ def axis_reading(
     allowed = {quantity.canonical_unit, quantity.reading_unit, *quantity.accepted_units}
     if requested is not None and requested not in allowed:
         raise DisplayUnitError(
-            f"Unidade {requested!r} não é admitida {where or f'no eixo {axis}'} "
-            f"({quantity.name}). "
-            f"Admitidas: {', '.join(sorted(allowed))}."
+            f"Unidade {requested!r} não serve {where or f'no eixo {axis}'} ({quantity.name}). Use "
+            f"uma destas: {', '.join(sorted(allowed))}."
         )
     return reading_for(
         canonical_unit=quantity.canonical_unit,

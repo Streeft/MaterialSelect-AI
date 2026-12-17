@@ -187,14 +187,14 @@ describe("CurveValueReader (TM4-b, D-110)", () => {
 
   it("writes the backend's refusal", async () => {
     api.getCurveValue.mockRejectedValue(
-      new ApiError("Unidade 'furlong' não é admitida no eixo x (Deformação).", 400),
+      new ApiError("Unidade 'furlong' não serve no eixo x (Deformação).", 400),
     );
     mount();
     await userEvent.type(screen.getByLabelText(t.fieldAt("Deformação de engenharia")), "1");
     await userEvent.click(screen.getByRole("button", { name: t.submit }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(t.error);
-    expect(alert).toHaveTextContent(/não é admitida no eixo x/);
+    expect(alert).toHaveTextContent(/não serve no eixo x/);
   });
 
   it("offers no form on a trajectory and writes the reason instead (D-118)", () => {

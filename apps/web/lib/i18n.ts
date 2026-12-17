@@ -2572,7 +2572,7 @@ export const ptBR = {
     // Copy of RULE_TEXT in app/domain/composition.py — the same sentence the
     // search response carries; i18n.test.ts keeps the two equal.
     searchHelpRule:
-      "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado chega a 12 %. Faixa só com máximo começa em 0 %; só com mínimo vai até 100 %. Para exigir que toda a faixa atenda, negue o complemento: NOT comp:Cr<12. Sem o dado — sem composição cadastrada, elemento não declarado, declarado ausente ou declarado como resto, que nunca é calculado — o material não passa, nem sob NOT. Composição por condição (comp:Cr>=12@laminado) lê só aquela condição; sem '@', basta uma condição atender, e NOT exige todas.",
+      "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado chega a 12 %. Faixa só com máximo começa em 0 %, e só com mínimo vai até 100 %. Para exigir que toda a faixa atenda, negue o complemento: NOT comp:Cr<12. Sem o dado, o material não passa, nem sob NOT. Falta o dado quando não há composição cadastrada, quando o elemento não foi declarado ou quando foi declarado ausente ou como resto, que nunca é calculado. Composição por condição (comp:Cr>=12@laminado) lê só aquela condição. Sem '@', basta uma condição atender, e NOT exige todas.",
     searchHelpExample: "Consulta",
     searchHelpMeaning: "O que pergunta",
     searchError: "A busca não foi entendida",

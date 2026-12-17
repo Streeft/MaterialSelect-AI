@@ -178,8 +178,8 @@ def build_composition_entry(
         if any(n is not None for n in numbers):
             state = "resto" if is_balance else "ausente"
             raise CompositionError(
-                f"{symbol}: um elemento declarado {state} não carrega número — "
-                "o resto nunca é calculado e a ausência nunca vira zero."
+                f"{symbol}: um elemento declarado {state} não leva número. Apague o valor ou mude "
+                "a declaração."
             )
         return NormalizedComposition(
             element=symbol,
@@ -190,14 +190,14 @@ def build_composition_entry(
 
     if all(n is None for n in numbers):
         raise CompositionError(
-            f"{symbol}: informe mínimo, máximo ou valor nominal — ou declare o elemento "
-            "como resto ou ausente."
+            f"{symbol}: informe mínimo, máximo ou valor nominal, ou declare o elemento como resto "
+            "ou ausente."
         )
     if unit is None or not unit.strip():
-        raise CompositionError(f"{symbol}: falta a unidade da composição.")
+        raise CompositionError(f"{symbol}: falta a unidade da composição. Escolha uma.")
     for n in numbers:
         if n is not None and not math.isfinite(n):
-            raise CompositionError(f"{symbol}: valor não finito não é permitido.")
+            raise CompositionError(f"{symbol}: o valor precisa ser um número finito.")
 
     converted: dict[str, float | None] = {}
     method: str | None = None
@@ -212,7 +212,7 @@ def build_composition_entry(
         if value is not None and not (0.0 <= value <= 100.0):
             raise CompositionError(f"{symbol}: teor fora de 0–100 % em massa.")
     if low is not None and high is not None and low > high:
-        raise CompositionError(f"{symbol}: faixa invertida (mínimo maior que máximo).")
+        raise CompositionError(f"{symbol}: o mínimo está maior que o máximo. Troque os dois.")
     if nominal is not None and (
         (low is not None and nominal < low) or (high is not None and nominal > high)
     ):
@@ -394,10 +394,10 @@ def parse_condition(text: str) -> CompositionCondition:
         condition_label = normalize_condition_label(condition_text)
         if condition_label is None:
             raise CompositionError(
-                "Depois de '@' vem o nome da condição — por exemplo, comp:Cr>=12@laminado."
+                "Depois de '@' vem o nome da condição. Por exemplo: comp:Cr>=12@laminado."
             )
     if not raw:
-        raise CompositionError("'comp:' precisa de um elemento — por exemplo, comp:Cr>=12.")
+        raise CompositionError("'comp:' precisa de um elemento. Por exemplo: comp:Cr>=12.")
     return _parse_content(raw, condition_label)
 
 
@@ -405,9 +405,9 @@ def _parse_content(raw: str, condition_label: str | None) -> CompositionConditio
     match = _CONDITION.match(raw)
     if match is None:
         raise CompositionError(
-            f"Não entendi a condição de composição '{raw}'. Use comp:Cr (contém), "
-            "comp:Cr>=12, comp:C<=0,08 ou comp:Ni:8-10 (faixa), sem espaços; a condição "
-            "do material vem no fim, depois de '@' (comp:Cr>=12@laminado)."
+            f"Não entendi a condição de composição '{raw}'. Use comp:Cr (contém), comp:Cr>=12, "
+            "comp:C<=0,08 ou comp:Ni:8-10 (faixa), sem espaços. A condição do material vem no "
+            "fim, depois de '@' (comp:Cr>=12@laminado)."
         )
     symbol = resolve_element(match.group("element")).symbol
     if match.group("op"):
@@ -602,11 +602,11 @@ def evaluate_material(
 #: The rule, in the words the response and the screen use. One string, so the
 #: documents and the catalogue cannot describe two different rules.
 RULE_TEXT = (
-    "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo "
-    "declarado chega a 12 %. Faixa só com máximo começa em 0 %; só com mínimo vai até "
-    "100 %. Para exigir que toda a faixa atenda, negue o complemento: NOT comp:Cr<12. "
-    "Sem o dado — sem composição cadastrada, elemento não declarado, declarado ausente "
-    "ou declarado como resto, que nunca é calculado — o material não passa, nem sob NOT. "
-    "Composição por condição (comp:Cr>=12@laminado) lê só aquela condição; sem '@', "
-    "basta uma condição atender, e NOT exige todas."
+    "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado "
+    "chega a 12 %. Faixa só com máximo começa em 0 %, e só com mínimo vai até 100 %. Para exigir "
+    "que toda a faixa atenda, negue o complemento: NOT comp:Cr<12. Sem o dado, o material não "
+    "passa, nem sob NOT. Falta o dado quando não há composição cadastrada, quando o elemento não "
+    "foi declarado ou quando foi declarado ausente ou como resto, que nunca é calculado. "
+    "Composição por condição (comp:Cr>=12@laminado) lê só aquela condição. Sem '@', basta uma "
+    "condição atender, e NOT exige todas."
 )

@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 249 — 17/12/26 — Erros de curvas e composição na voz da tela (D-290)
+
+Quinta onda da A6. As recusas de curvas, composição e busca por campo perdem travessão e ponto e vírgula e dizem o que
+fazer. A razão da curva em trajetória e a regra da busca por composição mudam no backend e na cópia da tela juntas.
+Depois do merge, Deploy da API.
+
+---
+
 ## Sessão 248 — 17/12/26 — Erros dos materiais na voz da tela (D-289)
 
 Quarta onda da A6. As recusas de materiais, propriedades, classes e bandeja perdem o identificador interno, guardam o nome
