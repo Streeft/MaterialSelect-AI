@@ -120,6 +120,18 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 241 — 16/12/26 — Leitura que chega pronta (D-282)
+
+Etapa 7 do plano de UX, proposta C2. Glossário, ficha de material, lista de Processos e ficha de processo chegam com o
+conteúdo no HTML, e todas as telas do app deixam de abrir em "Verificando sessão…": o servidor do Next pergunta à API, com
+o cookie de sessão de quem lê, e entrega as respostas ao cache das telas. Se a API demora mais de 1,5 s ou recusa, a tela
+pergunta no navegador como antes. Navegar dentro do app não passa pelo servidor. O catálogo fica para um passo seguinte.
+A bolinha do agente espera a página hidratar, a ficha abre a seção do `#` depois de chegar, e os números em notação
+científica são arredondados igual no servidor e no navegador. Só frontend. Testes: 6 casos novos e uma suíte de E2E que
+abre todas as telas e falha em erro de hidratação.
+
+---
+
 ## Sessão 240 — 16/12/26 — React 19 (D-281)
 
 Etapa 7 do plano de UX, proposta C6. `react`, `react-dom` e os tipos sobem para a 19.3, com uma cópia só do React na árvore

@@ -50,7 +50,7 @@ vi.mock("@/components/material/MaterialCurves", () => ({ MaterialCurves: () => n
 vi.mock("@/components/material/MaterialOrdinals", () => ({ MaterialOrdinals: () => null }));
 vi.mock("@/components/material/EquivalenceSection", () => ({ EquivalenceSection: () => null }));
 
-const { default: MaterialPage } = await import("./page");
+const { default: MaterialPage } = await import("./MaterialSheet");
 
 describe("migalhas e título da aba na ficha do material (D-207)", () => {
   it("mostra Catálogo / família / material e dá o nome do material à aba", async () => {

@@ -88,7 +88,7 @@ vi.mock("@/components/material/MaterialCurves", () => ({ MaterialCurves: () => n
 vi.mock("@/components/material/MaterialOrdinals", () => ({ MaterialOrdinals: () => null }));
 vi.mock("@/components/material/EquivalenceSection", () => ({ EquivalenceSection: () => null }));
 
-const { default: MaterialPage } = await import("./page");
+const { default: MaterialPage } = await import("./MaterialSheet");
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

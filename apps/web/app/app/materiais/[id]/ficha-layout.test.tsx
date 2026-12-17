@@ -132,7 +132,7 @@ vi.mock("@/components/material/EquivalenceSection", () => ({
   EquivalenceSection: () => <div>equivalencias montadas</div>,
 }));
 
-const { default: MaterialPage } = await import("./page");
+const { default: MaterialPage } = await import("./MaterialSheet");
 const { ApiError } = await import("@/lib/api");
 
 const t = fichaText.layout;

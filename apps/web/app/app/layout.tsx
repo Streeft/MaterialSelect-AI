@@ -15,6 +15,7 @@ import { TrayButton } from "@/components/tray/TrayButton";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { SnackbarProvider } from "@/components/ui/Snackbar";
 import { ptBR } from "@/lib/i18n";
+import { ServerPrefetch } from "@/lib/server/prefetch";
 
 /**
  * The authenticated app shell: everything that used to live directly under
@@ -23,8 +24,28 @@ import { ptBR } from "@/lib/i18n";
  * here, not at the root: it is what gates access, and leaving it at the root
  * would keep the vitrine behind login.
  */
+/**
+ * D-282: what the shell reads, asked on the server with the reader's cookie, so the gate opens in
+ * the first HTML instead of showing "Verificando sessão…" (`lib/server/prefetch`). Not only the
+ * session and the subscription: the queries the shell shares with the pages (the menu's
+ * "Meus registros", the tray). Left to the browser, one of them answers while a page is still
+ * hydrating, and the page meets data its server HTML did not have. All at once: with a session
+ * that is no longer valid they all fail, and the gate works as before. The AI status stays in the
+ * browser: it does not depend on the reader, and the E2E suite switches the agent off by answering
+ * it there (`withAgentOff`); `e2e/hidratacao.spec.ts` guards that no screen trips on it.
+ */
+const SHELL_QUERIES = [
+  [
+    { key: ["me"], path: "/api/auth/me" },
+    { key: ["billing-status"], path: "/api/billing/status" },
+    { key: ["my-records"], path: "/api/my-records" },
+    { key: ["tray"], path: "/api/tray" },
+  ],
+];
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <ServerPrefetch groups={SHELL_QUERIES}>
     <AuthGate>
       <SnackbarProvider>
       <AnnouncerProvider>
@@ -80,5 +101,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </AnnouncerProvider>
       </SnackbarProvider>
     </AuthGate>
+    </ServerPrefetch>
   );
 }

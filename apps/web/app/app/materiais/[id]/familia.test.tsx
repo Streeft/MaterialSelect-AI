@@ -59,7 +59,7 @@ vi.mock("@/components/material/MaterialCurves", () => ({ MaterialCurves: () => n
 vi.mock("@/components/material/MaterialOrdinals", () => ({ MaterialOrdinals: () => null }));
 vi.mock("@/components/material/EquivalenceSection", () => ({ EquivalenceSection: () => null }));
 
-const { default: MaterialPage } = await import("./page");
+const { default: MaterialPage } = await import("./MaterialSheet");
 
 describe("nota da família na ficha do material (D-151)", () => {
   it("aparece dobrada logo abaixo da classe, no cartão do cabeçalho", async () => {

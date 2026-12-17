@@ -91,7 +91,7 @@ quitados".
 ## Média prioridade
 
 **Ler a medição de uso (D-279).** Com algumas semanas de uso, rodar `resumo_uso` no `admin-banco.yml` e levar ao plano de UX:
-telas com LCP ou INP ruins no p75 (a etapa 6 entregou C4, C7, C5 e C3 na D-280; o React 19 entrou na D-281; o que ainda pesar vai para a C2, páginas de leitura no servidor), os "i" mais abertos (texto que deveria estar na tela) e a
+telas com LCP ou INP ruins no p75 (a etapa 6 entregou C4, C7, C5 e C3 na D-280; o React 19 entrou na D-281; a C2 pôs Glossário, fichas e Processos no servidor na D-282; o catálogo é o que falta dela), os "i" mais abertos (texto que deveria estar na tela) e a
 parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
 **Mapa: dizer de que lado ficam os melhores (plano de UX, B7).** No teste de usabilidade, só 2 de 7 souberam. Com um índice
