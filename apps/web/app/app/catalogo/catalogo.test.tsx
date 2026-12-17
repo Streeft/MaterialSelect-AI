@@ -210,7 +210,7 @@ function wrap(node: ReactNode) {
 }
 
 // Imported after the mock so the page picks it up.
-const { default: CatalogPage } = await import("./page");
+const { default: CatalogPage } = await import("./CatalogView");
 
 // D-209: the filters are chips ("Campo: valor ▾") that open their options.
 // D-217: an option's name also carries its count ("Cerâmicas, 1 resultado").

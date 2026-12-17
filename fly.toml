@@ -35,9 +35,9 @@ primary_region = "gru"
   internal_port = 8080
   force_https = true
 
-  # Custo acima de previsibilidade (D-283, decisão do usuário, 17/12/2026).
+  # Custo acima de previsibilidade (D-284, decisão do usuário, 17/12/2026).
   #
-  # Até a D-283 a máquina ficava sempre de pé (`auto_stop_machines = false`,
+  # Até a D-284 a máquina ficava sempre de pé (`auto_stop_machines = false`,
   # `min_machines_running = 1`): escolha consciente de trocar centavos por
   # previsibilidade para a defesa do TCC. A defesa já aconteceu e agora o custo
   # pesa mais. Agora a máquina DESLIGA quando ociosa e liga

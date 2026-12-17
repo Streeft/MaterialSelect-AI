@@ -46,11 +46,9 @@ async function walkThePages(
   }
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  const firstPage = page.waitForResponse(
-    (r) => /\/api\/materials\/busca\?/.test(r.url()) && r.url().includes("limit=50"),
-  );
+  // D-283: the first page comes with the HTML (the server asked for it), so there is no
+  // browser request to wait for; the rows themselves are what the spec waits on.
   await page.goto(`/app/catalogo?busca=${encodeURIComponent(PREFIX)}`);
-  await firstPage;
 
   const table = page.getByRole("table");
   await expect(table.getByRole("link", { name: `${PREFIX} 001` })).toBeVisible({ timeout: 45_000 });
