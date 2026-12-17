@@ -16210,5 +16210,5 @@ Outra parte escrevia a unidade no rótulo ("Carbono por energia (kg CO₂/MJ)") 
 **Consequências.** Só frontend. Testes: os que procuravam os três campos pelo rótulo exato passam a aceitar a unidade
 depois dele. Contagem sem mudança.
 
-**Numeração.** D-284, Sessão 243.
+**Numeração.** D-284, Sessão 244.
 

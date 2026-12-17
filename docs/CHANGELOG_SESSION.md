@@ -120,11 +120,20 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
-## Sessão 243 — 17/12/26 — Estado em vez de aviso (D-284)
+## Sessão 244 — 17/12/26 — Estado em vez de aviso (D-284)
 
 Proposta A4 da etapa 8 do plano de UX. Dezenove frases deixam de repetir "nunca vira zero" e parecidos onde a célula, a
 fase ou a lista de excluídos já mostram a ausência. Três campos passam a mostrar a unidade dentro deles. O guia de voz ganha
 a regra. Só frontend.
+
+---
+
+## Sessão 243 — 17/12/26 — Neon no plano Free
+
+Para cortar custo, a organização no Neon voltou do plano Launch para o Free: em dezembro o compute ficou ativo quase o tempo
+todo (≈389 h em 16 dias). O compute de produção ficou fixo em 0,25 CU para as 100 CU-hora do Free cobrirem o mês. O
+repositório ganhou o servidor MCP do Neon (`.mcp.json`, login por OAuth, sem chave) e as skills `neon` e `neon-postgres`.
+Registro em [13-deploy.md §1](13-deploy.md) e em `PROJECT_CONTEXT.md`. Sem código, sem testes novos.
 
 ---
 
