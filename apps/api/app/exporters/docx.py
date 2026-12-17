@@ -255,8 +255,8 @@ def to_docx(report: Report) -> bytes:
         footer_p = footer.paragraphs[0]
         footer_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         footer_run = footer_p.add_run(
-            "Gerado por MaterialSelect AI — seleção de materiais pela metodologia de Ashby, "
-            "com cálculo determinístico e proveniência rastreável."
+            "Gerado por MaterialSelect AI: seleção de materiais pela metodologia de Ashby, "
+            "com cálculo sem IA e a origem de cada valor."
         )
         footer_run.font.size = Pt(8)
         footer_run.font.color.rgb = _SUBTLE_COLOR

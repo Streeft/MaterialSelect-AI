@@ -264,7 +264,7 @@ def _cover(presentation, document: LaudoDocument) -> None:
         Inches(1.4),
         _BODY_W,
         Inches(1.6),
-        f"Laudo de engenharia — {document.study_name}",
+        f"Laudo de engenharia: {document.study_name}",
         size=38,
         bold=True,
         color=token("surface-raised"),
@@ -307,7 +307,7 @@ def _cover(presentation, document: LaudoDocument) -> None:
     engineer = document.engineer
     line = engineer.name or "Responsável técnico não informado"
     if engineer.name and engineer.title:
-        line = f"{engineer.name} — {engineer.title}"
+        line = f"{engineer.name}, {engineer.title}"
     when = long_date(engineer.issue_date) if engineer.issue_date else None
     place = ", ".join(part for part in (engineer.city, when) if part)
     _text(
@@ -328,7 +328,7 @@ def _cover(presentation, document: LaudoDocument) -> None:
                 (
                     ISSUED_COPY_NOTE.format(version=document.version, code=document.issued_code)
                     if document.issued_code is not None
-                    else "Versão editável — não emitida. " + EDITABLE_NOTE
+                    else "Versão editável, não emitida. " + EDITABLE_NOTE
                 ),
                 10,
                 False,
@@ -528,8 +528,8 @@ def _narrative(presentation, document: LaudoDocument, number: int) -> None:
         lines.append((document.narrative_note, 11, False, token("ink-muted")))
     lines.append(
         (
-            "A IA só interpreta: todo número deste laudo foi calculado pelo servidor, de forma "
-            "determinística.",
+            "A IA só interpreta. Os números deste laudo são calculados pelo app, não "
+            "estimados pela IA.",
             10,
             False,
             token("ink-subtle"),
@@ -593,7 +593,7 @@ def _annex(presentation, document: LaudoDocument) -> None:
             (
                 "As tabelas do estudo, para auditoria: o problema, os limites e o funil, os "
                 "candidatos, as contribuições, os excluídos por dado ausente, a sensibilidade, "
-                "a composição e a proveniência de cada valor.",
+                "a composição e a origem de cada valor.",
                 14,
                 False,
                 token("ink"),
@@ -635,7 +635,7 @@ def render_laudo_pptx(document: LaudoDocument) -> bytes:
     presentation = Presentation()
     presentation.slide_width = SLIDE_WIDTH
     presentation.slide_height = SLIDE_HEIGHT
-    presentation.core_properties.title = xml_legal(f"Laudo de engenharia — {document.study_name}")
+    presentation.core_properties.title = xml_legal(f"Laudo de engenharia: {document.study_name}")
     presentation.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect AI")
 
     _cover(presentation, document)

@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 245 — 17/12/26 — Arquivos exportados na voz da tela (D-286)
+
+Primeira onda da A6 (etapa 8 do plano de UX). O laudo, o relatório, o Estúdio e o cartão CAE perdem o travessão como
+pontuação e as palavras de dentro ("servidor", "determinístico", "proveniência"). Os cabeçalhos de arquivo e as frases sobre
+ausência ficam como estão. Depois do merge, Deploy da API.
+
+---
+
 ## Sessão 244 — 17/12/26 — Estado em vez de aviso (D-285)
 
 Proposta A4 da etapa 8 do plano de UX. Dezenove frases deixam de repetir "nunca vira zero" e parecidos onde a célula, a

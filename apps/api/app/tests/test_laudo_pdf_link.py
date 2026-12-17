@@ -569,8 +569,8 @@ class TestWordLaudo:
         positions = [headings.index(h) for h in wanted]
         assert positions == sorted(positions)
         text = "\n".join(p.text for p in doc.paragraphs)
-        assert "Laudo de engenharia — Estudo do laudo" in text or any(
-            "Laudo de engenharia — Estudo do laudo" in c.text
+        assert "Laudo de engenharia: Estudo do laudo" in text or any(
+            "Laudo de engenharia: Estudo do laudo" in c.text
             for t in doc.tables
             for r in t.rows
             for c in r.cells
@@ -610,7 +610,7 @@ class TestWordLaudo:
             [p.text for p in doc.paragraphs]
             + [c.text for t in doc.tables for r in t.rows for c in r.cells]
         )
-        assert "Versão editável — não emitida" in text
+        assert "Versão editável, não emitida" in text
         assert "Código de verificação" not in text
 
     def test_declared_fields_and_the_annex_tables_are_there(self, client) -> None:
@@ -756,7 +756,7 @@ class TestPowerPointLaudo:
 
     def test_the_cover_says_it_is_not_the_issued_laudo(self, client) -> None:
         cover = self._texts(self._deck(client).slides[0])
-        assert "Versão editável — não emitida" in cover and "Ana Souza" in cover
+        assert "Versão editável, não emitida" in cover and "Ana Souza" in cover
 
 
 class TestUnsupported:

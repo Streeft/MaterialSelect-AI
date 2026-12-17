@@ -70,7 +70,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   ]);
   await preview.waitForLoadState();
   expect(preview.url()).toContain(`/api/exports/estudos/${studyId}/laudo.html`);
-  await expect(preview.getByText("RASCUNHO — não emitido").first()).toBeVisible();
+  await expect(preview.getByText("RASCUNHO, não emitido").first()).toBeVisible();
   await expect(preview.getByRole("heading", { name: /Resumo executivo/ })).toBeVisible();
   // The figure names itself (role="img" + aria-label); its <title> repeats the name.
   await expect(preview.getByRole("img", { name: "Custo por peça conforme o lote" })).toBeAttached();
@@ -94,7 +94,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await frozen.waitForLoadState();
   expect(frozen.url()).toContain(`/laudo/versoes/1.html`);
   await expect(frozen.getByText(code).first()).toBeVisible();
-  await expect(frozen.getByText("RASCUNHO — não emitido")).toHaveCount(0);
+  await expect(frozen.getByText("RASCUNHO, não emitido")).toHaveCount(0);
   await frozen.close();
 
   // D-242: send it to the client. The test server's e-mail provider is the mock.
@@ -109,7 +109,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await expect(mail.getByText("Segue o laudo de engenharia emitido.")).toBeVisible({
     timeout: 30_000,
   });
-  await expect(mail.getByText("Ana Souza — Engenheira mecânica")).toBeVisible();
+  await expect(mail.getByText("Ana Souza, Engenheira mecânica")).toBeVisible();
   await expect(send.getByRole("button", { name: "Enviar e-mail" })).toBeDisabled();
   await send.getByLabel(/^Para/).fill("cliente@empresa.com.br");
   await send.getByLabel(/^Para/).press("Enter");

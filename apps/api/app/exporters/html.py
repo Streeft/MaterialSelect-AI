@@ -236,8 +236,8 @@ def to_html(report: Report) -> str:
         f"{notices_box}"
         f"{figure}"
         f"{''.join(sections)}"
-        "<footer>Gerado por MaterialSelect AI — "
+        "<footer>Gerado por MaterialSelect AI: "
         "seleção de materiais pela metodologia de Ashby, "
-        "com cálculo determinístico e proveniência rastreável.</footer>"
+        "com cálculo sem IA e a origem de cada valor.</footer>"
         "</main></body></html>"
     )

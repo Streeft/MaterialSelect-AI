@@ -93,7 +93,7 @@ def test_speaker_notes_carry_the_notes_and_the_sources():
     assert "Nota do slide 1." in notes
     assert NARRATION_LABEL not in notes
     assert "Fontes:" in notes
-    assert "[1] Fonte 1, p. 3–5 — https://exemplo.org/a" in notes
+    assert "[1] Fonte 1, p. 3–5: https://exemplo.org/a" in notes
     assert "[2] Fonte 2" in notes
     # Slide 2 cites only [2].
     assert "[1]" not in _notes(slides[2])

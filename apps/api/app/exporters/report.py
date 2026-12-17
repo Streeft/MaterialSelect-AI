@@ -18,15 +18,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 OWN_RECORD_NOTICE = (
-    "Este documento inclui registros próprios do usuário, cadastrados por ele "
-    "mesmo e não pertencentes ao catálogo compartilhado. Os valores desses "
-    "registros não passaram pela mesma revisão de fonte e licença do catálogo."
+    "Este documento inclui registros próprios do usuário, fora do catálogo "
+    "compartilhado. Os valores deles não passaram pela revisão de fonte e "
+    "licença do catálogo."
 )
 
 REPRODUCIBILITY_NOTICE = (
-    "Todos os números deste relatório foram calculados de forma determinística "
-    "no servidor a partir dos valores cadastrados. Reexecutar o estudo com o "
-    "mesmo catálogo reproduz exatamente estes resultados."
+    "Os números deste relatório são calculados pelo app a partir dos valores "
+    "cadastrados. Refazer o estudo com o mesmo catálogo dá exatamente estes "
+    "resultados."
 )
 
 

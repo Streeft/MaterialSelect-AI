@@ -201,8 +201,8 @@ def refusal_reason(card: CaeCard, fmt: CaeFormat) -> str | None:
         return (
             f"Não é possível gerar o cartão {fmt.label} de “{card.name}”: falta "
             f"{names} no cadastro deste material. O formato exige {required}, e o "
-            "arquivo não é gerado incompleto — um campo em branco seria preenchido "
-            "pelo padrão do solver, nunca pelo catálogo."
+            "arquivo não sai incompleto: um campo em branco seria preenchido pelo "
+            "padrão do solver, não pelo catálogo."
         )
     if not any(card.get(q).present for q in fmt.supported):
         return (

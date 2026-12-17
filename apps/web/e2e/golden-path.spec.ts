@@ -163,6 +163,6 @@ test("importar, selecionar, visualizar e exportar um estudo", async ({ page }) =
   ]);
   await laudoPopup.waitForLoadState();
   expect(laudoPopup.url()).toContain("/laudo.html");
-  await expect(laudoPopup.getByText("RASCUNHO — não emitido").first()).toBeVisible();
+  await expect(laudoPopup.getByText("RASCUNHO, não emitido").first()).toBeVisible();
   await laudoPopup.close();
 });

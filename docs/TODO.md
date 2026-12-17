@@ -101,7 +101,8 @@ coordenadas do mapa (ADR 0004), e só então o `AshbyMap` a desenha.
 **Textos da API e dos arquivos exportados ainda fora do guia de voz (D-274).** A reescrita cobriu o que está em
 `apps/web`. As mensagens de erro que a API devolve, os rótulos dos arquivos exportados (laudo, CSV, XLSX, DOCX, PPTX) e os
 textos de seed seguem na redação antiga. São outro conjunto de testes (pytest compara vários literais) e, no caso dos
-exportados, outro leitor. Fazer em onda própria, com o mesmo guia.
+exportados, outro leitor. Fazer em onda própria, com o mesmo guia. **Os arquivos exportados saíram na D-286**; faltam as
+mensagens de erro, uma área por PR (Seleção, importador do catálogo, materiais, curvas e composição, Estúdio).
 
 **Texto que ainda fica escrito depois da D-272 (explicação atrás do "i").** Ficaram na tela por não haver onde pendurar um
 "i" sem pôr botão dentro de botão: a primeira linha de um `GuidedBlock` (`rankingHint`, na Seleção), cujo título é o

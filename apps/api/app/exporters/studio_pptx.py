@@ -71,7 +71,7 @@ def _clean(text: object) -> str:
 
 
 def _where(citation: CitationOut) -> str:
-    """ "Title, p. X–Y — heading", as ``studio._reference`` writes it."""
+    """ "Title, p. X–Y, heading", as ``studio._reference`` writes it."""
     where = citation.source_title
     if citation.page_start is not None:
         pages = (
@@ -81,7 +81,7 @@ def _where(citation: CitationOut) -> str:
         )
         where += f", {pages}"
     if citation.heading:
-        where += f" — {citation.heading}"
+        where += f", {citation.heading}"
     return _clean(where)
 
 
@@ -208,7 +208,7 @@ def _content_slide(
             line = f"[{citation.number}] {_where(citation)}"
             url = _clean(citation.source_url).strip()
             if url:
-                line += f" — {url}"
+                line += f": {url}"
             notes.add_paragraph().text = line
 
 

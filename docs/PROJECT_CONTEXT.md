@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 245 (D-286):** primeira onda da A6. Os arquivos exportados (laudo, relatório, Estúdio, cartão CAE) seguem o guia de voz, menos cabeçalhos e frases sobre ausência. As mensagens de erro da API vêm nas próximas ondas.
+
 **Sessão 244 (D-285):** estado em vez de aviso (A4). Frases que repetiam "nunca vira zero" onde a tela já mostra a ausência ficaram mais curtas, e três campos levam a unidade dentro deles. Só frontend.
 
 **Sessão 242 (D-283):** o catálogo chega com a página de materiais do endereço no HTML (fim da C2). A leitura do endereço vive em `app/app/catalogo/question.ts` e `lib/urlCodecs.ts`, usados pelo servidor e pela tela. Só frontend.

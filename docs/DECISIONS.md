@@ -16223,3 +16223,29 @@ depois dele. Contagem sem mudança.
 
 **Numeração.** D-285, Sessão 244.
 
+## D-286 — Os arquivos exportados falam como a tela (A6, primeira onda)
+
+**Contexto.** Proposta A6 da etapa 8 do plano de UX: a mesma voz na API e nos arquivos exportados. O levantamento deu cerca
+de 840 mensagens de erro em português, cerca de 300 textos nos arquivos exportados e uns 150 arquivos de teste do backend
+que comparam texto literal. A A6 sai em ondas, uma por PR, cada uma seguida do deploy da API. Esta é a primeira, a dos
+arquivos exportados, que são o que o leitor de fora mais vê.
+
+**Decisão.**
+- **Sem travessão como pontuação.** O título do laudo vira "Laudo de engenharia: {estudo}" (HTML, PDF, Word, PowerPoint e
+  o assunto do e-mail), a marca d'água vira "RASCUNHO, não emitido", e o responsável aparece como "{nome}, {título}". O
+  mesmo vale para as notas do Estúdio (fonte, trecho e link) e para o aviso do cartão CAE incompleto.
+- **Trocas do guia de voz** no texto corrido: "servidor" sai ("Os números deste laudo são calculados pelo app, não
+  estimados pela IA"), "determinístico" vira "sem IA", "proveniência de cada valor" vira "origem de cada valor" e "unidade
+  canônica" vira "unidade padrão". Os avisos de registro próprio e de reprodutibilidade do relatório ficaram mais curtos,
+  com a mesma promessa.
+- **Fica como está:** os nomes de aba e os cabeçalhos de coluna (o guia não muda cabeçalho de arquivo exportado); o "—"
+  sozinho numa célula, que nas planilhas quer dizer "não se aplica"; os cartões CAE em ASCII, escritos para o solver; e as
+  frases sobre ausência ("nunca vale zero", "propriedade não cadastrada foi omitida"). No arquivo, ao contrário da tela
+  (D-285), o leitor não vê o estado, e essa frase é a única garantia que ele tem.
+
+**Consequências.** Backend, com um ajuste no texto da tela que cita a marca d'água (`i18n-laudo.ts`). Testes: os que
+comparavam o título, a marca d'água, o responsável e a nota do Estúdio passam a esperar o texto novo, no pytest, no Vitest
+e no Playwright. Depois do merge, **Deploy da API**.
+
+**Numeração.** D-286, Sessão 245.
+
