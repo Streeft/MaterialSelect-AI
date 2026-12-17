@@ -16151,7 +16151,7 @@ navegador. Peça única em `lib/server/prefetch.tsx`:
   `page.tsx` virou servidor e a tela foi para um arquivo próprio (`GlossaryView`, `MaterialSheet`, `ProcessesView`,
   `ProcessView`). Com unidade escolhida na URL, a ficha pergunta no navegador.
 - **O catálogo fica para depois.** A lista lê filtros, página e ordem da URL e usa `placeholderData`; montar a mesma chave
-  no servidor duplicaria essa lógica. O casco já chega pronto nele, como em todas as telas.
+  no servidor duplicaria essa lógica. O casco já chega pronto nele, como em todas as telas. (Feito na D-283.)
 
 **Segurança.** As páginas com `cookies()` são dinâmicas e privadas. O service worker não guarda HTML (D-142), então um HTML
 com dados da conta não fica em cache. A conferência com o servidor de E2E confirmou: sem cookie ou com cookie inválido, o
@@ -16162,4 +16162,29 @@ importar a tela, não a página. Conferência no navegador: 31 rotas do `/app` a
 workflow depois do merge além do deploy automático da Vercel.
 
 **Numeração.** D-282, Sessão 241.
+
+## D-283 — O catálogo chega com a página do endereço no HTML
+
+**Contexto.** Fim da proposta C2 da etapa 7 do plano de UX. A D-282 deixou o catálogo de fora: a lista lê busca,
+filtros, página e ordem da URL, e montar a mesma consulta no servidor duplicaria essa leitura.
+
+**Decisão.** A leitura passa a existir uma vez só, em código que o servidor também importa:
+- **`lib/urlCodecs.ts`** é a metade pura de `lib/urlState.ts` (codecs, `readUrlState`, `writeUrlState`), sem React. O
+  `urlState.ts` reexporta tudo, então nenhum outro arquivo muda.
+- **`app/app/catalogo/question.ts`** tem a parte do endereço que decide a pergunta à API (`busca`, `classe`, `subclasse`,
+  `qualidade`, `demo`, `pagina`, `ordenar`, `direcao`), a montagem da `CatalogQuery`, a chave da consulta e o caminho na
+  API. A tela (`CatalogView`) usa as mesmas funções e só acrescenta o que é dela: visão, colunas e seleção.
+- **A página no servidor** lê o endereço com essas regras e busca a página de materiais, as classes e as propriedades,
+  pela peça da D-282. Na chegada, a busca da tela é o próprio `busca` do endereço (o atraso de digitação só vale depois),
+  então a chave do servidor e a da tela coincidem. Um teste confere isso para um endereço com todos os campos.
+- **Parâmetro repetido:** o servidor fica com o primeiro, como o `URLSearchParams.get` do navegador.
+
+**Fora desta decisão.** A família do catálogo (`/app/catalogo/[slug]`) segue buscando no navegador.
+
+**Consequências.** Só frontend. `e2e/catalogo-paginado.spec.ts` esperava o navegador pedir a primeira página; agora ela
+vem com o HTML, e o teste espera as linhas na tabela. `e2e/hidratacao.spec.ts` passa a abrir também um catálogo na página 2,
+ordenado e em galeria. Testes: 3 de Vitest para `question.ts`. Nenhum workflow depois do merge além do deploy automático da
+Vercel.
+
+**Numeração.** D-283, Sessão 242.
 

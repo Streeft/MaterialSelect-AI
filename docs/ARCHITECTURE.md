@@ -487,7 +487,7 @@ Google).
 |---|---|
 | Next.js 16 (App Router), React 19 ([D-281](DECISIONS.md)) | Rotas e build (`--webpack`, [D-51](DECISIONS.md)) |
 | TypeScript estrito | `strict` + `noUncheckedIndexedAccess` |
-| TanStack Query | Estado de servidor; nas páginas de leitura e no casco do app, o servidor do Next preenche o cache antes do HTML (`lib/server/prefetch.tsx`, [D-282](DECISIONS.md)) |
+| TanStack Query | Estado de servidor; nas páginas de leitura e no casco do app, o servidor do Next preenche o cache antes do HTML (`lib/server/prefetch.tsx`, [D-282](DECISIONS.md); catálogo pela leitura do endereço compartilhada, [D-283](DECISIONS.md)) |
 | Plotly (`react-plotly.js`) | Só desenha os mapas; as demais figuras são SVG próprio |
 | KaTeX | Visor da calculadora de índice ([D-191](DECISIONS.md)) |
 | Tailwind | Estilo |

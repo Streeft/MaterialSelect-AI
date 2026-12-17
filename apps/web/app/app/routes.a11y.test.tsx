@@ -1536,7 +1536,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 
 // Imported after the mocks so each page picks them up.
 const { default: HomePage } = await import("./page");
-const { default: CatalogPage } = await import("./catalogo/page");
+const { default: CatalogPage } = await import("./catalogo/CatalogView");
 const { default: ReleaseChangesPage } = await import("./catalogo/releases/page");
 const { default: MapsPage } = await import("./mapas/page");
 const { default: ComparePage } = await import("./comparar/page");

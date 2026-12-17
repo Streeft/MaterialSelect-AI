@@ -29,6 +29,8 @@ test("toda tela abre sem erro de hidratação, com estado guardado no navegador"
     ...(first ? [`/app/materiais/${first.id}#curvas`] : []),
     ...(processes[0] ? [`/app/processos/${processes[0].slug}`] : []),
     ...(first ? [`/app/materiais/${first.id}`] : []),
+    // D-283: the catalogue the server fills from the address, past the first page and sorted.
+    "/app/catalogo?ordenar=nome&direcao=desc&pagina=2&visao=gallery",
   ];
 
   const broken: string[] = [];
