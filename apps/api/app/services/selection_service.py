@@ -411,8 +411,8 @@ class SelectionService:
                 raise NotFoundError(self._not_found(payload.property_slug))
             if getattr(prop, "kind", None) is ProcessAttributeKind.DISCRETO:
                 raise ValidationError(
-                    f"'{prop.name}' é um atributo discreto e não se compara por número; "
-                    "use pertinência de rótulo."
+                    f"'{prop.name}' é um atributo discreto e não se compara por número. "
+                    "Use pertinência de rótulo."
                 )
             unit = payload.unit or prop.canonical_unit
             value = (
@@ -432,9 +432,9 @@ class SelectionService:
             )
             if op in (Operator.BETWEEN, Operator.OUTSIDE):
                 if vmin is None or vmax is None:
-                    raise ValidationError("Faixa requer valor mínimo e máximo.")
+                    raise ValidationError("A faixa precisa de mínimo e máximo.")
                 if vmin > vmax:
-                    raise ValidationError("Faixa inválida: mínimo maior que máximo.")
+                    raise ValidationError("O mínimo da faixa é maior que o máximo.")
             elif value is None:
                 raise ValidationError(f"O operador '{op.value}' requer um valor.")
             return Constraint(
@@ -490,7 +490,7 @@ class SelectionService:
         condition means. Percent is the only basis — mass percent, as stored.
         """
         if universe == "process":
-            raise ValidationError("Composição química só existe no universo de materiais.")
+            raise ValidationError("Composição química só vale num estudo de materiais.")
         try:
             condition = parse_condition(payload.text or "")
         except CompositionError as exc:
@@ -557,7 +557,7 @@ class SelectionService:
         if definition is not None:
             raise ValidationError(
                 f"'{definition.name}' é uma propriedade ordinal (escala de níveis, sem "
-                f"magnitude) e {why}; use o critério de nível mínimo aceito."
+                f"magnitude) e {why}. Use o critério de nível mínimo aceito."
             )
 
     def _build_level_constraint(
@@ -572,15 +572,15 @@ class SelectionService:
         """
         if universe == "process":
             raise ValidationError(
-                "Nível mínimo aceito vale para propriedade ordinal de material; "
-                "atributo de processo não tem escala ordenada."
+                "Nível mínimo aceito vale para propriedade ordinal de material. "
+                "Atributo de processo não tem escala ordenada."
             )
         definition = self._ordinal(payload.property_slug)
         if definition is None:
             if payload.property_slug in self._props:
                 raise ValidationError(
                     f"'{self._props[payload.property_slug].name}' não é uma propriedade "
-                    "ordinal, então não tem níveis; use um operador numérico."
+                    "ordinal, então não tem níveis. Use um operador numérico."
                 )
             raise NotFoundError(f"Propriedade ordinal não encontrada: {payload.property_slug}")
         if len(payload.labels) != 1:
@@ -615,11 +615,11 @@ class SelectionService:
             raise NotFoundError(self._not_found(payload.property_slug))
         if getattr(attribute, "kind", None) is not ProcessAttributeKind.DISCRETO:
             raise ValidationError(
-                f"'{attribute.name}' não é um atributo discreto, então não tem rótulos; "
-                "use um operador numérico."
+                f"'{attribute.name}' não é um atributo discreto, então não tem rótulos. "
+                "Use um operador numérico."
             )
         if not payload.labels:
-            raise ValidationError("Selecione ao menos um rótulo.")
+            raise ValidationError("Escolha ao menos um rótulo.")
         allowed = set(attribute.allowed_labels or ())
         unknown = sorted(set(payload.labels) - allowed)
         if unknown:
@@ -716,8 +716,8 @@ class SelectionService:
     ) -> None:
         if root_group_in is not None and constraints_in:
             raise ValidationError(
-                "Envie limites no formato plano (constraints/combinator) ou em "
-                "root_group — não os dois ao mesmo tempo."
+                "Envie os limites no formato plano (constraints/combinator) ou em "
+                "root_group, não nos dois."
             )
 
     @staticmethod
@@ -931,8 +931,8 @@ class SelectionService:
             named = (axis.property_slug is not None) + (axis.expression is not None)
             if named != 1:
                 raise ValidationError(
-                    f"O eixo {name} é uma propriedade ou uma expressão de índice, "
-                    "nunca as duas e nunca nenhuma."
+                    f"Escolha para o eixo {name} uma propriedade ou uma expressão de "
+                    "índice, só uma das duas."
                 )
             if (
                 axis.min_value is not None
@@ -949,10 +949,7 @@ class SelectionService:
         # stage would select on nothing. Both are the reader having stopped
         # halfway, so both are refused instead of half-applied.
         if (chart.index_expression is None) != (chart.index_level is None):
-            raise ValidationError(
-                "A linha de índice precisa da expressão e do nível; sem os dois ela não "
-                "tem onde ficar."
-            )
+            raise ValidationError("A linha de índice precisa da expressão e do nível.")
 
     def _stage_in_to_node(
         self, stage_in: StageIn, universe: str = "material"
@@ -2045,7 +2042,7 @@ class SelectionService:
         for c in ranking.criteria:
             if c.key == INDEX_KEY:
                 if index is None:
-                    raise ValidationError("Critério de índice usado sem um índice definido.")
+                    raise ValidationError("O critério de índice precisa de um índice. Escolha um.")
                 direction = Direction.MAX if index.goal == "maximize" else Direction.MIN
                 label = c.label or index.name or "Índice de desempenho"
             else:
@@ -2055,8 +2052,8 @@ class SelectionService:
                     raise NotFoundError(self._not_found(c.key))
                 if getattr(prop, "kind", None) is ProcessAttributeKind.DISCRETO:
                     raise ValidationError(
-                        f"'{prop.name}' é um atributo discreto e não tem ordem: um rótulo não "
-                        "é melhor que outro, então não serve como critério de ranqueamento."
+                        f"'{prop.name}' é um atributo discreto e não tem ordem. Um rótulo não "
+                        "é melhor que outro, então ele não entra no ranking."
                     )
                 direction = self._direction_for(c, prop.better_direction)
                 label = c.label or prop.name
@@ -2334,8 +2331,8 @@ class SelectionService:
                     prop = self._props.get(criterion.key)
                     name = prop.name if prop is not None else criterion.key
                 raise ValidationError(
-                    f"Critério repetido: {name}. Cada critério entra uma vez na classificação — "
-                    "some os pesos numa linha só."
+                    f"Critério repetido: {name}. Cada critério entra uma vez no ranking. "
+                    "Some os pesos numa linha só."
                 )
             seen.add(criterion.key)
 
@@ -2490,7 +2487,7 @@ class SelectionService:
         self._validate_expression(payload.expression)  # reject unsafe/unknown up front
         slug = slugify(payload.name)
         if not slug or self.repo.index_slug_exists(slug):
-            raise ValidationError("Nome de índice inválido ou já existente.")
+            raise ValidationError("Nome de índice inválido ou já usado. Escolha outro nome.")
         index = PerformanceIndex(
             name=payload.name.strip(),
             slug=slug,
@@ -2629,14 +2626,16 @@ class SelectionService:
     def get_study(self, study_id: int) -> StudyOut:
         study = self.repo.get_study(study_id, self.project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
         return self._study_to_out(study)
 
     def create_study(self, payload: StudyIn) -> StudyOut:
         self._check_stage_conflict(payload.constraints, payload.root_group, payload.stages)
         self._check_root_group_conflict(payload.constraints, payload.root_group)
         if self.repo.study_name_exists(payload.name, self.project_id):
-            raise ConflictError(f"Já existe um estudo com o nome: {payload.name}")
+            raise ConflictError(
+                f"Já existe um estudo chamado “{payload.name}”. Escolha outro nome."
+            )
         self._check_unique_criteria(payload.criteria)
         # Refused at save time, not only at run time: a study that cannot be run
         # is not a study worth storing, and finding out later is worse.
@@ -2805,7 +2804,7 @@ class SelectionService:
             candidate = f"{name[: 200 - len(suffix)]}{suffix}"
             if not self.repo.study_name_exists(candidate, self.project_id):
                 return candidate
-        raise ConflictError(f"Já existem muitos estudos com o nome: {name}")
+        raise ConflictError(f"Já existem muitos estudos chamados “{name}”. Escolha outro nome.")
 
     def _persist_stage(self, study: SelectionStudy, stage_in: StageIn, position: int) -> None:
         """One stage row, plus its own constraint tree when it is a limit stage."""
@@ -2889,7 +2888,7 @@ class SelectionService:
         """FL-c (D-240): change only the study's own note, audited like any edit."""
         study = self.repo.get_study(study_id, self.project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
         if study.notes != payload.notes:
             record_change(
                 self.audit_repo,
@@ -2908,7 +2907,7 @@ class SelectionService:
     def delete_study(self, study_id: int) -> None:
         study = self.repo.get_study(study_id, self.project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
         record_change(
             self.audit_repo,
             self.user,
@@ -2924,7 +2923,7 @@ class SelectionService:
     def run_study(self, study_id: int) -> RunResultOut:
         study = self.repo.get_study(study_id, self.project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
         self._load_catalogue(study.universe)  # the catalogue the stages resolve against
         stages = self._load_stages(study)
         index, ranking = self._study_index_and_ranking(study)
@@ -2935,7 +2934,7 @@ class SelectionService:
     def _owned_study(self, study_id: int) -> SelectionStudy:
         study = self.repo.get_study(study_id, self.project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
         return study
 
     @staticmethod
@@ -2962,7 +2961,7 @@ class SelectionService:
         if self.repo.count_runs(study.id) >= MAX_RUNS_PER_STUDY:
             raise ConflictError(
                 f"O histórico deste estudo já guarda {MAX_RUNS_PER_STUDY} execuções. "
-                "Apague uma antiga antes de guardar outra."
+                "Apague uma antiga antes de salvar outra."
             )
         result = self.run_study(study.id)
         run = SelectionRun(
@@ -3021,7 +3020,7 @@ class SelectionService:
         study = self._owned_study(study_id)
         run = self.repo.get_run(study.id, run_id)
         if run is None:
-            raise NotFoundError(f"Execução não encontrada: {run_id}")
+            raise NotFoundError("Execução não encontrada. Ela pode ter sido apagada.")
         return run
 
     def get_run(self, study_id: int, run_id: int) -> SavedRunDetailOut:

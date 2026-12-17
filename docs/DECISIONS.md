@@ -16249,3 +16249,28 @@ e no Playwright. Depois do merge, **Deploy da API**.
 
 **Numeração.** D-286, Sessão 245.
 
+## D-287 — Os erros da Seleção falam como a tela (A6, segunda onda)
+
+**Contexto.** Segunda onda da A6 (D-286): as mensagens de erro que a API devolve na Seleção, em `selection_service.py` e
+`domain/ranking.py`. São 63 recusas. Quem as lê é o usuário, na tela da Seleção, sem passar por tradução.
+
+**Decisão.**
+- **Pontuação do guia.** Sem ponto e vírgula e sem travessão: "...; use um operador numérico" vira duas frases, "...
+  Use um operador numérico." O mesmo vale para o eixo do gráfico, os rótulos de atributo discreto, o nível mínimo aceito e
+  o critério repetido.
+- **Palavras do glossário.** "Classificação" (a lista ordenada) vira "ranking", "critério de ranqueamento" vira "entra no
+  ranking", "Selecione" vira "Escolha", "guardar" uma execução vira "salvar" e "universo de materiais" vira "estudo de
+  materiais".
+- **O que fazer, quando a frase não dizia.** "Já existe um estudo chamado “X”. Escolha outro nome." "O critério de índice
+  precisa de um índice. Escolha um." Estudo e execução não encontrados perdem o identificador interno e ganham a causa
+  provável ("Ele pode ter sido apagado.").
+- **O motivo fica.** Onde a frase recusa por uma razão de método (atributo discreto "não tem ordem", propriedade ordinal "sem
+  magnitude"), a razão continua escrita. Um teste confere a do atributo discreto.
+- **Fica como está:** as recusas de contrato que só um cliente da API alcança (tipo de estágio desconhecido, formato dos
+  limites), fora o travessão.
+
+**Consequências.** Só backend. Nenhum teste comparava as frases trocadas, fora o do motivo, que segue valendo. Depois do
+merge, **Deploy da API**.
+
+**Numeração.** D-287, Sessão 246.
+

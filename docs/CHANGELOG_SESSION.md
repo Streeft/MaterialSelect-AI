@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 246 — 17/12/26 — Erros da Seleção na voz da tela (D-287)
+
+Segunda onda da A6. As recusas da Seleção perdem ponto e vírgula e travessão, trocam "classificação" por "ranking" e
+"Selecione" por "Escolha", e passam a dizer o que fazer quando não diziam. O motivo de método continua escrito. Depois do
+merge, Deploy da API.
+
+---
+
 ## Sessão 245 — 17/12/26 — Arquivos exportados na voz da tela (D-286)
 
 Primeira onda da A6 (etapa 8 do plano de UX). O laudo, o relatório, o Estúdio e o cartão CAE perdem o travessão como
