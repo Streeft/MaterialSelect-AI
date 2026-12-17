@@ -303,7 +303,7 @@ describe("admin/classes — árvore editável (D-238)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(ptBR.admin.errorClassDuplicate);
     expect(patchClass).not.toHaveBeenCalled();
 
-    patchClass.mockRejectedValueOnce(new Error("Já existe uma classe com o nome: Vidros"));
+    patchClass.mockRejectedValueOnce(new Error("Já existe uma classe chamada “Vidros”. Escolha outro nome."));
     await user.clear(field);
     await user.type(field, "Vidros{Enter}");
     expect(await screen.findByRole("alert")).toBeInTheDocument();

@@ -135,7 +135,7 @@ class TrayService:
     def _own(self, item_id: int) -> TrayItem:
         item = self.repo.get(item_id)
         if item is None:
-            raise NotFoundError(f"Item da bandeja não encontrado: {item_id}")
+            raise NotFoundError("Item não encontrado na bandeja.")
         return item
 
     @staticmethod
@@ -167,10 +167,10 @@ class TrayService:
         reader may not see (D-42)."""
         if wanted.material_id is not None:
             if not self.repo.visible_material_ids([wanted.material_id]):
-                raise NotFoundError(f"Material não encontrado: {wanted.material_id}")
+                raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         elif wanted.process_id is not None:
             if not self.repo.active_process_ids([wanted.process_id]):
-                raise NotFoundError(f"Processo não encontrado: {wanted.process_id}")
+                raise NotFoundError("Processo não encontrado. Ele pode ter sido apagado.")
         elif wanted.tool not in TOOLS_BY_SLUG:
             raise ValidationError(f"Ferramenta desconhecida: {wanted.tool}.")
 

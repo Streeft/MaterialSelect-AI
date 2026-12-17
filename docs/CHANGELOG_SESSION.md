@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 248 — 17/12/26 — Erros dos materiais na voz da tela (D-289)
+
+Quarta onda da A6. As recusas de materiais, propriedades, classes e bandeja perdem o identificador interno, guardam o nome
+que a pessoa escreveu e dizem o que fazer. Depois do merge, Deploy da API.
+
+---
+
 ## Sessão 247 — 17/12/26 — Erros dos importadores na voz da tela (D-288)
 
 Terceira onda da A6. As recusas de "Importar dados" seguem o guia de voz e dizem o que fazer. As do importador do catálogo

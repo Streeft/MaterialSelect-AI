@@ -36,7 +36,9 @@ class PropertyService:
     def create_property(self, payload: PropertyDefinitionIn) -> PropertyDefinitionOut:
         slug = self._resolve_slug(payload)
         if self.repo.slug_exists(slug):
-            raise ConflictError(f"Já existe uma propriedade com o slug: {slug}")
+            raise ConflictError(
+                f"Já existe uma propriedade com o slug “{slug}”. Escolha outro nome."
+            )
         self._validate_units(payload)
 
         obj = PropertyDefinition(
@@ -71,12 +73,14 @@ class PropertyService:
     ) -> PropertyDefinitionOut:
         obj = self.repo.get(property_id)
         if obj is None:
-            raise NotFoundError(f"Propriedade não encontrada: {property_id}")
+            raise NotFoundError("Propriedade não encontrada. Ela pode ter sido apagada.")
         before = self._snapshot(obj)
 
         slug = self._resolve_slug(payload)
         if self.repo.slug_exists(slug, exclude_id=property_id):
-            raise ConflictError(f"Já existe uma propriedade com o slug: {slug}")
+            raise ConflictError(
+                f"Já existe uma propriedade com o slug “{slug}”. Escolha outro nome."
+            )
         self._validate_units(payload)
 
         # Changing the physical dimension is never safe to renormalize
@@ -172,7 +176,7 @@ class PropertyService:
         """
         obj = self.repo.get(property_id)
         if obj is None:
-            raise NotFoundError(f"Propriedade não encontrada: {property_id}")
+            raise NotFoundError("Propriedade não encontrada. Ela pode ter sido apagada.")
         before = self._snapshot(obj)
         sent = payload.model_fields_set
 
@@ -181,7 +185,9 @@ class PropertyService:
             if not name:
                 raise ValidationError("O nome da propriedade não pode ficar em branco.")
             if self.repo.name_exists(name, exclude_id=property_id):
-                raise ConflictError(f"Já existe uma propriedade com o nome: {name}")
+                raise ConflictError(
+                    f"Já existe uma propriedade chamada “{name}”. Escolha outro nome."
+                )
             obj.name = name
         if "description" in sent:
             obj.description = (payload.description or "").strip() or None
@@ -216,7 +222,7 @@ class PropertyService:
     def delete_property(self, property_id: int) -> None:
         obj = self.repo.get(property_id)
         if obj is None:
-            raise NotFoundError(f"Propriedade não encontrada: {property_id}")
+            raise NotFoundError("Propriedade não encontrada. Ela pode ter sido apagada.")
         if self.repo.value_count(property_id) > 0:
             raise ConflictError("Não é possível excluir uma propriedade com valores cadastrados.")
         record_change(
@@ -252,7 +258,9 @@ class PropertyService:
     def _resolve_slug(self, payload: PropertyDefinitionIn) -> str:
         slug = (payload.slug or slugify(payload.name)).strip()
         if not slug:
-            raise ValidationError("Não foi possível gerar um slug a partir do nome.")
+            raise ValidationError(
+                "Não foi possível gerar o slug a partir do nome. Use letras ou números no nome."
+            )
         return slug
 
     def _validate_units(self, payload: PropertyDefinitionIn) -> None:
@@ -263,7 +271,7 @@ class PropertyService:
             raise ValidationError(str(exc)) from exc
         if not ok:
             raise ValidationError(
-                f"A unidade canônica '{payload.canonical_unit}' não corresponde à "
+                f"A unidade padrão '{payload.canonical_unit}' não corresponde à "
                 f"dimensão física '{payload.physical_dimension}'."
             )
         # Every accepted unit must be dimensionally compatible with the canonical one.
