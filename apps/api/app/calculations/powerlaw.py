@@ -232,6 +232,49 @@ def segment_handle(segment: list[list[float]], log: bool) -> list[float] | None:
     return [(x0 + x1) / 2, (y0 + y1) / 2]
 
 
+#: How long the "melhor para cá" arrow is, as a share of the plotted extent along
+#: it (D-292). Long enough to read as a direction, short enough to stay near the
+#: handle it starts from.
+ARROW_SHARE = 0.12
+
+
+def better_arrow(
+    handle: list[float] | None,
+    side: str | None,
+    span: tuple[float, float] | None,
+    log: bool,
+) -> list[list[float]] | None:
+    """The "melhor para cá" arrow: from the handle towards the favourable side.
+
+    The arrow is straight along one axis: up for ``above``, down for ``below``,
+    right for ``right`` and left for ``left``. Moving that way from any point of
+    the line crosses into the favourable side, so the arrow is true for an
+    oblique line too, whatever the aspect of the figure (D-292). Its length is
+    :data:`ARROW_SHARE` of ``span`` (the plotted extent along the arrow's axis,
+    in the map's reading units), measured in the map's own scale: decades on a
+    log map. ``None`` when there is no handle, no side or nothing to measure.
+    """
+    if handle is None or side is None or span is None or len(handle) != 2:
+        return None
+    axis = 1 if side in ("above", "below") else 0
+    sign = 1.0 if side in ("above", "right") else -1.0
+    low, high = span
+    start = handle[axis]
+    if log:
+        if start <= 0 or low <= 0 or high <= 0:
+            return None
+        decades = math.log10(high) - math.log10(low)
+        step = ARROW_SHARE * decades if decades > 0 else 0.1
+        end = start * 10 ** (sign * step)
+    else:
+        extent = high - low
+        step = ARROW_SHARE * extent if extent > 0 else (abs(start) * 0.1 or 1.0)
+        end = start + sign * step
+    head = list(handle)
+    head[axis] = end
+    return [list(handle), head]
+
+
 def as_monomial(expression: str) -> Monomial:
     """Rewrite ``expression`` as a power-law monomial.
 

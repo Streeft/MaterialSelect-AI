@@ -1770,6 +1770,8 @@ export interface IndexLineOut {
   better_side?: "above" | "below" | "right" | "left" | null;
   /** D-269: the same answer, written for the reader. */
   better_side_label?: string | null;
+  /** D-292: the "melhor para cá" arrow, [tail, head] in the map's scale, from the server. */
+  better_arrow?: CoordinatePair[] | null;
 }
 
 /** A classic Ashby chart: axes, scale and index — no material number (D-211). */

@@ -14,6 +14,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.calculations.powerlaw import (
+    ARROW_SHARE,
+    better_arrow,
     index_line,
     level_steps,
     median_level,
@@ -116,6 +118,27 @@ class TestLevelCalculations:
         assert segment_handle([[1.0, 1.0], [100.0, 10000.0]], log=True) == [10.0, 100.0]
         assert segment_handle([[0.0, 0.0], [4.0, 2.0]], log=False) == [2.0, 1.0]
 
+    def test_the_arrow_leaves_the_handle_towards_the_better_side(self) -> None:
+        # D-292: straight along one axis, a share of the plotted extent, in the
+        # map's own scale (decades on a log map).
+        up = better_arrow([10.0, 100.0], "above", (1.0, 1e5), log=True)
+        assert up is not None
+        assert up[0] == [10.0, 100.0]
+        assert up[1][0] == 10.0
+        assert math.isclose(math.log10(up[1][1]) - 2.0, ARROW_SHARE * 5)
+        down = better_arrow([10.0, 100.0], "below", (1.0, 1e5), log=True)
+        assert down is not None and down[1][1] < 100.0
+        right = better_arrow([2.0, 1.0], "right", (0.0, 10.0), log=False)
+        assert right == [[2.0, 1.0], [2.0 + ARROW_SHARE * 10.0, 1.0]]
+        left = better_arrow([2.0, 1.0], "left", (0.0, 10.0), log=False)
+        assert left is not None and left[1][0] < 2.0
+
+    def test_no_handle_or_no_side_means_no_arrow(self) -> None:
+        assert better_arrow(None, "above", (1.0, 10.0), log=True) is None
+        assert better_arrow([1.0, 1.0], None, (1.0, 10.0), log=True) is None
+        assert better_arrow([1.0, 1.0], "above", None, log=True) is None
+        assert better_arrow([1.0, -1.0], "above", (1.0, 10.0), log=True) is None
+
 
 # --- /charts/index-line -----------------------------------------------------
 
@@ -193,11 +216,23 @@ class TestIndexLineEndpoint:
         # Same level, opposite goal: what was better is now on the other side.
         assert set(up["worse_ids"]) <= set(down["better_ids"])
 
+    def test_the_line_carries_the_better_here_arrow(self, client: TestClient) -> None:
+        # D-292: the arrow the figure draws ("melhor para cá") comes from the
+        # server, in the map's scale, starting at the handle (ADR 0004).
+        up = _line(client)
+        tail, head = up["better_arrow"]
+        assert tail == up["handle"]
+        assert head[0] == tail[0] and head[1] > tail[1]
+        down = _line(client, index={**SPECIFIC_STIFFNESS, "goal": "minimize"})
+        tail, head = down["better_arrow"]
+        assert head[0] == tail[0] and head[1] < tail[1]
+
     def test_an_unavailable_line_names_no_side(self, client: TestClient) -> None:
         line = _line(client, level=-5.0)
         assert line["available"] is False
         assert line["better_side"] is None
         assert line["better_side_label"] is None
+        assert line["better_arrow"] is None
 
     def test_minimise_flips_the_better_side(self, client: TestClient) -> None:
         index = {"expression": "modulo_young / densidade", "goal": "minimize"}

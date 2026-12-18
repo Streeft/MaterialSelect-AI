@@ -635,6 +635,7 @@ function MapsPageContent() {
       ? {
           points: lineData.points,
           handle: lineData.handle,
+          arrow: lineData.better_arrow ?? null,
           label: lineData.better_side_label
             ? `${t.lineLegend(formatNumber(lineData.value))}. ${lineData.better_side_label}`
             : t.lineLegend(formatNumber(lineData.value)),

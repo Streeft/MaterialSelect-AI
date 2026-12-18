@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 251 — 18/12/26 — A seta "melhor para cá" no mapa (D-292)
+
+Com a linha de índice traçada, o mapa mostra uma seta da alça para o lado dos melhores, com "melhor para cá" na ponta. A API
+manda a seta na escala do mapa (`better_arrow`), e o `AshbyMap` só a desenha. Fecha a etapa 4 do plano de UX. Depois do
+merge, Deploy da API.
+
+---
+
 ## Sessão 250 — 18/12/26 — Erros do Estúdio, da IA e das fontes externas na voz da tela (D-291)
 
 Última onda da A6. Cadernos, Estúdio, IA da tela, leitura de PDF, busca na web, OpenAlex, Wikipédia e a unidade de leitura

@@ -380,6 +380,13 @@ class IndexLineOut(BaseModel):
     better_side_label: str | None = Field(
         default=None, description="A mesma resposta escrita para o leitor (D-269)"
     )
+    better_arrow: list[list[float]] | None = Field(
+        default=None,
+        description=(
+            "Seta 'melhor para cá' na escala do mapa: [início, ponta], do meio da linha "
+            "para o lado dos melhores (D-292)"
+        ),
+    )
 
 
 # --- Classic map presets (D-211) -------------------------------------------

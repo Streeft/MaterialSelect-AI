@@ -56,6 +56,17 @@ export interface MovableLine {
   /** The middle of the segment in the map's scale: where the handle is drawn. */
   handle: number[] | null;
   label: string;
+  /** D-292: the "melhor para cá" arrow, [tail, head] in the map's scale, as the server placed it. */
+  arrow?: number[][] | null;
+}
+
+/** Where the arrow's words sit: past the tip, on the side the arrow points to. */
+function arrowTextPosition(tail: number[], head: number[]): string {
+  const [tx = 0, ty = 0] = tail;
+  const [hx = 0, hy = 0] = head;
+  if (hy > ty) return "top center";
+  if (hy < ty) return "bottom center";
+  return hx > tx ? "middle right" : "middle left";
 }
 
 interface AshbyMapProps {
@@ -770,6 +781,31 @@ export function AshbyMap({
           customdata: ["movable"],
           hoverinfo: "none",
         });
+      }
+      // D-292: "melhor para cá", the arrow the server placed from the handle.
+      const [tail, head] = movableLine.arrow ?? [];
+      if (tail && head && tail.length === 2 && head.length === 2) {
+        result.push({
+          x: [tail[0], head[0]],
+          y: [tail[1], head[1]],
+          type: "scatter",
+          mode: "lines+markers+text",
+          name: "better-arrow",
+          showlegend: false,
+          line: { color: paint.accent, width: 2 },
+          marker: {
+            size: [0, 12],
+            symbol: ["circle", "arrow"],
+            angleref: "previous",
+            color: paint.accent,
+          },
+          text: ["", t.betterHere],
+          textposition: arrowTextPosition(tail, head),
+          textfont: { color: paint.accent, size: 12 },
+          customdata: ["movable", "movable"],
+          hoverinfo: "none",
+          // `angleref` turns the tip along the segment; the bundled types predate it.
+        } as unknown as Data);
       }
     }
 

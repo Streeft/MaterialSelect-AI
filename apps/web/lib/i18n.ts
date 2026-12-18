@@ -3367,6 +3367,8 @@ export const ptBR = {
     lineLoading: "Recalculando a linha…",
     lineError: "Não foi possível mover a linha.",
     lineLegend: (value: string) => `M = ${value} (móvel)`,
+    // D-292: written at the tip of the arrow the server places.
+    betterHere: "melhor para cá",
     // D-269: find a point by its name.
     searchLabel: (record: string) => `Achar ${record.toLowerCase()} no mapa`,
     searchMaterial: "Material",
