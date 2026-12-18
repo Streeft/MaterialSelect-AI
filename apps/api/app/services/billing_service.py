@@ -55,7 +55,7 @@ class BillingService:
     def _client(self) -> Any:
         if not self.settings.stripe_enabled:
             raise ServiceUnavailableError(
-                "Cobrança via Stripe não está configurada neste servidor "
+                "Cobrança via Stripe não está configurada neste app "
                 "(STRIPE_API_KEY/STRIPE_WEBHOOK_SECRET/STRIPE_PRICE_ID ausentes)."
             )
         stripe_module = self._stripe_module

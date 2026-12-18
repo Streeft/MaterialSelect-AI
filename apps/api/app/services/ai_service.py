@@ -794,7 +794,7 @@ class AIService:
         provider = self._provider()
         study = self.selection_repo.get_study(study_id, project_id)
         if study is None:
-            raise NotFoundError(f"Estudo não encontrado: {study_id}")
+            raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
 
         # The prose is written about numbers this call just produced, not about
         # numbers the caller supplied.
@@ -817,8 +817,8 @@ class AIService:
         if invented:
             values = ", ".join(f"{value:g}" for value in sorted(set(invented)))
             raise ValidationError(
-                "A explicação gerada citou números que o cálculo não produziu "
-                f"({values}); a resposta foi descartada."
+                f"A explicação gerada citou números que o cálculo não produziu ({values}). A "
+                "resposta foi descartada. Peça de novo."
             )
 
         # Citations follow the same discipline: an index the provider made up

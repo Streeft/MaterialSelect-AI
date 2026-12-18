@@ -87,8 +87,8 @@ class ClaudeAPIProvider(ModelProviderBase):
             )
         except anthropic.APITimeoutError as exc:
             raise AIUnavailableError(
-                f"O modelo não respondeu em {seconds:g}s. "
-                "Tente novamente ou aumente AI_TIMEOUT_SECONDS."
+                f"O modelo não respondeu em {seconds:g}s. Tente de novo ou aumente "
+                "AI_TIMEOUT_SECONDS."
             ) from exc
         except anthropic.AuthenticationError as exc:
             raise AIUnavailableError(
@@ -121,9 +121,7 @@ class ClaudeAPIProvider(ModelProviderBase):
         # reading, and treating it as empty JSON would report the wrong problem.
         stop_reason = getattr(response, "stop_reason", None)
         if stop_reason == "refusal":
-            raise AIUnavailableError(
-                "O modelo recusou-se a responder a esta requisição; nada foi proposto."
-            )
+            raise AIUnavailableError("O modelo se recusou a responder. Nada foi proposto.")
         if stop_reason == "max_tokens":
             raise AIUnavailableError(
                 "A resposta do modelo foi truncada antes de fechar o JSON "

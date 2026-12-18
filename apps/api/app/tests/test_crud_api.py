@@ -728,7 +728,7 @@ def test_unidade_de_leitura_invalida_e_400_e_nao_500(client):
 
     resp = client.get(f"/api/materials/{created['id']}", params={"unidades": "modulo_young:kg"})
     assert resp.status_code == 400
-    assert "não é admitida" in resp.json()["detail"]
+    assert "não serve" in resp.json()["detail"]
 
     malformado = client.get(f"/api/materials/{created['id']}", params={"unidades": "modulo_young"})
     assert malformado.status_code == 400

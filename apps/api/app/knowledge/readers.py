@@ -682,7 +682,7 @@ def read_pdf(
             raise ValidationError(_CANNOT_OPEN) from exc
         if max_pages is not None and count > max_pages:
             raise ValidationError(
-                f"O arquivo tem {count} páginas; o limite por fonte é "
+                f"O arquivo tem {count} páginas, e o limite por fonte é "
                 f"{max_pages}. Divida o documento em partes."
             )
 
@@ -700,10 +700,10 @@ def read_pdf(
                 if not skip_unreadable_pages:
                     if isinstance(exc, LimitReachedError):
                         raise ValidationError(
-                            f"Não foi possível ler o PDF: a página {index + 1} descomprime "
-                            f"para mais de {_mb(meter.ceiling)}, o limite de cada fluxo de "
-                            "conteúdo do PDF — um desenho vetorial denso (CAD, mapa, gráfico "
-                            "com milhares de pontos) costuma ser a causa. Exporte o PDF de "
+                            f"Não foi possível ler o PDF: a página {index + 1} descomprime para "
+                            f"mais de {_mb(meter.ceiling)}, o limite de cada fluxo de conteúdo do "
+                            "PDF. A causa costuma ser um desenho vetorial denso (CAD, mapa, "
+                            "gráfico com milhares de pontos). Exporte o PDF de "
                             'novo "achatado" ou como imagem (no leitor de PDF, Imprimir → '
                             "Salvar como PDF), envie um PDF sem essa página ou o texto em "
                             "outro formato."
@@ -744,8 +744,8 @@ def read_pdf(
                 read = len(pages)
                 where = "" if read == count else f"até a página {read}; "
                 raise ValidationError(
-                    f"Não foi possível ler o PDF: {skipped} de {count} páginas não puderam "
-                    f"ser lidas ({where}{skip_reasons_text(reasons)}) — mais que "
+                    f"Não foi possível ler o PDF: {skipped} de {count} páginas não puderam ser "
+                    f"lidas ({where}{skip_reasons_text(reasons)}), mais que "
                     f"{MAX_SKIPPED_PAGE_SHARE:.0%} do documento."
                 )
             if len(pages) == count:
@@ -810,8 +810,8 @@ _ZIP_MAGIC = b"PK\x03\x04"  # a DOCX is a zip container
 
 #: Why every PDF upload is refused when :func:`_meters_work` says no.
 _METERS_OFF = (
-    "A leitura de PDF está suspensa neste servidor: uma verificação interna de segurança "
-    "falhou. Envie o texto em DOCX, TXT ou Markdown e avise quem mantém a ferramenta."
+    "A leitura de PDF está suspensa neste app: uma verificação interna de segurança falhou. Envie "
+    "o texto em DOCX, TXT ou Markdown e avise quem mantém a ferramenta."
 )
 _meters_verified: bool | None = None
 _self_check_lock = threading.Lock()
@@ -931,9 +931,7 @@ def read_upload(filename: str, data: bytes, *, max_pages: int | None = None) -> 
             raise ValidationError(_METERS_OFF)
         # One PDF at a time in the process: the bounds below are per read.
         if not _UPLOAD_PDF_SLOT.acquire(timeout=UPLOAD_PDF_SLOT_WAIT_SECONDS):
-            raise ValidationError(
-                "Outro PDF está sendo lido agora no servidor; tente enviar de novo em " "instantes."
-            )
+            raise ValidationError("Outro PDF está sendo lido agora. Envie de novo em instantes.")
         try:
             # These bytes are a student's, not the curated corpus (D-101): a
             # small per-stream ceiling, budgets for the whole file charged at
@@ -959,7 +957,7 @@ def read_upload(filename: str, data: bytes, *, max_pages: int | None = None) -> 
 
     if max_pages is not None and extracted.page_count > max_pages:
         raise ValidationError(
-            f"O arquivo tem {extracted.page_count} páginas; o limite por fonte é "
+            f"O arquivo tem {extracted.page_count} páginas, e o limite por fonte é "
             f"{max_pages}. Divida o documento em partes."
         )
     return extracted

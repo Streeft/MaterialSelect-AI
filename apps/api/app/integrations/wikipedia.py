@@ -72,12 +72,11 @@ _TRAILING_PUNCTUATION = ".:;, "
 _PATH_SAFE = ";@$!*(),/~:"
 
 RATE_LIMITED = (
-    "A Wikipédia limitou as consultas deste servidor por alguns instantes. Tente de "
-    "novo em um minuto."
+    "A Wikipédia limitou as consultas deste app por alguns instantes. Tente de novo em um minuto."
 )
 REFUSED = (
-    "A Wikipédia recusou as consultas deste servidor. O administrador precisa conferir "
-    "o contato enviado na identificação (EXTERNAL_CONTACT)."
+    "A Wikipédia recusou as consultas deste app. O administrador precisa conferir o contato "
+    "enviado na identificação (EXTERNAL_CONTACT)."
 )
 SERVICE_DOWN = "A Wikipédia está fora do ar ou instável agora. Tente de novo mais tarde."
 TIMED_OUT = "A Wikipédia não respondeu a tempo. Tente de novo em instantes."
@@ -132,8 +131,8 @@ def enabled(settings: object) -> tuple[bool, str | None]:
     lang = _lang(settings)
     if not _LANG.fullmatch(lang):
         return False, (
-            "A busca na Wikipédia está desligada neste servidor: o idioma configurado "
-            "(WIKIPEDIA_LANG) não é um código de idioma da Wikipédia, como pt ou en."
+            "A busca na Wikipédia está desligada neste app: o idioma configurado (WIKIPEDIA_LANG) "
+            "não é um código de idioma da Wikipédia, como pt ou en."
         )
     return True, None
 

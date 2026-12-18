@@ -101,8 +101,8 @@ PRIVACY_NOTICE = (
     "humanos podem lê-lo."
 )
 SIMULATED_NOTICE = (
-    "Provedor simulado: as respostas citam o começo dos trechos mais relevantes, "
-    "sem nenhum serviço externo. Nada sai do servidor."
+    "Provedor simulado: as respostas citam o começo dos trechos mais relevantes, sem nenhum "
+    "serviço externo. Nada sai do app."
 )
 
 
@@ -328,7 +328,7 @@ class NotebookService:
         found = {notebook.id: notebook for notebook in self.repo.owned(payload.ids)}
         missing = [i for i in payload.ids if i not in found]
         if missing:
-            raise NotFoundError(f"Caderno não encontrado: {missing[0]}")
+            raise NotFoundError("Caderno não encontrado. Ele pode ter sido apagado.")
         now = datetime.now(UTC)
         for notebook_id in payload.ids:
             notebook = found[notebook_id]
@@ -411,7 +411,7 @@ class NotebookService:
     def notebook(self, notebook_id: int) -> Notebook:
         notebook = self.repo.get(notebook_id)
         if notebook is None:
-            raise NotFoundError(f"Caderno não encontrado: {notebook_id}")
+            raise NotFoundError("Caderno não encontrado. Ele pode ter sido apagado.")
         return notebook
 
     def _touch(self, notebook: Notebook) -> None:
@@ -454,7 +454,7 @@ class NotebookService:
             from app.services.selection_service import SelectionService
 
             if self.project_id is None:
-                raise NotFoundError(f"Estudo não encontrado: {payload.record_id}")
+                raise NotFoundError("Estudo não encontrado. Ele pode ter sido apagado.")
             selection = SelectionService(self.db, self.project_id, self.user)
             study = selection.get_study(payload.record_id)
             model = selection.repo.get_study(payload.record_id, self.project_id)
@@ -619,7 +619,7 @@ class NotebookService:
     def _source(self, notebook_id: int, source_id: int) -> NotebookSource:
         source = self.repo.get_source(notebook_id, source_id)
         if source is None:
-            raise NotFoundError(f"Fonte não encontrada: {source_id}")
+            raise NotFoundError("Fonte não encontrada. Ela pode ter sido apagada.")
         return source
 
     # --- chat --------------------------------------------------------------
@@ -789,7 +789,7 @@ class NotebookService:
         notebook = self.notebook(notebook_id)
         message = self.repo.get_message(notebook_id, message_id)
         if message is None or message.role != "assistant":
-            raise NotFoundError(f"Resposta não encontrada: {message_id}")
+            raise NotFoundError("Resposta não encontrada. Ela pode ter sido apagada.")
         answer = AnswerOut.model_validate(message.content)
         question = next(
             (
@@ -820,7 +820,7 @@ class NotebookService:
     def _note(self, notebook_id: int, note_id: int) -> NotebookNote:
         note = self.repo.get_note(notebook_id, note_id)
         if note is None:
-            raise NotFoundError(f"Nota não encontrada: {note_id}")
+            raise NotFoundError("Nota não encontrada. Ela pode ter sido apagada.")
         return note
 
     # --- provider and quota ------------------------------------------------

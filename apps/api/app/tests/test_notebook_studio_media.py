@@ -258,7 +258,7 @@ def test_the_infographic_layout_is_the_one_the_backend_computes(client, fmt, wid
         ),
         (
             {"tool": "video", "instructions": "Fale devagar."},
-            "Resumo em vídeo não aceita instruções de modelo; use o campo de foco.",
+            "Resumo em vídeo não aceita instruções de modelo. Use o campo de foco.",
         ),
         (
             {"tool": "slides", "format": "paisagem"},
@@ -290,7 +290,7 @@ def test_the_infographic_layout_is_the_one_the_backend_computes(client, fmt, wid
         ),
         (
             {"tool": "infographic", "instructions": "Use azul."},
-            "Infográfico não aceita instruções de modelo; use o campo de foco.",
+            "Infográfico não aceita instruções de modelo. Use o campo de foco.",
         ),
         ({"tool": "infographic", "columns": ["A"]}, "Infográfico não tem colunas para escolher."),
     ],

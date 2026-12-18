@@ -169,8 +169,8 @@ def reading_for(
             allowed.add(display_unit)
         if requested not in allowed:
             raise DisplayUnitError(
-                f"Unidade de leitura {requested!r} não é admitida para esta "
-                f"propriedade. Admitidas: {', '.join(sorted(allowed))}."
+                f"Unidade de leitura {requested!r} não serve para esta propriedade. Use uma "
+                f"destas: {', '.join(sorted(allowed))}."
             )
         chosen = requested
 

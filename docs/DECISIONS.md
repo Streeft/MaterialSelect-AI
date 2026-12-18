@@ -16340,3 +16340,28 @@ composição (`RULE_TEXT`, D-105), que `i18n.ts` copia. Os testes que conferem a
 
 **Numeração.** D-290, Sessão 249.
 
+## D-291 — Os erros do Estúdio, da IA e das fontes externas falam como a tela (A6, última onda)
+
+**Contexto.** Última onda da A6 (D-286). Fica a parte da API que fala da IA e das fontes de fora: Cadernos e Estúdio
+(`notebook_service`, `studio_service`), a IA da tela (`ai_service`, `ai_suggest`, `ai/factory.py`, recusas dos
+provedores), a leitura de PDF dos Cadernos (`knowledge/readers.py`), a busca na web, o OpenAlex e a Wikipédia
+(`integrations/`), o login com Google e a cobrança, e a recusa de unidade de leitura de propriedade
+(`domain/display_units.py`), que a D-290 deixou para cá.
+
+**Decisão.**
+- **"Servidor" vira "o app"** nas frases que o usuário lê: "A busca na web não está ligada neste app." Onde "servidor"
+  queria dizer o do provedor de IA, a frase diz "provedor".
+- **O aviso da IA** ("Todo cálculo é feito pelo app, sem IA, e todo critério passa pela sua revisão.") troca
+  "determinístico" por "sem IA", como pede o glossário, e guarda o princípio, que é o motivo do aviso.
+- **Sem identificador na frase** ("Caderno não encontrado. Ele pode ter sido apagado."), sem ponto e vírgula e sem
+  travessão, e cada recusa termina no que fazer.
+- **Ficam como estão:** os textos que só quem opera lê (log da ingestão do Cérebro, lista de remoção, mensagens de
+  configuração com nomes de variável, como na D-288), os prompts que vão ao modelo (`ai/studio.py`) e as recusas de
+  configuração que nomeiam a variável a corrigir (`AI_TIMEOUT_SECONDS`, `WEB_SEARCH_API_KEY`), que só perdem o ponto e
+  vírgula.
+
+**Consequências.** Só backend, mais um spec E2E (`cadernos.spec.ts`) que lê a frase da busca na web desligada. Os testes que
+conferem trechos mudam no mesmo PR. Com esta onda a A6 fecha. Depois do merge, **Deploy da API**.
+
+**Numeração.** D-291, Sessão 250.
+

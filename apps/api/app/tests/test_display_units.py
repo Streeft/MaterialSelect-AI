@@ -72,7 +72,7 @@ def test_unidade_fora_do_conjunto_admitido_e_recusada_com_as_admitidas_escritas(
     os números como se fossem os que pediu. A mensagem nomeia o que serve, para
     que a recusa seja acionável.
     """
-    with pytest.raises(DisplayUnitError, match="não é admitida"):
+    with pytest.raises(DisplayUnitError, match="não serve"):
         reading_for(canonical_unit="Pa", display_unit=None, accepted_units=["MPa"], requested="kg")
 
     with pytest.raises(DisplayUnitError, match="MPa"):

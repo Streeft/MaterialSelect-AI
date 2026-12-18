@@ -675,6 +675,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 250 (D-291):** última onda da A6, as mensagens do Estúdio, da IA e das fontes externas. A6 fechada.
+
 **Sessão 249 (D-290):** quinta onda da A6, as mensagens de erro de curvas, composição e busca por campo.
 
 **Sessão 248 (D-289):** quarta onda da A6, as mensagens de erro de materiais, propriedades, classes e bandeja.
