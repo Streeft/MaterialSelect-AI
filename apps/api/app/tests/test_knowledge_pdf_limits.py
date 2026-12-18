@@ -1129,9 +1129,7 @@ class TestUploadSlot:
         with pytest.raises(ValidationError) as exc:
             read_upload("b.pdf", _pdf_bytes(["segundo"]))
 
-        assert str(exc.value) == (
-            "Outro PDF está sendo lido agora. Envie de novo em instantes."
-        )
+        assert str(exc.value) == ("Outro PDF está sendo lido agora. Envie de novo em instantes.")
         assert inside == ["in"]  # the second never entered while the first was in
 
     def test_a_second_upload_that_waits_long_enough_reads_after_the_first(
