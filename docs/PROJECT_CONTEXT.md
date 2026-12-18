@@ -221,11 +221,9 @@ remoção, do RAG — em linhas `mantido-no-historico:`, que a limpeza do histó
 duplicada e não material a apagar ([D-101](DECISIONS.md), atualização de
 06/10). A pendência operacional A7 foi quitada pelo autor em 07/10/2026 (Sessão 56): simulação de remoção, remoção definitiva das referências da ENG02016 e ingestão completa do Cérebro executadas diretamente no banco de produção Neon via GitHub Actions ([TODO](TODO.md) A7 quitado).
 
-**A falta que resta no trabalho como um todo não é de código** e não pode ser
-fechada por quem programa sozinho: a sessão de teste com usuários do §3.5 da
-proposta — `11-usabilidade.md` está instrumentado, mas **nenhuma sessão foi
-realizada**; enquanto a tabela de melhorias dele estiver vazia, o §3.5 não foi
-cumprido.
+**O teste com usuários do §3.5** teve a rodada 1 no TCC (7 pessoas, monografia Seção 5.4), e as melhorias que ela
+originou estão na seção 9 de `11-usabilidade.md`. A rodada 2 (etapa 9 do plano de UX, D-293) está pronta para aplicar e
+depende de participantes reais, não de código.
 
 **M4 (contrato de tipos) resolvido.** `packages/shared-types/index.ts` deixou
 de ser cópia manual e passou a ser importado de verdade por `apps/web` via
@@ -674,6 +672,8 @@ Deploy da API.
 **Sessão 207 (D-250):** pendências do TODO, parte 8 — Painel com o catálogo por versão (`catalog_release_count`, migração `e62aba5c6884`, preenchida para as releases já importadas), várias subclasses no filtro e correlação por classe em pequenos múltiplos; no Comparar, "Do seu último estudo executado" lê a última execução guardada (D-245). Depois do merge: Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
+
+**Sessão 252 (D-293):** a rodada 2 do teste de usabilidade pronta para aplicar (etapa 9 do plano de UX). Só documentação.
 
 **Sessão 251 (D-292):** a seta "melhor para cá" no mapa, calculada pela API. Etapa 4 do plano de UX fechada.
 
@@ -1130,10 +1130,8 @@ nesta lista, foi entregue pela Fase 8; o **desempenho**, que também estava,
 foi medido e tratado (seção 12).
 
 **Teste de usabilidade (§3.5 da proposta)** — [11-usabilidade.md](11-usabilidade.md)
-traz o roteiro, o formulário e a tabela de melhorias, prontos para aplicar.
-**Nenhuma sessão foi realizada.** Enquanto a tabela da seção 7 daquele documento
-estiver vazia, o compromisso não está cumprido — e ela só deve receber linha que
-venha de uma sessão de fato observada.
+traz o roteiro, o formulário, a comparação entre rodadas e a tabela de melhorias. A rodada 1 (TCC, 7 pessoas) foi
+feita, e a rodada 2 está pronta para aplicar (D-293). A coluna "Rodada 2" só recebe números de sessões observadas.
 
 ## 6. Pendências
 
@@ -1142,10 +1140,8 @@ dependências (alta prioridade: C1, popular o catálogo oficial; C2, fechar o
 portão de licença das fontes abertas; S3, CVEs sem correção publicada). O item
 de teste com usuários, que um agente não fecha sozinho:
 
-1. **Nenhuma sessão de teste de usabilidade** — compromisso do §3.5, com o
-   instrumento pronto em [11-usabilidade.md](11-usabilidade.md) e a análise
-   cobrada como entrega pelo §4.1. Não é código: exige participantes reais —
-   a única pendência do trabalho como um todo que um agente não fecha
+1. **Rodada 2 do teste de usabilidade** (etapa 9 do plano de UX, D-293), com o instrumento pronto em
+   [11-usabilidade.md](11-usabilidade.md). Não é código: exige 5 participantes reais e é a pendência que um agente não fecha
    sozinho.
 
 ## 7. Principais fluxos
@@ -1325,7 +1321,7 @@ que mais afetam quem for mexer no código:
 
 ## 11. Próximos passos sugeridos
 
-**Aplicar o teste de usabilidade** de [11-usabilidade.md](11-usabilidade.md)
+**Aplicar a rodada 2 do teste de usabilidade** de [11-usabilidade.md](11-usabilidade.md)
 é o único item que depende só de participantes reais (os itens C1 e C2 do
 [TODO.md](TODO.md) dependem de dado licenciado e de decisão do autor). O instrumento está pronto e a interface acabou de
 ser refeita; é o momento em que a sessão rende mais, e o §4.1 cobra a análise

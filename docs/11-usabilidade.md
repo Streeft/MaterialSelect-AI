@@ -1,121 +1,103 @@
-# Teste de usabilidade com estudantes (§3.5)
+# Teste de usabilidade (§3.5 da proposta e etapa 9 do plano de UX)
 
-A proposta aprovada compromete um teste de usabilidade com estudantes para
-avaliar três coisas nomeadas: a **clareza da apresentação dos critérios**, a
-**facilidade de operação** e a **utilidade percebida**. O §4.1 cobra o
-formulário, a análise e as melhorias implementadas como **entrega**, não como
-apêndice.
+O teste avalia três coisas: a **clareza dos critérios**, a **facilidade de operação** e a **utilidade percebida**. Ele vira
+rotina: repete-se a cada rodada grande de mudança, com as mesmas tarefas, para comparar com a rodada anterior.
 
-Este documento é o instrumento desse teste: roteiro, formulário e a tabela onde
-as melhorias vão ser registradas. Ele existe para ser preenchido — enquanto a
-tabela da seção 7 estiver vazia, o compromisso do §3.5 não foi cumprido.
+| Rodada | Quando | Quem | Estado |
+|---|---|---|---|
+| 1 | Novembro de 2026, para o TCC | 7 pessoas: 4 professores, 2 pós-graduandos e 1 profissional que leciona | Feita. Resultados na monografia (Seção 5.4 e Tabela 10) e na seção 6 abaixo |
+| 2 | Depois do plano de UX (etapas 1 a 8, D-275 a D-292) | 5 pessoas | **Pronta para aplicar.** Quem aplica é o autor. A coluna "Rodada 2" da seção 6 só recebe números de sessões observadas |
 
-> **Estado em 10/08/2026:** nenhuma sessão realizada. As seções 1 a 6 estão
-> prontas para aplicar; a seção 7 está vazia de propósito e não deve receber
-> linha nenhuma que não venha de uma sessão de fato observada.
+Este documento é o instrumento: participantes, roteiro, formulário, a comparação entre rodadas e a tabela das melhorias.
 
 ---
 
 ## 1. O que está sendo medido
 
-Os três eixos são os da proposta, e cada um tem uma pergunta que o observador
-precisa conseguir responder ao fim da sessão:
-
 | Eixo | Pergunta que a sessão responde | Onde ela se decide |
 |---|---|---|
-| **Clareza da apresentação dos critérios** | O participante consegue dizer, com as próprias palavras, *por que* um material ficou à frente do outro — e qual restrição eliminou os demais? | Cartão de índice, funil de exclusões, tabela de contribuições, proveniência de cada valor |
-| **Facilidade de operação** | O participante vai do enunciado ao relatório sem ajuda, sem voltar atrás por engano e sem se perder sobre em que etapa está? | Stepper de `/selecao`, contador de candidatos, barra de ação, navegação entre telas |
-| **Utilidade percebida** | O participante usaria a ferramenta numa disciplina, num trabalho ou numa triagem inicial? Em quê ela ajudou, e em quê ela não substitui o que ele já faz? | Entrevista final; comparação com o método que ele usa hoje |
+| **Clareza dos critérios** | A pessoa diz, com as próprias palavras, *por que* um material ficou à frente do outro e qual limite eliminou os demais? | Cartão do índice, funil, tabela de contribuições, origem de cada valor, seta "melhor para cá" no mapa |
+| **Facilidade de operação** | Ela vai do enunciado ao relatório sem ajuda, sem voltar atrás por engano e sabendo em que etapa está? | Etapas da Seleção, contador de candidatos, "Próximos passos", navegação entre telas |
+| **Utilidade percebida** | Ela usaria o app numa disciplina, num trabalho ou numa triagem inicial? Em que ajudou, e o que ele não substitui? | Entrevista final |
 
-Os três eixos não são independentes: uma interface fácil de operar que esconde o
-critério pontua bem no segundo eixo e reprova no primeiro, e é exatamente esse o
-risco de uma ferramenta de seleção. Registre os eixos separadamente.
+Registre os eixos separadamente. Uma tela fácil de operar que esconde o critério vai bem no segundo eixo e mal no primeiro, e
+esse é o risco de uma ferramenta de seleção.
 
 ---
 
 ## 2. Participantes e condições
 
-- **Perfil:** estudante de graduação em Engenharia de Materiais que já teve
-  contato com seleção de materiais em disciplina, **sem** familiaridade prévia
-  com esta ferramenta. Um participante que já a viu serve para outra coisa
-  (teste de regressão), não para este.
-- **Quantidade:** de 5 a 8 sessões. Abaixo de 5 os problemas achados não se
-  repetem o bastante para separar defeito de acaso; acima de 8, numa interface
-  deste tamanho, as sessões passam a confirmar o que as anteriores já disseram.
-- **Duração:** 40 a 50 minutos por sessão — 5 de contexto, 25 a 30 de tarefas,
-  10 de entrevista.
-- **Ambiente:** o navegador do próprio participante, na largura que ele usa.
-  Registre a largura: um problema que só aparece em 1280 px e um que só aparece
-  em 375 px são problemas diferentes.
-- **Consentimento:** explique antes de começar que a sessão avalia a ferramenta
-  e não o participante, que ele pode parar a qualquer momento, e o que será
-  registrado (anotações e, se ele autorizar, a tela). Sem autorização, só
-  anotações.
-- **Origem dos dados:** a tela não traz mais aviso de dado demonstrativo
-  ([D-138](DECISIONS.md)). Diga, antes da primeira tarefa, se os dados do catálogo
-  são fictícios, para o participante não sair da sessão achando que os valores são
-  reais; essa fala é do moderador, e não da interface.
+- **Quantidade:** 5 sessões na rodada 2 (plano de UX, D1). Abaixo de 5, um problema não se repete o bastante para separar
+  defeito de acaso.
+- **Perfil:** quem já estudou seleção de materiais e **nunca usou este app**. Quem participou da rodada 1 não serve: já conhece
+  o caminho. A rodada 1 teve só professores e pós-graduandos. Se a rodada 2 tiver estudantes de graduação, anote isso ao lado
+  dos números, porque perfis diferentes mudam o resultado tanto quanto a tela.
+- **Duração:** 40 a 50 minutos. 5 de conversa, 25 a 30 de tarefas, 10 de entrevista.
+- **Ambiente:** o navegador da própria pessoa, na largura que ela usa. Anote a largura e o aparelho.
+- **Versão:** anote o commit da `main` no dia (`git log -1 --format=%h origin/main`) e não implante nada durante a rodada. Se o
+  agente usar um modelo de IA, fixe a versão antes (Q7 de `docs/designs/agente-de-conversa.md`).
+- **Consentimento:** explique que a sessão avalia o app, não a pessoa, que ela pode parar quando quiser e o que será anotado
+  (anotações e, se ela autorizar, a tela). Sem autorização, só anotações.
+- **Dado de demonstração:** **não avise** que os valores são fictícios. Perceber isso pela tela é uma das medidas (T9). O selo
+  "Dado de demonstração" está na tela desde a D-265. Só depois da T9, se a pessoa não percebeu, conte a ela.
 
 ### O que o observador faz e não faz
 
-Não ajude. A pergunta que o teste responde é se o estudante chega ao relatório
-**sem ajuda**, e uma dica bem-intencionada apaga o único dado que interessa.
-Diante de uma pergunta, devolva: "o que você faria se eu não estivesse aqui?".
+Não ajude. A pergunta é se a pessoa chega ao relatório **sem ajuda**, e uma dica apaga o único dado que interessa. Diante de
+uma pergunta, devolva: "o que você faria se eu não estivesse aqui?".
 
-Só intervenha para desbloquear de vez: se o participante estiver travado por
-mais de 3 minutos numa tarefa, registre a tarefa como **não concluída**, mostre
-o caminho e siga para a próxima. A tarefa seguinte ainda produz dado.
+Se ela ficar travada mais de 3 minutos numa tarefa, marque **não concluída**, mostre o caminho e siga. A tarefa seguinte ainda
+produz dado.
 
-Peça pensamento em voz alta. As frases que interessam mais são as de dúvida
-("acho que isso aqui é…"), não as de sucesso.
+Peça que pense em voz alta. As frases de dúvida ("acho que isso aqui é…") valem mais que as de sucesso.
+
+Anote **por onde a pessoa entrou** em cada tarefa: pelo menu, pela conversa com o agente ou por um botão de "Próximos passos".
 
 ---
 
 ## 3. Roteiro de tarefas
 
-O participante recebe **o enunciado**, não a sequência de cliques. O caminho é
-o que está sendo medido.
+A pessoa recebe **o enunciado**, não a sequência de cliques. O caminho é o que se mede.
 
-### Enunciado entregue ao participante
+### Enunciado entregue
 
-> Você precisa escolher um material para a **longarina de uma bicicleta de
-> competição**: uma viga que trabalha em flexão, precisa ser a mais leve
-> possível e não pode falhar em serviço.
+> Você precisa escolher um material para a **longarina de uma bicicleta de competição**: uma viga que trabalha em flexão,
+> precisa ser a mais leve possível e não pode falhar em serviço.
 >
-> Restrições do projeto:
+> Limites do projeto:
 > - módulo de Young de pelo menos **70 GPa**;
 > - limite de escoamento de pelo menos **200 MPa**;
 > - temperatura máxima de serviço acima de **80 °C**.
 >
-> Entre os materiais que atendem a tudo isso, você quer o que der a **viga mais
-> leve para a mesma rigidez**.
+> Entre os materiais que atendem a tudo isso, você quer o que der a **viga mais leve para a mesma rigidez**.
 >
 > Ao final, produza um **relatório** com a recomendação e com o que a sustenta.
 
-Ajuste os números aos dados que o catálogo demonstrativo realmente tem antes da
-sessão. Um enunciado que não deixa nenhum candidato de pé mede a mensagem de
-lista vazia, e não o método — o que é um teste válido, mas outro.
+O enunciado é o mesmo da rodada 1, para comparar. Ele deixa pelo menos 5 candidatos no catálogo de produção, e
+`apps/api/app/tests/test_selection_example.py` falha se isso deixar de valer. Se o catálogo mudar antes da rodada, rode esse
+teste.
 
 ### Tarefas
 
+T1 a T6 são as da rodada 1 e entram na taxa de conclusão. T7 continua opcional. T8 e T9 são novas e ficam fora da taxa, para a
+comparação com a rodada 1 valer.
+
 | # | Tarefa | Concluída quando… | O que observar |
 |---|---|---|---|
-| T1 | Encontre a ferramenta e comece um estudo a partir do enunciado | O participante chega a `/selecao` e registra a função | Ele entendeu a home como método ou como menu? |
-| T2 | Escolha o objetivo | Um índice de desempenho está selecionado e os pesos fecham 1 | Ele leu as hipóteses do índice antes de escolher? Sabe dizer o que o índice supõe? Entendeu a tabela de pesos e o limite 1? |
-| T3 | Registre as três restrições | As três aparecem na lista, com unidade | Ele conferiu a unidade (GPa, MPa) antes de digitar? Leu a frase "Lê-se: …"? O contador de candidatos foi notado? |
-| T4 | Execute e leia o resultado | Ele nomeia o primeiro colocado **e diz por quê** | Ele achou o funil? Entendeu quem foi excluído e por quê? Reparou nos materiais excluídos por **dado ausente**? |
-| T5 | Verifique de onde veio um número | Ele abre a proveniência de um valor e diz a unidade original e a fonte | Ele descobriu que o valor é clicável? |
-| T6 | Exporte o relatório | O arquivo é baixado ou aberto | Ele escolheu o formato conscientemente? Entendeu de onde vêm os números do arquivo? |
-| T7 | *(opcional, se sobrar tempo)* Compare os dois primeiros colocados | Ele abre `/comparar` com os dois e diz onde um ganha do outro | Ele encontrou o comparador? A escala normalizada foi entendida? |
+| T1 | Encontre a ferramenta e comece um estudo a partir do enunciado | A pessoa chega à Seleção e escreve a função | Ela leu o Início como método ou como menu? Entrou pelo menu ou pela conversa com o agente? |
+| T2 | Escolha o objetivo | Um índice de desempenho está escolhido e os pesos somam 1 | Leu as hipóteses do índice? Sabe dizer o que ele supõe? |
+| T3 | Registre os três limites | Os três aparecem na lista, com unidade | Conferiu a unidade (GPa, MPa, °C)? Notou o contador de candidatos? |
+| T4 | Execute e leia o resultado | Ela nomeia o primeiro colocado **e diz por quê** | Achou o funil? Entendeu quem foi excluído, e quem saiu por **dado ausente**? |
+| T5 | Verifique de onde veio um número | Ela abre a origem de um valor e diz a unidade original e a fonte | Descobriu que o valor é clicável? |
+| T6 | Exporte o relatório | O arquivo é baixado ou aberto | Achou onde exportar? Escolheu o formato de propósito? |
+| T7 | *(opcional)* Compare os dois primeiros colocados | Ela abre o comparador com os dois e diz onde um ganha do outro | Achou o comparador? Entendeu a escala? |
+| T8 | **Nova.** Veja o resultado no mapa e diga de que lado da linha do índice ficam os melhores | Ela mostra a linha e aponta o lado certo | Usou "Ver no mapa" do resultado? Leu a seta "melhor para cá" ou o texto da legenda? |
+| T9 | **Nova, sem enunciado.** Ao fim de T4, pergunte só: "o que você acha desses valores?" | Ela diz, sem ser levada, que são de demonstração ou fictícios | Ela viu o selo "Dado de demonstração"? Não pergunte "são reais?", que já dá a resposta |
 
-Registre por tarefa: **concluída sem ajuda / concluída com dificuldade / não
-concluída**, o tempo, e a frase mais reveladora que o participante disse.
+Anote por tarefa: **sem ajuda / com dificuldade / não concluída**, o tempo e a frase mais reveladora.
 
-> **Desde o D-88 a ordem de T2 e T3 é a da tela** (Objetivo antes de Restrições).
-> E o botão **"Carregar exemplo: viga leve de bicicleta"** (D-85) resolve sozinho
-> T1 a T3: peça ao participante que **não** o use nessas tarefas, ou registre o
-> uso como achado — ele diz que o participante preferiu ver um estudo pronto a
-> montar um.
+> O botão **"Carregar exemplo: viga leve de bicicleta"** resolve T1 a T3 sozinho. Peça que a pessoa **não** o use nessas
+> tarefas. Se ela usar mesmo assim, anote como achado: ela preferiu ver um estudo pronto a montar um.
 
 ---
 
@@ -123,36 +105,35 @@ concluída**, o tempo, e a frase mais reveladora que o participante disse.
 
 ### 4.1 Antes (perfil, 5 perguntas)
 
-1. Semestre e disciplinas já cursadas com seleção de materiais.
-2. Já usou CES EduPack, Granta ou similar? Quanto?
-3. Como você escolhe um material hoje, quando precisa? (tabela, livro,
-   orientador, busca…)
-4. Já ouviu falar em índice de desempenho / mapa de Ashby?
-5. Largura da janela e dispositivo usados na sessão.
+1. Formação, semestre ou função, e disciplinas já feitas com seleção de materiais.
+2. Já usou CES EduPack, Granta ou parecido? Quanto?
+3. Como você escolhe um material hoje? (tabela, livro, orientador, busca…)
+4. Já ouviu falar em índice de desempenho ou mapa de Ashby?
+5. Largura da janela e aparelho da sessão.
 
 ### 4.2 Durante (uma folha por tarefa)
 
 | Campo | Valores |
 |---|---|
-| Tarefa | T1 … T7 |
+| Tarefa | T1 … T9 |
+| Entrada | menu / agente / Próximos passos / outra |
 | Resultado | sem ajuda / com dificuldade / não concluída |
 | Tempo | mm:ss |
-| Erros de caminho | quantos, e quais |
-| Hesitações | onde parou, o que reler |
+| Erros de caminho | quantos e quais |
+| Hesitações | onde parou, o que releu |
 | Citações | o que disse em voz alta |
 | Eixo afetado | clareza / operação / utilidade |
 
-### 4.3 Depois (escala e entrevista)
+### 4.3 Depois: afirmações por eixo
 
-Escala de 1 (discordo totalmente) a 5 (concordo totalmente). As afirmações
-estão agrupadas pelos três eixos da proposta, e a numeração indica o eixo.
+Escala de 1 (discordo totalmente) a 5 (concordo totalmente). São as mesmas da rodada 1.
 
-**Clareza da apresentação dos critérios**
+**Clareza dos critérios**
 
 - C1. Entendi por que o primeiro colocado ficou em primeiro.
 - C2. Entendi por que os materiais descartados foram descartados.
-- C3. Consegui ver de onde veio cada número que a ferramenta mostrou.
-- C4. Ficou claro o que o índice de desempenho supõe — e quando ele não vale.
+- C3. Consegui ver de onde veio cada número que o app mostrou.
+- C4. Ficou claro o que o índice de desempenho supõe, e quando ele não vale.
 - C5. Ficou claro quais dados eram medidos, importados, estimados ou ausentes.
 
 **Facilidade de operação**
@@ -161,38 +142,83 @@ estão agrupadas pelos três eixos da proposta, e a numeração indica o eixo.
 - O2. Sempre soube em que ponto do processo eu estava.
 - O3. Consegui corrigir o que errei sem começar de novo.
 - O4. As mensagens de erro me disseram o que fazer.
-- O5. A ferramenta funcionou bem no tamanho de tela que eu usei.
+- O5. O app funcionou bem no tamanho de tela que eu usei.
 
 **Utilidade percebida**
 
-- U1. Usaria esta ferramenta numa disciplina ou num trabalho.
+- U1. Usaria este app numa disciplina ou num trabalho.
 - U2. O relatório exportado seria útil para entregar ou anexar.
-- U3. Confiaria nesta ferramenta para uma triagem inicial (não para a decisão
-  final).
-- U4. A ferramenta me ensinou algo sobre o método de seleção.
+- U3. Confiaria neste app para uma triagem inicial (não para a decisão final).
+- U4. O app me ensinou algo sobre o método de seleção.
 
-**Perguntas abertas** (as que produzem as melhorias)
+### 4.4 Depois: SUS (10 itens)
+
+A rodada 1 teve SUS de 63,6. Use a mesma escala de 1 a 5:
+
+1. Eu usaria este app com frequência.
+2. Achei o app mais complicado do que precisava ser.
+3. Achei o app fácil de usar.
+4. Eu precisaria da ajuda de alguém que entende do app para conseguir usá-lo.
+5. As partes do app funcionam bem juntas.
+6. Achei o app incoerente em vários pontos.
+7. Imagino que a maioria das pessoas aprenderia a usar este app rápido.
+8. Achei o app trabalhoso de usar.
+9. Me senti seguro usando o app.
+10. Precisei aprender muita coisa antes de conseguir usar o app.
+
+Nota: nos itens ímpares conte (resposta − 1), nos pares (5 − resposta). Some e multiplique por 2,5. O resultado vai de 0 a
+100, e 68 é a referência usual de "aceitável". O SUS não aponta causa: a rodada 2 mudou muita coisa de uma vez, e os perfis
+podem ser outros.
+
+### 4.5 Perguntas abertas
 
 1. Qual foi o momento mais confuso da sessão?
 2. O que você esperava que acontecesse e não aconteceu?
 3. Se pudesse mudar uma coisa, qual seria?
-4. O que a ferramenta **não** deveria tentar fazer por você?
-5. Alguma coisa aqui pareceu dizer mais do que sabe? *(a pergunta que caça
-   excesso de confiança da interface — o risco central deste trabalho)*
+4. O que o app **não** deveria tentar fazer por você?
+5. Alguma coisa aqui pareceu dizer mais do que sabe? *(a pergunta que caça excesso de confiança da tela, o risco central deste
+   app)*
 
-Uma média alta com uma pergunta aberta ruim vale menos que o contrário. A escala
-ordena o problema; a frase explica.
+Uma média alta com uma resposta aberta ruim vale menos que o contrário. A escala ordena o problema, a frase explica.
 
 ---
 
-## 5. Como transformar observação em melhoria
+## 5. Antes da rodada: o que o uso real já diz
+
+Desde a D-279 o app conta, sem identificar ninguém, quais "i" são abertos e a resposta de "Conseguiu o que queria?" no fim da
+Seleção. Antes de marcar as sessões, rode a ação **`resumo_uso`** do workflow **Administração do banco**. Um "i" muito aberto
+aponta um texto que deveria estar na tela. Anote o que observar a mais nas tarefas onde ele aparece. Esses números não
+substituem o teste: dizem *onde* olhar, e o teste diz *por quê*.
+
+---
+
+## 6. Comparação entre rodadas
+
+A rodada 1 vem da monografia (Seção 5.4 e Tabela 10). Os alvos são os do desenho do agente
+(`docs/designs/agente-de-conversa.md`, "Critérios de sucesso", decididos pelo autor em 08/12/2026). Dê sempre o número
+absoluto ao lado da porcentagem: com 5 pessoas, uma muda 20 pontos.
+
+| Medida | Rodada 1 (7 pessoas) | Alvo | Rodada 2 (5 pessoas) | O que mudou desde a rodada 1 |
+|---|---|---|---|---|
+| Conclusão de T1 a T6 | 76 % (32 de 42) | ≥ 85 % no total, nenhuma tarefa abaixo de 70 % | | Início e menu (D-275), "Próximos passos" no resultado (D-278) |
+| Lado dos melhores no mapa (T8) | 2 de 7 souberam (não havia tarefa própria) | ≥ 2/3 | | Lado escrito pelo servidor (D-269), mapa aberto já com a linha (D-269), seta "melhor para cá" (D-292) |
+| Exportação (T6) | 2 não concluíram, 3 com dificuldade | dentro da meta de conclusão | | "Exportar" no próprio resultado (D-269), arquivos exportados reescritos (D-286) |
+| Perceber o dado de demonstração (T9) | 3 de 7 | ≥ 90 % | | Selo "Dado de demonstração" de volta à tela (D-265) |
+| Operação, O1 a O5 (média de cada) | 2,86 a 3,71 | cada uma ≥ 4,0 | | Textos (D-273, D-274), tema e menu (D-275) |
+| Mensagens de erro, O4 | 2,86 | ≥ 4,0 | | Erro com o próximo passo (D-269), erros da API na voz da tela (D-287 a D-291) |
+| Clareza, C1 a C5 (média de cada) | 4,14 a 4,57 | nenhuma abaixo de 4,14 | | |
+| SUS | 63,6 | ≥ 68 | | |
+
+---
+
+## 7. Como transformar observação em melhoria
 
 Classifique cada achado por severidade:
 
 | Severidade | Critério | Consequência |
 |---|---|---|
 | **Alta** | Impede concluir a tarefa, ou faz o participante acreditar em algo falso sobre os dados | Corrigir antes da próxima sessão |
-| **Média** | Custa tempo ou uma tentativa errada, mas ele chega lá | Corrigir antes da entrega |
+| **Média** | Custa tempo ou uma tentativa errada, mas ele chega lá | Corrigir antes da próxima rodada |
 | **Baixa** | Incomoda, não atrapalha | Backlog (`docs/TODO.md`) |
 
 Um achado que apareceu em **duas ou mais** sessões é defeito da interface. Um
@@ -206,7 +232,9 @@ campo, e é para eles que este teste existe.
 
 ---
 
-## 6. Verificação manual de acessibilidade
+---
+
+## 8. Verificação manual de acessibilidade
 
 O que os testes automatizados cobrem está em `app/routes.a11y.test.tsx` e nos
 testes de cada primitiva, dentro do `npm run test`. Regras automáticas pegam
@@ -247,12 +275,17 @@ lista, refeita a cada mudança de tela:
 
 ---
 
-## 7. Melhorias decorrentes do teste
+## 9. Melhorias decorrentes do teste
 
-Esta é a entrega que o §4.1 cobra. Uma linha por melhoria **implementada**, com
-o achado que a originou. Sem linha para o que foi só observado — isso fica no
-formulário.
+Uma linha por melhoria **implementada**, com o achado que a originou. O que foi só observado fica no formulário.
 
-| # | Achado (sessões) | Eixo | Severidade | Melhoria implementada | Commit |
+| # | Achado (rodada) | Eixo | Severidade | Melhoria implementada | Decisão |
 |---|---|---|---|---|---|
-| — | *(vazio: nenhuma sessão realizada até 10/08/2026)* | — | — | — | — |
+| 1 | Só 3 de 7 perceberam que o dado era fictício (1) | Clareza | Alta | Selo "Dado de demonstração" na tela, calculado pelo servidor | D-265 |
+| 2 | Só 2 de 7 souberam o lado dos melhores no mapa (1) | Clareza | Alta | O servidor escreve o lado ("Os melhores ficam acima da linha"), e o mapa aberto do resultado já traz a linha | D-269 |
+| 3 | O mesmo achado: a figura não mostrava a direção (1) | Clareza | Alta | Seta "melhor para cá" no mapa, calculada pela API | D-292 |
+| 4 | Mensagens de erro com média 2,86 em 5 (1) | Operação | Média | O erro traz o próximo passo, e os erros da API dizem o que fazer, na voz da tela | D-269, D-287 a D-291 |
+| 5 | Quem ia à ficha não achava a volta, e era difícil achar um material no mapa (1) | Operação | Média | A ficha abre ao lado do resultado, sem sair dele, e o mapa tem busca de material | D-269 |
+| 6 | Exportação: 2 não concluíram, 3 com dificuldade (1) | Operação | Média | "Exportar" no próprio resultado | D-269 |
+| 7 | Materiais redigitados de uma ferramenta para outra (1) | Operação | Média | Candidatos vão para a bandeja, e o resultado abre Dimensionar, Custo e Eco já preenchidos | D-269, D-270 |
+| 8 | O tutorial era pedido depois de fechado (1) | Operação | Baixa | "Mostrar os primeiros passos" reabre o guia | D-269 |

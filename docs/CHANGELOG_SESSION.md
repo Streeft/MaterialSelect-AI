@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 252 — 18/12/26 — A rodada 2 do teste de usabilidade (D-293)
+
+`docs/11-usabilidade.md` vira instrumento de várias rodadas: registra a rodada 1 (TCC, 7 pessoas), compara com ela e deixa a
+rodada 2 pronta para aplicar com 5 pessoas. Mesmas tarefas e mesmo enunciado, mais T8 (lado dos melhores no mapa) e T9
+(perceber sozinho o dado de demonstração), o SUS no formulário e a tabela das melhorias que a rodada 1 originou. Os textos
+que diziam que nenhuma sessão tinha sido feita foram corrigidos. Só documentação.
+
+---
+
 ## Sessão 251 — 18/12/26 — A seta "melhor para cá" no mapa (D-292)
 
 Com a linha de índice traçada, o mapa mostra uma seta da alça para o lado dos melhores, com "melhor para cá" na ponta. A API

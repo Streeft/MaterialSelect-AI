@@ -16391,3 +16391,33 @@ e `ashbyInteractions.test.tsx`. Fecha a etapa 4 do plano de UX.
 
 **Numeração.** D-292, Sessão 251.
 
+## D-293 — A rodada 2 do teste de usabilidade (plano de UX, etapa 9)
+
+**Contexto.** A etapa 9 do plano de UX (D1) pede repetir o teste com 5 pessoas, com as mesmas tarefas, depois das frentes A e
+B, e fazer disso rotina a cada rodada grande de mudança. `docs/11-usabilidade.md` ainda dizia que nenhuma sessão tinha sido
+feita, embora a rodada 1 tenha acontecido no TCC (7 pessoas, monografia Seção 5.4 e Tabela 10). A tela também mudou de nomes
+desde então ("Limites" no lugar de "Restrições", selo de demonstração de volta, seta "melhor para cá").
+
+**Decisão.**
+- **Um instrumento para várias rodadas.** `docs/11-usabilidade.md` passa a ter uma tabela de rodadas, a comparação com a
+  rodada 1 (números da monografia e alvos do desenho do agente, decididos pelo autor em 08/12/2026) e uma coluna vazia para a
+  rodada 2, que só recebe números de sessões observadas.
+- **Mesmas tarefas, para comparar.** T1 a T6 e o enunciado da viga ficam iguais e formam a taxa de conclusão. Entram duas
+  tarefas fora dessa taxa: **T8**, dizer no mapa de que lado ficam os melhores, e **T9**, perceber sozinho que o dado é de
+  demonstração. Na T9 o moderador não avisa nem pergunta "são reais?". O roteiro da rodada 1 mandava avisar (D-138), e o
+  selo voltou à tela na D-265.
+- **O SUS entra no formulário**, com os 10 itens em português e a conta, para comparar com o 63,6 da rodada 1. Ele não aponta
+  causa.
+- **Antes da rodada, o uso real** (`resumo_uso`, D-279) diz onde olhar com mais cuidado.
+- **A tabela de melhorias** recebe as que a rodada 1 originou (D-265, D-269, D-270, D-287 a D-292), com o achado
+  de cada uma.
+- **Versão congelada:** o commit da `main` é anotado e nada é implantado durante a rodada.
+
+**Alternativas recusadas.** Mudar o enunciado ou as tarefas para a tela nova: a comparação com a rodada 1 deixaria de valer.
+Avisar que o dado é fictício antes da primeira tarefa: apagaria a medida da T9.
+
+**Consequências.** Só documentação. Quem aplica as sessões é o autor. `test_selection_example.py` já garante que o enunciado
+deixa pelo menos 5 candidatos no catálogo de produção.
+
+**Numeração.** D-293, Sessão 252.
+
