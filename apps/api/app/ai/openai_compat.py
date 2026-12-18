@@ -462,7 +462,7 @@ def _answer_of(payload: dict) -> str:
         )
     if reason == "content_filter":
         raise AIUnavailableError(
-            "O filtro de conteúdo do servidor bloqueou a resposta; nada foi proposto."
+            "O filtro de conteúdo do provedor bloqueou a resposta. Nada foi proposto."
         )
 
     message = first.get("message")

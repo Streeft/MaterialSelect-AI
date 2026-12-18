@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 250 — 18/12/26 — Erros do Estúdio, da IA e das fontes externas na voz da tela (D-291)
+
+Última onda da A6. Cadernos, Estúdio, IA da tela, leitura de PDF, busca na web, OpenAlex, Wikipédia e a unidade de leitura
+de propriedade passam a falar como a tela: "o app" em vez de "servidor", sem identificador na frase, sem ponto e vírgula e
+com o que fazer. Com ela a A6 fecha. Depois do merge, Deploy da API.
+
+---
+
 ## Sessão 249 — 17/12/26 — Erros de curvas e composição na voz da tela (D-290)
 
 Quinta onda da A6. As recusas de curvas, composição e busca por campo perdem travessão e ponto e vírgula e dizem o que

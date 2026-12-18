@@ -386,7 +386,7 @@ def test_search_suggestions_are_returned_even_without_links() -> None:
 
 # --- failures -----------------------------------------------------------------------
 
-_QUOTA = "Cota gratuita da busca na web esgotada"
+_QUOTA = "A cota gratuita da busca na web acabou"
 _KEY = "recusou a chave"
 _FREE = "nível gratuito"
 _TEMP = "indisponível no momento"

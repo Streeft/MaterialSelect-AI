@@ -345,7 +345,7 @@ def test_the_reading_unit_is_chosen_in_the_url(client, two_releases) -> None:
         "/api/catalogo/releases/ficticio-r1/diff/ficticio-r2",
         params={"unidades": "densidade:lb"},
     )
-    assert refused.status_code == 400 and "não é admitida" in refused.json()["detail"]
+    assert refused.status_code == 400 and "não serve" in refused.json()["detail"]
 
 
 def test_absence_is_a_state_written_in_words_never_zero(client, two_releases) -> None:

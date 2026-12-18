@@ -795,7 +795,7 @@ class TestUploadBounds:
 
         monkeypatch.setattr(pypdf.PageObject, "extract_text", never)
 
-        with pytest.raises(ValidationError, match="tem 3 páginas; o limite por fonte é 2"):
+        with pytest.raises(ValidationError, match="tem 3 páginas, e o limite por fonte é 2"):
             read_upload("x.pdf", _pdf_bytes(["a", "b", "c"]), max_pages=2)
 
     def test_the_decoded_budget_fails_the_upload(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1130,7 +1130,7 @@ class TestUploadSlot:
             read_upload("b.pdf", _pdf_bytes(["segundo"]))
 
         assert str(exc.value) == (
-            "Outro PDF está sendo lido agora no servidor; tente enviar de novo em instantes."
+            "Outro PDF está sendo lido agora. Envie de novo em instantes."
         )
         assert inside == ["in"]  # the second never entered while the first was in
 
@@ -1207,7 +1207,7 @@ class TestMetersSelfCheck:
             for _ in range(2):
                 with pytest.raises(ValidationError) as exc:
                     read_upload("x.pdf", _pdf_bytes(["texto"]))
-                assert str(exc.value).startswith("A leitura de PDF está suspensa neste servidor")
+                assert str(exc.value).startswith("A leitura de PDF está suspensa neste app")
 
         assert calls == [1]  # checked once, the answer kept
         assert any(

@@ -560,7 +560,7 @@ class AgentTurnRequest(BaseModel):
     def _bounded(cls, value: dict[str, Any]) -> dict[str, Any]:
         if len(json.dumps(value, ensure_ascii=False, default=str)) > MAX_SUGGEST_CONTEXT_CHARS:
             raise ValueError(
-                "O contexto da tela é grande demais; mande ids e parâmetros, não tabelas."
+                "O contexto da tela é grande demais. Mande ids e parâmetros, não tabelas."
             )
         return value
 

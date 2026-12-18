@@ -98,12 +98,11 @@ parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o pr
 traçado, a figura pode indicar a direção de melhora ("melhor para cá"). A direção é geometria: a API precisa mandá-la em
 coordenadas do mapa (ADR 0004), e só então o `AshbyMap` a desenha.
 
-**Textos da API e dos arquivos exportados ainda fora do guia de voz (D-274).** A reescrita cobriu o que está em
-`apps/web`. As mensagens de erro que a API devolve, os rótulos dos arquivos exportados (laudo, CSV, XLSX, DOCX, PPTX) e os
-textos de seed seguem na redação antiga. São outro conjunto de testes (pytest compara vários literais) e, no caso dos
-exportados, outro leitor. Fazer em onda própria, com o mesmo guia. **Os arquivos exportados saíram na D-286**; faltam as
-mensagens de erro, uma área por PR (Estúdio e IA, com a busca na web, e a unidade de leitura de propriedade). A Seleção
-saiu na D-287, os importadores na D-288, os materiais na D-289 e curvas e composição na D-290.
+**~~Textos da API e dos arquivos exportados ainda fora do guia de voz (D-274).~~ Feito (A6, D-286 a D-291).** Os arquivos
+exportados saíram na D-286, e as mensagens de erro da API em cinco ondas: Seleção (D-287), importadores (D-288), materiais
+(D-289), curvas e composição (D-290), Estúdio, IA e fontes externas (D-291). Ficam na redação antiga, de propósito, os
+textos que só quem opera lê (logs da ingestão, mensagens de configuração com nome de variável) e os prompts que vão ao
+modelo. Os textos de seed também ficam, porque seguem a regra própria de dados de demonstração.
 
 **Texto que ainda fica escrito depois da D-272 (explicação atrás do "i").** Ficaram na tela por não haver onde pendurar um
 "i" sem pôr botão dentro de botão: a primeira linha de um `GuidedBlock` (`rankingHint`, na Seleção), cujo título é o

@@ -48,7 +48,7 @@ class TestStatus:
         assert body["enabled"] is True
         assert body["provider"] == "mock"
         assert body["simulated"] is True
-        assert "determinístic" in body["disclaimer"]
+        assert "sem IA" in body["disclaimer"]
 
     def test_status_answers_even_when_the_layer_is_disabled(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch

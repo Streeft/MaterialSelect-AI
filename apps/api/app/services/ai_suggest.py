@@ -128,7 +128,7 @@ def _read(model: type[BaseModel], context: Mapping[str, Any], tool: str) -> Any:
         first = exc.errors()[0] if exc.errors() else {}
         where = ".".join(str(part) for part in first.get("loc", ())) or "contexto"
         raise ValidationError(
-            f"Contexto inválido para a ferramenta {tool}: {where} — {first.get('msg', 'inválido')}."
+            f"Contexto inválido para a ferramenta {tool}: {where}, {first.get('msg', 'inválido')}."
         ) from exc
 
 
@@ -270,7 +270,7 @@ class SuggestContextBuilder:
         found = {m.material_id for m in table.materials}
         missing = [i for i in context.material_ids if i not in found]
         if missing:
-            raise NotFoundError(f"Material não encontrado: {missing[0]}")
+            raise NotFoundError("Material não encontrado. Ele pode ter sido apagado.")
         materials = {m.material_id: m.name for m in table.materials}
 
         lines = []
@@ -494,7 +494,7 @@ class SuggestContextBuilder:
         processes = ProcessService(self.db).list_processes()
         by_slug = {p.slug: p for p in processes}
         if context.slug and context.slug not in by_slug:
-            raise NotFoundError(f"Processo não encontrado: {context.slug}")
+            raise NotFoundError("Processo não encontrado. Ele pode ter sido apagado.")
         current = by_slug.get(context.slug or "")
         lines = []
         if current is not None:
@@ -555,7 +555,7 @@ class SuggestContextBuilder:
         entries = GlossaryService().list_entries()
         by_slug = {e.slug: e for e in entries}
         if context.slug and context.slug not in by_slug:
-            raise NotFoundError(f"Verbete não encontrado: {context.slug}")
+            raise NotFoundError("Verbete não encontrado no glossário.")
         names = self.property_names()
         query = fold(context.q)
         if context.slug:
@@ -956,7 +956,7 @@ class SuggestContextBuilder:
             first = exc.errors()[0] if exc.errors() else {}
             where = ".".join(str(part) for part in first.get("loc", ())) or "comparação"
             raise ValidationError(
-                f"Contexto inválido para a ferramenta eco: {where} — {first.get('msg', 'inválido')}."
+                f"Contexto inválido para a ferramenta eco: {where}, {first.get('msg', 'inválido')}."
             ) from exc
         result = EcoService(self.db, self.viewer_id).compare(request)
         defaults = DefaultsService().get().eco

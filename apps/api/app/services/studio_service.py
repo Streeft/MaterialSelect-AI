@@ -89,7 +89,7 @@ MAX_COLUMN_CHARS = 60
 #: "Desconhecido" agrees with the noun: "Quantidade desconhecida".
 _UNKNOWN = {"quantidade": "desconhecida", "dificuldade": "desconhecida"}
 
-INTERRUPTED = "A geração foi interrompida antes de terminar (o servidor reiniciou). Gere de novo."
+INTERRUPTED = "A geração foi interrompida antes de terminar (o app reiniciou). Gere de novo."
 AI_FAILED = "A IA não conseguiu responder agora. Tente de novo em alguns minutos."
 UNEXPECTED = "Erro inesperado ao gerar. Tente de novo; se persistir, avise o professor."
 
@@ -248,7 +248,7 @@ class StudioService:
                 template.instructions or (template.slug == CUSTOM and takes_instructions)
             ):
                 raise ValidationError(
-                    f"{spec.label} não aceita instruções de modelo; use o campo de foco."
+                    f"{spec.label} não aceita instruções de modelo. Use o campo de foco."
                 )
             instructions = payload.instructions.strip() or None
         elif template is not None:
@@ -465,13 +465,13 @@ class StudioService:
     def _notebook(self, notebook_id: int) -> Notebook:
         notebook = self.repo.get(notebook_id)
         if notebook is None:
-            raise NotFoundError(f"Caderno não encontrado: {notebook_id}")
+            raise NotFoundError("Caderno não encontrado. Ele pode ter sido apagado.")
         return notebook
 
     def _artifact(self, notebook_id: int, artifact_id: int) -> StudioArtifact:
         artifact = self.repo.get_artifact(notebook_id, artifact_id)
         if artifact is None:
-            raise NotFoundError(f"Item do Estúdio não encontrado: {artifact_id}")
+            raise NotFoundError("Item do Estúdio não encontrado. Ele pode ter sido apagado.")
         return artifact
 
     def _ready(self, notebook_id: int, artifact_id: int) -> StudioArtifact:

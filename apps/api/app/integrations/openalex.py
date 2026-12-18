@@ -86,20 +86,19 @@ _TAG = re.compile(r"<[^>]*>")
 _DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "doi:")
 
 DISABLED_REASON = (
-    "A busca de artigos está desligada neste servidor: falta a chave gratuita do "
-    "OpenAlex (OPENALEX_API_KEY), que o administrador cria em openalex.org/settings/api."
+    "A busca de artigos está desligada neste app: falta a chave gratuita do OpenAlex "
+    "(OPENALEX_API_KEY), que o administrador cria em openalex.org/settings/api."
 )
 QUOTA_EXHAUSTED = (
-    "A cota gratuita diária do OpenAlex deste servidor acabou. A busca de artigos "
-    "volta amanhã; até lá, adicione o artigo pelo link aberto dele."
+    "A cota gratuita diária do OpenAlex deste app acabou. A busca de artigos volta amanhã. Até "
+    "lá, adicione o artigo pelo link aberto dele."
 )
 RATE_LIMITED = (
-    "O OpenAlex limitou as consultas deste servidor por alguns instantes. Tente de "
-    "novo em um minuto."
+    "O OpenAlex limitou as consultas deste app por alguns instantes. Tente de novo em um minuto."
 )
 KEY_REFUSED = (
-    "O OpenAlex recusou a chave configurada neste servidor (OPENALEX_API_KEY). O "
-    "administrador precisa conferi-la em openalex.org/settings/api."
+    "O OpenAlex recusou a chave configurada neste app (OPENALEX_API_KEY). O administrador precisa "
+    "conferi-la em openalex.org/settings/api."
 )
 SERVICE_DOWN = "O OpenAlex está fora do ar ou instável agora. Tente de novo mais tarde."
 TIMED_OUT = "O OpenAlex não respondeu a tempo. Tente de novo em instantes."

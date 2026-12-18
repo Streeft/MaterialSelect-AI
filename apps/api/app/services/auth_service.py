@@ -182,7 +182,7 @@ class AuthService:
         """Return (authorize_url, state). Raises if OAuth isn't configured."""
         if not settings.google_oauth_enabled:
             raise ServiceUnavailableError(
-                "Login com Google não está configurado neste servidor "
+                "Login com Google não está configurado neste app "
                 "(GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET ausentes)."
             )
         state = secrets.token_urlsafe(24)

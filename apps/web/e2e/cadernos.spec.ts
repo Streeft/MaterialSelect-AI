@@ -222,7 +222,7 @@ test("Pesquisa: artigos e web desligados dizem por quê, e a cota aparece", asyn
   await expect(articles).toHaveAttribute("aria-disabled", "true");
   await expect(articles).toHaveAccessibleDescription(/chave gratuita do OpenAlex/);
   await expect(web).toHaveAttribute("aria-disabled", "true");
-  await expect(web).toHaveAccessibleDescription("A busca na web não está ligada neste servidor.");
+  await expect(web).toHaveAccessibleDescription("A busca na web não está ligada neste app.");
 
   // Choosing one that is off shows the reason, and searching does nothing.
   // By keyboard: `aria-disabled` is not `disabled`, so it is reachable and
@@ -241,7 +241,7 @@ test("Pesquisa: artigos e web desligados dizem por quê, e a cota aparece", asyn
   await web.focus();
   await page.keyboard.press("Enter");
   await expect(panel.getByText("Web: desligado")).toBeVisible();
-  await expect(panel.getByText("A busca na web não está ligada neste servidor.")).toBeVisible();
+  await expect(panel.getByText("A busca na web não está ligada neste app.")).toBeVisible();
   await expect(panel.getByText(/^Não pesquise com material sigiloso/)).toBeVisible();
   await page.screenshot({ path: "test-results/cadernos-pesquisa.png", fullPage: true });
 });

@@ -350,7 +350,7 @@ def test_a_busy_provider_on_the_retry_keeps_the_first_answer(client, monkeypatch
         ({"tool": "report", "count": "mais"}, "não tem quantidade"),
         ({"tool": "report", "format": "slides"}, "Aceitos: corrido, topicos"),
         ({"tool": "report", "template": "personalizado"}, "precisa de instruções"),
-        ({"tool": "quiz", "instructions": "Seja duro."}, "use o campo de foco"),
+        ({"tool": "quiz", "instructions": "Seja duro."}, "Use o campo de foco"),
         ({"tool": "table", "columns": ["A", "a"]}, "mesmo nome"),
         ({"tool": "table", "columns": ["A", " "]}, "sem nome"),
         ({"tool": "report", "columns": ["A"]}, "não tem colunas"),

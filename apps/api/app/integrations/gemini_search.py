@@ -77,16 +77,15 @@ _ALLOWED_SCHEMES = frozenset({"http", "https"})
 
 # --- messages (pt-BR: they reach the student as they are) --------------------
 
-OFF_REASON = "A busca na web não está ligada neste servidor."
+OFF_REASON = "A busca na web não está ligada neste app."
 MISSING_KEY_REASON = (
     "A busca na web está ligada, mas falta a chave do Google AI Studio "
     "(WEB_SEARCH_API_KEY, ou AI_API_KEY quando aquela estiver vazia)."
 )
 FOREIGN_AI_KEY_REASON = (
-    "A busca na web está ligada, mas não tem chave própria (WEB_SEARCH_API_KEY), e a "
-    "chave de IA deste servidor (AI_API_KEY) é de outro provedor, que não o Google AI "
-    "Studio: ela não é enviada ao Google. Defina WEB_SEARCH_API_KEY com uma chave do "
-    "Google AI Studio."
+    "A busca na web está ligada, mas não tem chave própria (WEB_SEARCH_API_KEY), e a chave de IA "
+    "deste app (AI_API_KEY) é de outro provedor, que não o Google AI Studio: ela não é enviada ao "
+    "Google. Defina WEB_SEARCH_API_KEY com uma chave do Google AI Studio."
 )
 #: The host of the Gemini API. ``AI_API_KEY`` stands in for ``WEB_SEARCH_API_KEY``
 #: only when ``AI_BASE_URL`` points here: a Groq or OpenRouter key would be sent
@@ -94,18 +93,18 @@ FOREIGN_AI_KEY_REASON = (
 GOOGLE_AI_HOST = "generativelanguage.googleapis.com"
 _ALTERNATIVE = "Enquanto isso, você ainda pode colar o link de uma página que já conhece."
 _QUOTA = (
-    "Cota gratuita da busca na web esgotada: o limite por minuto volta em instantes; "
-    f"o diário, no dia seguinte. {_ALTERNATIVE}"
+    "A cota gratuita da busca na web acabou. O limite por minuto volta em instantes, e o diário, "
+    f"no dia seguinte. {_ALTERNATIVE}"
 )
 _KEY_REFUSED = (
-    "O Google recusou a chave configurada para a busca na web — ela pode estar errada, "
-    "revogada ou sem acesso à API Gemini. Quem administra o servidor precisa conferir "
-    f"WEB_SEARCH_API_KEY (ou AI_API_KEY). {_ALTERNATIVE}"
+    "O Google recusou a chave configurada para a busca na web. Ela pode estar errada, revogada ou "
+    "sem acesso à API Gemini. Quem administra o app precisa conferir WEB_SEARCH_API_KEY (ou "
+    f"AI_API_KEY). {_ALTERNATIVE}"
 )
 _FREE_TIER = (
-    "O Google informou que a busca na web não está coberta pelo nível gratuito desta "
-    "chave (ou não está disponível a partir da região deste servidor), e por isso ela "
-    f"fica desligada aqui. {_ALTERNATIVE}"
+    "O Google informou que a busca na web não está coberta pelo nível gratuito desta chave (ou "
+    "não está disponível na região de onde o app roda), e por isso ela fica desligada aqui. "
+    f"{_ALTERNATIVE}"
 )
 _TEMPORARY = (
     "A busca na web do Google está indisponível no momento. Costuma ser passageiro: "

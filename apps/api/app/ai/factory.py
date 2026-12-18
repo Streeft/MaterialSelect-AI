@@ -16,19 +16,17 @@ from app.config import Settings
 from app.config import settings as default_settings
 
 DISCLAIMER = (
-    "Interpretação assistida por IA: sugestões editáveis, sem valor numérico "
-    "produzido pela IA. Todo cálculo é determinístico no servidor e todo critério "
-    "passa pela sua revisão."
+    "Interpretação assistida por IA: sugestões editáveis, sem valor numérico produzido pela IA. "
+    "Todo cálculo é feito pelo app, sem IA, e todo critério passa pela sua revisão."
 )
 
 SIMULATED_NOTE = (
-    "Provedor simulado: as sugestões vêm de regras determinísticas locais, sem "
-    "nenhum serviço externo."
+    "Provedor simulado: as sugestões vêm de regras fixas do app, sem nenhum serviço externo."
 )
 
 MODEL_NOTE = (
-    "Provedor externo: a leitura vem de um modelo de linguagem e pode variar entre "
-    "execuções com o mesmo enunciado. O cálculo não varia — ele não passa por aqui."
+    "Provedor externo: a leitura vem de um modelo de linguagem e pode variar entre execuções com "
+    "o mesmo enunciado. O cálculo não varia, porque não passa pela IA."
 )
 
 _PROVIDERS: dict[str, type[AIProvider]] = {
@@ -51,8 +49,8 @@ def get_provider(settings: Settings = default_settings) -> AIProvider:
     name = settings.ai_provider.strip().lower()
     if not name:
         raise AIUnavailableError(
-            "A camada de IA está desativada. Defina AI_PROVIDER para habilitá-la; "
-            "o restante do sistema funciona integralmente sem ela."
+            "A camada de IA está desativada. Defina AI_PROVIDER para ligá-la. O resto do app "
+            "funciona sem ela."
         )
     provider_class = _PROVIDERS.get(name)
     if provider_class is None:
