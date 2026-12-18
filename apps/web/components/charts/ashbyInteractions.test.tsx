@@ -17,7 +17,7 @@ import { readUrlState, writeUrlState } from "@/lib/urlState";
  */
 vi.mock("react-plotly.js", () => ({
   default: (props: {
-    data?: { name?: string; x?: unknown[]; customdata?: unknown[] }[];
+    data?: { name?: string; x?: unknown[]; y?: unknown[]; text?: unknown; customdata?: unknown[] }[];
     layout?: { dragmode?: unknown; uirevision?: string };
     onSelected?: (event: unknown) => void;
   }) => (
@@ -25,6 +25,7 @@ vi.mock("react-plotly.js", () => ({
       data-testid="plotly-mock"
       data-dragmode={String(props.layout?.dragmode)}
       data-traces={JSON.stringify((props.data ?? []).map((trace) => trace.name ?? ""))}
+      data-arrow={JSON.stringify((props.data ?? []).find((trace) => trace.name === "better-arrow") ?? null)}
     >
       <button
         type="button"
@@ -179,6 +180,28 @@ describe("AshbyMap — laço, anéis e linha móvel (D-213)", () => {
     expect(traces).toEqual(expect.arrayContaining(["selection", "active", "M = 2 (móvel)", "handle"]));
     // And the legend names the movable line.
     expect(screen.getByShadowRole("button", { name: "M = 2 (móvel)" })).toBeInTheDocument();
+  });
+
+  it("desenha a seta \"melhor para cá\" exatamente onde o servidor a pôs (D-292)", async () => {
+    const arrow = [
+      [3.16, 100],
+      [3.16, 400],
+    ];
+    render(<AshbyMap map={makeMap()} movableLine={{ ...line, arrow }} onDragLine={vi.fn()} />);
+    const drawn = JSON.parse(
+      (await screen.findByTestId("plotly-mock")).getAttribute("data-arrow") ?? "null",
+    ) as { x: number[]; y: number[]; text: string[]; textposition: string } | null;
+    expect(drawn).not.toBeNull();
+    expect(drawn?.x).toEqual([3.16, 3.16]);
+    expect(drawn?.y).toEqual([100, 400]);
+    expect(drawn?.text).toEqual(["", ptBR.map.betterHere]);
+    expect(drawn?.textposition).toBe("top center");
+  });
+
+  it("sem seta do servidor, o mapa não inventa uma", async () => {
+    render(<AshbyMap map={makeMap()} movableLine={line} onDragLine={vi.fn()} />);
+    const drawn = (await screen.findByTestId("plotly-mock")).getAttribute("data-arrow");
+    expect(drawn).toBe("null");
   });
 
   it("a moldura oferece a figura para relatório quando a página pede", async () => {

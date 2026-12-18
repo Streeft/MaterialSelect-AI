@@ -94,9 +94,8 @@ quitados".
 telas com LCP ou INP ruins no p75 (a etapa 6 entregou C4, C7, C5 e C3 na D-280; o React 19 entrou na D-281; a C2 pôs Glossário, fichas e Processos no servidor na D-282 e o catálogo na D-283), os "i" mais abertos (texto que deveria estar na tela) e a
 parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
-**Mapa: dizer de que lado ficam os melhores (plano de UX, B7).** No teste de usabilidade, só 2 de 7 souberam. Com um índice
-traçado, a figura pode indicar a direção de melhora ("melhor para cá"). A direção é geometria: a API precisa mandá-la em
-coordenadas do mapa (ADR 0004), e só então o `AshbyMap` a desenha.
+**~~Mapa: dizer de que lado ficam os melhores (plano de UX, B7).~~ Feito (D-292).** Com a linha de índice traçada, o mapa
+mostra a seta "melhor para cá", que a API manda em coordenadas do mapa (`better_arrow`).
 
 **~~Textos da API e dos arquivos exportados ainda fora do guia de voz (D-274).~~ Feito (A6, D-286 a D-291).** Os arquivos
 exportados saíram na D-286, e as mensagens de erro da API em cinco ondas: Seleção (D-287), importadores (D-288), materiais

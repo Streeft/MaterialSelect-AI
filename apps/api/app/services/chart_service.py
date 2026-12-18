@@ -27,6 +27,7 @@ from app.calculations.expressions import (
 from app.calculations.performance import IndexEvaluation, evaluate_index
 from app.calculations.powerlaw import (
     IndexLine,
+    better_arrow,
     index_line,
     level_steps,
     median_level,
@@ -954,6 +955,13 @@ class ChartService:
             for px, py in drawn[0].points
         ]
         out.handle = segment_handle(out.points, request.scale == "log")
+        # D-292: the "melhor para cá" arrow, in the map's scale like the handle.
+        if out.better_side in ("above", "below"):
+            along = [self._read(p.y, ry) for p in chart.points]
+        else:
+            along = [self._read(p.x, rx) for p in chart.points]
+        span = (min(along), max(along)) if along else None
+        out.better_arrow = better_arrow(out.handle, out.better_side, span, request.scale == "log")
         return out
 
     @staticmethod

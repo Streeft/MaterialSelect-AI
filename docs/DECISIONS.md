@@ -16365,3 +16365,29 @@ conferem trechos mudam no mesmo PR. Com esta onda a A6 fecha. Depois do merge, *
 
 **Numeração.** D-291, Sessão 250.
 
+## D-292 — A seta "melhor para cá" no mapa (plano de UX, etapa 4)
+
+**Contexto.** No teste de usabilidade do TCC, só 2 de 7 souberam de que lado da linha de índice ficam os melhores. A D-269
+passou a dizer isso em palavras (`better_side_label`, no controle e na legenda), mas a figura não mostrava nada. O plano de UX
+(etapa 4, junto do B7) pedia a indicação no próprio mapa. A direção é geometria, então vem do servidor (ADR 0004).
+
+**Decisão.**
+- **`IndexLineOut.better_arrow`**: `[início, ponta]` na escala do mapa, em unidades de leitura, calculado por
+  `better_arrow()` em `calculations/powerlaw.py`. O início é a alça (o meio da linha). A ponta anda reto ao longo de um eixo:
+  para cima em `above`, para baixo em `below`, para a direita em `right` e para a esquerda em `left`. Andar assim a partir de
+  qualquer ponto da linha leva ao lado dos melhores, então a seta é verdadeira numa linha inclinada também, seja qual for a
+  proporção da figura.
+- **Comprimento:** `ARROW_SHARE` (12 %) da extensão dos pontos traçados ao longo desse eixo, medida na escala do mapa
+  (décadas num mapa log).
+- **O `AshbyMap` só desenha:** um traço do início à ponta com a ponta em seta (`marker.angleref = "previous"`) e o texto
+  "melhor para cá" depois da ponta, na cor da linha móvel. Sem seta do servidor, não desenha nenhuma.
+
+**Alternativas recusadas.** Seta perpendicular à linha: o perpendicular depende da proporção da figura em pixels, que o
+servidor não conhece, e calcular isso no cliente seria geometria fora do backend. Anotação do Plotly (`annotations`): num eixo
+log ela pede a coordenada em log10, uma conversão que o componente teria de fazer.
+
+**Consequências.** Toca `apps/api` sem migração: depois do merge, **Deploy da API**. Testes novos em `test_map_index_line.py`
+e `ashbyInteractions.test.tsx`. Fecha a etapa 4 do plano de UX.
+
+**Numeração.** D-292, Sessão 251.
+
