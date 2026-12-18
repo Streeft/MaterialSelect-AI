@@ -94,6 +94,10 @@ quitados".
 telas com LCP ou INP ruins no p75 (a etapa 6 entregou C4, C7, C5 e C3 na D-280; o React 19 entrou na D-281; a C2 pôs Glossário, fichas e Processos no servidor na D-282 e o catálogo na D-283), os "i" mais abertos (texto que deveria estar na tela) e a
 parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
+**Aplicar a rodada 2 do teste de usabilidade (plano de UX, etapa 9, D-293).** Cinco pessoas que nunca usaram o app, pelo
+roteiro de `docs/11-usabilidade.md`. Antes, rodar `resumo_uso`. Depois, preencher a coluna "Rodada 2" da seção 6 e a tabela
+de melhorias. Depende só do autor.
+
 **~~Mapa: dizer de que lado ficam os melhores (plano de UX, B7).~~ Feito (D-292).** Com a linha de índice traçada, o mapa
 mostra a seta "melhor para cá", que a API manda em coordenadas do mapa (`better_arrow`).
 

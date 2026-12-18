@@ -25,9 +25,8 @@ vez de passar pelo Google, sem expor bypass nenhum na API. **Fase 8 (redesign da
 interface) concluída** — sistema de design próprio, as quatro promessas da
 proposta visíveis na tela, acessibilidade medida no navegador nos dois temas e
 a 375 px.
-`docs/11-usabilidade.md` está instrumentado, mas **nenhuma sessão de teste com
-usuários foi realizada** — enquanto a tabela de melhorias dele estiver vazia, o
-§3.5 da proposta não foi cumprido.
+`docs/11-usabilidade.md` registra a rodada 1 do teste com usuários (TCC, 7 pessoas) e as melhorias que ela originou. A
+rodada 2 está pronta para aplicar (D-293).
 
 A camada de IA da Fase 6 ganhou provedores reais (`claude-api`, `claude-cli`,
 `openai-compat`) sem que serviço, guardrails ou interface mudassem — a

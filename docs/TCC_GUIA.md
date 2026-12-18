@@ -53,8 +53,8 @@ produz um número.
 triagem inicial. O texto da proposta fala em apoio didático; a interface é toda em
 português do Brasil ([`CLAUDE.md`](../CLAUDE.md), "Idiomas";
 [D-191](DECISIONS.md) nomeia "estudante e engenheiro" como público). O teste de
-usabilidade com estudantes está **instrumentado mas não foi aplicado**
-([`11-usabilidade.md`](11-usabilidade.md); seção 6).
+usabilidade teve uma rodada no TCC, com 7 pessoas (monografia, Seção 5.4 e Tabela 10;
+[`11-usabilidade.md`](11-usabilidade.md), seção 6).
 
 **Onde está.** Frontend em <https://materialselect.com.br>, com login
 pelo Google (`README.md`). A ferramenta fica atrás de um portão de assinatura,
@@ -364,7 +364,7 @@ coluna da direita.
 | Pull requests mesclados | 212, até o #219 | API do GitHub, 02/11/2026 |
 | Fases concluídas | 1 a 9 | [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) §3 |
 | Fontes abertas aprovadas | 0 | [`catalogo/fontes.md`](catalogo/fontes.md) |
-| Sessões de teste de usabilidade realizadas | 0 | [`11-usabilidade.md`](11-usabilidade.md) |
+| Sessões de teste de usabilidade realizadas | 7 (rodada 1, TCC) | [`11-usabilidade.md`](11-usabilidade.md) |
 
 Desempenho medido (bundle, índices, endpoints) está em
 [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) §12; os tempos de cada rota do Painel,
@@ -441,7 +441,7 @@ D-185):
 |---|---|
 | **Catálogo oficial licenciado sem carga** (C1) | [`TODO.md`](TODO.md); [D-102](DECISIONS.md) |
 | **Nenhuma fonte aberta aprovada** (C0 pendente: leitura direta das páginas de licença, que ficou bloqueada na sessão de 07/10/2026) | [`catalogo/fontes.md`](catalogo/fontes.md); [D-103](DECISIONS.md) |
-| **Teste de usabilidade com estudantes não aplicado**; a proposta o cobra como entrega | [`11-usabilidade.md`](11-usabilidade.md); `PROJECT_CONTEXT.md` §6 |
+| **A rodada 1 do teste de usabilidade não teve estudantes de graduação** (4 professores, 2 pós-graduandos e 1 profissional que leciona) | [`11-usabilidade.md`](11-usabilidade.md); `PROJECT_CONTEXT.md` §6 |
 | **Incidente de 09/11/26:** na primeira rodada do teste de usabilidade o login com Google respondeu "Internal Server Error" e bloqueou a sessão; corrigido em D-198 (o login nunca mais responde 500, explica o erro em `/entrar` e repete a operação uma vez no servidor). Registre na monografia como incidente de operação, não como resultado de usabilidade | [D-198](DECISIONS.md); [`13-deploy.md`](13-deploy.md) |
 | **Arquivos de CAE não validados num solver** nem contra o XSD do MatML; material real sem coeficiente de Poisson recebe 422 nos decks | [D-104](DECISIONS.md), [D-124](DECISIONS.md); TM5-e |
 | **Valor sobre o par material–processo** não tem modelo (os atributos são do processo) | [D-192](DECISIONS.md) |

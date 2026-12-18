@@ -58,7 +58,7 @@ allowLoadedRunner();
  * nobody repeats.
  *
  * Automated rules catch roughly a third of real barriers. The keyboard walk and
- * the contrast measurements are a checklist in docs/11-usabilidade.md §6; this
+ * the contrast measurements are a checklist in docs/11-usabilidade.md §8; this
  * file is what keeps a regression from reaching a pull request unnoticed.
  */
 
