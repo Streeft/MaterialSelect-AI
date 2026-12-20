@@ -16493,3 +16493,23 @@ formulários, listas e gráficos, sem texto corrido.
 **Consequências.** Só frontend, sem deploy da API e sem teste novo (os testes leem as chaves do dicionário).
 
 **Numeração.** D-296, Sessão 255.
+
+## D-297 — Os textos que vêm da API, pelo guia de voz
+
+**Contexto.** A D-296 reescreveu os textos dentro dos blocos que abrem com um clique, mas deixou os que a API manda: eles
+pedem mudança no backend e deploy. O autor pediu que fossem reescritos também.
+
+**Decisão.** Reescritos pelo guia de voz (D-274), sem crescer e sem mudar regra, número ou nome:
+- **Regra da busca por composição** (`RULE_TEXT` em `app/domain/composition.py`) e a cópia em `searchHelpRule`, que
+  `i18n.test.ts` mantém igual. Fica o trecho "alcance da faixa", que um teste de backend procura.
+- **Regra das mudanças entre versões** (`RULE_TEXT` em `app/domain/release_diff.py`). Sai a frase que repetia a da grafia
+  da unidade.
+- **Notas dos tipos do Sintetizador** (`KIND_NOTES` em `app/calculations/synthesis.py`). Ficam o negrito, o itálico e
+  "flexão equivalente".
+- **Notas das cinco famílias** (`app/glossary/families.json`). Frases partidas, sem ponto e vírgula e sem algarismo, como a
+  D-151 exige. O estado de revisão segue "rascunho", porque só o autor promove uma nota.
+
+**Consequências.** Mexe na API: depois do merge, rodar o **Deploy da API**. Sem migração e sem seed. Sem teste novo, porque
+os testes que já existem cobrem as regras das notas e a igualdade das duas cópias da regra de composição.
+
+**Numeração.** D-297, Sessão 256.

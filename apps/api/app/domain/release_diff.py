@@ -161,13 +161,12 @@ TEXT_FIELDS: tuple[tuple[str, str, str], ...] = (
 
 #: The rule, in the words the screen and the exported file both print.
 RULE_TEXT = (
-    "Registros casados pela identidade externa (tabela e id da fonte), nunca pelo "
-    "nome. Valores comparados na unidade canônica; mesma grandeza escrita de outro "
-    "jeito é mudança de escrita, não de valor. Dado ausente ou não cadastrado é um "
-    "estado, nunca zero. A grafia da unidade (kg/m^3 ou kg/m³) não muda o valor: "
-    "o mesmo número físico escrito de outro jeito conta como escrita da fonte. "
-    "Faixa com ponto representativo só de um lado, ou com limites declarados de "
-    "um lado só, é mudança de forma, nunca comparação de número com vazio."
+    "Registros casados pela identidade externa (tabela e id da fonte), nunca pelo nome. "
+    "Valores comparados na unidade canônica. A mesma grandeza escrita de outro jeito é "
+    "mudança de escrita, não de valor. Dado ausente ou não cadastrado é um estado, nunca "
+    "zero. A grafia da unidade (kg/m^3 ou kg/m³) não muda o valor. Faixa com ponto "
+    "representativo ou limites de um lado só é mudança de forma. Ela nunca vira comparação "
+    "de número com vazio."
 )
 
 

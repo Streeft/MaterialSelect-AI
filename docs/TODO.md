@@ -113,9 +113,8 @@ avisa o eixo acima dele. O aviso de rascunho espera o exemplo ser desfeito.
 **~~Texto que ainda fica escrito depois da D-272.~~ Feito (D-294 e D-296).** A frase do ranking, as descrições de diálogo e as regras
 dos editores foram para um "i" ou encolheram (D-294), e os textos dentro de `<details>` foram reescritos (D-296).
 
-**Textos do servidor dentro de `<details>` (D-296).** ▁ A regra da busca por composição (`RULE_TEXT`), a regra das mudanças
-entre versões, as notas dos tipos do Sintetizador e as notas das famílias seguem na redação antiga. Pedem mudança na API e
-deploy.
+**~~Textos do servidor dentro de `<details>` (D-296).~~ Feito (D-297).** As duas regras, as notas do Sintetizador e as
+notas das famílias passaram pelo guia de voz.
 
 **L2 entregue (D-242) e L3 entregue (D-243): o laudo emitido sai por e-mail pelo app, com PDF assinado, link com validade e Word/PowerPoint.** ▃ O e-mail **já está ligado** no Fly (`/api/health` mostra `email_provider: smtp`); sem `EMAIL_PROVIDER=smtp` o envio fica "Simulado" e a tela avisa (passo a
 passo em `13-deploy.md` §5-nonies). A conferência de ponta a ponta (reenviar, `Reply-To`) está na checklist pós-deploy, abaixo. Entregue na D-243: anexar o PDF assinado à versão (histórico, hash,

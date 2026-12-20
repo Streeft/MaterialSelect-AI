@@ -367,27 +367,26 @@ _NO_RULE: dict[str, dict[str, str]] = {
 #: Nota do tipo de síntese, mostrada uma vez por registro derivado.
 KIND_NOTES = {
     COMPOSITO: (
-        "Compósito hipotético de dois constituintes catalogados, com fração "
+        "Compósito hipotético de dois constituintes do catálogo, com fração "
         "volumétrica declarada. O módulo sai como **par de limites** (Voigt e "
-        "Reuss) porque depende da direção, e a direção não está no catálogo."
+        "Reuss), porque depende da direção, e a direção não está no catálogo."
     ),
     ESPUMA: (
         "Espuma hipotética de célula aberta, com densidade relativa declarada. As "
         "escalas de Gibson–Ashby são empíricas. As grandezas *por massa* são as "
-        "do sólido: é a mesma substância, e o gasto do próprio processo de "
-        "espumação não está catalogado — não foi estimado."
+        "do sólido, porque é a mesma substância. O gasto da espumação não está no "
+        "catálogo e não foi estimado."
     ),
     PAINEL: (
         "Painel sanduíche hipotético: duas faces de espessura **t** sobre um núcleo "
-        "de espessura **c**. Um painel não é uma mistura, é um **arranjo** — e o "
-        "módulo que sai daqui é o de **flexão equivalente**, o que uma placa "
-        "homogênea da mesma espessura precisaria ter para ser tão rígida quanto "
-        "esta. Ele passa do limite de Voigt nas mesmas frações, que é o que "
-        "nenhuma regra das misturas pode fazer, e é por isso que se constrói "
-        "painel. Só a **razão t/c** decide: dobrar as duas espessuras não muda "
-        "nem ρ* nem E*, e é isso que torna legítimo tratar o painel como "
-        "material. Densidade e as grandezas por massa, essas sim, são as mesmas "
-        "regras do compósito — massa é massa, o arranjo não a move."
+        "de espessura **c**. Um painel não é mistura, é um **arranjo**. O módulo "
+        "daqui é o de **flexão equivalente**: o que uma placa homogênea da mesma "
+        "espessura precisaria ter para ser tão rígida. Ele passa do limite de Voigt "
+        "nas mesmas frações, o que nenhuma regra das misturas faz. É por isso que "
+        "se constrói painel. Só a **razão t/c** decide: dobrar as duas espessuras "
+        "não muda ρ* nem E*, e é isso que permite tratar o painel como material. "
+        "Densidade e grandezas por massa seguem as regras do compósito, porque o "
+        "arranjo não muda a massa."
     ),
 }
 
