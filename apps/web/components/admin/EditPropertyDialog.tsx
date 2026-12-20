@@ -33,6 +33,7 @@ export function EditPropertyDialog({
       onClose={onClose}
       title={property ? t.title(property.name) : t.action}
       description={t.fixedNote}
+      info={t.fixedInfo}
     >
       {property ? <EditForm key={property.id} property={property} onClose={onClose} /> : null}
     </Dialog>

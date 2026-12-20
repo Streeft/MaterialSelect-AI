@@ -86,7 +86,9 @@ export const laudoText = {
   deliveriesError: "Não foi possível listar os envios",
   sendTitle: (version: number) => `Enviar a versão ${version} ao cliente`,
   sendDescription:
-    "O cliente recebe um e-mail com resumo, link só de leitura com validade e código de verificação. O laudo vai em anexo: o PDF assinado, se você já enviou um, ou o HTML emitido.",
+    "O cliente recebe um e-mail com o laudo em anexo e um link só de leitura.",
+  sendInfo:
+    "O e-mail traz um resumo, e o link tem validade e código de verificação. O anexo é o PDF assinado, se você já enviou um, ou o HTML emitido.",
   notConfiguredTitle: "Envio por e-mail não configurado",
   notConfigured:
     "O e-mail não está configurado. O envio é apenas simulado e aparece no histórico como \"Simulado\". Nada chega ao cliente. O administrador liga o e-mail pelas variáveis EMAIL_PROVIDER e SMTP_*.",
@@ -162,7 +164,9 @@ export const laudoText = {
   signedActionLabel: (version: number) => `Enviar ou ver o PDF assinado da versão ${version}`,
   signedTitle: (version: number) => `PDF assinado da versão ${version}`,
   signedDescription:
-    "Anexe o PDF que você assinou (à mão, pelo gov.br ou com certificado). Ele fica salvo junto desta versão e não altera o laudo emitido nem o código. No envio ao cliente, o PDF assinado vai no lugar do HTML e o link do cliente mostra \"Baixar PDF assinado\".",
+    "Anexe o PDF que você assinou. Ele vai ao cliente no lugar do HTML, no e-mail e no link.",
+  signedInfo:
+    "Vale assinatura à mão, pelo gov.br ou com certificado. O PDF fica salvo junto desta versão e não altera o laudo emitido nem o código.",
   dropTitle: "Arraste o PDF assinado até aqui",
   dropButton: "Escolher o PDF",
   dropHint: "Só PDF, até 10 MB. Outro PDF substitui o atual. O anterior fica no histórico.",
@@ -196,7 +200,8 @@ export const laudoText = {
   deliveriesActionLabel: (version: number) => `Ver os envios da versão ${version} e os links`,
   deliveriesTitle: (version: number) => `Envios da versão ${version}`,
   deliveriesDescription:
-    "Cada envio tem o seu link, com validade. Revogue um link para ele parar de abrir o laudo. Quem abrir vê o aviso de que o link foi cancelado.",
+    "Cada envio tem um link com validade. Revogue o link para ele parar de abrir o laudo.",
+  deliveriesInfo: "Quem abrir um link revogado vê o aviso de que ele foi cancelado.",
   linkStates: {
     ativo: "Link ativo",
     vencido: "Link vencido",

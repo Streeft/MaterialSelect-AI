@@ -31,6 +31,7 @@ import {
   Input,
   Select,
   SelectOption,
+  InfoTip,
 } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 
@@ -223,7 +224,10 @@ export function CompositionEditor({
         submit();
       }}
     >
-      <p className="text-caption text-ink-muted">{t.compositionRule}</p>
+      <div className="flex items-start gap-1">
+        <p className="text-caption text-ink-muted">{t.compositionRule}</p>
+        <InfoTip label={t.editComposition}>{t.compositionRuleInfo}</InfoTip>
+      </div>
       {rows.map((row, i) => (
         <Card as="fieldset" key={row.key}>
           <legend className="sr-only">{t.rowLabel(i + 1)}</legend>
@@ -486,7 +490,10 @@ export function DesignationEditor({
         );
       }}
     >
-      <p className="text-caption text-ink-muted">{t.designationRule}</p>
+      <div className="flex items-start gap-1">
+        <p className="text-caption text-ink-muted">{t.designationRule}</p>
+        <InfoTip label={t.editDesignations}>{t.designationRuleInfo}</InfoTip>
+      </div>
       {rows.map((row, i) => (
         <Card as="fieldset" key={row.key}>
           <legend className="sr-only">{t.rowLabel(i + 1)}</legend>

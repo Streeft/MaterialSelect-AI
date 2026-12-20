@@ -86,7 +86,7 @@ export const curadoriaText = {
     create: "Nova fonte",
     createTitle: "Nova fonte",
     createHint:
-      "Rótulo e licença são obrigatórios. Quem cadastra fica registrado como quem revisou, e isso não muda depois.",
+      "Rótulo e licença são obrigatórios. Você fica registrado como quem revisou, e isso não muda.",
     errorLicenseRequired: "Informe a licença ou a procedência da fonte.",
     thirdPartyField: "Pode conter dado de terceiros",
     thirdPartyHint:
@@ -107,7 +107,8 @@ export const curadoriaText = {
     mergeActionFor: (label: string) => `Mesclar a fonte ${label} em outra`,
     mergeTitle: (label: string) => `Mesclar «${label}» em…`,
     mergeHint:
-      "Os dados que citam esta fonte passam a citar a escolhida, e esta sai do cadastro. A auditoria registra a mescla nas duas fontes.",
+      "Tudo que cita esta fonte passa a citar a escolhida, e esta sai do cadastro.",
+    mergeInfo: "A auditoria registra a mescla nas duas fontes.",
     mergeTarget: "Fonte de destino",
     mergePick: "Escolha a fonte de destino",
     mergeNoTargets: "Não há outra fonte para receber esta.",
@@ -169,7 +170,8 @@ export const curadoriaText = {
     displayUnitHint:
       "A unidade que aparece nas telas. A lista traz só as unidades aceitas. Os valores salvos não mudam.",
     fixedNote:
-      "O identificador (slug), a dimensão física e a unidade padrão não mudam por aqui. Valores, estudos e links salvos dependem deles.",
+      "O identificador, a dimensão física e a unidade padrão não mudam por aqui.",
+    fixedInfo: "Valores, estudos e links salvos dependem deles.",
     save: "Salvar",
     saved: (name: string) => `Propriedade “${name}” atualizada.`,
     failed: "Não foi possível salvar a propriedade.",
@@ -186,7 +188,8 @@ export const curadoriaText = {
     actionFor: (name: string) => `Editar a escala de ${name}`,
     dialogTitle: (name: string) => `Escala de “${name}”`,
     dialogDescription:
-      "O pior nível vem primeiro. Cada mudança fica na auditoria, com a escala antes e depois. Um nível em uso só muda dentro dos limites abaixo.",
+      "O pior nível vem primeiro. Um nível em uso só muda dentro dos limites abaixo.",
+    dialogInfo: "Cada mudança fica na auditoria, com a escala antes e depois.",
     name: "Nome",
     description: "Descrição",
     levels: "Níveis (do pior ao melhor)",

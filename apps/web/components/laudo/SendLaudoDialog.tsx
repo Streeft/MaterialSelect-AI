@@ -225,6 +225,7 @@ export function SendLaudoDialog({
       onClose={onClose}
       title={t.sendTitle(issued.version)}
       description={t.sendDescription}
+      info={t.sendInfo}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

@@ -469,6 +469,17 @@ describe("GuidedBlock (D-85)", () => {
     expect(screen.getByText("Escolha o índice primeiro.")).toBeInTheDocument();
     expect(screen.queryByShadowRole("button", { name: "Adicionar" })).not.toBeInTheDocument();
   });
+
+  it("puts the explanation behind an \"i\" beside the heading, not in the heading (D-294)", () => {
+    render(
+      <GuidedBlock title="Critérios" state="active" info="Média ponderada.">
+        <p>corpo</p>
+      </GuidedBlock>,
+    );
+    expect(screen.getByShadowRole("heading", { name: "Critérios" })).toBeInTheDocument();
+    const tip = screen.getByShadowRole("button", { name: ptBR.ui.info });
+    expect(tip.closest("h2, h3")).toBeNull();
+  });
 });
 
 describe("Combobox (D-85)", () => {

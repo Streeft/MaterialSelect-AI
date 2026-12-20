@@ -107,14 +107,8 @@ exportados saíram na D-286, e as mensagens de erro da API em cinco ondas: Sele�
 textos que só quem opera lê (logs da ingestão, mensagens de configuração com nome de variável) e os prompts que vão ao
 modelo. Os textos de seed também ficam, porque seguem a regra própria de dados de demonstração.
 
-**Texto que ainda fica escrito depois da D-272 (explicação atrás do "i").** Ficaram na tela por não haver onde pendurar um
-"i" sem pôr botão dentro de botão: a primeira linha de um `GuidedBlock` (`rankingHint`, na Seleção), cujo título é o
-próprio botão que abre a seção (o `InspectorSection` dos Mapas já ganhou `info`, posicionado ao lado do botão do título, e
-o mesmo desenho serve aqui); a `description` de `Dialog`, que
-hoje mistura a consequência (fica) com explicação lateral (poderia ir para um `info`, como em `DeliveriesDialog`); as regras
-longas no topo dos editores de composição, designação e curva (`IdentityEditors`, `CurveEditor`), que terminam numa
-consequência; e os textos já dentro de um `<details>`. Reescrever e encurtar as frases (o "i" só mudou onde elas aparecem)
-é trabalho próprio, com o plano de UX.
+**~~Texto que ainda fica escrito depois da D-272.~~ Feito (D-294).** A frase do ranking, as descrições de diálogo e as regras
+dos editores foram para um "i" ou encolheram. Ficam como estão os textos já dentro de um `<details>`.
 
 **L2 entregue (D-242) e L3 entregue (D-243): o laudo emitido sai por e-mail pelo app, com PDF assinado, link com validade e Word/PowerPoint.** ▃ O e-mail **já está ligado** no Fly (`/api/health` mostra `email_provider: smtp`); sem `EMAIL_PROVIDER=smtp` o envio fica "Simulado" e a tela avisa (passo a
 passo em `13-deploy.md` §5-nonies). A conferência de ponta a ponta (reenviar, `Reply-To`) está na checklist pós-deploy, abaixo. Entregue na D-243: anexar o PDF assinado à versão (histórico, hash,

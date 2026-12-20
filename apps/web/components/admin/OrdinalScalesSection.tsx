@@ -104,6 +104,7 @@ export function OrdinalScalesSection() {
         onClose={() => setEditing(null)}
         title={editing ? t.dialogTitle(editing.name) : t.action}
         description={t.dialogDescription}
+        info={t.dialogInfo}
       >
         {editing ? (
           <ScaleLoader key={editing.slug} slug={editing.slug} onClose={() => setEditing(null)} />

@@ -112,6 +112,7 @@ export function SignedPdfDialog({
       onClose={onClose}
       title={t.signedTitle(issued.version)}
       description={t.signedDescription}
+      info={t.signedInfo}
       footer={
         <Button variant="ghost" onClick={onClose}>
           {t.done}

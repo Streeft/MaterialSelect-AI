@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 253 — 20/12/26 — O que ficou escrito depois da D-272 vai para o "i" ou encolhe (D-294)
+
+`GuidedBlock` e `Dialog` ganham `info`, um "i" ao lado do título ou da descrição. A frase do ranking da Seleção, seis
+descrições de diálogo (curadoria e laudo) e as regras dos editores de composição, designação e curva ficam com o que acontece
+à vista e o resto atrás do "i". Só frontend.
+
+---
+
 ## Sessão 252 — 18/12/26 — A rodada 2 do teste de usabilidade (D-293)
 
 `docs/11-usabilidade.md` vira instrumento de várias rodadas: registra a rodada 1 (TCC, 7 pessoas), compara com ela e deixa a

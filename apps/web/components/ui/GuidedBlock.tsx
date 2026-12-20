@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
 import { Button } from "./Button";
 import { IconCheck } from "./icons";
+import { InfoTip } from "./InfoTip";
 
 export type GuidedBlockState = "active" | "done" | "locked";
 
@@ -26,10 +27,16 @@ export function GuidedBlock({
   onEdit,
   editLabel,
   headingLevel = 3,
+  info,
   className,
   children,
 }: {
   title: ReactNode;
+  /**
+   * D-294: what the block is for, behind an "i" beside the heading. The heading
+   * is plain text here, so the button sits next to it, never inside a control.
+   */
+  info?: ReactNode;
   state: GuidedBlockState;
   /** What was decided, shown when the block is done. */
   summary?: ReactNode;
@@ -63,15 +70,18 @@ export function GuidedBlock({
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <Heading
-            className={cn(
-              "text-body font-semibold",
-              state === "locked" ? "text-ink-muted" : "text-ink",
-            )}
-          >
-            {title}
-            {state === "done" ? <span className="sr-only"> ({ptBR.ui.stepDone})</span> : null}
-          </Heading>
+          <div className="flex items-center gap-1">
+            <Heading
+              className={cn(
+                "text-body font-semibold",
+                state === "locked" ? "text-ink-muted" : "text-ink",
+              )}
+            >
+              {title}
+              {state === "done" ? <span className="sr-only"> ({ptBR.ui.stepDone})</span> : null}
+            </Heading>
+            {info && typeof title === "string" ? <InfoTip label={title}>{info}</InfoTip> : null}
+          </div>
           {state === "done" && summary ? (
             <div className="mt-0.5 text-caption text-ink-muted">{summary}</div>
           ) : null}

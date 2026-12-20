@@ -721,7 +721,7 @@ export const ptBR = {
     variablesAvailable: "Variáveis disponíveis",
     rankingTitle: "Critérios do ranking",
     rankingHint:
-      "Média ponderada, com pesos que somam 1. A tabela abaixo mostra quanto cada critério vale na nota.",
+      "Média ponderada, com pesos que somam 1. A tabela mostra quanto cada critério vale na nota.",
     // D-87: o orçamento de pesos, calculado no backend enquanto se digita.
     weights: {
       title: "Pesos dos critérios",
@@ -2831,9 +2831,13 @@ export const ptBR = {
       officialReadOnly:
         "Registro do catálogo oficial licenciado. Aqui não dá para editar a composição nem as designações.",
       compositionRule:
-        "Digite em % em massa, como a fonte escreveu. Resto e ausente ficam sem número. O app não calcula o resto. A condição (ex.: fundido, laminado) é opcional. Linhas com a mesma condição formam uma composição. Cada linha precisa da qualidade do dado e de uma fonte, cadastrada ou nova. “Salvar linha” salva só aquela linha. “Salvar” substitui a composição inteira, de todas as condições.",
+        "Digite em % em massa, como a fonte escreveu. “Salvar” substitui a composição inteira, de todas as condições.",
+      // D-294: the rest of the rule, behind the "i".
+      compositionRuleInfo:
+        "Resto e ausente ficam sem número, e o app não calcula o resto. Linhas com a mesma condição (opcional, ex.: fundido) formam uma composição, e cada uma precisa da qualidade do dado e de uma fonte.",
       designationRule:
-        "Informe cada código com a sua fonte. Uma designação não indica equivalência com outro material. Salvar substitui todas as designações.",
+        "Informe cada código com a sua fonte. Salvar substitui todas as designações.",
+      designationRuleInfo: "Uma designação não indica equivalência com outro material.",
       rowLabel: (n: number) => `Linha ${n}`,
       element: "Elemento",
       condition: "Condição (opcional)",
@@ -2918,7 +2922,10 @@ export const ptBR = {
         "Curva do catálogo oficial licenciado. Aqui não dá para editar.",
       kindsError: "Não foi possível carregar os tipos de curva.",
       rule:
-        "Digite os pontos como a fonte deu, na unidade dela. O app não reordena, interpola nem preenche nada. O x tem de crescer ao longo da série, exceto numa trajetória (como um laço de histerese). Cada série precisa de ao menos dois pontos. Toda curva precisa de fonte. Salvar substitui a curva inteira.",
+        "Digite os pontos como a fonte deu, na unidade dela. Salvar substitui a curva inteira.",
+      // D-294: the rest of the rule, behind the "i".
+      ruleInfo:
+        "O x tem de crescer ao longo da série, exceto numa trajetória (como um laço de histerese). Cada série precisa de ao menos dois pontos, e toda curva precisa de fonte.",
       kind: "Tipo de curva",
       titleField: "Título",
       description: "Descrição",
