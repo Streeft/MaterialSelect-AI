@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 256 — 20/12/26 — Os textos que vêm da API, pelo guia de voz (D-297)
+
+A regra da busca por composição, a regra das mudanças entre versões, as notas dos tipos do Sintetizador e as notas das
+cinco famílias passaram pelo guia de voz. A cópia da regra no frontend acompanha. Pede o Deploy da API.
+
+---
+
 ## Sessão 255 — 20/12/26 — Os textos dentro dos blocos que abrem com um clique (D-296)
 
 Os textos dentro de `<details>` que a D-294 deixou passaram pelo guia de voz: Início, "Como buscar", "Como preencher" do

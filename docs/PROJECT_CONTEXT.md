@@ -673,6 +673,8 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 256 (D-297):** os textos que a API manda (regras de busca e de versões, notas do Sintetizador e das famílias) passaram pelo guia de voz. Pede o Deploy da API.
+
 **Sessão 255 (D-296):** os textos dentro dos blocos que abrem com um clique passaram pelo guia de voz; os que vêm do servidor ficam. Só frontend.
 
 **Sessão 254 (D-295):** o nível do Mapas diz que só muda as opções de eixo e avisa o eixo acima dele; o aviso de rascunho espera o exemplo ser desfeito. Só frontend.

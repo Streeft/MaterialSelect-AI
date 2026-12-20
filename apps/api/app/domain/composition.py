@@ -603,10 +603,10 @@ def evaluate_material(
 #: documents and the catalogue cannot describe two different rules.
 RULE_TEXT = (
     "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado "
-    "chega a 12 %. Faixa só com máximo começa em 0 %, e só com mínimo vai até 100 %. Para exigir "
-    "que toda a faixa atenda, negue o complemento: NOT comp:Cr<12. Sem o dado, o material não "
-    "passa, nem sob NOT. Falta o dado quando não há composição cadastrada, quando o elemento não "
-    "foi declarado ou quando foi declarado ausente ou como resto, que nunca é calculado. "
-    "Composição por condição (comp:Cr>=12@laminado) lê só aquela condição. Sem '@', basta uma "
-    "condição atender, e NOT exige todas."
+    "chega a 12 %. Faixa só com máximo começa em 0 %. Faixa só com mínimo vai até 100 %. Para "
+    "exigir a faixa toda, negue o contrário: NOT comp:Cr<12. Sem o dado, o material não passa, "
+    "nem com NOT. Falta o dado sem composição cadastrada, com o elemento não declarado, ou "
+    "declarado ausente ou como resto. O resto nunca é calculado. Com condição "
+    "(comp:Cr>=12@laminado), vale só aquela condição. Sem '@', basta uma condição atender, e "
+    "NOT exige todas."
 )
