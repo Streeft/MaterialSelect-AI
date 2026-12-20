@@ -408,7 +408,7 @@ export const ptBR = {
     // D-85: navegação lida da ordem dos passos, e o resumo embaixo de cada um.
     backToHome: "Voltar ao início",
     advancedConstraintsHint:
-      "Estágios por classe, por processo ou por região de um gráfico. Grupos E/OU entre limites.",
+      "Estágios por classe, processo ou região de um gráfico, e grupos E/OU entre limites.",
     methodInUse: (label: string) => `Método de ranking: ${label} (em Opções avançadas).`,
     methodFieldHint: "Como os critérios viram uma nota única. Na dúvida, soma ponderada.",
     normalizationHint: "Como pôr os critérios na mesma escala antes de somar.",
@@ -1100,7 +1100,7 @@ export const ptBR = {
     facetFixed: "Fixado pelo projeto",
     derivationTitle: "Como o índice sai daí",
     derivationHint:
-      "A conta está escrita para você refazer à mão. O índice vem do catálogo.",
+      "Dá para refazer a conta à mão. O índice vem do catálogo.",
     indexTitle: "Índice que este caso produz",
     // D-65: o mesmo caso responde a dois objetivos porque a troca de ρ por ρ·Cm
     // não mexe no fator estrutural. São duas leituras de uma derivação, e a tela
@@ -1306,7 +1306,7 @@ export const ptBR = {
       "A massa da peça pronta. O Dimensionar calcula para você.",
     recycledLabel: "Teor reciclado (0 a 1)",
     recycledHint:
-      "Fração do material comprado que vem de reciclagem. Com 0, o cálculo não precisa dos dados de reciclagem do material.",
+      "Quanto do material comprado vem de reciclagem. Com 0, os dados de reciclagem do material não entram.",
     transportStep: "2. O transporte",
     transportModeLabel: "Modal",
     transportDistanceLabel: "Distância",
@@ -1335,7 +1335,7 @@ export const ptBR = {
     eolLandfill: "Aterro",
     eolIncineration: "Incineração",
     eolHint:
-      "Cada rota usa o fator cadastrado no material. Rota sem fator fica indisponível, com o motivo.",
+      "Cada rota usa o fator do material. Sem fator, a rota fica indisponível e diz por quê.",
     eolNoFactor: "sem fator no catálogo",
     noDelta: "Sem diferença: falta o número de um dos lados.",
     // D-121: o produto é uma lista de componentes e de trechos.
@@ -2555,7 +2555,7 @@ export const ptBR = {
     // before they read a result by it (D-59).
     searchHelpTitle: "Como buscar",
     searchHelpIntro:
-      "Palavras soltas buscam em nome, classe, palavras-chave e códigos de designação. Para perguntas exatas, use os campos abaixo, combinados com AND, OR, NOT e parênteses.",
+      "Palavras soltas buscam no nome, na classe, nas palavras-chave e nas designações. Para algo exato, use os campos abaixo com AND, OR, NOT e parênteses.",
     searchHelpExamples: [
       { query: "comp:Cr>=12", meaning: "a faixa de cromo chega a 12 % em massa" },
       { query: "comp:C<=0,08", meaning: "a faixa de carbono alcança 0,08 % ou menos" },
@@ -4147,15 +4147,15 @@ export const ptBR = {
     methodTitle: "O método, em quatro passos",
     methodDisclosure: "Como funciona: o método em quatro passos",
     methodHint:
-      "É o método de Ashby: descreva a função, diga o que quer otimizar, elimine com limites e leia o resultado com a origem de cada número. O app primeiro elimina, depois ordena.",
+      "O método de Ashby: diga o que a peça faz e o que otimizar. Os limites eliminam, depois o app ordena. Cada número mostra a origem.",
     // D-88: chaves por nome, não por posição — a ordem da tela mudou uma vez e
     // \"step2\" passaria a querer dizer outra coisa.
     stepFunction: "Função",
     stepFunctionHint: "O que a peça faz e o que você quer otimizar.",
     stepObjective: "Objetivo",
-    stepObjectiveHint: "Um índice de desempenho e os critérios do ranking, com pesos que somam 1.",
+    stepObjectiveHint: "Um índice e os critérios do ranking, com pesos que somam 1.",
     stepConstraints: "Limites",
-    stepConstraintsHint: "Cada um elimina candidatos, e o funil mostra quantos.",
+    stepConstraintsHint: "Cada limite elimina candidatos. O funil mostra quantos.",
     stepResults: "Resultados",
     stepResultsHint: "Ranking, contribuições, excluídos e sensibilidade.",
     start: "Começar um estudo",

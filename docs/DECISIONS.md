@@ -16471,3 +16471,25 @@ formulário não guarda os passos, e mudar o limite é uso legítimo.
 `app/app/selecao/selecao.test.tsx`.
 
 **Numeração.** D-295, Sessão 254.
+
+## D-296 — Os textos dentro dos blocos que abrem com um clique, pelo guia de voz
+
+**Contexto.** A D-294 deixou de fora os textos que já ficavam dentro de um `<details>` (ou do `Disclosure`, que é o mesmo
+elemento): estavam escondidos atrás de um clique e por isso não tinham pressa. O autor pediu que fossem reescritos.
+
+**Decisão.** Reescritos pelo guia de voz (D-274), sem crescer e sem mudar sentido, número ou nome:
+- **Início:** a frase do método e as dicas dos passos Objetivo e Limites.
+- **Catálogo:** a introdução de "Como buscar".
+- **Eco:** as dicas de teor reciclado e fim de vida em "Como preencher".
+- **Dimensionar:** a frase de "Como o índice sai daí".
+- **Seleção:** a dica das opções avançadas dos limites.
+- **Montador de expressão:** os passos de "Como montar uma expressão" e as notas para estudante e engenheiro.
+
+**Fica de fora.** Os textos que vêm do servidor: a regra da busca por composição (cópia de `RULE_TEXT` em
+`app/domain/composition.py`, que um teste mantém igual), a regra das mudanças entre versões, as notas dos tipos do
+Sintetizador e as notas das famílias do glossário. Reescrevê-los pede mudança e deploy da API. O resto dos blocos guarda
+formulários, listas e gráficos, sem texto corrido.
+
+**Consequências.** Só frontend, sem deploy da API e sem teste novo (os testes leem as chaves do dicionário).
+
+**Numeração.** D-296, Sessão 255.
