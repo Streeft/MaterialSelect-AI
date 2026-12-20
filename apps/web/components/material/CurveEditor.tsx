@@ -24,6 +24,7 @@ import {
   Select,
   SelectOption,
   Textarea,
+  InfoTip,
 } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 
@@ -249,7 +250,10 @@ function Form({
         submit();
       }}
     >
-      <p className="text-caption text-ink-muted">{t.rule}</p>
+      <div className="flex items-start gap-1">
+        <p className="text-caption text-ink-muted">{t.rule}</p>
+        <InfoTip label={ptBR.curves.title}>{t.ruleInfo}</InfoTip>
+      </div>
       <div className="flex flex-wrap items-end gap-3">
         <Select
           label={t.kind}

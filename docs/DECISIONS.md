@@ -16421,3 +16421,28 @@ deixa pelo menos 5 candidatos no catálogo de produção.
 
 **Numeração.** D-293, Sessão 252.
 
+## D-294 — O que ficou escrito depois da D-272 vai para o "i" ou encolhe
+
+**Contexto.** A D-272 pôs a explicação atrás de um "i", mas alguns textos ficaram na tela por não haver onde pendurar o
+botão: a primeira linha do bloco de critérios da Seleção, descrições de diálogo que misturavam a consequência com explicação
+lateral, e as regras longas no topo dos editores de composição, designação e curva. O `TODO.md` pedia reescrevê-los pelo guia
+de voz (D-274).
+
+**Decisão.**
+- **`GuidedBlock` ganha `info`**, um "i" ao lado do título e fora do `<h2>`/`<h3>`, para o nome do título não mudar. A frase
+  do ranking ("Média ponderada, com pesos que somam 1…") sai da tela e vai para ele.
+- **`Dialog` ganha `info`**, um "i" depois da descrição. A descrição fica com o que acontece e o "i" com o resto: mesclar
+  fonte (a auditoria), editar propriedade (por que os campos fixos não mudam), escala ordinal (a auditoria), enviar laudo (o
+  que o e-mail traz e qual anexo vai), PDF assinado (como pode ser assinado e o que não muda) e envios (o aviso do link
+  revogado). "Cadastrar fonte" só encurtou.
+- **Editores de composição, designação e curva:** fica a regra de digitação e a consequência de "Salvar" à vista, o resto vai
+  para um "i". Sai "O app não reordena, interpola nem preenche nada", que o guia lista como princípio repetido como aviso.
+- Nenhuma frase cresceu e nenhuma condição mudou (regras 2 e 9 do guia).
+
+**Fica de fora.** Os textos já dentro de um `<details>` continuam como estão: já estavam escondidos atrás de um clique.
+
+**Consequências.** Só frontend, sem deploy da API. Teste novo em `components/ui/ui.test.tsx` (o "i" do bloco fica fora do
+título).
+
+**Numeração.** D-294, Sessão 253.
+

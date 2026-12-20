@@ -68,6 +68,7 @@ export function DeliveriesDialog({
         onClose={onClose}
         title={t.deliveriesTitle(issued.version)}
         description={t.deliveriesDescription}
+        info={t.deliveriesInfo}
         footer={
           <Button variant="ghost" onClick={onClose}>
             {t.done}

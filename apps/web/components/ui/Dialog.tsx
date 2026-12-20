@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react";
 import { Dialog as MsdsDialog } from "@/lib/msds";
+import { InfoTip } from "./InfoTip";
 
 /**
  * Dialog, on top of MSDS's own `Dialog` (D-77).
@@ -45,6 +46,7 @@ export function Dialog({
   onClose,
   title,
   description,
+  info,
   footer,
   className: _className,
   children,
@@ -53,6 +55,11 @@ export function Dialog({
   onClose: () => void;
   title: string;
   description?: ReactNode;
+  /**
+   * D-294: the side explanation, behind an "i" after the description. The
+   * description keeps what happens. Only drawn with a description.
+   */
+  info?: ReactNode;
   footer?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -61,7 +68,14 @@ export function Dialog({
     <MsdsDialog open={open} onClose={onClose} title={title} footer={footer}>
       {description ? (
         <>
-          <p className="mb-2 text-body text-ink-muted">{description}</p>
+          {info ? (
+            <div className="mb-2 flex items-start gap-1">
+              <p className="text-body text-ink-muted">{description}</p>
+              <InfoTip label={title}>{info}</InfoTip>
+            </div>
+          ) : (
+            <p className="mb-2 text-body text-ink-muted">{description}</p>
+          )}
           {children}
         </>
       ) : (

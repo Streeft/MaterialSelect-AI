@@ -74,6 +74,7 @@ export function MergeSourceDialog({
         onClose={close}
         title={source ? t.mergeTitle(source.label) : t.mergeAction}
         description={t.mergeHint}
+        info={t.mergeInfo}
         footer={
           <>
             <Button variant="ghost" onClick={close}>

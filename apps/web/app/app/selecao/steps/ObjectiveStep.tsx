@@ -200,11 +200,11 @@ export function ObjectiveStep({
         <GuidedBlock
           headingLevel={2}
           title={t.criteriaBlockTitle}
+          info={t.rankingHint}
           state={state.indexConfirmed ? "active" : "locked"}
           lockedReason={t.indexLockedReason}
         >
           <div className="space-y-3">
-            <p className="text-caption text-ink-muted">{t.rankingHint}</p>
             {/* A non-default method stays visible with the section closed: a
                 collapsed section never hides what is already in use (D-85). */}
             {!state.advObjective && method !== "weighted_sum" && (
