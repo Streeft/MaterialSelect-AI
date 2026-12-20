@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 255 — 20/12/26 — Os textos dentro dos blocos que abrem com um clique (D-296)
+
+Os textos dentro de `<details>` que a D-294 deixou passaram pelo guia de voz: Início, "Como buscar", "Como preencher" do
+Eco, Dimensionar, opções avançadas da Seleção e a ajuda do montador de expressão. Os que vêm do servidor ficam. Só frontend.
+
+---
+
 ## Sessão 254 — 20/12/26 — O nível do Mapas diz o que muda, e o rascunho espera o exemplo (D-295)
 
 Dois achados da rodada 1, conferidos em produção. No Mapas, a frase do nível diz que ele muda só as opções de eixo, e um

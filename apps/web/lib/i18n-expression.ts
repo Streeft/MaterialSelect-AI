@@ -93,15 +93,15 @@ export const expressionText = {
   helpTitle: "Como montar uma expressão",
   helpSteps: [
     "Busque a propriedade pelo nome, com ou sem acento, ou abra uma categoria.",
-    "Arraste o cartão até a fita. Clicar nele ou teclar Enter insere no cursor.",
-    "Teclas: ÷ divide, × multiplica, xʸ eleva a uma potência, √ tira a raiz. A função já abre e fecha o parêntese. Escreva o que vai dentro.",
-    "O visor mostra a fórmula como no livro e diz se ela é válida. Mostra também a dimensão e a unidade do resultado. A peça com problema fica marcada.",
+    "Arraste o cartão até a fita. Clique ou tecle Enter para inserir no cursor.",
+    "÷ divide, × multiplica, xʸ eleva e √ tira a raiz. A função já vem com os parênteses. Escreva o que vai dentro.",
+    "O visor mostra a fórmula como no livro, se ela vale, e a dimensão e a unidade do resultado. A peça com problema fica marcada.",
     "Se já conhece a sintaxe, use Digitar e escreva direto. Ao voltar para Montar, o texto vira cartões.",
   ],
   helpStudent:
-    "Estudante: um índice de desempenho junta propriedades numa fórmula para maximizar ou minimizar. E/ρ, por exemplo, premia material rígido e leve num tirante.",
+    "Estudante: um índice junta propriedades numa fórmula a maximizar ou minimizar. Num tirante, E/ρ premia material rígido e leve.",
   helpEngineer:
-    "Engenheiro: a análise dimensional usa as unidades padrão do catálogo. ln, log e eˣ só aceitam argumento adimensional (uma razão).",
+    "Engenheiro: as dimensões usam as unidades padrão do catálogo. ln, log e eˣ só aceitam uma razão, sem unidade.",
 } as const;
 
 /**
