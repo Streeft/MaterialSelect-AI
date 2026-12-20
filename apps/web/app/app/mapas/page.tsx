@@ -31,7 +31,7 @@ import type {
 } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { toMapBox } from "@/lib/mapBox";
-import { optionsAtLevel } from "@/lib/depth";
+import { isVisibleAt, optionsAtLevel } from "@/lib/depth";
 import { encodeIdList, parseIdList } from "@/lib/idList";
 import { useTrayDrop } from "@/lib/tray";
 import { TrayStrip } from "@/components/tray/TrayStrip";
@@ -323,6 +323,29 @@ function MapsPageContent() {
     }
     return yAxis.property;
   }, [yAxis.mode, yAxis.property, availableAttributes]);
+
+  // D-295: the level trims the axis lists and keeps the chosen axes (D-127), so a
+  // reader who switches to Nível 1 sees the same map. Say so when an axis on
+  // screen is above the level, and offer the classic level-1 pair in one click.
+  const axesOutsideLevel = useMemo(() => {
+    if (universe !== "material" || depthLevel === 3) return null;
+    const all = properties.data ?? [];
+    const names: string[] = [];
+    for (const [mode, slug] of [
+      [xAxis.mode, effectiveXProperty],
+      [yAxis.mode, effectiveYProperty],
+    ] as const) {
+      if (mode !== "property" || !slug) continue;
+      const prop = all.find((p) => p.slug === slug);
+      if (prop && !isVisibleAt(prop, depthLevel)) names.push(prop.name);
+    }
+    return names.length > 0 ? ptBR.depth.axesOutside(names, depthLevel) : null;
+  }, [universe, depthLevel, properties.data, xAxis.mode, yAxis.mode, effectiveXProperty, effectiveYProperty]);
+
+  function applyDefaultAxes() {
+    handleXAxisChange({ ...EMPTY_AXIS, property: "densidade" });
+    handleYAxisChange({ ...EMPTY_AXIS, property: "modulo_young" });
+  }
 
   function handleUniverseChange(next: SelectionUniverse) {
     if (next === universe) return;
@@ -1190,13 +1213,15 @@ function MapsPageContent() {
                   onUniverse={handleUniverseChange}
                   depthSummary={
                     universe === "material"
-                      ? ptBR.depth.optionsCount(
+                      ? `${ptBR.depth.optionsCount(
                           depthLevel,
                           optionsAtLevel(properties.data ?? [], depthLevel).length,
                           properties.data?.length ?? 0,
-                        )
+                        )} ${ptBR.depth.mapKeeps}`
                       : null
                   }
+                  axesOutsideLevel={axesOutsideLevel}
+                  onDefaultAxes={applyDefaultAxes}
                   presets={presets.data}
                   presetsError={presets.isError}
                   activePreset={activePreset}

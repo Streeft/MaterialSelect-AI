@@ -3,6 +3,8 @@
 import type { MapPreset, PerformanceIndex, SelectionUniverse } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import {
+  Alert,
+  Button,
   ButtonGroup,
   ButtonGroupItem,
 } from "@/components/ui";
@@ -25,6 +27,8 @@ export function AxesPanel({
   universe,
   onUniverse,
   depthSummary,
+  axesOutsideLevel = null,
+  onDefaultAxes,
   presets,
   presetsError,
   activePreset,
@@ -42,6 +46,9 @@ export function AxesPanel({
   universe: SelectionUniverse;
   onUniverse: (next: SelectionUniverse) => void;
   depthSummary: string | null;
+  /** D-295: the sentence naming the chosen axes the level no longer offers. */
+  axesOutsideLevel?: string | null;
+  onDefaultAxes?: () => void;
   presets: MapPreset[] | undefined;
   presetsError: boolean;
   activePreset: string | null;
@@ -76,6 +83,19 @@ export function AxesPanel({
         </div>
 
         {depthSummary !== null ? <DepthLevelPicker summary={depthSummary} /> : null}
+
+        {axesOutsideLevel ? (
+          <Alert tone="info">
+            <div className="flex flex-col items-start gap-2">
+              <span>{axesOutsideLevel}</span>
+              {onDefaultAxes ? (
+                <Button size="sm" variant="secondary" onClick={onDefaultAxes}>
+                  {ptBR.depth.defaultAxes}
+                </Button>
+              ) : null}
+            </div>
+          </Alert>
+        ) : null}
 
         {universe === "material" ? (
           <MapPresets

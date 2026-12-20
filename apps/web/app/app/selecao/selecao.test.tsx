@@ -932,6 +932,31 @@ describe("rascunho salvo (D-139)", () => {
     expect(parseDraft(window.localStorage.getItem(draftKey(7)))?.data.name).toBe("Ainda não respondi");
   });
 
+  it("hides the draft offer while a loaded example can still be undone (D-295)", async () => {
+    stored("Rascunho antigo");
+    propertiesMock = [
+      density,
+      { ...density, id: 2, slug: "modulo_young", name: "Módulo de Young" },
+      { ...density, id: 3, slug: "limite_escoamento", name: "Limite de escoamento" },
+      { ...density, id: 4, slug: "temp_max_servico", name: "Temperatura máxima de serviço" },
+    ];
+    listPerformanceIndices.mockResolvedValue([beamIndex]);
+    const user = userEvent.setup();
+    render(wrap(<SelectionPage />));
+
+    await screen.findByShadowRole("button", { name: t.draftContinue });
+    await waitFor(() => expect(screen.getByShadowRole("button", { name: t.loadExample })).toBeEnabled());
+    await user.click(screen.getByShadowRole("button", { name: t.loadExample }));
+
+    // One click on "Continuar" here would swap the example away: the offer waits.
+    expect(screen.queryByShadowRole("button", { name: t.draftContinue })).not.toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 1200));
+    expect(parseDraft(window.localStorage.getItem(draftKey(7)))?.data.name).toBe("Rascunho antigo");
+
+    await user.click(screen.getByShadowRole("button", { name: t.exampleUndo }));
+    expect(await screen.findByShadowRole("button", { name: t.draftContinue })).toBeInTheDocument();
+  });
+
   it("clears the draft once the study is saved on the server", async () => {
     const user = userEvent.setup();
     render(wrap(<SelectionPage />));

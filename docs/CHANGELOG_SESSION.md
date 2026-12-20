@@ -120,6 +120,14 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 254 — 20/12/26 — O nível do Mapas diz o que muda, e o rascunho espera o exemplo (D-295)
+
+Dois achados da rodada 1, conferidos em produção. No Mapas, a frase do nível diz que ele muda só as opções de eixo, e um
+eixo acima do nível escolhido ganha aviso e o botão "Usar Módulo de Young × Densidade". Na Seleção, o aviso de rascunho
+some enquanto um exemplo ou estudo pronto carregado pode ser desfeito. Só frontend.
+
+---
+
 ## Sessão 253 — 20/12/26 — O que ficou escrito depois da D-272 vai para o "i" ou encolhe (D-294)
 
 `GuidedBlock` e `Dialog` ganham `info`, um "i" ao lado do título ou da descrição. A frase do ranking da Seleção, seis

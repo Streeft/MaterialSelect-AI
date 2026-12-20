@@ -2716,6 +2716,13 @@ export const ptBR = {
       `O Nível ${level} mostra ${shown} de ${total} ${total === 1 ? "propriedade" : "propriedades"} desta ficha.`,
     optionsCount: (level: number, shown: number, total: number) =>
       `O Nível ${level} oferece ${shown} de ${total} grandezas nos eixos.`,
+    // D-295: the level trims the axis lists only, so the map on screen stays.
+    mapKeeps: "Trocar o nível muda só as opções de eixo, não o mapa.",
+    axesOutside: (names: string[], level: number) =>
+      names.length === 1
+        ? `${names[0]} está fora do Nível ${level}. O mapa continua com esse eixo.`
+        : `${names.join(" e ")} estão fora do Nível ${level}. O mapa continua com esses eixos.`,
+    defaultAxes: "Usar Módulo de Young × Densidade",
     notMissing:
       "As demais não estão ausentes. Continuam valendo na seleção, no ranking e nas exportações. Para vê-las, escolha o Nível 3.",
     noneAtLevel: (level: number) =>
