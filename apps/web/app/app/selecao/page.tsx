@@ -1039,7 +1039,9 @@ function SelectionWizard() {
       >
       <div className="space-y-4">
 
-        {recovered && (
+        {/* D-295: with an example or a ready-made study just loaded, the draft offer
+            would swap the study away in one click; it waits until that notice goes. */}
+        {recovered && !notice?.undo && (
           <Alert tone="info" role="status">
             <div className="flex flex-wrap items-center gap-3">
               <span>

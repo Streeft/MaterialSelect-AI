@@ -107,6 +107,9 @@ exportados saíram na D-286, e as mensagens de erro da API em cinco ondas: Sele�
 textos que só quem opera lê (logs da ingestão, mensagens de configuração com nome de variável) e os prompts que vão ao
 modelo. Os textos de seed também ficam, porque seguem a regra própria de dados de demonstração.
 
+**~~Nível do Mapas que "não troca" e rascunho ao lado do exemplo (rodada 1).~~ Feito (D-295).** O nível diz o que muda e
+avisa o eixo acima dele. O aviso de rascunho espera o exemplo ser desfeito.
+
 **~~Texto que ainda fica escrito depois da D-272.~~ Feito (D-294).** A frase do ranking, as descrições de diálogo e as regras
 dos editores foram para um "i" ou encolheram. Ficam como estão os textos já dentro de um `<details>`.
 

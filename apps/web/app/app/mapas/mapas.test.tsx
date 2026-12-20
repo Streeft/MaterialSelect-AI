@@ -309,6 +309,27 @@ describe("Mapas — lembra o último mapa com os filtros (D-232)", () => {
   });
 });
 
+describe("Mapas — nível de profundidade (D-295)", () => {
+  it("diz que o nível não troca o mapa, e oferece o par do Nível 1 quando um eixo fica fora", async () => {
+    const user = userEvent.setup();
+    const heat = { ...property("calor_especifico", "Calor específico", "J/(kg*K)"), min_level: 3 };
+    properties.push(heat);
+    try {
+      setQuery("nivel=1&x=calor_especifico&y=modulo_young");
+      await open();
+
+      expect(await screen.findByText(new RegExp(ptBR.depth.mapKeeps))).toBeInTheDocument();
+      const note = ptBR.depth.axesOutside(["Calor específico"], 1);
+      expect(await screen.findByText(note)).toBeInTheDocument();
+
+      await user.click(screen.getByShadowRole("button", { name: ptBR.depth.defaultAxes }));
+      await waitFor(() => expect(screen.queryByText(note)).not.toBeInTheDocument());
+    } finally {
+      properties.splice(properties.indexOf(heat), 1);
+    }
+  });
+});
+
 describe("Mapas — seleção que vira filtro (D-213)", () => {
   it("o laço escolhe materiais, guarda na URL e oferece Comparar com esses ids", async () => {
     const user = userEvent.setup();

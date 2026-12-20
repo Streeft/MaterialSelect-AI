@@ -16446,3 +16446,28 @@ título).
 
 **Numeração.** D-294, Sessão 253.
 
+
+## D-295 — O nível do Mapas diz o que muda, e o rascunho espera o exemplo
+
+**Contexto.** Nas respostas da rodada 1 do teste de usabilidade, uma pessoa escreveu que no Mapas "o nível não troca", e o
+exemplo da viga deu resultados diferentes entre participantes (1º lugar e número de candidatos). A conferência em produção
+em 20/12/2026 mostrou que nenhum dos dois é defeito de cálculo. O exemplo dá sempre 241 de 678, com o CFRP UD Alto Módulo
+em 1º. O nível troca, mas só recorta as opções de eixo e mantém os eixos já escolhidos (D-127), então o mapa na tela não
+muda. Com um eixo do Nível 3 na tela, o Nível 1 fica marcado e o gráfico segue com esse eixo. Na Seleção, o aviso de
+rascunho fica ao lado do exemplo recém-carregado, e "Continuar de onde parou" troca o estudo inteiro num clique.
+
+**Decisão.**
+- **Mapas:** a frase do nível ganha "Trocar o nível muda só as opções de eixo, não o mapa." Quando um eixo na tela está
+  acima do nível escolhido, um aviso o nomeia ("Calor específico está fora do Nível 1. O mapa continua com esse eixo.") e
+  oferece "Usar Módulo de Young × Densidade", o par clássico do Nível 1. A regra da D-127 fica: o nível nunca troca sozinho
+  um eixo escolhido.
+- **Seleção:** com um exemplo ou um estudo pronto carregado e ainda com "Desfazer" na tela, o aviso de rascunho some. O
+  rascunho continua guardado, e nada o sobrescreve enquanto ele espera resposta. Desfeito o exemplo, o aviso volta.
+
+**Fica de fora.** Os resultados diferentes que vieram de limites mudados depois de carregar o exemplo não têm correção: o
+formulário não guarda os passos, e mudar o limite é uso legítimo.
+
+**Consequências.** Só frontend, sem deploy da API. Testes novos em `app/app/mapas/mapas.test.tsx` e
+`app/app/selecao/selecao.test.tsx`.
+
+**Numeração.** D-295, Sessão 254.

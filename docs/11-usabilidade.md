@@ -289,3 +289,5 @@ Uma linha por melhoria **implementada**, com o achado que a originou. O que foi 
 | 6 | Exportação: 2 não concluíram, 3 com dificuldade (1) | Operação | Média | "Exportar" no próprio resultado | D-269 |
 | 7 | Materiais redigitados de uma ferramenta para outra (1) | Operação | Média | Candidatos vão para a bandeja, e o resultado abre Dimensionar, Custo e Eco já preenchidos | D-269, D-270 |
 | 8 | O tutorial era pedido depois de fechado (1) | Operação | Baixa | "Mostrar os primeiros passos" reabre o guia | D-269 |
+| 9 | "O nível não troca" no Mapas (1) | Clareza | Média | A frase do nível diz que só mudam as opções de eixo, e um eixo acima do nível ganha aviso e volta ao par do Nível 1 | D-295 |
+| 10 | O exemplo da viga deu resultados diferentes (1) | Operação | Baixa | O aviso de rascunho espera o exemplo ser desfeito, para um clique não trocar o estudo | D-295 |
