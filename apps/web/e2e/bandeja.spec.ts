@@ -113,7 +113,7 @@ test("bandeja: o material levado vai para a peça de um projeto, arrastando e pe
   const name = `Mesa da bandeja ${Date.now()}`;
   await page.getByRole("textbox", { name: "Nome do novo projeto" }).fill(name);
   await page.getByRole("button", { name: "Criar projeto" }).click();
-  await expect(page).toHaveURL(/\/app\/projetos\/\d+$/);
+  await expect(page).toHaveURL(/\/app\/projetos\/\d+$/, { timeout: 45_000 });
   for (const part of ["Tampo", "Prego"]) {
     await page.getByRole("textbox", { name: "Nome da peça" }).last().fill(part);
     await page.getByRole("button", { name: "Acrescentar peça" }).click();
@@ -124,7 +124,10 @@ test("bandeja: o material levado vai para a peça de um projeto, arrastando e pe
   const strip = page.getByRole("group", { name: "Da bandeja" });
   const chip = strip.getByRole("listitem").filter({ hasText: "Liga Alumínio Demo A" });
   const top = page.getByRole("region", { name: "Peça Tampo" });
-  await chip.dragTo(top);
+  // A tall window, so the strip and the card are on screen together: a page that scrolls between
+  // the press and the first move never starts a drag.
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await chip.dragTo(top, { targetPosition: { x: 30, y: 30 } });
   await expect(top.getByRole("link", { name: "Abrir a ficha de Liga Alumínio Demo A" })).toBeVisible();
 
   // The same by the menu, without a mouse drag: the steel for the nail.

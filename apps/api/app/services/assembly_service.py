@@ -29,6 +29,7 @@ from app.calculations.assembly_trial import (
 from app.calculations.load_cases import by_key as load_case_by_key
 from app.calculations.solver import SolverError, structural_factors
 from app.domain.errors import ConflictError, NotFoundError, ValidationError
+from app.domain.ordering import place_at
 from app.models.assembly import Assembly, AssemblyPart
 from app.repositories.assembly_repository import AssemblyRepository
 from app.repositories.chart_repository import ChartRepository
@@ -309,7 +310,6 @@ class AssemblyService:
             "name",
             "role",
             "quantity",
-            "position",
             "unit_mass",
             "material_id",
             "study_id",
@@ -317,6 +317,8 @@ class AssemblyService:
         ):
             if name in sent:
                 setattr(part, name, getattr(patch, name))
+        if patch.position is not None:
+            place_at(assembly.parts, part, patch.position)
         if "load_case" in sent:
             part.load_case_key, part.load_case_inputs = self._load_case(patch.load_case)
         self._touch(assembly)

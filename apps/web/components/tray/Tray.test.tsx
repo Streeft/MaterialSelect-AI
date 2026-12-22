@@ -100,6 +100,36 @@ describe("a bandeja (D-258)", () => {
     expect(describeViolations(await findA11yViolations(panel))).toBe("");
   });
 
+  it("D-298: a ordem muda pelo menu, e desfazer devolve o item ao lugar dele", async () => {
+    api.getTray.mockResolvedValue(tray([item({}), STEEL]));
+    api.updateTrayItem.mockResolvedValue(tray([STEEL, item({})]));
+    api.removeTrayItem.mockResolvedValue(tray([STEEL]));
+    api.putTrayItems.mockResolvedValue(tray([STEEL, item({ id: 8 })]));
+    const user = userEvent.setup();
+    renderTray();
+    const panel = await openPanel();
+    await user.click(await within(panel).findByRole("button", { name: t.itemMenu("Pinho") }));
+    await user.click(screen.getByRole("menuitem", { name: ptBR.order.down }));
+    await waitFor(() => expect(api.updateTrayItem).toHaveBeenCalledWith(1, { position: 1 }));
+
+    await user.click(await within(panel).findByRole("button", { name: t.itemMenu("Pinho") }));
+    await user.click(screen.getByRole("menuitem", { name: t.remove }));
+    await user.click(await within(panel).findByRole("button", { name: ptBR.snackbar.undo }));
+    await waitFor(() => expect(api.updateTrayItem).toHaveBeenLastCalledWith(8, { position: 1 }));
+  });
+
+  it("D-298: um processo da bandeja vai para a comparação de processos", async () => {
+    api.getTray.mockResolvedValue(
+      tray([item({ kind: "process", compartment: "ferramenta", record_id: 4, name: "Forjamento", href: "/app/processos/forjamento" })]),
+    );
+    const user = userEvent.setup();
+    renderTray();
+    const panel = await openPanel();
+    await user.click(await within(panel).findByRole("button", { name: t.itemMenu("Forjamento") }));
+    await user.click(screen.getByRole("menuitem", { name: t.takeTo.compareProcess }));
+    expect(push).toHaveBeenCalledWith("/app/processos?comparar=forjamento");
+  });
+
   it("vazia, diz como pôr algo nela", async () => {
     api.getTray.mockResolvedValue(tray([]));
     renderTray();
@@ -189,7 +219,7 @@ describe("a bandeja (D-258)", () => {
     renderTray();
     const panel = await openPanel();
     await user.click(await within(panel).findByRole("button", { name: t.itemMenu("Pinho") }));
-    for (const label of Object.values(t.takeTo)) expect(screen.getByRole("menuitem", { name: label })).toBeInTheDocument();
+    for (const label of Object.entries(t.takeTo).filter(([key]) => key !== "compareProcess").map(([, label]) => label)) expect(screen.getByRole("menuitem", { name: label })).toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: t.takeTo.map }));
     expect(push).toHaveBeenCalledWith("/app/mapas?destaque=7");
     // Following it closes the panel: the bench is behind it.

@@ -6,13 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { clearTray, putTrayItems, removeTrayItem, updateTrayItem } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { encodeIdList } from "@/lib/idList";
+import { useReorder } from "@/lib/reorder";
 import { ptBR } from "@/lib/i18n";
 import {
   OPEN_TRAY_EVENT,
   TRAY_DRAG_EVENT,
-  benchDestinations,
   carriesTrayTarget,
   readTrayDrag,
+  trayDestinations,
   trayMaterials,
   useTray,
   useTrayWrite,
@@ -48,20 +49,29 @@ function TrayRow({
   onMove,
   onRemove,
   onOpen,
+  order,
 }: {
   item: TrayItem;
   onMove: (to: TrayCompartment) => void;
   onRemove: () => void;
   onOpen: () => void;
+  /** D-298: the item's place in its compartment; `null` at the end it is already at. */
+  order: { up: (() => void) | null; down: (() => void) | null; handle: object; row: object };
 }) {
   const other: TrayCompartment | null =
     item.kind !== "material" ? null : item.compartment === "material" ? "fixacao" : "material";
   const router = useRouter();
   // D-259: from the panel a material goes to the bench by a command — the panel is modal, so
   // nothing can be dragged out of it. Each destination is a link the screen already reads.
-  const destinations = item.kind === "material" && !item.unavailable ? benchDestinations(item.record_id!) : [];
+  const destinations = trayDestinations(item);
   return (
-    <li className="ds-tray-item">
+    <li className="ds-tray-item" {...order.row}>
+      {order.up || order.down ? (
+        // For the mouse only: the same move is in the item's menu, by name.
+        <span aria-hidden title={ptBR.order.drag} className="ds-order-handle" {...order.handle}>
+          ⠿
+        </span>
+      ) : null}
       <span className="flex min-w-0 flex-1 flex-col">
         {item.href ? (
           <Link href={item.href} onClick={onOpen} className="touch-target break-words text-body font-semibold text-brand-700">
@@ -89,6 +99,8 @@ function TrayRow({
           </MenuItem>
         ))}
         {other ? <MenuItem onSelect={() => onMove(other)}>{t.moveTo(t.compartments[other])}</MenuItem> : null}
+        {order.up ? <MenuItem onSelect={order.up}>{ptBR.order.up}</MenuItem> : null}
+        {order.down ? <MenuItem onSelect={order.down}>{ptBR.order.down}</MenuItem> : null}
         <MenuItem onSelect={onRemove}>{t.remove}</MenuItem>
       </MenuButton>
     </li>
@@ -144,13 +156,44 @@ export function Tray() {
     announce(message);
   };
 
-  /** Out at once; "Desfazer" puts the same thing back in the compartment it was in. */
-  const remove = (item: TrayItem) =>
+  /** The place an item takes in its compartment; the server renumbers the others (D-298). */
+  const moveTo = (id: number, place: number) => {
+    const item = items.find((one) => one.id === id);
+    if (!item) return;
+    setNotice(null);
+    write.mutate(() => updateTrayItem(id, { position: place }), {
+      onSuccess: (next) =>
+        announce(
+          ptBR.order.moved(
+            item.name,
+            place + 1,
+            next.items.filter((one) => one.compartment === item.compartment).length,
+          ),
+        ),
+    });
+  };
+  const reorder: Record<TrayCompartment, ReturnType<typeof useReorder>> = {
+    material: useReorder("material", moveTo),
+    fixacao: useReorder("fixacao", moveTo),
+    ferramenta: useReorder("ferramenta", moveTo),
+  };
+
+  /** Out at once; "Desfazer" puts the same thing back in the compartment and the place it was in. */
+  const remove = (item: TrayItem, place: number) =>
     write.mutate(() => removeTrayItem(item.id), {
       onSuccess: () =>
         notify(
           t.removed(item.name),
-          item.unavailable ? undefined : () => write.mutate(() => putTrayItems([asInput(item)])),
+          item.unavailable
+            ? undefined
+            : () =>
+                write.mutate(async () => {
+                  const tray = await putTrayItems([asInput(item)]);
+                  const back = tray.items.find((one) =>
+                    one.kind === item.kind && one.record_id === item.record_id && one.tool === item.tool,
+                  );
+                  return back ? updateTrayItem(back.id, { position: place }) : tray;
+                }),
         ),
     });
 
@@ -241,7 +284,7 @@ export function Tray() {
                       <p className="text-support text-ink-muted">{t.compartmentEmpty[compartment]}</p>
                     ) : (
                       <ul className="ds-tray-compartment">
-                        {inside.map((item) => (
+                        {inside.map((item, index) => (
                           <TrayRow
                             key={item.id}
                             item={item}
@@ -250,7 +293,13 @@ export function Tray() {
                               setNotice(null);
                               write.mutate(() => updateTrayItem(item.id, { compartment: to }));
                             }}
-                            onRemove={() => remove(item)}
+                            onRemove={() => remove(item, index)}
+                            order={{
+                              up: index > 0 ? () => moveTo(item.id, index - 1) : null,
+                              down: index < inside.length - 1 ? () => moveTo(item.id, index + 1) : null,
+                              handle: reorder[compartment].handle(item.id),
+                              row: reorder[compartment].row(item.id, index),
+                            }}
                           />
                         ))}
                       </ul>

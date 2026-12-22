@@ -90,9 +90,11 @@ quitados".
 
 ## Média prioridade
 
-**Ler a medição de uso (D-279).** Com algumas semanas de uso, rodar `resumo_uso` no `admin-banco.yml` e levar ao plano de UX:
-telas com LCP ou INP ruins no p75 (a etapa 6 entregou C4, C7, C5 e C3 na D-280; o React 19 entrou na D-281; a C2 pôs Glossário, fichas e Processos no servidor na D-282 e o catálogo na D-283), os "i" mais abertos (texto que deveria estar na tela) e a
-parte de "Sim" na pergunta do fim da Seleção. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
+**Medição de uso (D-279), lida em 22/12/2026: 412 eventos em 30 dias.** Amostra pequena: só Mapas e Seleção passam de 20 medidas.
+▁ **Mapas responde devagar ao toque:** INP de 276 ms no p75 (36 medidas), acima dos 200 ms recomendados. É o único ponto fora do limite
+com amostra que preste. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
+cada): poucas para concluir. ▁ LCP e CLS bons em todas as telas. ▁ Só um "i" aberto e nenhuma resposta à pergunta do fim da Seleção.
+Ler de novo com mais uso. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
 **Aplicar a rodada 2 do teste de usabilidade (plano de UX, etapa 9, D-293).** Cinco pessoas que nunca usaram o app, pelo
 roteiro de `docs/11-usabilidade.md`. Antes, rodar `resumo_uso`. Depois, preencher a coluna "Rodada 2" da seção 6 e a tabela
@@ -576,12 +578,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 
 ---
 
-**Ambiente "Oficina" — próximas camadas (D-256, D-257, D-258, D-259, D-260, D-261, roteiro em `22-oficina.md`).** Camada 2 (projeto com peças) feita na D-257.
-▁ Restos da camada 2: levar as peças de um projeto para o Eco Audit e o Custo com um clique; reordenar peças arrastando (a posição já existe no
-`PATCH`); esquema em blocos do objeto; notas da peça na tela (o campo já existe na API). ▁ PR próprio: ambiente guardado na conta
-(`user_appearance`) e propriedades-chave no envelope da gaveta (a busca do catálogo passa a mandá-las). ▁ Camada 3 (bandeja) feita na D-258; resto dela: reordenar os itens arrastando dentro do painel. ▁ Camada 4 (bancada) feita na D-259; resto dela: destino para os **processos** da bandeja, e Sintetizar/Baterias, que não partem de um material (Dimensionar recebe a bandeja desde a D-270). ▁ Camada 5: ensaio contra os limites do estudo e "Solucionado" feitos na D-260; caso de carga feito na D-261 e laudo do projeto na D-263; resta um laudo do projeto **emitido e versionado** (selo, código, envio), sem pedido ainda. ▁ Camada 6: tabelas de resultado com até 5 colunas e o resto
-no detalhe da linha. ▁ Miúdos: objetos para as outras seções do trilho (Eco, Cadernos, Comparar), cortiça no quadro de fixados, e as páginas de
-família e Processos como gavetas.
+**Ambiente "Oficina" — o que resta (roteiro em `22-oficina.md`).** As camadas e os miúdos foram feitos (D-256 a D-264 e D-298).
+Resta um laudo do projeto **emitido e versionado** (selo, código, envio), sem pedido ainda.
 
 **Material 3 — o que ficou de fora da D-252b.** ▁ A onda (*wavy*) dos indicadores de progresso linear e circular, que o M3
 deixa opcional "para mais expressividade": candidata às esperas longas (importação, ingestão), nunca às curtas, que já têm o

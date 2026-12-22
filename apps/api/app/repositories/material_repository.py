@@ -341,6 +341,29 @@ class MaterialRepository:
         )
         return {row[0]: (bool(row[1]), row[2]) for row in self.db.execute(stmt).all()}
 
+    def key_values(
+        self, material_ids: list[int], property_slugs: tuple[str, ...]
+    ) -> dict[tuple[int, str], tuple[bool, float | None, DataQuality]]:
+        """``(material_id, slug) → (is_missing, normalized_value, quality)`` (D-298).
+
+        One query for a page of envelopes, columns and not objects (D-231).
+        """
+        if not material_ids:
+            return {}
+        stmt = (
+            select(
+                MaterialPropertyValue.material_id,
+                PropertyDefinition.slug,
+                MaterialPropertyValue.is_missing,
+                MaterialPropertyValue.normalized_value,
+                MaterialPropertyValue.data_quality,
+            )
+            .join(PropertyDefinition, PropertyDefinition.id == MaterialPropertyValue.property_id)
+            .where(PropertyDefinition.slug.in_(property_slugs))
+            .where(MaterialPropertyValue.material_id.in_(material_ids))
+        )
+        return {(r[0], r[1]): (bool(r[2]), r[3], r[4]) for r in self.db.execute(stmt).all()}
+
     def _tally_composition(
         self, conditions: list[CompositionCondition], facts: SearchFacts
     ) -> dict[CompositionCondition, ConditionTally]:

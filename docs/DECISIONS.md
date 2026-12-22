@@ -16513,3 +16513,38 @@ pedem mudança no backend e deploy. O autor pediu que fossem reescritos também.
 os testes que já existem cobrem as regras das notas e a igualdade das duas cópias da regra de composição.
 
 **Numeração.** D-297, Sessão 256.
+
+## D-298 — Oficina: as camadas que faltavam
+
+**Contexto.** O roteiro da Oficina (`22-oficina.md`) tinha as cinco cenas prontas e uma lista de restos. O autor pediu que
+fossem feitos.
+
+**Decisão.**
+- **Ordem.** `position` numa peça de projeto e num item da bandeja passa a ser o *lugar*: o servidor renumera os outros
+  (`app/domain/ordering.py`). Antes só guardava o número, e "primeiro" empatava com quem já era o primeiro. Na tela,
+  arrasta-se pela alça (`lib/reorder.ts`) ou usam-se "Subir" e "Descer" no menu. "Desfazer" na bandeja devolve o lugar.
+- **Projeto para o Eco e o Custo.** Um botão leva todas as peças com material ao Eco Audit, com a massa e a quantidade
+  declaradas. A peça sem material fica de fora e a tela diz quantas foram: o Eco mostraria no lugar dela o primeiro
+  material do catálogo. Cada peça tem um link para o Custo, com material e massa. O lote não vai, porque quantidade por
+  projeto não é lote de produção.
+- **Anotações e esquema.** O campo de anotações da peça ganhou tela. O esquema mostra um bloco por peça, por papel, todos do
+  mesmo tamanho: tamanho pela massa seria figura calculada no navegador (ADR 0004).
+- **Ambiente na conta.** Coluna `user_appearance.ambience`, que aceita NULL ("a conta nunca disse"). Um navegador com a
+  versão anterior aberta não manda o campo, e o servidor mantém o que tinha.
+- **Envelope com propriedades.** `GET /api/materials/busca?resumo=true` manda densidade, módulo de Young e limite de
+  escoamento de cada linha da página, na unidade do leitor, com a qualidade do valor. É uma consulta só. A ausência vai
+  escrita.
+- **Bancada.** Processos recebe os processos da bandeja na comparação lado a lado, e Sintetizar recebe os materiais na
+  receita. Baterias não parte de material, então não é destino.
+- **Vestimenta.** Objetos para Comparar (balança), Eco (vaso) e Cadernos (bloco espiral), cortiça sob os mapas fixados e
+  gavetas em Processos e nas subfamílias da página de família.
+
+**Correção.** "Desfazer" depois de remover uma peça perdia o caso de carga dela. Agora ele volta junto.
+
+**Consequências.** Mexe na API e no banco: depois do merge, rodar o **Deploy da API**, que aplica a migração `d298a1b2c3d4`
+(aditiva). Nos testes de ponta a ponta, `e2e/session.ts` tira o ambiente do que sobe para a conta, porque todos os specs
+entram com a mesma pessoa.
+
+**Fica de fora.** O laudo do projeto emitido e versionado, que ninguém pediu.
+
+**Numeração.** D-298, Sessão 257.

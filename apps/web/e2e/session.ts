@@ -12,7 +12,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 export const E2E_SESSION_TOKEN = "e2e-fixed-session-token-nao-use-em-producao";
 
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  context: async ({ context }, provide) => {
     await context.addCookies([
       {
         name: "msai_session",
@@ -24,7 +24,17 @@ export const test = base.extend({
         sameSite: "Lax",
       },
     ]);
-    await use(context);
+    // D-298: the ambience lives on the account too, and every spec signs in as the same one. Left
+    // alone, the first spec that dresses the workshop would dress all that follow it. Each test's
+    // browser keeps its own: the field is taken out of what goes up, so it never comes back.
+    await context.route("**/api/me/appearance", async (route) => {
+      const request = route.request();
+      if (request.method() !== "PUT") return route.continue();
+      const body = request.postDataJSON() as Record<string, unknown>;
+      delete body.ambience;
+      return route.continue({ postData: JSON.stringify(body) });
+    });
+    await provide(context);
   },
 });
 

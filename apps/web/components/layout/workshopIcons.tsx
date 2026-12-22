@@ -3,10 +3,13 @@
 import { createElement, type ComponentType, type SVGProps } from "react";
 import { useAmbience } from "@/lib/ambience";
 import {
+  IconBalance,
   IconCalculator,
   IconClipboard,
   IconDrawer,
+  IconPottedPlant,
   IconSetSquare,
+  IconSpiralPad,
   IconToolbox,
   IconWorkbench,
 } from "@/components/ui/icons";
@@ -14,7 +17,7 @@ import {
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 /**
- * D-256: what six destinations are called on a real bench. Only the drawing changes, and only in
+ * D-256: what nine destinations are called on a real bench. Only the drawing changes, and only in
  * the "Oficina" ambience; the label beside it is the accessible name in both.
  */
 export const WORKSHOP_ICONS: Readonly<Record<string, IconComponent>> = {
@@ -24,6 +27,10 @@ export const WORKSHOP_ICONS: Readonly<Record<string, IconComponent>> = {
   "/app/custo": IconCalculator,
   "/app/catalogo": IconDrawer,
   "/app/processos": IconToolbox,
+  // D-298
+  "/app/comparar": IconBalance,
+  "/app/eco": IconPottedPlant,
+  "/app/cadernos": IconSpiralPad,
 };
 
 /**

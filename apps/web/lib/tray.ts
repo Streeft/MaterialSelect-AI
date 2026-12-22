@@ -158,7 +158,12 @@ export function readTrayDrag(event: DragEvent<HTMLElement>): TrayTarget | null {
 
 /** The materials of the tray that can be used: the ones still readable. */
 export function trayMaterials(tray: Tray | undefined): TrayItem[] {
-  return (tray?.items ?? []).filter((item) => item.kind === "material" && !item.unavailable);
+  return trayRecords(tray, "material");
+}
+
+/** The records of one kind that can be used: the ones still readable. */
+export function trayRecords(tray: Tray | undefined, kind: TrayTarget["kind"]): TrayItem[] {
+  return (tray?.items ?? []).filter((item) => item.kind === kind && !item.unavailable);
 }
 
 /**
@@ -167,7 +172,10 @@ export function trayMaterials(tray: Tray | undefined): TrayItem[] {
  * drop will land. Only the id and the name arrive: what the place does with them is ask the
  * server. Every such place also offers the same gesture as a command (`TrayStrip`).
  */
-export function useTrayDrop(onMaterial: (id: number, name: string) => void) {
+export function useTrayDrop(
+  onMaterial: (id: number, name: string) => void,
+  kind: TrayTarget["kind"] = "material",
+) {
   const [over, setOver] = useState(false);
   return {
     "data-drop-over": over || undefined,
@@ -183,19 +191,32 @@ export function useTrayDrop(onMaterial: (id: number, name: string) => void) {
     onDrop: (event: DragEvent<HTMLElement>) => {
       setOver(false);
       const target = readTrayDrag(event);
-      if (target?.kind !== "material") return;
+      if (target?.kind !== kind) return;
       event.preventDefault();
       onMaterial(target.id, target.name);
     },
   };
 }
 
-/** Where a material of the tray can be taken from the panel: the bench's four places. */
-export function benchDestinations(id: number): { key: "map" | "compare" | "cost" | "eco"; href: string }[] {
+/**
+ * Where a thing of the tray can be taken from the panel: a material to the bench's places, a
+ * process (D-298) to the side-by-side comparison of Processos. The process's slug is read from
+ * the link the server gave it. A calculator opens by its own name: it goes nowhere else.
+ */
+export function trayDestinations(
+  item: TrayItem,
+): { key: "map" | "compare" | "cost" | "eco" | "synth" | "compareProcess"; href: string }[] {
+  if (item.unavailable || item.record_id === null) return [];
+  if (item.kind === "process") {
+    const slug = /^\/app\/processos\/([a-z0-9-]+)$/.exec(item.href ?? "")?.[1];
+    return slug ? [{ key: "compareProcess", href: `/app/processos?comparar=${slug}` }] : [];
+  }
+  const id = item.record_id;
   return [
     { key: "map", href: `/app/mapas?destaque=${id}` },
     { key: "compare", href: `/app/comparar?materiais=${id}` },
     { key: "cost", href: `/app/custo?material=${id}` },
     { key: "eco", href: `/app/eco?material=${id}` },
+    { key: "synth", href: `/app/sintetizar?a=${id}` },
   ];
 }

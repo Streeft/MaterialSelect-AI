@@ -283,6 +283,17 @@ class SortValue(BaseModel):
     is_missing: bool = False
 
 
+class KeyValue(SortValue):
+    """One of the few properties an envelope shows (D-298), as this reader reads it.
+
+    The same absence rule as :class:`SortValue`; ``quality`` is the stored
+    value's own (MEDIDO, IMPORTADO, ESTIMADO) and ``None`` when there is no value.
+    """
+
+    property_name: str
+    quality: DataQuality | None = None
+
+
 class MaterialListItem(BaseModel):
     """Compact material representation for the catalogue list."""
 
@@ -312,6 +323,8 @@ class MaterialListItem(BaseModel):
     reference_count: int = 0
     #: D-217: only when the catalogue was ordered by a property.
     sort_value: SortValue | None = None
+    #: D-298: only when the search was asked for them (``resumo``); empty otherwise.
+    key_values: list[KeyValue] = []
 
 
 class MaterialBatchDeleteIn(BaseModel):

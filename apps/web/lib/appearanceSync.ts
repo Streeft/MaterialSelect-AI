@@ -31,6 +31,18 @@ import {
   setAppearanceChangeHandler,
   type Appearance,
 } from "./appearance";
+import {
+  adoptAmbience,
+  parseAmbience,
+  readAmbience,
+  setAmbienceChangeHandler,
+  type Ambience,
+} from "./ambience";
+
+/** What one write carries: the appearance and, since D-298, the ambience, whole. */
+export type SyncedChoice = Appearance & { ambience: Ambience };
+
+const current = (): SyncedChoice => ({ ...readAppearance(), ambience: readAmbience() });
 
 /** `idle`: nothing sent yet · `saving` · `saved` on the account · `local`: only on this device. */
 export type SyncState = "idle" | "saving" | "saved" | "local";
@@ -61,7 +73,7 @@ function setState(next: SyncState): void {
 
 export interface SyncDeps {
   get: () => Promise<AccountAppearance>;
-  put: (body: Appearance) => Promise<unknown>;
+  put: (body: SyncedChoice) => Promise<unknown>;
   /** The pause before a change is sent, so a burst of clicks is one write. */
   debounceMs: number;
 }
@@ -78,7 +90,7 @@ export function startAppearanceSync(deps: Partial<SyncDeps> = {}): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   // The newest choice not yet on the account; a write in flight is never overtaken by an older one.
-  let pending: Appearance | null = null;
+  let pending: SyncedChoice | null = null;
   let sending = false;
 
   async function flush(): Promise<void> {
@@ -99,13 +111,14 @@ export function startAppearanceSync(deps: Partial<SyncDeps> = {}): () => void {
     if (!stopped) setState(failed ? "local" : "saved");
   }
 
-  function schedule(next: Appearance): void {
-    pending = next;
+  function schedule(): void {
+    pending = current();
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => void flush(), debounceMs);
   }
 
-  const unregister = setAppearanceChangeHandler(schedule);
+  const unregisterAppearance = setAppearanceChangeHandler(schedule);
+  const unregisterAmbience = setAmbienceChangeHandler(schedule);
 
   void (async () => {
     try {
@@ -120,13 +133,24 @@ export function startAppearanceSync(deps: Partial<SyncDeps> = {}): () => void {
             motion: remote.motion,
             rail: remote.rail,
           });
+          if (remote.ambience) {
+            adoptAmbience(parseAmbience(remote.ambience));
+          } else if (readAmbience() !== "engenharia") {
+            // The account predates the ambience (D-298) and this device has one: offer it, once.
+            schedule();
+            await flush();
+            return;
+          }
           setState("saved");
         } else {
           setState("saving");
         }
-      } else if (!sameAppearance(readAppearance(), DEFAULT_APPEARANCE)) {
+      } else if (
+        !sameAppearance(readAppearance(), DEFAULT_APPEARANCE) ||
+        readAmbience() !== "engenharia"
+      ) {
         // A choice made before the account kept one: offer it, once.
-        schedule(readAppearance());
+        schedule();
         await flush();
       }
     } catch {
@@ -137,7 +161,8 @@ export function startAppearanceSync(deps: Partial<SyncDeps> = {}): () => void {
   return () => {
     stopped = true;
     if (timer) clearTimeout(timer);
-    unregister();
+    unregisterAppearance();
+    unregisterAmbience();
   };
 }
 

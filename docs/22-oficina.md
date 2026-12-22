@@ -58,6 +58,7 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
 | 4 | **Bancada**: levar da bandeja para o mapa, o comparador, o Custo e o Eco | **feito (D-259)** |
 | 5 | **Ensaio** por peça e **"Solucionado"**; laudo do projeto | **feito (D-260, D-261, D-263)**: limites do estudo, caso de carga e laudo do projeto |
 | 6 | Tabelas de resultado leves: até 5 colunas, resto em "Detalhes" da linha | **feito (D-264)**: Custo, Dimensionar e Baterias; a da Seleção já tinha cinco |
+| 7 | Ambiente na conta, propriedades no envelope, objetos de Comparar, Eco e Cadernos, cortiça nos fixados, gavetas em Processos e nas famílias | **feito (D-298)** |
 
 ### Camada 2 — projeto com peças (feita, D-257)
 
@@ -67,8 +68,8 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
 - A **soma** é só da fase de material (massa, custo do material, energia incorporada, CO₂ da produção), calculada no backend a cada leitura
   (`app/calculations/assembly.py`). Ausência vem com o motivo; total com peça faltando é recusado, com a soma parcial nomeada.
 - API em `/api/assemblies`; telas em `/app/projetos` e `/app/projetos/[id]` (`components/projects/ProjectWorkspace.tsx`).
-- **Não entrou**, e vai em PR próprio: ambiente guardado na conta e propriedades-chave no envelope. Também ficam para depois: levar o projeto
-  ao Eco Audit e ao Custo, reordenar arrastando, o esquema em blocos.
+- **D-298:** as peças mudam de ordem pela alça ou por "Subir" e "Descer"; o servidor renumera. Cada peça tem anotações e um link para o
+  Custo; o projeto inteiro vai ao Eco num clique, e a peça sem material fica de fora, contada na tela. O esquema em blocos não tem escala.
 
 ### Camada 3 — a bandeja (feita, D-258)
 
@@ -87,7 +88,9 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
 - **O que cada tela faz:** Mapas destaca; Comparar acrescenta; Custo estima ou compara; Eco põe como componente, ou como material da
   alternativa A, B, C ou D; Dimensionar inclui na lista de materiais dimensionados (`SolveRequest.material_ids`, D-270).
 - **Soltar** é `useTrayDrop` (ou `TrayDropZone`): o lugar ganha contorno e recebe id e nome. A tela muda a pergunta; o servidor responde.
-- **Do painel**, o menu do material leva às quatro telas (o painel é modal, nada sai dele arrastado).
+- **Do painel**, o menu do material leva a essas telas e a Sintetizar, e o do processo leva à comparação de Processos (D-298). O painel é
+  modal: nada sai dele arrastado, mas dentro dele os itens mudam de ordem.
+- **Processos** recebe os processos da bandeja (`TrayStrip kind="process"`) e **Sintetizar** recebe os materiais (D-298).
 - **Regra para destino novo:** use `TrayStrip` + `useTrayDrop`, com o motivo escrito quando o comando não cabe, e anuncie o que mudou.
 
 ### Camada 5 — o ensaio (feito, D-260 e D-261)
@@ -106,7 +109,7 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
 
 ## Onde está cada coisa (camada 1)
 
-- `apps/web/lib/ambience.ts`: a escolha, no aparelho (`msai.ambience`), e o script da cabeça.
+- `apps/web/lib/ambience.ts`: a escolha, no aparelho (`msai.ambience`) e na conta (`lib/appearanceSync.ts`, D-298), e o script da cabeça.
 - `apps/web/app/globals.css`, bloco "D-256": tokens, texturas, arquivo, gaveta, envelope.
 - `apps/web/components/workshop/FileCabinet.tsx`: `FileCabinet`, `Drawer`, `Envelope`.
 - `apps/web/components/layout/workshopIcons.tsx`: os seis objetos e `NavIcon`.

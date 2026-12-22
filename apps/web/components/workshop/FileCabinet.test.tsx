@@ -133,4 +133,29 @@ describe("FileCabinet (D-256)", () => {
     await user.click(screen.getByRole("button", { name: /Metais/ }));
     expect(await screen.findByText(t.error)).toBeInTheDocument();
   });
+
+  it("D-298: o envelope mostra as propriedades que o servidor mandou, e a ausência escrita", async () => {
+    search.mockReturnValue(
+      answer(
+        [
+          {
+            ...material(1, "Aço 1020", null),
+            key_values: [
+              { property_slug: "densidade", property_name: "Densidade", value: 7850, unit: "kg/m³", is_missing: false, quality: "MEDIDO" },
+              { property_slug: "modulo_young", property_name: "Módulo de Young", value: null, unit: "GPa", is_missing: true, quality: null },
+            ],
+          },
+        ],
+        1,
+      ),
+    );
+    const user = userEvent.setup();
+    renderCabinet();
+    await user.click(screen.getByRole("button", { name: /Metais/ }));
+    const envelope = (await screen.findByRole("link", { name: "Aço 1020" })).closest("li")!;
+    expect(search).toHaveBeenCalledWith(expect.objectContaining({ resumo: true }));
+    expect(envelope).toHaveTextContent("7.850");
+    expect(within(envelope.querySelector("dl")!).getByText(ptBR.catalog.valueAbsent)).toBeInTheDocument();
+    expect(describeViolations(await findA11yViolations(envelope))).toBe("");
+  });
 });

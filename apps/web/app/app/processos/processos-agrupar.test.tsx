@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render } from "@testing-library/react";
 import { screen, within } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { setAmbience } from "@/lib/ambience";
 import { ptBR } from "@/lib/i18n";
 import type { Process, ProcessClass } from "@/lib/types";
 import { describeViolations, findA11yViolations } from "@/lib/testing/axe";
@@ -79,7 +80,10 @@ const processes: Process[] = [
   proc("Brasagem", uni, 5),
 ];
 
+const getTray = vi.fn(() => Promise.resolve({ items: [] as unknown[], tools: [], max_items: 40 }));
 vi.mock("@/lib/api", () => ({
+  getTray: () => getTray(),
+  getProcess: () => new Promise(() => undefined),
   getAIStatus: () => Promise.resolve({ enabled: true, provider: "mock", simulated: true, disclaimer: "x" }),
   suggestNextSteps: () => Promise.resolve(null),
   getProcessMatrix: () => Promise.resolve({ columns: [], rows: [], without_data: {} }),
@@ -248,5 +252,43 @@ describe("Processos — a tabela ordena pelo cabeçalho (D-254)", () => {
     expect(window.location.search).toContain("comparar=brasagem");
     const violations = await findA11yViolations(document.body);
     expect(violations, describeViolations(violations)).toEqual([]);
+  });
+});
+
+describe("Processos na Oficina (D-298)", () => {
+  afterEach(() => act(() => setAmbience("engenharia")));
+
+  it("cada família é uma gaveta fechada, e a gaveta tem os mesmos processos", async () => {
+    setAmbience("oficina");
+    const { user, container } = setup();
+    const drawer = await screen.findByRole("button", { name: /União/ });
+    expect(drawer).toHaveAttribute("aria-expanded", "false");
+    expect(drawer).toHaveTextContent(t.countProcesses(3));
+    expect(screen.queryByRole("link", { name: /Brasagem/ })).toBeNull();
+    await user.click(drawer);
+    expect(screen.getByRole("link", { name: /Brasagem/ })).toBeInTheDocument();
+    expect(describeViolations(await findA11yViolations(container))).toBe("");
+  });
+
+  it("com busca, a gaveta que tem resultado já vem aberta", async () => {
+    setAmbience("oficina");
+    setup("?busca=brasagem");
+    expect(await screen.findByRole("link", { name: /Brasagem/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Conformação/ })).toBeNull();
+  });
+
+  it("um processo da bandeja entra na comparação pelo botão dele", async () => {
+    const mig = processes.find((p) => p.name === "Solda MIG")!;
+    getTray.mockResolvedValue({
+      items: [
+        { id: 1, kind: "process", compartment: "ferramenta", position: 0, record_id: mig.id, tool: null, name: mig.name, detail: null, href: "/app/processos/solda-mig", unavailable: false },
+      ],
+      tools: [],
+      max_items: 40,
+    });
+    const { user } = setup();
+    await screen.findByShadowRole("group", { name: t.groupsRegion("Conformação") });
+    await user.click(await screen.findByRole("button", { name: ptBR.tray.bench.compareNamed("Solda MIG") }));
+    expect(new URLSearchParams(window.location.search).get("comparar")).toBe("solda-mig");
   });
 });

@@ -154,7 +154,11 @@ export interface ServerSort {
  * word, never a blank or a zero (D-24).
  */
 export function SortValueCell({ material }: { material: MaterialListItem }) {
-  const sv = material.sort_value;
+  return <SortValueText value={material.sort_value} />;
+}
+
+/** The same rule for any value of that shape: an envelope's key properties use it too (D-298). */
+export function SortValueText({ value: sv }: { value: MaterialListItem["sort_value"] }) {
   if (!sv || sv.value === null) {
     return (
       <span className="text-2xs italic text-ink-subtle">

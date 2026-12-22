@@ -11,7 +11,7 @@ import { useSyncExternalStore } from "react";
  * It is a costume and nothing else: no number, colour role, quality colour or chart palette moves,
  * and the accessible name of every control is the same in both.
  *
- * Kept on this device, as the theme and the table density are: the head script wears it before
+ * Kept on this device and, since D-298, on the account too (`lib/appearanceSync.ts`): the head script wears it before
  * first paint (a page-wide texture arriving late is a flash). Storage is wrapped in try/catch; a
  * refused write still applies to this page view.
  */
@@ -69,7 +69,30 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+/** Who hears of a choice the reader made here (the account sync, D-298); `null` when nobody. */
+let onReaderChange: (() => void) | null = null;
+
+/** Registers the one listener for the reader's own changes. Returns how to unregister it. */
+export function setAmbienceChangeHandler(handler: (() => void) | null): () => void {
+  onReaderChange = handler;
+  return () => {
+    if (onReaderChange === handler) onReaderChange = null;
+  };
+}
+
+/** What this device wears now. */
+export function readAmbience(): Ambience {
+  return snapshot();
+}
+
+/** The reader's choice: wears it, remembers it on this device and lets the account know. */
 export function setAmbience(ambience: Ambience): void {
+  adoptAmbience(ambience);
+  onReaderChange?.();
+}
+
+/** Wears an ambience that came from the account (D-298): the same, minus telling the account. */
+export function adoptAmbience(ambience: Ambience): void {
   try {
     window.localStorage.setItem(AMBIENCE_STORAGE_KEY, ambience);
   } catch {

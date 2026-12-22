@@ -7,8 +7,8 @@ import { searchMaterials, type CatalogQuery } from "@/lib/api";
 import { ORIGIN_ATTRIBUTE, markContainerOrigin } from "@/lib/containerTransition";
 import { ptBR } from "@/lib/i18n";
 import type { MaterialListItem } from "@/lib/types";
-import { QualityBar } from "@/components/catalog/MaterialRows";
-import { Button, ButtonLink, ErrorState, ToggleChip, LoadingState } from "@/components/ui";
+import { QualityBar, SortValueText } from "@/components/catalog/MaterialRows";
+import { Button, ButtonLink, DataQualityBadge, ErrorState, ToggleChip, LoadingState } from "@/components/ui";
 import { TakeToTrayButton } from "@/components/tray/AddToTray";
 import { trayDragProps, type TrayTarget } from "@/lib/tray";
 
@@ -64,9 +64,10 @@ export function Drawer({
 }
 
 /**
- * One material, as an envelope in the tray: what the list already knows about it — the name, the
- * subfamily and how much of its data is measured, imported, estimated or absent. No property value
- * is shown here: the search does not carry one, and an envelope must not invent it.
+ * One material, as an envelope in the tray: its name, its subfamily, how much of its data is
+ * measured, imported, estimated or absent and, when the search brought them (D-298), the few
+ * properties most choices start from. The values are the server's, in the reader's unit; one the
+ * material lacks is written as absent, never as a blank or a zero.
  */
 export function Envelope({ material }: { material: MaterialListItem }) {
   // D-258: an envelope can be carried — dragged to the tray, or taken with the button beside its
@@ -87,6 +88,21 @@ export function Envelope({ material }: { material: MaterialListItem }) {
         <TakeToTrayButton target={target} />
       </span>
       {material.subclass ? <span className="text-caption text-ink-muted">{material.subclass}</span> : null}
+      {material.key_values?.length ? (
+        <dl aria-label={t.keyValues(material.name)} className="flex flex-col gap-0.5 text-support">
+          {material.key_values.map((key) => (
+            <div key={key.property_slug} className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <dt className="text-ink-muted">{key.property_name}</dt>
+              <dd className="inline-flex items-center gap-1.5">
+                <SortValueText value={key} />
+                {key.quality ? (
+                  <DataQualityBadge state={key.quality} showLabel={false} />
+                ) : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <QualityBar quality={material.quality} />
     </li>
   );
@@ -102,7 +118,7 @@ function FamilyTray({
   slug: string;
   name: string;
   base: CatalogQuery;
-  onFilter: () => void;
+  onFilter?: () => void;
 }) {
   const [subclass, setSubclass] = useState<string | null>(null);
   const question: CatalogQuery = {
@@ -114,6 +130,7 @@ function FamilyTray({
     limit: DRAWER_PAGE_SIZE,
     offset: 0,
     facetas: true,
+    resumo: true,
   };
   const drawer = useQuery({
     queryKey: ["materials", "gaveta", question],
@@ -163,9 +180,11 @@ function FamilyTray({
         <p role="status" className="mr-auto text-caption text-ink-muted">
           {t.shown(items.length, total)}
         </p>
-        <Button size="sm" variant="ghost" onClick={onFilter}>
-          {t.filterList}
-        </Button>
+        {onFilter ? (
+          <Button size="sm" variant="ghost" onClick={onFilter}>
+            {t.filterList}
+          </Button>
+        ) : null}
         <ButtonLink size="sm" variant="secondary" href={`/app/catalogo/${slug}`}>
           {t.openFamily(name)}
         </ButtonLink>
@@ -196,7 +215,8 @@ export function FileCabinet({
   counts: Record<string, number> | null;
   /** The reader's current question (text and chips), which each drawer narrows to its family. */
   base: CatalogQuery;
-  onFilterFamily: (slug: string) => void;
+  /** Narrows the list below the cabinet; absent where the page has none to narrow (D-298). */
+  onFilterFamily?: (slug: string) => void;
 }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   return (
@@ -215,7 +235,7 @@ export function FileCabinet({
               slug={family.slug}
               name={family.name}
               base={base}
-              onFilter={() => onFilterFamily(family.slug)}
+              onFilter={onFilterFamily ? () => onFilterFamily(family.slug) : undefined}
             />
           </Drawer>
         );

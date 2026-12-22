@@ -2,7 +2,7 @@
 
 import { ptBR } from "@/lib/i18n";
 import type { ReactNode } from "react";
-import { trayDragProps, trayMaterials, useTray, useTrayAvailable, useTrayDrop } from "@/lib/tray";
+import { trayDragProps, trayRecords, useTray, useTrayAvailable, useTrayDrop, type TrayTarget } from "@/lib/tray";
 import type { TrayItem } from "@/lib/types";
 import { Button, InfoTip } from "@/components/ui";
 
@@ -27,13 +27,20 @@ export interface TrayStripAction {
  * It is a marker's list: names and ids. Whatever the screen then shows about the material is the
  * server's answer to the request the action changes. With an empty tray it renders nothing.
  */
-export function TrayStrip({ hint, actions }: { hint: string; actions: TrayStripAction[] }) {
+export function TrayStrip(props: TrayStripProps) {
   if (!useTrayAvailable()) return null;
-  return <Strip hint={hint} actions={actions} />;
+  return <Strip {...props} />;
 }
 
-function Strip({ hint, actions }: { hint: string; actions: TrayStripAction[] }) {
-  const carried: TrayItem[] = trayMaterials(useTray().data);
+interface TrayStripProps {
+  hint: string;
+  actions: TrayStripAction[];
+  /** Which records of the tray this bench takes (D-298: Processos takes the processes). */
+  kind?: TrayTarget["kind"];
+}
+
+function Strip({ hint, actions, kind = "material" }: TrayStripProps) {
+  const carried: TrayItem[] = trayRecords(useTray().data, kind);
   if (carried.length === 0) return null;
   const t = ptBR.tray;
   return (
@@ -52,7 +59,7 @@ function Strip({ hint, actions }: { hint: string; actions: TrayStripAction[] }) 
               key={item.id}
               className="ds-tray-chip"
               data-tray-carry
-              {...trayDragProps({ kind: "material", id, name: item.name })}
+              {...trayDragProps({ kind, id, name: item.name })}
             >
               <span className="min-w-0 break-words">{item.name}</span>
               {actions.map((action) => {
@@ -85,14 +92,17 @@ function Strip({ hint, actions }: { hint: string; actions: TrayStripAction[] }) 
 /** A place of the screen that accepts a carried material; the outline shows it while one is over. */
 export function TrayDropZone({
   onMaterial,
+  kind,
   className,
   children,
 }: {
   onMaterial: (id: number, name: string) => void;
+  /** What it accepts; a material when left out. */
+  kind?: TrayTarget["kind"];
   className?: string;
   children: ReactNode;
 }) {
-  const drop = useTrayDrop(onMaterial);
+  const drop = useTrayDrop(onMaterial, kind);
   return (
     <div className={className ?? "rounded-card"} {...drop}>
       {children}

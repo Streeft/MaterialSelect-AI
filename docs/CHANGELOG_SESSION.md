@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 257 — 22/12/26 — Oficina: as camadas que faltavam (D-298)
+
+Projeto: ordem das peças arrastando ou pelo menu, anotações, esquema em blocos e um clique para o Eco e o Custo. Bandeja: ordem
+dentro do painel e destino para os processos. Ambiente guardado na conta, propriedades no envelope, três objetos novos no
+trilho, cortiça nos fixados e gavetas em Processos e nas famílias. "Desfazer" devolve o caso de carga da peça. Pede o Deploy da
+API (migração aditiva). Também foi lida a medição de uso: 412 eventos, e só o INP de Mapas passa do limite (276 ms no p75).
+
+---
+
 ## Sessão 256 — 20/12/26 — Os textos que vêm da API, pelo guia de voz (D-297)
 
 A regra da busca por composição, a regra das mudanças entre versões, as notas dos tipos do Sintetizador e as notas das

@@ -26,6 +26,8 @@ import {
   listSynthesisKinds,
   previewSynthesis,
 } from "@/lib/api";
+import { TrayStrip } from "@/components/tray/TrayStrip";
+import { useAnnounce } from "@/components/ui/Announcer";
 import { ptBR } from "@/lib/i18n";
 import { formatNumber, prettyUnit } from "@/lib/format";
 import {
@@ -327,6 +329,7 @@ export default function SintetizarPage() {
 
   const kindName = useId();
   const [recipe, setRecipe] = useUrlState(RECIPE_URL);
+  const announce = useAnnounce();
   const {
     kind,
     parentA,
@@ -562,6 +565,35 @@ export default function SintetizarPage() {
 
       <ParamsResultLayout>
         <ParamsPanel>
+          {/* D-298: a material of the tray becomes one of the two of the recipe. */}
+          <TrayStrip
+            hint={ptBR.tray.bench.synthHint}
+            actions={(kind === "espuma" ? (["parentA"] as const) : (["parentA", "parentB"] as const)).map(
+              (side) => {
+                const label =
+                  side === "parentB"
+                    ? kind === "painel"
+                      ? t.coreLabel
+                      : t.parentBLabel
+                    : kind === "composito"
+                      ? t.parentALabel
+                      : kind === "painel"
+                        ? t.faceLabel
+                        : t.parentASolidLabel;
+                const chosen = side === "parentA" ? selectedA : selectedB;
+                return {
+                  label,
+                  describe: (name: string) => ptBR.tray.bench.synthNamed(name, label),
+                  run: (id: number, name: string) => {
+                    setRecipe({ [side]: String(id) });
+                    announce(ptBR.tray.bench.synthDone(name, label));
+                  },
+                  disabledReason: (id: number) =>
+                    String(id) === chosen ? ptBR.tray.bench.synthIs(label) : undefined,
+                };
+              },
+            )}
+          />
           <StepCard
             title={t.recipeStep}
             bodyClassName="grid gap-4 sm:grid-cols-2 xl:grid-cols-1"

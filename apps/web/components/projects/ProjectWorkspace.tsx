@@ -36,6 +36,7 @@ import {
   Alert,
   Breadcrumb,
   Button,
+  ButtonLink,
   Combobox,
   ConfirmDialog,
   DataQualityBadge,
@@ -54,10 +55,14 @@ import {
   type ComboboxOption,
 } from "@/components/ui";
 import { IconPlus } from "@/components/ui/icons";
+import { useDefaults } from "@/lib/useDefaults";
+import { useReorder } from "@/lib/reorder";
 import { trayDragProps, trayMaterials, useTray, useTrayDrop } from "@/lib/tray";
 import type { LoadCase, TrayItem } from "@/lib/types";
 import { PartLoadCase } from "./PartLoadCase";
+import { ProjectDiagram } from "./ProjectDiagram";
 import { ProjectTrial } from "./ProjectTrial";
+import { costHref, ecoHref } from "./projectLinks";
 import { ASSEMBLIES_KEY, assemblyKey } from "./keys";
 
 const t = ptBR.projects;
@@ -66,7 +71,6 @@ const ROLES: readonly PartRole[] = ["estrutural", "fixacao", "acabamento", "outr
 const QUANTITIES: readonly AssemblyQuantity[] = ["mass", "material_cost", "embodied_energy", "carbon"];
 const QUALITIES: readonly string[] = ["MEDIDO", "IMPORTADO", "ESTIMADO"];
 
-/** A figure of one part: the server's number with its unit, or the server's reason. Never a zero. */
 /**
  * The unit printed after a number. A cost has none to print: the catalogue records cost per mass
  * without a currency (D-65), and the page says so once, in the server's words, under the totals.
@@ -75,6 +79,7 @@ function shownUnit(quantity: AssemblyQuantity, unit: string): string {
   return quantity === "material_cost" ? "" : ` ${unit}`;
 }
 
+/** A figure of one part: the server's number with its unit, or the server's reason. Never a zero. */
 function FigureValue({ figure, unit }: { figure: AssemblyFigure; unit: string }) {
   if (figure.value === null) {
     return <span className="text-support italic text-ink-muted">{figure.reason}</span>;
@@ -133,6 +138,7 @@ function PartCard({
   loadCases,
   loadCasesState,
   onLoadCase,
+  order,
 }: {
   part: AssemblyPart;
   units: Record<AssemblyQuantity, string>;
@@ -148,6 +154,8 @@ function PartCard({
   loadCases: LoadCase[];
   loadCasesState: "loading" | "error" | "ready";
   onLoadCase: (declared: { key: string; inputs: Record<string, number> } | null) => void;
+  /** D-298: the part's place in the project; `null` at the end it is already at. */
+  order: { up: (() => void) | null; down: (() => void) | null; handle: object; row: object };
 }) {
   const [name, setName] = useState(part.name);
   const drop = useTrayDrop(onUseCarried);
@@ -185,15 +193,24 @@ function PartCard({
     ];
   }, [materialOptions, part.material]);
 
+  const cost = costHref(part);
+
   return (
-    <li>
+    <li {...order.row}>
       <section
+        id={`peca-${part.id}`}
         aria-label={t.partRegion(part.name)}
-        className="flex flex-col gap-4 rounded-card border border-line bg-panel p-4"
+        className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-panel p-4"
         // D-258: a material dragged from the tray's strip lands here. The outline says where.
         {...drop}
       >
         <div className="flex flex-wrap items-end gap-3">
+          {order.up || order.down ? (
+            // For the mouse only: the same move is in the part's menu, by name.
+            <span aria-hidden title={t.dragPart} className="ds-order-handle" {...order.handle}>
+              ⠿
+            </span>
+          ) : null}
           <Input
             className="min-w-0 flex-1 basis-48"
             label={t.partName}
@@ -245,6 +262,8 @@ function PartCard({
                   {ptBR.tray.useInPart(item.name)}
                 </MenuItem>
               ))}
+            {order.up ? <MenuItem onSelect={order.up}>{ptBR.order.up}</MenuItem> : null}
+            {order.down ? <MenuItem onSelect={order.down}>{ptBR.order.down}</MenuItem> : null}
             <MenuItem onSelect={onRemove} disabled={busy}>
               {t.removePart}
             </MenuItem>
@@ -266,12 +285,19 @@ function PartCard({
             {part.material_unavailable ? (
               <Alert tone="warning">{t.materialGone}</Alert>
             ) : part.material ? (
-              <Link
-                href={`/app/materiais/${part.material.id}`}
-                className="touch-target self-start text-support font-medium text-brand-700 underline"
-              >
-                {t.materialSheet(part.material.name)}
-              </Link>
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                <Link
+                  href={`/app/materiais/${part.material.id}`}
+                  className="touch-target text-support font-medium text-brand-700 underline"
+                >
+                  {t.materialSheet(part.material.name)}
+                </Link>
+                {cost ? (
+                  <Link href={cost} className="touch-target text-support font-medium text-brand-700 underline">
+                    {t.toCost(part.name)}
+                  </Link>
+                ) : null}
+              </span>
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col gap-1">
@@ -308,6 +334,19 @@ function PartCard({
           casesState={loadCasesState}
           busy={busy}
           onSave={onLoadCase}
+        />
+
+        <Textarea
+          key={part.notes ?? ""}
+          label={t.notes}
+          hint={t.notesHint}
+          maxLength={500}
+          rows={1}
+          defaultValue={part.notes ?? ""}
+          onBlur={(event) => {
+            const next = event.target.value.trim() || null;
+            if (next !== part.notes) onPatch({ notes: next });
+          }}
         />
 
         <dl aria-label={t.figures(part.name)} className="well grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -382,6 +421,16 @@ export function ProjectWorkspace({ id }: { id: number }) {
     },
   });
 
+  /** The server renumbers the project and answers it in the new order (D-298). */
+  const movePart = (partId: number, place: number) => {
+    const name = project.data?.parts.find((part) => part.id === partId)?.name ?? "";
+    write.mutate(() => updateAssemblyPart(id, partId, { position: place }), {
+      onSuccess: (next) => announce(ptBR.order.moved(name, place + 1, next.parts.length)),
+    });
+  };
+  const reorder = useReorder("peca", movePart);
+  const defaults = useDefaults();
+
   const [confirming, setConfirming] = useState(false);
   const [newName, setNewName] = useState("");
   const [newRole, setNewRole] = useState<PartRole>("estrutural");
@@ -400,6 +449,9 @@ export function ProjectWorkspace({ id }: { id: number }) {
   const units = Object.fromEntries(
     QUANTITIES.map((quantity) => [quantity, data.totals[quantity].unit]),
   ) as Record<AssemblyQuantity, string>;
+
+  const eco = defaults.data ? ecoHref(data.parts, defaults.data.eco) : null;
+  const withoutMaterial = data.parts.filter((part) => part.material === null).length;
 
   const addPart = () => {
     const name = newName.trim();
@@ -422,6 +474,7 @@ export function ProjectWorkspace({ id }: { id: number }) {
       material_id: part.material?.id ?? null,
       study_id: part.study?.id ?? null,
       notes: part.notes,
+      load_case: part.load_case ? { key: part.load_case.key, inputs: part.load_case.inputs } : null,
     };
     write.mutate(() => deleteAssemblyPart(id, part.id), {
       onSuccess: () => {
@@ -495,6 +548,7 @@ export function ProjectWorkspace({ id }: { id: number }) {
 
         <Section id="pecas" title={t.parts} info={t.partsHint}>
           <div className="flex flex-col gap-4">
+            {data.parts.length > 1 ? <ProjectDiagram parts={data.parts} /> : null}
             {carried.length > 0 && data.parts.length > 0 ? (
               // D-258: the tray's materials on the bench, to drag onto a part. The same choice
               // is in each part's menu, so dragging is never the only way.
@@ -523,7 +577,7 @@ export function ProjectWorkspace({ id }: { id: number }) {
               <p className="text-support text-ink-muted">{t.partsEmpty}</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {data.parts.map((part) => (
+                {data.parts.map((part, index) => (
                   <PartCard
                     // Keyed by what the drafts mirror: a value the server changed remounts them.
                     key={`${part.id}:${part.name}:${part.quantity}:${part.unit_mass}`}
@@ -532,6 +586,12 @@ export function ProjectWorkspace({ id }: { id: number }) {
                     materialOptions={materialOptions}
                     studies={materialStudies}
                     busy={write.isPending}
+                    order={{
+                      up: index > 0 ? () => movePart(part.id, index - 1) : null,
+                      down: index < data.parts.length - 1 ? () => movePart(part.id, index + 1) : null,
+                      handle: reorder.handle(part.id),
+                      row: reorder.row(part.id, index),
+                    }}
                     onPatch={(patch) => write.mutate(() => updateAssemblyPart(id, part.id, patch))}
                     onRemove={() => removePart(part)}
                     carried={carried}
@@ -609,6 +669,16 @@ export function ProjectWorkspace({ id }: { id: number }) {
             </dl>
           )}
           <p className="text-caption text-ink-muted">{data.monetary_unit_note}</p>
+          {eco ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <ButtonLink variant="secondary" href={eco}>
+                {t.toEco}
+              </ButtonLink>
+              <p className="min-w-0 flex-1 basis-60 text-support text-ink-muted">
+                {withoutMaterial > 0 ? t.toEcoWithout(withoutMaterial) : t.toEcoHint}
+              </p>
+            </div>
+          ) : null}
         </Section>
 
         <Section id="ensaio" title={t.trial.title} info={t.trial.hint}>

@@ -5,6 +5,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.domain.errors import ConflictError, NotFoundError, ValidationError
+from app.domain.ordering import place_at
 from app.domain.tray_tools import TOOLS_BY_SLUG, TRAY_TOOLS
 from app.models.tray import TrayItem
 from app.repositories.tray_repository import TrayRepository
@@ -112,7 +113,8 @@ class TrayService:
                 ]
                 item.position = max(siblings, default=-1) + 1
         if patch.position is not None:
-            item.position = patch.position
+            siblings = [i for i in self.repo.list_items() if i.compartment == item.compartment]
+            place_at(siblings, item, patch.position)
         self.repo.commit()
         return self._reread()
 

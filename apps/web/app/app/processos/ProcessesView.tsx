@@ -1,6 +1,10 @@
 "use client";
 
 import { TakeToTrayButton } from "@/components/tray/AddToTray";
+import { TrayDropZone, TrayStrip } from "@/components/tray/TrayStrip";
+import { Drawer } from "@/components/workshop/FileCabinet";
+import { useAnnounce } from "@/components/ui/Announcer";
+import { useAmbience } from "@/lib/ambience";
 import { trayDragProps } from "@/lib/tray";
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
@@ -83,6 +87,8 @@ type FilterKey = "familia" | "subfamilia" | "uso";
 
 function ProcessesPageContent() {
   const [url, setUrl] = useUrlState(PROCESSES_URL);
+  const ambience = useAmbience();
+  const announce = useAnnounce();
   const classes = useQuery({
     queryKey: ["process-classes"],
     queryFn: listProcessClasses,
@@ -192,6 +198,30 @@ function ProcessesPageContent() {
     Boolean(needle) ||
     capActive ||
     Object.values(view.filters).some((value) => value !== null);
+  // Filtered, a family with nothing left stays off the grid
+  // instead of showing an empty card that reads as "no data".
+  const shownFamilies = roots(allClasses).filter(
+    (root) => !filtered || shown.some((p) => rootOf.get(p.class_slug)?.slug === root.slug),
+  );
+
+  // D-298: a process of the tray joins the side-by-side comparison.
+  const slugOf = (id: number) => (processes.data ?? []).find((p) => p.id === id)?.slug;
+  const compareReason = (id: number) => {
+    const slug = slugOf(id);
+    if (!slug) return ptBR.tray.unavailable;
+    if (url.comparar.includes(slug)) return ptBR.tray.bench.alreadyCompared;
+    return url.comparar.length >= MAX_COMPARE_PROCESSES ? ptBR.tray.bench.compareFull : undefined;
+  };
+  const compareCarried = (id: number, name: string) => {
+    const reason = compareReason(id);
+    if (reason) {
+      announce(reason);
+      return;
+    }
+    toggleCompare(slugOf(id)!);
+    announce(ptBR.tray.bench.compared(name));
+  };
+
   const clearAll = () => {
     view.clearFilters();
     setUrl({ busca: "", massa: "", espessura: "", lote: "" });
@@ -436,21 +466,20 @@ function ProcessesPageContent() {
               selected={url.comparar}
               onToggle={toggleCompare}
             />
+          ) : ambience === "oficina" ? (
+            <ProcessCabinet
+              families={shownFamilies}
+              classes={classes.data}
+              processes={shown}
+              selected={url.comparar}
+              onToggle={toggleCompare}
+              filtered={filtered}
+            />
           ) : (
             // A grid, not a stack: three families at full width were three
             // thin strips of tiny badges with the right half of each empty.
             <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {roots(classes.data)
-                // Filtered, a family with nothing left stays off the grid
-                // instead of showing an empty card that reads as "no data".
-                .filter(
-                  (root) =>
-                    !filtered ||
-                    shown.some(
-                      (p) => rootOf.get(p.class_slug)?.slug === root.slug,
-                    ),
-                )
-                .map((root) => (
+              {shownFamilies.map((root) => (
                   <FamilyCard
                     key={root.slug}
                     family={root}
@@ -466,13 +495,27 @@ function ProcessesPageContent() {
         </Section>
       )}
 
-      {url.comparar.length > 0 ? (
-        <ProcessCompare
-          slugs={url.comparar}
-          onRemove={toggleCompare}
-          onClear={() => setUrl({ comparar: [] })}
+      <TrayDropZone kind="process" onMaterial={compareCarried} className="flex flex-col gap-3 rounded-card">
+        <TrayStrip
+          kind="process"
+          hint={ptBR.tray.bench.processHint}
+          actions={[
+            {
+              label: ptBR.tray.bench.compare,
+              describe: ptBR.tray.bench.compareNamed,
+              run: compareCarried,
+              disabledReason: compareReason,
+            },
+          ]}
         />
-      ) : null}
+        {url.comparar.length > 0 ? (
+          <ProcessCompare
+            slugs={url.comparar}
+            onRemove={toggleCompare}
+            onClear={() => setUrl({ comparar: [] })}
+          />
+        ) : null}
+      </TrayDropZone>
     </div>
   );
 }
@@ -617,6 +660,51 @@ function ProcessLines({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The families as the drawers of a tool chest (D-298, "Oficina"): the same card inside, so the two
+ * ambiences hold the same processes. While a search or a filter is on, the drawers with a result
+ * open by themselves; otherwise the reader opens the ones they want.
+ */
+function ProcessCabinet({
+  families,
+  classes,
+  processes,
+  filtered,
+  ...compare
+}: CompareProps & {
+  families: ProcessClass[];
+  classes: ProcessClass[];
+  processes: Process[];
+  filtered: boolean;
+}) {
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  return (
+    <div className="oficina-cabinet">
+      {families.map((family) => {
+        const open = toggled[family.slug] ?? filtered;
+        const subtree = descendantSlugs(family.slug, classes);
+        return (
+          <Drawer
+            key={family.slug}
+            name={family.name}
+            count={t.countProcesses(processes.filter((p) => subtree.has(p.class_slug)).length)}
+            open={open}
+            onToggle={() => setToggled((current) => ({ ...current, [family.slug]: !open }))}
+          >
+            <FamilyCard
+              family={family}
+              classes={classes}
+              processes={processes}
+              filtered={filtered}
+              {...compare}
+            />
+          </Drawer>
+        );
+      })}
+    </div>
   );
 }
 

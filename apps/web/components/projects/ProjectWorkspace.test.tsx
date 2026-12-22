@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { ecoUrlSpec } from "@/app/app/eco/ecoBrief";
+import { SnackbarProvider } from "@/components/ui/Snackbar";
+import { readUrlState } from "@/lib/urlCodecs";
 import { ptBR } from "@/lib/i18n";
+import { defaultsFixture } from "@/lib/defaults.fixture";
 import type { Assembly, AssemblyPart, AssemblyTotal } from "@/lib/types";
 import { findA11yViolations, describeViolations } from "@/lib/testing/axe";
 import { renderWithQuery } from "@/lib/testing/queryWrapper";
@@ -11,6 +15,7 @@ import { ProjectWorkspace } from "./ProjectWorkspace";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const api = vi.hoisted(() => ({
+  getDefaults: vi.fn(),
   getTray: vi.fn(),
   getAssembly: vi.fn(),
   updateAssembly: vi.fn(),
@@ -398,5 +403,124 @@ describe("ProjectWorkspace (D-257)", () => {
     renderWorkspace();
     expect(await screen.findByText(t.trial.empty)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: t.report.open })).toBeNull();
+  });
+
+  it("D-298: muda a ordem pelo menu e arrastando, e diz onde a peça ficou", async () => {
+    const top = part({});
+    const leg = part({ id: 2, position: 1, name: "Perna" });
+    api.getAssembly.mockResolvedValue(project([top, leg]));
+    api.updateAssemblyPart.mockResolvedValue(project([leg, top]));
+    const user = userEvent.setup();
+    renderWorkspace();
+    const card = await screen.findByRole("region", { name: t.partRegion("Tampo") });
+    await user.click(within(card).getByRole("button", { name: t.partMenu("Tampo") }));
+    // The first part has nowhere up to go.
+    expect(screen.queryByRole("menuitem", { name: ptBR.order.up })).toBeNull();
+    await user.click(screen.getByRole("menuitem", { name: ptBR.order.down }));
+    await waitFor(() => expect(api.updateAssemblyPart).toHaveBeenCalledWith(5, 1, { position: 1 }));
+    expect(await screen.findByText(ptBR.order.moved("Tampo", 2, 2))).toBeInTheDocument();
+
+    // The same move with the mouse: the leg now comes first; drag it onto the top.
+    const store = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? "",
+      get types() {
+        return [...store.keys()];
+      },
+    };
+    const grip = (name: string) =>
+      screen.getByRole("region", { name: t.partRegion(name) }).querySelector(".ds-order-handle")!;
+    fireEvent.dragStart(grip("Perna"), { dataTransfer });
+    const target = screen.getByRole("region", { name: t.partRegion("Tampo") });
+    fireEvent.dragOver(target, { dataTransfer });
+    fireEvent.drop(target, { dataTransfer });
+    await waitFor(() => expect(api.updateAssemblyPart).toHaveBeenLastCalledWith(5, 2, { position: 1 }));
+  });
+
+  it("D-298: a anotação é salva ao sair do campo, e em branco vira ausência", async () => {
+    api.getAssembly.mockResolvedValue(project([part({ notes: "Conferir a espessura" })]));
+    api.updateAssemblyPart.mockResolvedValue(project([part({ notes: null })]));
+    const user = userEvent.setup();
+    renderWorkspace();
+    const card = await screen.findByRole("region", { name: t.partRegion("Tampo") });
+    const notes = within(card).getByRole("textbox", { name: t.notes });
+    expect(notes).toHaveValue("Conferir a espessura");
+    await user.clear(notes);
+    await user.tab();
+    await waitFor(() => expect(api.updateAssemblyPart).toHaveBeenCalledWith(5, 1, { notes: null }));
+  });
+
+  it("D-298: leva as peças com material ao Eco e cada uma ao Custo, sem inventar material nem massa", async () => {
+    api.getDefaults.mockResolvedValue(defaultsFixture);
+    api.getAssembly.mockResolvedValue(
+      project([
+        part({ quantity: 2 }),
+        part({ id: 2, name: "Perna", unit_mass: null }),
+        part({ id: 3, name: "Prego", material: null }),
+      ]),
+    );
+    renderWorkspace();
+    const eco = await screen.findByRole("link", { name: t.toEco });
+    const brief = readUrlState(ecoUrlSpec(defaultsFixture.eco), new URL(eco.getAttribute("href")!, "https://x").search);
+    // The Eco screen reads exactly what was sent, and the part with no material is left out in words.
+    expect(brief.components.map((c) => [c.name, c.material, c.mass, c.quantity])).toEqual([
+      ["Tampo", "7", "12", "2"],
+      ["Perna", "7", "", "1"],
+    ]);
+    expect(screen.getByText(t.toEcoWithout(1))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: t.toCost("Tampo") })).toHaveAttribute(
+      "href",
+      "/app/custo?material=7&massa=12",
+    );
+    expect(screen.getByRole("link", { name: t.toCost("Perna") })).toHaveAttribute("href", "/app/custo?material=7");
+    expect(screen.queryByRole("link", { name: t.toCost("Prego") })).toBeNull();
+  });
+
+  it("D-298: o esquema tem um bloco por peça, que leva à peça", async () => {
+    api.getAssembly.mockResolvedValue(
+      project([part({}), part({ id: 2, name: "Prego", role: "fixacao", quantity: 8, material: null })]),
+    );
+    const { container } = renderWorkspace();
+    const diagram = await screen.findByRole("figure", { name: t.diagram.title });
+    expect(within(diagram).getByRole("link", { name: /Tampo/ })).toHaveAttribute("href", "#peca-1");
+    const nail = within(within(diagram).getByRole("group", { name: t.roles.fixacao })).getByRole("link");
+    expect(nail).toHaveTextContent("Prego (8)");
+    expect(nail).toHaveTextContent(t.materialNone);
+    expect(container.querySelector("#peca-2")).not.toBeNull();
+    expect(describeViolations(await findA11yViolations(container))).toBe("");
+  });
+
+  it("D-298: desfazer a remoção devolve também o caso de carga e o lugar", async () => {
+    const declared = {
+      key: "tirante-rigidez",
+      label: "Tirante em tração, rigidez especificada",
+      inputs: { comprimento: 2, rigidez: 500 },
+      unavailable: false,
+    };
+    const top = part({ load_case: declared });
+    api.getAssembly.mockResolvedValue(project([top]));
+    api.deleteAssemblyPart.mockResolvedValue(project([]));
+    api.addAssemblyPart.mockResolvedValue(project([part({ id: 9 })]));
+    api.updateAssemblyPart.mockResolvedValue(project([part({ id: 9 })]));
+    const user = userEvent.setup();
+    renderWithQuery(
+      <SnackbarProvider>
+        <AnnouncerProvider>
+          <ProjectWorkspace id={5} />
+        </AnnouncerProvider>
+      </SnackbarProvider>,
+    );
+    const card = await screen.findByRole("region", { name: t.partRegion("Tampo") });
+    await user.click(within(card).getByRole("button", { name: t.partMenu("Tampo") }));
+    await user.click(screen.getByRole("menuitem", { name: t.removePart }));
+    await user.click(await screen.findByRole("button", { name: ptBR.snackbar.undo }));
+    await waitFor(() =>
+      expect(api.addAssemblyPart).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({ load_case: { key: declared.key, inputs: declared.inputs } }),
+      ),
+    );
+    await waitFor(() => expect(api.updateAssemblyPart).toHaveBeenCalledWith(5, 9, { position: 0 }));
   });
 });
