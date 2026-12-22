@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { renderWithQuery as render } from "@/lib/testing/queryWrapper";
 import { screen, within } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
@@ -119,7 +119,7 @@ describe("AshbyMap — laço, anéis e linha móvel (D-213)", () => {
     const onSelectPoints = vi.fn();
     render(<AshbyMap map={makeMap()} enableBoxSelect enableLasso onSelectPoints={onSelectPoints} />);
     await user.click(await screen.findByTestId("lasso"));
-    expect(onSelectPoints).toHaveBeenCalledWith([12, 11]);
+    await waitFor(() => expect(onSelectPoints).toHaveBeenCalledWith([12, 11]));
   });
 
   it("o cursor oferece caixa, laço, mover linha e navegar quando a página dá cada um", async () => {

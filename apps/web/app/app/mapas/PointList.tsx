@@ -1,18 +1,83 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import type { MapAxis, MapPoint } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { formatNumber, prettyUnit } from "@/lib/format";
+import { useStableCallback } from "@/lib/useStableCallback";
 import { Section } from "@/components/ui";
 
 const t = ptBR.map;
+
+const NO_TICKS: ReadonlyMap<number, boolean> = new Map();
 
 /** `Densidade 2,7 g/cm³` — one coordinate as it is read aloud and shown in a cell. */
 function reading(axis: MapAxis, value: number): string {
   return `${axis.property_name} ${formatNumber(value)} ${prettyUnit(axis.unit)}`.trim();
 }
+
+/** One row, redrawn only when it is the one that changed (D-300): the list has hundreds. */
+const PointRow = memo(function PointRow({
+  point,
+  index,
+  selected,
+  hovered,
+  current,
+  boxRef,
+  onToggle,
+  onFocusRow,
+  onBlurRow,
+}: {
+  point: MapPoint;
+  index: number;
+  selected: boolean;
+  hovered: boolean;
+  /** The row whose checkbox is in the tab order. */
+  current: boolean;
+  boxRef: (index: number, node: HTMLInputElement | null) => void;
+  onToggle: (id: number) => void;
+  onFocusRow: (point: MapPoint, index: number) => void;
+  onBlurRow: () => void;
+}) {
+  return (
+    <tr
+      data-hover={hovered ? "true" : undefined}
+      className={cn(
+        "border-t border-line",
+        selected && "bg-primary-container/40",
+        hovered && "bg-surface-container-high",
+      )}
+    >
+      <td className="px-3 py-1.5">
+        <input
+          ref={(node) => boxRef(index, node)}
+          type="checkbox"
+          className="h-4 w-4 accent-[rgb(var(--accent))]"
+          aria-label={t.pointSelect(point.material_name)}
+          checked={selected}
+          tabIndex={current ? 0 : -1}
+          onChange={() => onToggle(point.material_id)}
+          onFocus={() => onFocusRow(point, index)}
+          onBlur={onBlurRow}
+        />
+      </td>
+      <th scope="row" className="px-3 py-1.5 text-left font-medium text-ink">
+        {point.material_name}
+      </th>
+      <td className="px-3 py-1.5 text-ink-muted">{point.class_name}</td>
+      <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(point.x)}</td>
+      <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(point.y)}</td>
+    </tr>
+  );
+});
 
 /**
  * The points the map shows, as a table a keyboard can walk (D-213).
@@ -27,7 +92,7 @@ function reading(axis: MapAxis, value: number): string {
  *
  * Values are the map's own (reading units, D-70); nothing is recomputed.
  */
-export function PointList({
+export const PointList = memo(function PointList({
   points,
   xAxis,
   yAxis,
@@ -56,6 +121,37 @@ export function PointList({
     setCursor(next);
     boxes.current[next]?.focus();
   }
+
+  // D-300: a box on the figure marks hundreds of rows at once, so the marks follow it one render
+  // behind. The row the reader ticks here cannot wait — a checkbox that answers late looks
+  // broken — so its new state is held until the selection brings it.
+  const marked = useDeferredValue(selected);
+  const [ticked, setTicked] = useState<ReadonlyMap<number, boolean>>(NO_TICKS);
+  useEffect(() => {
+    if (marked === selected) setTicked(NO_TICKS);
+  }, [marked, selected]);
+  const isMarked = (id: number) => ticked.get(id) ?? marked.has(id);
+
+  const boxRef = useStableCallback((index: number, node: HTMLInputElement | null) => {
+    boxes.current[index] = node;
+  });
+  const toggleRow = useStableCallback((id: number) => {
+    setTicked((before) => new Map(before).set(id, !selected.has(id)));
+    onToggle(id);
+  });
+  const blurredRow = useStableCallback(() => onFocusPoint(null));
+  const focusedRow = useStableCallback((point: MapPoint, index: number) => {
+    setCursor(index);
+    onFocusPoint(point.material_id);
+    setAnnouncement(
+      t.pointAnnounce(
+        point.material_name,
+        point.class_name,
+        reading(xAxis, point.x),
+        reading(yAxis, point.y),
+      ),
+    );
+  });
 
   function handleKey(event: KeyboardEvent<HTMLTableSectionElement>) {
     const moves: Record<string, number> = {
@@ -102,54 +198,20 @@ export function PointList({
               </tr>
             </thead>
             <tbody onKeyDown={handleKey}>
-              {points.map((point, index) => {
-                const id = point.material_id;
-                const isSelected = selected.has(id);
-                return (
-                  <tr
-                    key={point.record_id ?? id}
-                    data-hover={hoverId === id ? "true" : undefined}
-                    className={cn(
-                      "border-t border-line",
-                      isSelected && "bg-primary-container/40",
-                      hoverId === id && "bg-surface-container-high",
-                    )}
-                  >
-                    <td className="px-3 py-1.5">
-                      <input
-                        ref={(node) => {
-                          boxes.current[index] = node;
-                        }}
-                        type="checkbox"
-                        className="h-4 w-4 accent-[rgb(var(--accent))]"
-                        aria-label={t.pointSelect(point.material_name)}
-                        checked={isSelected}
-                        tabIndex={index === current ? 0 : -1}
-                        onChange={() => onToggle(id)}
-                        onFocus={() => {
-                          setCursor(index);
-                          onFocusPoint(id);
-                          setAnnouncement(
-                            t.pointAnnounce(
-                              point.material_name,
-                              point.class_name,
-                              reading(xAxis, point.x),
-                              reading(yAxis, point.y),
-                            ),
-                          );
-                        }}
-                        onBlur={() => onFocusPoint(null)}
-                      />
-                    </td>
-                    <th scope="row" className="px-3 py-1.5 text-left font-medium text-ink">
-                      {point.material_name}
-                    </th>
-                    <td className="px-3 py-1.5 text-ink-muted">{point.class_name}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(point.x)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(point.y)}</td>
-                  </tr>
-                );
-              })}
+              {points.map((point, index) => (
+                <PointRow
+                  key={point.record_id ?? point.material_id}
+                  point={point}
+                  index={index}
+                  selected={isMarked(point.material_id)}
+                  hovered={hoverId === point.material_id}
+                  current={index === current}
+                  boxRef={boxRef}
+                  onToggle={toggleRow}
+                  onFocusRow={focusedRow}
+                  onBlurRow={blurredRow}
+                />
+              ))}
             </tbody>
           </table>
         </div>
@@ -159,4 +221,4 @@ export function PointList({
       </p>
     </Section>
   );
-}
+});

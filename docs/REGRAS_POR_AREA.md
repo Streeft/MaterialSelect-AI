@@ -496,6 +496,8 @@ cliente só manda o nível escolhido entre os `steps` ou o ponto do ponteiro em 
 calcula um M. Mapas clássicos são dados do backend (`domain/map_presets.py`: eixos, escala, índice; nenhum número de
 material). Seleção (caixa, laço, lista) e linha móvel vão para a URL pelo `useUrlState` (`mapas/mapUrl.ts`); ids vindos
 da URL são memorizados pela string para não redesenhar o mapa (D-190). Painel no `aside` com `.msds-card` não encolhe.
+A figura só redesenha quando muda (D-300): `config`, handlers e valores padrão do `MapPlot` têm identidade fixa, `data` e
+`layout` chegam por `useDeferredValue`, e o que lê um ponto pela posição usa `drawn.map`, nunca `map`.
 
 **Padrões de página (D-212).** Ação de página vai no `PageHeader` por papel: `secondaryActions`, `overflow` (o "⋯", só
 `MenuItem`) e `primaryAction` (no máximo um `primary`), nessa ordem; trilha de detalhe em `breadcrumb`. Calculadora é

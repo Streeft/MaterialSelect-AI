@@ -408,7 +408,8 @@ describe("Mapas — seleção que vira filtro (D-213)", () => {
     const user = userEvent.setup();
     await open();
 
-    const first = screen.getByRole("checkbox", { name: t.pointSelect("Aço 1020") });
+    // D-300: the list is drawn one render after the figure.
+    const first = await screen.findByRole("checkbox", { name: t.pointSelect("Aço 1020") });
     const second = screen.getByRole("checkbox", { name: t.pointSelect("Liga de alumínio") });
     // One tab stop for the whole list (roving tabindex).
     expect(first).toHaveAttribute("tabindex", "0");
@@ -495,7 +496,7 @@ describe("Mapas — seleção que vira filtro (D-213)", () => {
     setQuery("sel=3");
     await open();
     expect(screen.getByText(t.selectionCount(1))).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: t.pointSelect("Titânio") })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: t.pointSelect("Titânio") })).toBeChecked();
   });
 });
 

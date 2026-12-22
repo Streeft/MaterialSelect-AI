@@ -16588,3 +16588,47 @@ Nenhum cartão foi aberto num solver (TM5-e).
 Processos, que não tem fonte cadastrada; auditoria da recusa de escrita (TM7-b), que pede migração.
 
 **Numeração.** D-299, Sessão 258.
+
+---
+
+## D-300 — Mapas responde ao clique na hora; a figura vem em seguida
+
+**Contexto.** A medição de uso (D-279) deu INP de 276 ms no p75 em Mapas (36 medidas), acima dos 200 ms recomendados.
+
+**Como foi medido.** Build de produção, Chromium pelo Playwright, janela de 1366 × 850, catálogo de demonstração com 75
+materiais, Event Timing do navegador. São 23 interações da tela, da legenda aos mapas clássicos. A CPU normal teve três
+rodadas (mediana na tabela) e a CPU 4 vezes mais lenta teve uma. O "antes" e o "depois" usaram a mesma máquina e o mesmo
+roteiro. Trace do Playwright desligado nas duas, porque ele sozinho distorce a caixa e o clique.
+
+| Interação (ms) | Antes | Depois | Antes, CPU 4× | Depois, CPU 4× |
+|---|---:|---:|---:|---:|
+| Mapa clássico | 728 | 88 | 4304 | 504 |
+| Rótulos dos materiais | 504 | 40 | 5144 | 272 |
+| Marcar na lista | 440 | 48 | 4016 | 368 |
+| Escala linear | 376 | 32 | 3296 | 288 |
+| Nuvem da classe | 360 | 40 | 3080 | 280 |
+| Caixa no gráfico | 296 | 64 | 2584 | 376 |
+| Clique no gráfico | 288 | 64 | 2376 | 568 |
+| Legenda | 240 | 24 | 2264 | 216 |
+| Dobrar uma seção | 152 | 32 | 1320 | 248 |
+
+**Causa.** O gráfico era redesenhado por inteiro a cada render da página. O `react-plotly.js` compara `config`, `data` e
+`layout` por identidade, e o `config` era um objeto novo a cada render. Dobrar uma seção ou passar o mouse num ponto
+custava um redesenho completo. E o clique só aparecia na tela depois dele.
+
+**Decisão.**
+- A figura vira o componente memorizado `MapPlot`, com `config` fixo e handlers estáveis (`lib/useStableCallback.ts`). Ela só
+  é redesenhada quando muda o que desenha.
+- Figura e tabela de dados vêm de `useDeferredValue`: o controle tocado pinta primeiro e o gráfico segue num render que pode
+  ser interrompido. O `map` viaja junto, porque os handlers leem o ponto pela posição no que está na tela.
+- A lista de pontos adia pontos e eixos no mesmo pacote, para o cabeçalho nunca nomear outra unidade. Cada linha é
+  memorizada, e a caixa marcada pelo leitor responde sem esperar.
+- Fim de caixa, laço e clique vazio avisam a página depois da próxima pintura, porque o Plotly já gasta esse quadro.
+
+**Consequências.** Com a CPU normal, a pior interação medida ficou em 104 ms. Com a CPU 4 vezes mais lenta, a pior caiu de
+5,1 s para 568 ms, ainda acima de 200 ms: em 17 das 23 a tela segue acima do limite nesse cenário. O que sobra ali não foi
+decomposto. Um teste (`ashbyRedraw.test.tsx`) falha se a figura voltar a ser redesenhada sem mudar.
+
+**O que não muda.** Nenhuma geometria passou para o navegador (ADR 0004). Não mexe na API.
+
+**Numeração.** D-300, Sessão 259.
