@@ -135,6 +135,9 @@ export const APP_ICON_GESTURES = {
   IconWorkbench: "hop",
   IconAssembly: "hop",
   IconTray: "hop",
+  IconBalance: "wobble",
+  IconPottedPlant: "wobble",
+  IconSpiralPad: "wobble",
 } as const satisfies Record<string, GestureSpec>;
 
 /**

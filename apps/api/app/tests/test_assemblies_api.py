@@ -284,8 +284,13 @@ def test_parts_keep_the_order_they_were_added_in_and_can_be_moved(client):
     moved = client.patch(
         f"/api/assemblies/{project['id']}/parts/{nail['id']}", json={"position": 0}
     ).json()
-    # Ties on position fall back to creation order: the top was first at 0.
-    assert [part["name"] for part in moved["parts"]] == ["Tampo", "Prego", "Perna"]
+    # D-298: ``position`` is the place it takes; the others make room.
+    assert [part["name"] for part in moved["parts"]] == ["Prego", "Tampo", "Perna"]
+    assert [part["position"] for part in moved["parts"]] == [0, 1, 2]
+    last = client.patch(
+        f"/api/assemblies/{project['id']}/parts/{nail['id']}", json={"position": 99}
+    ).json()
+    assert [part["name"] for part in last["parts"]] == ["Tampo", "Perna", "Prego"]
 
 
 def test_a_process_study_cannot_decide_a_part(client):

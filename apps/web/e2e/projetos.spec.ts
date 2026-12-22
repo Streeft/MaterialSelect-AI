@@ -112,3 +112,40 @@ test("projeto: o campo de material no pé da tela abre a lista onde ela cabe (D-
   await expect(part.getByRole("link", { name: "Abrir a ficha de Liga Alumínio Demo A" })).toBeVisible();
   await page.request.delete(`http://127.0.0.1:8811/api/assemblies/${project.id}`);
 });
+
+/** D-298: the order is the server's, and the project arrives at the Eco Audit as it was declared. */
+test("projeto com peças: arrastar muda a ordem, e o projeto vai inteiro ao Eco", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.goto("/app/projetos");
+  await page.getByRole("textbox", { name: "Nome do novo projeto" }).fill(`Banco ${Date.now()}`);
+  await page.getByRole("button", { name: "Criar projeto" }).click();
+  await expect(page).toHaveURL(/\/app\/projetos\/\d+$/);
+  for (const part of ["Assento", "Pé"]) {
+    await page.getByRole("textbox", { name: "Nome da peça" }).last().fill(part);
+    await page.getByRole("button", { name: "Acrescentar peça" }).click();
+    await expect(page.getByRole("region", { name: `Peça ${part}` })).toBeVisible();
+  }
+  const names = () =>
+    page.locator("section[id^=peca-]").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label")));
+  const seat = page.getByRole("region", { name: "Peça Assento" });
+  await page
+    .getByRole("region", { name: "Peça Pé" })
+    .locator(".ds-order-handle")
+    .dragTo(seat, { targetPosition: { x: 200, y: 12 } });
+  await expect.poll(names).toEqual(["Peça Pé", "Peça Assento"]);
+  await page.reload();
+  await expect.poll(names).toEqual(["Peça Pé", "Peça Assento"]);
+
+  await seat.getByRole("combobox", { name: "Material" }).fill("Alumínio");
+  await page.getByRole("option", { name: /Liga Alumínio Demo A/ }).click();
+  await expect(seat.getByRole("link", { name: "Estimar o custo de Assento" })).toBeVisible();
+  const mass = seat.getByRole("spinbutton", { name: /Massa de cada uma/ });
+  await mass.fill("3");
+  await mass.blur();
+  await expect(seat.getByText("630 MJ")).toBeVisible();
+  await page.getByRole("link", { name: "Levar o projeto ao Eco" }).click();
+  await expect(page).toHaveURL(/\/app\/eco\?componentes=/);
+  // The Eco screen compiles on the first visit; the part is a row of its form.
+  await expect(page.getByRole("spinbutton", { name: /Massa/ }).first()).toHaveValue("3", { timeout: 45_000 });
+  await expect(page.locator("main input[value='Assento']")).toHaveCount(1);
+});

@@ -79,6 +79,7 @@ from app.schemas.material import (
     DesignationIn,
     DesignationOut,
     DesignationsReplaceIn,
+    KeyValue,
     MaterialCreate,
     MaterialDetail,
     MaterialListItem,
@@ -147,6 +148,11 @@ def _quality_from_facts(facts: ValueFacts) -> DataQualitySummary:
         estimado=facts.estimado,
         missing=facts.missing,
     )
+
+
+#: What an envelope of the workshop shows (D-298): the two axes of the first map
+#: every reader opens and the limit most parts are sized by.
+KEY_PROPERTIES = ("densidade", "modulo_young", "limite_escoamento")
 
 
 def _sortable(stored: tuple[bool, float | None] | None) -> float | None:
@@ -410,6 +416,7 @@ class MaterialService:
         offset: int = 0,
         limit: int | None = None,
         with_facets: bool = False,
+        with_key_values: bool = False,
     ) -> MaterialSearchOut:
         """The catalogue search (D-55), with the composition report when asked (D-105).
 
@@ -473,6 +480,8 @@ class MaterialService:
             if sort_definition is not None:
                 item.sort_value = self._sort_value(sort_values.get(row.ref.id), sort_definition)
             items.append(item)
+        if with_key_values:
+            self._fill_key_values(items)
 
         facets = None
         if with_facets:
@@ -540,6 +549,25 @@ class MaterialService:
             value=reading.value(normalized),
             unit=reading.label,
         )
+
+    def _fill_key_values(self, items: list[MaterialListItem]) -> None:
+        """The key properties of a page's rows (D-298). A property the catalogue
+        does not define is left out of every row; one a material lacks is said."""
+        definitions = [
+            d for d in map(self.repo.get_property_by_slug, KEY_PROPERTIES) if d is not None
+        ]
+        stored = self.repo.key_values([i.id for i in items], KEY_PROPERTIES)
+        for item in items:
+            for definition in definitions:
+                row = stored.get((item.id, definition.slug))
+                shown = self._sort_value(row[:2] if row else None, definition)
+                item.key_values.append(
+                    KeyValue(
+                        **shown.model_dump(),
+                        property_name=definition.name,
+                        quality=row[2] if row and shown.value is not None else None,
+                    )
+                )
 
     @staticmethod
     def list_item(material: Material, facts: ValueFacts | None = None) -> MaterialListItem:

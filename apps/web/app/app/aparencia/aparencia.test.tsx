@@ -141,7 +141,7 @@ describe("Aparência (D-196)", () => {
       expect(await screen.findByText(t.syncIdle)).toBeInTheDocument();
       const rail = screen.getByRole("group", { name: t.railTitle });
       await user.click(within(rail).getByRole("button", { name: t.rail.light }));
-      await waitFor(() => expect(account.put).toHaveBeenCalledWith({ color: "route", contrast: "standard", motion: "standard", rail: "light" }));
+      await waitFor(() => expect(account.put).toHaveBeenCalledWith({ color: "route", contrast: "standard", motion: "standard", rail: "light", ambience: "engenharia" }));
       expect(await screen.findByText(t.syncSaved)).toBeInTheDocument();
     });
 

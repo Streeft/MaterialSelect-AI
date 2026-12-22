@@ -19,7 +19,7 @@ export function PinnedMaps() {
   if (pinned.length === 0) return null;
   return (
     <Section title={t.pinnedTitle} info={t.pinnedHint}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="oficina-board flex flex-wrap gap-2">
         {pinned.map((map) => (
           <li key={map.id}>
             <Link

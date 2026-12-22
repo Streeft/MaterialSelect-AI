@@ -17,6 +17,9 @@ const OBJECTS: Record<string, string> = {
   "/app/custo": "Custo: calculadora",
   "/app/catalogo": "Catálogo: gaveta",
   "/app/processos": "Processos: caixa de ferramentas",
+  "/app/comparar": "Comparar: balança",
+  "/app/eco": "Eco: vaso de planta",
+  "/app/cadernos": "Cadernos: bloco espiral",
 };
 
 function specimen(id: number, name: string, subclass: string): MaterialListItem {

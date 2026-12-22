@@ -9,6 +9,7 @@ import {
   setAppearance,
   setAppearanceChangeHandler,
 } from "./appearance";
+import { setAmbience } from "./ambience";
 import {
   resetSyncStateForTests,
   startAppearanceSync,
@@ -46,6 +47,7 @@ afterEach(() => {
   stop();
   stop = () => undefined;
   setAppearanceChangeHandler(null);
+  setAmbience("engenharia");
   vi.useRealTimers();
   window.localStorage.clear();
   for (const key of ["contrast", "motion", "section", "rail"]) delete root.dataset[key];
@@ -85,7 +87,7 @@ describe("appearance on the account (D-249)", () => {
     stop = startAppearanceSync({ get, put, debounceMs: 10 });
     await settle();
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith({ color: "verde", contrast: "standard", motion: "reduced", rail: "dark" });
+    expect(put).toHaveBeenCalledWith({ color: "verde", contrast: "standard", motion: "reduced", rail: "dark", ambience: "engenharia" });
     // This device keeps what it chose: the account's empty defaults did not overwrite it.
     expect(readAppearance().color).toBe("verde");
     expect(syncState()).toBe("saved");
@@ -113,7 +115,7 @@ describe("appearance on the account (D-249)", () => {
     expect(put).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(2);
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith({ color: "rosa", contrast: "high", motion: "standard", rail: "dark" });
+    expect(put).toHaveBeenCalledWith({ color: "rosa", contrast: "high", motion: "standard", rail: "dark", ambience: "engenharia" });
     await settle();
     expect(syncState()).toBe("saved");
   });
@@ -195,5 +197,26 @@ describe("appearance on the account (D-249)", () => {
     setAppearance({ contrast: "high" });
     await vi.advanceTimersByTimeAsync(50);
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it("D-298: the ambience comes from the account, and a choice here goes to it", async () => {
+    const put = vi.fn().mockResolvedValue({});
+    stop = startAppearanceSync({ get: vi.fn().mockResolvedValue(account({ ambience: "oficina" })), put, debounceMs: 10 });
+    await settle();
+    expect(root.dataset.ambience).toBe("oficina");
+    expect(put).not.toHaveBeenCalled();
+    setAmbience("engenharia");
+    await vi.advanceTimersByTimeAsync(11);
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ color: "violeta", ambience: "engenharia" }));
+  });
+
+  it("D-298: an account that never said keeps this device's workshop, and is told of it once", async () => {
+    setAmbience("oficina");
+    const put = vi.fn().mockResolvedValue({});
+    stop = startAppearanceSync({ get: vi.fn().mockResolvedValue(account({ ambience: null })), put, debounceMs: 10 });
+    await settle();
+    await vi.advanceTimersByTimeAsync(11);
+    expect(root.dataset.ambience).toBe("oficina");
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ color: "violeta", ambience: "oficina" }));
   });
 });

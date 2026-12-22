@@ -329,6 +329,8 @@ export interface CatalogQuery {
   limit?: number;
   offset?: number;
   facetas?: boolean;
+  /** D-298: each row brings density, modulus and yield, as an envelope shows them. */
+  resumo?: boolean;
 }
 
 /** The query string of a `CatalogQuery`; a plain string is the old `q` alone. */
@@ -346,6 +348,7 @@ export function catalogQueryString(query?: string | CatalogQuery): string {
   if (spec.limit !== undefined) params.set("limit", String(spec.limit));
   if (spec.offset) params.set("offset", String(spec.offset));
   if (spec.facetas) params.set("facetas", "true");
+  if (spec.resumo) params.set("resumo", "true");
   const out = params.toString();
   return out ? `?${out}` : "";
 }
@@ -1700,6 +1703,8 @@ export interface AccountAppearance {
   contrast: string;
   motion: string;
   rail: string;
+  /** D-298: `null` when the account never said. */
+  ambience?: string | null;
   /** False when the account never saved one: the fields are then the defaults. */
   saved: boolean;
   updated_at?: string | null;
@@ -1709,9 +1714,9 @@ export function getAccountAppearance(): Promise<AccountAppearance> {
   return request<AccountAppearance>("/api/me/appearance");
 }
 
-/** Replaces the whole choice: the server writes the four fields together. */
+/** Replaces the whole choice: the server writes the fields together. */
 export function putAccountAppearance(
-  body: Pick<AccountAppearance, "color" | "contrast" | "motion" | "rail">,
+  body: Pick<AccountAppearance, "color" | "contrast" | "motion" | "rail" | "ambience">,
 ): Promise<AccountAppearance> {
   return request<AccountAppearance>("/api/me/appearance", {
     method: "PUT",

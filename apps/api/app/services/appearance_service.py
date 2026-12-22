@@ -26,6 +26,7 @@ class AppearanceService:
             contrast=row.contrast,  # type: ignore[arg-type]
             motion=row.motion,  # type: ignore[arg-type]
             rail=row.rail,  # type: ignore[arg-type]
+            ambience=row.ambience,  # type: ignore[arg-type]
             saved=True,
             updated_at=row.updated_at,
         )
@@ -45,6 +46,8 @@ class AppearanceService:
         row.contrast = payload.contrast
         row.motion = payload.motion
         row.rail = payload.rail
+        if payload.ambience is not None:
+            row.ambience = payload.ambience
         self.repo.commit()
         self.repo.refresh(row)
         return self._out(row)

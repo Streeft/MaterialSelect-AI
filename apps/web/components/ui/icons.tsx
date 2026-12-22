@@ -769,3 +769,29 @@ export const IconTray = (p: IconProps) => (
     <path d="M7 13.5v-4h4.5v4M13.5 13.5V7H17v6.5" />
   </Svg>
 );
+
+/** Comparar (Oficina, D-298): the balance, two pans on one beam. */
+export const IconBalance = (p: IconProps) => (
+  <Svg {...p} gesture="wobble">
+    <path d="M12 4v15.5M7.5 19.5h9M5 7h14" />
+    <path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0Z" />
+  </Svg>
+);
+
+/** Eco (Oficina, D-298): the potted plant on the window sill. */
+export const IconPottedPlant = (p: IconProps) => (
+  <Svg {...p} gesture="wobble">
+    <path d="M7 14h10l-1.2 6.5H8.2Z" />
+    <path d="M12 14V8.5" />
+    <path d="M12 10C8.8 10 7 8.2 7 5c3.2 0 5 1.8 5 5ZM12 8.5c0-2.8 1.6-4.5 4.8-4.5 0 2.8-1.6 4.5-4.8 4.5Z" />
+  </Svg>
+);
+
+/** Cadernos (Oficina, D-298): the spiral pad with a pencil across it. */
+export const IconSpiralPad = (p: IconProps) => (
+  <Svg {...p} gesture="wobble">
+    <path d="M13 20.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5h10A1.5 1.5 0 0 1 17.5 6v4" />
+    <path d="M7.5 3v3M11 3v3M14.5 3v3M7.5 10h6M7.5 13.5h4" />
+    <path d="m14 18.5 5.5-5.5 1.5 1.5-5.5 5.5-2 .5Z" />
+  </Svg>
+);

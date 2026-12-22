@@ -331,6 +331,12 @@ export interface SortValue {
   is_missing: boolean;
 }
 
+/** D-298: one of the few properties an envelope shows, with its name and the value's own quality. */
+export interface KeyValue extends SortValue {
+  property_name: string;
+  quality: DataQuality | null;
+}
+
 export interface MaterialListItem {
   id: number;
   name: string;
@@ -355,6 +361,8 @@ export interface MaterialListItem {
   reference_count?: number;
   /** D-217: only when the catalogue was ordered by a property. */
   sort_value?: SortValue | null;
+  /** D-298: only when the search was asked for them (`resumo`). */
+  key_values?: KeyValue[];
 }
 
 export interface MaterialDetail {

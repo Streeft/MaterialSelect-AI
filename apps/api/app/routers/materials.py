@@ -122,6 +122,10 @@ def search_materials(
     limit: int | None = _PAGE_LIMIT,
     offset: int = _PAGE_OFFSET,
     facetas: bool = Query(default=False, description="Inclui as contagens por filtro (D-217)"),
+    resumo: bool = Query(
+        default=False,
+        description="Inclui densidade, módulo e escoamento de cada material (D-298)",
+    ),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     unit_choices: dict[str, str] = Depends(get_unit_choices),
@@ -145,6 +149,7 @@ def search_materials(
         offset=offset,
         limit=limit,
         with_facets=facetas,
+        with_key_values=resumo,
     )
 
 

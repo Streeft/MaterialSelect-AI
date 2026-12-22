@@ -12,6 +12,7 @@ AppColor = Literal["route", "azul", "verde-azulado", "verde", "violeta", "rosa",
 ContrastLevel = Literal["standard", "medium", "high"]
 MotionPreference = Literal["standard", "reduced"]
 RailPreference = Literal["dark", "light"]
+Ambience = Literal["engenharia", "oficina"]
 
 
 class AppearanceIn(BaseModel):
@@ -23,6 +24,9 @@ class AppearanceIn(BaseModel):
     contrast: ContrastLevel = "standard"
     motion: MotionPreference = "standard"
     rail: RailPreference = "dark"
+    #: D-298. ``None`` is "this client did not say" (one that predates the field, or an account
+    #: whose row does): the write then leaves the stored ambience alone, and the device keeps its own.
+    ambience: Ambience | None = None
 
 
 class AppearanceOut(AppearanceIn):

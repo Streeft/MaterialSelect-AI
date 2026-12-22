@@ -1868,7 +1868,14 @@ export const ptBR = {
     useInPart: (material: string) => `Usar ${material}, da bandeja`,
     usedInPart: (material: string, part: string) => `${material} agora é o material de ${part}.`,
     // D-259, the bench: the same strip on the map, the comparison and the calculators.
-    takeTo: { map: "Ver no mapa", compare: "Abrir no comparador", cost: "Estimar o custo", eco: "Auditar no Eco" },
+    takeTo: {
+      map: "Ver no mapa",
+      compare: "Abrir no comparador",
+      cost: "Estimar o custo",
+      eco: "Auditar no Eco",
+      synth: "Usar no Sintetizar",
+      compareProcess: "Comparar com outros processos",
+    },
     bench: {
       mapHint: "Arraste um material para o mapa ou use o botão dele para destacar.",
       mapProcessHint: "O mapa está em processos. Os materiais da bandeja valem no mapa de materiais.",
@@ -1903,10 +1910,23 @@ export const ptBR = {
       solverAddNamed: (material: string) => `Incluir ${material} no dimensionamento`,
       solverAdded: (material: string) => `${material} entrou no dimensionamento.`,
       solverFull: "A lista do dimensionamento está cheia.",
+      // D-298: Processos recebe os processos; Sintetizar recebe os materiais.
+      processHint: "Arraste um processo para esta área ou use o botão dele para comparar.",
+      synthHint: "Use o botão de um material para colocá-lo na receita.",
+      synthNamed: (material: string, place: string) => `Usar ${material} em ${place}`,
+      synthDone: (material: string, place: string) => `${material} entrou na receita em ${place}.`,
+      synthIs: (place: string) => `Já está em ${place}.`,
     },
   },
   // D-257: a project is a thing being designed, as a list of parts. Every number on these screens
   // is the server's; the words here only name them.
+  // D-298: a short list the reader can put in another order (a project's parts, the tray).
+  order: {
+    up: "Subir",
+    down: "Descer",
+    drag: "Arraste para mudar a ordem",
+    moved: (name: string, place: number, total: number) => `${name} agora é o item ${place} de ${total}.`,
+  },
   projects: {
     title: "Projetos",
     description:
@@ -1970,6 +1990,21 @@ export const ptBR = {
     newStudy: "Nova seleção para esta peça",
     partMenu: (name: string) => `Ações da peça ${name}`,
     removePart: "Remover a peça",
+    dragPart: "Arraste para mudar a ordem das peças",
+    toCost: (name: string) => `Estimar o custo de ${name}`,
+    toEco: "Levar o projeto ao Eco",
+    toEcoHint: "Cada peça entra como componente, com a massa e a quantidade que você informou.",
+    toEcoWithout: (n: number) =>
+      n === 1
+        ? "Uma peça sem material fica de fora. As outras entram com massa e quantidade."
+        : `${n} peças sem material ficam de fora. As outras entram com massa e quantidade.`,
+    notes: "Anotações",
+    notesHint: "Medidas, dúvidas e o motivo da escolha. Só você vê.",
+    diagram: {
+      title: "Esquema do projeto",
+      caption: "Cada bloco é uma peça. O desenho não está em escala. Clique para ir até ela.",
+      block: (name: string, quantity: number) => (quantity > 1 ? `${name} (${quantity})` : name),
+    },
     partRemoved: (name: string) => `Peça ${name} removida.`,
     partAdded: (name: string) => `Peça ${name} acrescentada.`,
     addPart: "Acrescentar peça",
@@ -2620,6 +2655,7 @@ export const ptBR = {
           : `Mostrando ${shown} de ${total} materiais da gaveta.`,
       filterList: "Filtrar a lista abaixo",
       openFamily: (family: string) => `Abrir a família ${family}`,
+      keyValues: (material: string) => `Propriedades principais de ${material}`,
     },
     // D-131: seleção em massa e ordenação da tabela do catálogo.
     sortBy: (column: string) => `Ordenar por ${column}`,
@@ -4075,7 +4111,7 @@ export const ptBR = {
       n === 1 ? "Você pode fazer mais 1 diagnóstico nesta hora." : `Você pode fazer mais ${n} diagnósticos nesta hora.`,
   },
   appearance: {
-    syncIdle: "Cor, contraste, movimento e barra lateral ficam salvos na sua conta.",
+    syncIdle: "Cor, contraste, movimento, barra lateral e ambiente ficam salvos na sua conta.",
     syncSaving: "Salvando na sua conta…",
     syncSaved: "Salvo na sua conta. Vale em todos os aparelhos em que você entrar.",
     syncLocal:
@@ -4117,7 +4153,7 @@ export const ptBR = {
     // D-256: the ambience is a costume. It never changes a number, a colour role or a name.
     ambienceTitle: "Ambiente",
     ambienceHint:
-      "Engenharia é o app de sempre. Oficina dá às mesmas telas cara de local de trabalho: bancada de madeira, papel, aço na barra lateral e o Catálogo como arquivo de gavetas. Números, cores de qualidade e gráficos não mudam. Vale só neste aparelho.",
+      "Engenharia é o app de sempre. Oficina dá às mesmas telas cara de local de trabalho: bancada de madeira, papel, aço na barra lateral e o Catálogo como arquivo de gavetas. Números, cores de qualidade e gráficos não mudam.",
     ambience: { engenharia: "Engenharia", oficina: "Oficina" },
     ambienceChosen: (name: string) => `Ambiente: ${name}.`,
     previewTitle: "Prévia",

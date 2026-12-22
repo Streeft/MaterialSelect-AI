@@ -19,7 +19,7 @@ CHOSEN = {"color": "verde-azulado", "contrast": "high", "motion": "reduced", "ra
 
 def test_a_new_account_reads_the_defaults_and_says_nothing_was_saved(client):
     body = client.get("/api/me/appearance").json()
-    assert body == {**DEFAULTS, "saved": False, "updated_at": None}
+    assert body == {**DEFAULTS, "ambience": None, "saved": False, "updated_at": None}
 
 
 def test_put_stores_the_whole_choice_and_get_reads_it_back(client, db_session):
@@ -61,6 +61,7 @@ def test_a_field_left_out_goes_back_to_its_default_the_write_is_whole(client):
         {**DEFAULTS, "motion": "none"},
         {**DEFAULTS, "rail": "blue"},
         {**DEFAULTS, "theme": "dark"},
+        {**DEFAULTS, "ambience": "garagem"},
     ],
 )
 def test_a_value_outside_the_closed_sets_is_refused_and_stores_nothing(client, db_session, body):
@@ -88,3 +89,12 @@ def test_the_choice_goes_away_with_the_account(client, db_session, test_user):
     # app sets on connect; the ORM-level check here is that the foreign key is declared.
     (fk,) = UserAppearance.__table__.foreign_keys
     assert fk.column.table.name == "user" and fk.ondelete == "CASCADE"
+
+
+def test_the_ambience_follows_the_account_and_a_client_that_does_not_send_it_keeps_it(client):
+    """D-298: a browser with the previous version open must not undress the workshop."""
+    saved = client.put("/api/me/appearance", json={**CHOSEN, "ambience": "oficina"}).json()
+    assert saved["ambience"] == "oficina"
+    client.put("/api/me/appearance", json={**CHOSEN, "color": "rosa"})
+    again = client.get("/api/me/appearance").json()
+    assert (again["color"], again["ambience"]) == ("rosa", "oficina")

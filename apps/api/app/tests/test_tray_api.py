@@ -164,10 +164,10 @@ def test_remove_reorder_and_clear(client, db_session):
     assert (first["position"], second["position"]) == (0, 1)
 
     moved = client.patch(f"/api/tray/items/{second['id']}", json={"position": 0}).json()["items"]
-    # A tie on position falls back to the order they went in.
+    # D-298: it takes the first place of its compartment; the other makes room.
     assert [item["name"] for item in moved if item["kind"] == "material"] == [
-        aluminium.name,
         steel.name,
+        aluminium.name,
     ]
 
     left = client.delete(f"/api/tray/items/{first['id']}").json()["items"]

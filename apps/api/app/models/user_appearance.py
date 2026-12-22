@@ -4,7 +4,7 @@ The app's colour, the contrast level, motion and the side rail used to live in e
 ``localStorage`` (D-196, D-236b), so the choice made on the laptop was not there on the phone.
 It belongs to the **user**, like the saved views (D-209): it follows them between devices.
 
-One row per user, written whole (``PUT`` replaces the four fields); no row means "never saved
+One row per user, written whole (``PUT`` replaces the fields; an ambience left out is kept); no row means "never saved
 here", which is not the same as "chose the defaults" and is what lets a device that already has a
 local choice offer it to the account the first time. The values are the closed sets the screen
 offers (``app.schemas.appearance``), validated on the way in: a made-up colour is a 422, not a
@@ -43,6 +43,8 @@ class UserAppearance(Base):
     motion: Mapped[str] = mapped_column(String(16), nullable=False, default="standard")
     #: ``dark`` | ``light``.
     rail: Mapped[str] = mapped_column(String(16), nullable=False, default="dark")
+    #: ``engenharia`` | ``oficina`` (D-298); ``NULL`` when the account never said.
+    ambience: Mapped[str | None] = mapped_column(String(16), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
     )

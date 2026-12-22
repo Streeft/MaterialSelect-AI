@@ -10,6 +10,8 @@ import { ptBR } from "@/lib/i18n";
 import { useUrlState, type UrlCodec, type UrlSpec } from "@/lib/urlState";
 import { MaterialList } from "@/components/catalog/MaterialList";
 import { FamilyProseCard } from "@/components/browse/FamilyProse";
+import { FileCabinet } from "@/components/workshop/FileCabinet";
+import { useAmbience } from "@/lib/ambience";
 import { FamilyNote } from "@/components/glossary/FamilyNote";
 import {
   Breadcrumb,
@@ -65,6 +67,7 @@ export default function MaterialFamilyPage() {
 function MaterialFamilyContent() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
+  const ambience = useAmbience();
 
   const family = useQuery({
     queryKey: ["class", slug],
@@ -188,6 +191,14 @@ function MaterialFamilyContent() {
                 open={open.subclasses !== false}
                 onOpenChange={(next) => setOpen((o) => ({ ...o, subclasses: next }))}
               >
+                {ambience === "oficina" ? (
+                  // D-298: the subfamilies as the drawers of this family's own cabinet.
+                  <FileCabinet
+                    families={data.children}
+                    counts={null}
+                    base={{}}
+                  />
+                ) : (
                 <div className="flex flex-wrap gap-2">
                   {data.children.map((child) => (
                     <Link
@@ -203,6 +214,7 @@ function MaterialFamilyContent() {
                     </Link>
                   ))}
                 </div>
+                )}
               </CollapsibleSection>
             )}
 
