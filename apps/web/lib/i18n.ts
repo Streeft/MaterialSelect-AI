@@ -2912,6 +2912,11 @@ export const ptBR = {
         `${element || "Linha"}: escolha uma fonte cadastrada ou escreva o rótulo de uma nova.`,
       saveRow: (n: number) => `Salvar linha ${n}`,
       removeRowTitle: (n: number) => `Remover a linha ${n} da composição?`,
+      designationSourceRequired: (code: string) =>
+        `${code || "Linha"}: escolha uma fonte cadastrada ou escreva o rótulo de uma nova.`,
+      removeDesignationTitle: (n: number) => `Remover a linha ${n} das designações?`,
+      removeDesignationMessage:
+        "A designação sai agora do material. As equivalências declaradas com ela saem junto.",
       removeRowMessage:
         "A linha sai agora da composição salva, com registro na auditoria. As outras linhas não mudam.",
       rowSaved: (n: number) => `Linha ${n} salva.`,
@@ -2972,8 +2977,18 @@ export const ptBR = {
       kind: "Tipo de curva",
       titleField: "Título",
       description: "Descrição",
-      source: "Fonte",
+      sourceRequired: "Escolha uma fonte cadastrada ou escreva o rótulo de uma nova.",
       citation: "Onde, na fonte",
+      quality: "Qualidade do dado",
+      qualityPick: "Escolha…",
+      qualityRequired: "Escolha a qualidade do dado desta curva.",
+      notDeclared: "Não declarada pela fonte",
+      measure: "Medida",
+      measureHint: "O cartão CAE elastoplástico só sai com a medida declarada.",
+      measures: { engineering: "De engenharia", true: "Verdadeira" },
+      modulus: "Tipo de módulo",
+      modulusHint: "O cartão CAE elastoplástico lê o módulo de Young desta curva.",
+      moduli: { young: "Young (E)", shear: "Cisalhamento (G)", bulk: "Volumétrico (K)" },
       xQuantity: "Grandeza do eixo x",
       xUnit: "Unidade de x",
       xTitle: "Título do eixo x (opcional)",
@@ -3783,6 +3798,7 @@ export const ptBR = {
   },
 
   ui: {
+    sortedBy: (label: string) => `Ordenar por: ${label}`,
     // D-280: listas longas desenhadas por partes.
     rowsShown: (shown: number, total: number) => `Mostrando ${shown} de ${total}.`,
     showMore: (n: number) => `Mostrar mais ${n}`,

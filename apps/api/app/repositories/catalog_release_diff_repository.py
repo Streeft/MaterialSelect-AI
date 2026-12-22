@@ -23,11 +23,17 @@ import json
 from sqlalchemy import case, delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models.catalog import CatalogRecordRef, CatalogReleaseDiff
+from app.models.catalog import (
+    CatalogDatasetValue,
+    CatalogRecordRef,
+    CatalogReleaseDiff,
+    CatalogSupplementalValue,
+)
 from app.models.material import Material
 from app.models.material_class import MaterialClass
 from app.models.material_composition import MaterialCompositionEntry
 from app.models.material_curve import MaterialCurve, MaterialCurvePoint, MaterialCurveSeries
+from app.models.material_designation import MaterialDesignation
 from app.models.material_property_value import MaterialPropertyValue
 from app.models.process import Process, ProcessClass
 from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttributeValue
@@ -77,6 +83,7 @@ class CatalogReleaseDiffRepository:
         for model, column in (
             (MaterialPropertyValue, MaterialPropertyValue.material_id),
             (MaterialCompositionEntry, MaterialCompositionEntry.material_id),
+            (MaterialDesignation, MaterialDesignation.material_id),
             (ProcessAttributeValue, ProcessAttributeValue.process_id),
         ):
             target = ref.material_id if model is not ProcessAttributeValue else ref.process_id
@@ -85,6 +92,14 @@ class CatalogReleaseDiffRepository:
                     select(func.count(model.id), func.coalesce(func.sum(model.id), 0))
                     .join(ref, target == column)
                     .where(by_ref)
+                ).one()
+            )
+        for owned in (CatalogSupplementalValue, CatalogDatasetValue):
+            out.append(
+                self.db.execute(
+                    select(func.count(owned.id), func.coalesce(func.sum(owned.id), 0)).where(
+                        owned.dataset_id == dataset_id
+                    )
                 ).one()
             )
         by_curve = MaterialCurve.dataset_id == dataset_id

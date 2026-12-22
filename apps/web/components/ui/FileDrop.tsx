@@ -153,15 +153,15 @@ export function UploadList({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent ?? undefined}
-                className="h-1.5 overflow-hidden rounded-full bg-surface-sunken"
+                className="m3-wavy"
               >
-                <div
-                  className={cn(
-                    "h-full rounded-full bg-brand transition-[width]",
-                    percent === null && "w-full animate-pulse",
-                  )}
-                  style={percent === null ? undefined : { width: `${percent}%` }}
+                {/* No percent means the server is reading: the whole bar waves. */}
+                <span
+                  aria-hidden
+                  className="m3-wavy-done"
+                  style={{ width: percent === null ? "100%" : `calc(${percent}% - ${percent < 100 ? 4 : 0}px)` }}
                 />
+                {percent !== null && percent < 100 ? <span aria-hidden className="m3-wavy-rest" /> : null}
               </div>
             ) : null}
             {item.error ? <p className="text-2xs text-danger-fg">{item.error}</p> : null}

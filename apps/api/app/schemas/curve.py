@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.models.enums import CurveKind, DataQuality
+from app.schemas.material import CitedSourceIn
 
 ScaleName = Literal["linear", "log-x", "log-y", "log-log"]
 PathKindName = Literal["function", "path"]
@@ -143,6 +144,7 @@ class CurveOut(BaseModel):
     path_kind_label: str
     series: list[CurveSeriesOut]
     notes: list[str]
+    source_id: int
     source_label: str
     citation: str | None = None
     data_quality: DataQuality
@@ -217,13 +219,19 @@ class CurveSeriesIn(BaseModel):
     points: list[CurvePointIn] = Field(max_length=2000)
 
 
-class CurveIn(BaseModel):
+class CurveIn(CitedSourceIn):
     """A whole curve being written; an update replaces it entirely.
 
     Validated by ``app.domain.curves.build_curve`` — the builder the seed and the
     official importer use — so a hand-written curve obeys the same rules:
     quantities the kind admits, units through ``units.py``, x strictly
     increasing (for a ``function``), no point invented, no series reordered.
+
+    D-299: source and quality are said, never assumed. When the curve replaces a
+    stored one and does not restate them, the stored ones are kept — a re-save
+    never turns an ``IMPORTADO`` curve into an ``ESTIMADO`` one. The declared
+    measure and modulus kind (D-119) are part of the curve: omitted keeps what
+    was stored, ``null`` says "not declared".
     """
 
     kind: CurveKind
@@ -239,9 +247,10 @@ class CurveIn(BaseModel):
     #: D-118: ``path`` keeps the order written and lets x repeat or turn back.
     path_kind: PathKindName = "function"
     series: list[CurveSeriesIn] = Field(max_length=24)
-    source_label: str = Field(min_length=1, max_length=160)
     citation: str | None = Field(default=None, max_length=500)
-    data_quality: DataQuality = DataQuality.ESTIMADO
+    data_quality: DataQuality | None = None
+    strain_measure: Literal["engineering", "true"] | None = None
+    modulus_kind: str | None = Field(default=None, max_length=12)
 
 
 class CurveQuantityOut(BaseModel):

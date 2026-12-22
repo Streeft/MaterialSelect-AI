@@ -9,11 +9,12 @@ lines in its own comment marker.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from app.exporters.cae.card import CaeCard, CardValue, CurveProvenance
-from app.exporters.cae.quantities import BULK, MELTING, QUANTITIES, SHEAR
+from app.exporters.cae.quantities import BULK, MELTING, QUANTITIES, SHEAR, YOUNG
 from app.exporters.cae.text import real
-from app.exporters.identity import composition_summary, designation_summary
+from app.exporters.identity import atomic_summary, composition_summary, designation_summary
 
 #: D-255: what no solver deck here has a field for, and why — written with the
 #: value, so the number travels with the card without being read by the solver.
@@ -67,6 +68,13 @@ def header_lines(
     lines += [
         f"Designacoes: {designation_summary(card.designations)}",
         f"Composicao quimica (% em massa): {composition_summary(card.composition, ascii_only=True)}",
+        *(
+            [
+                f"Composicao quimica (% atomica, derivada da massa): {atomic_summary(card.composition)}"
+            ]
+            if card.composition
+            else []
+        ),
         "Composicao e designacoes sao informativas: nenhum campo do cartao as le.",
         f"Sistema de unidades: {card.system.label}",
         f"Unidades base: {card.system.base}",
@@ -78,7 +86,9 @@ def header_lines(
         value = card.get(quantity)
         if quantity.key in fields:
             field = fields[quantity.key]
-            if value.present:
+            if quantity.key == YOUNG.key and card.plastic_family:
+                lines.append(f"{quantity.label} [{field}]: um por temperatura, nas curvas abaixo")
+            elif value.present:
                 assert value.value is not None
                 lines.append(
                     f"{quantity.label} [{field}] = {real(value.value)} {value.unit}; "
@@ -107,7 +117,9 @@ def header_lines(
                 f"{quantity.label}: cadastrado, mas fora deste cartao "
                 f"({outside.get(quantity.key, 'o formato nao o carrega')})"
             )
-    if card.plastic is not None:
+    if card.plastic_family:
+        lines += family_lines(card)
+    elif card.plastic is not None:
         lines += plastic_lines(card)
     return lines
 
@@ -132,10 +144,31 @@ def _curve_provenance(curve: CurveProvenance) -> str:
     return "; ".join(parts)
 
 
+def family_lines(card: CaeCard) -> list[str]:
+    """The trail of a card with one hardening table per temperature (D-299)."""
+    members = card.plastic_family
+    temperatures = ", ".join(m.temperature_label for m in members)
+    lines = [
+        "",
+        f"Familia de temperaturas ({len(members)}): {temperatures}.",
+        f"Temperatura no cartao em {members[0].temperature_unit}. O campo de temperatura do seu "
+        "modelo tem de usar a mesma unidade.",
+        "Entre duas temperaturas quem interpola e o solver, nao este arquivo.",
+    ]
+    for member in members:
+        lines += plastic_lines(replace(card, plastic=member))
+    return lines
+
+
 def plastic_lines(card: CaeCard) -> list[str]:
     """The trail of an elastoplastic card: what was read, which rule, what was dropped."""
     plastic = card.plastic
     assert plastic is not None
+    scope = (
+        "A tabela abaixo vale nela."
+        if card.plastic_family
+        else "O cartao vale nesta temperatura; a tabela nao tem coluna de temperatura."
+    )
     src = plastic.source
     catalogue = card.catalogue_young
     lines = [
@@ -145,8 +178,7 @@ def plastic_lines(card: CaeCard) -> list[str]:
         f"Serie exportada: posicao {src.series_position}"
         + (f" ({src.series_label})" if src.series_label else "")
         + f"; condicoes declaradas: {src.conditions or 'nao informadas'}",
-        f"Temperatura da serie: {plastic.temperature_label}. O cartao vale nesta "
-        "temperatura; a tabela nao tem coluna de temperatura.",
+        f"Temperatura da serie: {plastic.temperature_label}. {scope}",
         f"Medida declarada pela fonte: {_MEASURES[plastic.strain_measure]}.",
         f"Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): "
         f"{_curve_provenance(src.modulus_curve)}",

@@ -75,9 +75,13 @@ class BookmarkService:
         return MyRecordsOut(
             favorites=bookmarks(self.repo.favorite_materials(), self.repo.favorite_processes()),
             recents=bookmarks(self.repo.recent_materials(), self.repo.recent_processes()),
-            own_records=[
-                item for item in material_service.list_materials(None).items if item.is_own_record
-            ],
+            # Newest first, like the other two lists (D-299): the screen's default order is
+            # called "Mais recentes", and the catalogue's alphabetical order would make it false.
+            own_records=sorted(
+                (i for i in material_service.list_materials(None).items if i.is_own_record),
+                key=lambda item: item.id,
+                reverse=True,
+            ),
         )
 
     # --- write ------------------------------------------------------------

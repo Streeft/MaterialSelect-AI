@@ -16548,3 +16548,43 @@ entram com a mesma pessoa.
 **Fica de fora.** O laudo do projeto emitido e versionado, que ninguém pediu.
 
 **Numeração.** D-298, Sessão 257.
+
+## D-299 — Pendências das outras telas: fonte por linha, cartão por temperatura e ordem nas listas
+
+**Contexto.** O `TODO.md` guardava pendências pequenas da ficha, das curvas, do cartão CAE, das mudanças entre versões, dos
+Cadernos, de Meus registros e do Material 3. O autor pediu que fossem feitas.
+
+**Decisão.**
+- **Designações (TM2-f, TM2-g).** Cada linha escolhe uma fonte cadastrada ou escreve o rótulo de uma nova
+  (`app/services/cited_source.py`, a mesma regra da composição). `POST/PUT/DELETE /api/materials/{id}/designacoes/linhas`
+  grava uma linha só.
+- **Curvas (TM2-f).** O formulário pede fonte, qualidade, medida da deformação e tipo do módulo. Ao regravar, o que não vem
+  no pedido mantém o que estava guardado; `null` diz "não declarado".
+- **% atômica nas exportações (TM2-i).** Planilha, relatório e cabeçalho do cartão CAE levam a % atômica derivada, com o
+  motivo escrito quando a composição não fecha.
+- **Cartão por temperatura (TM5-b1).** `mapdl-plastic-temp` e `abaqus-plastic-temp` escrevem uma tabela por temperatura, com
+  o módulo de cada uma. É tudo ou nada: uma série sem conversão recusa o cartão inteiro e a mensagem diz qual.
+- **Leitura de curva em arquivo (TM4-b).** `GET /api/exports/materiais/{id}/curvas/{curva}/valor.{csv|xlsx}`.
+- **Mudanças entre versões (TM7-c).** Entram designações, valores suplementares e valores do dataset. O formato guardado
+  passa a 2, então o diff antigo é refeito na primeira leitura.
+- **"Ordenar por" (D-254).** Cadernos e Meus registros ganham o seletor (`SortMenu`, primeiro uso real do item escolhido do
+  menu), com a ordem no endereço (`?ordem=`). A ordenação é do navegador porque a lista já vem inteira.
+- **Progresso ondulado (D-252b).** A barra de envio de arquivos usa a onda do M3. Com redução de movimento, ela fica parada.
+
+**Correções.**
+- Salvar as designações apagava as equivalências declaradas com elas, mesmo sem mudar nada. A linha que continua agora
+  conserva o id, e a equivalência junto.
+- Editar uma curva importada a transformava em "Estimado" e perdia a medida declarada.
+- As mudanças entre versões chamavam de "inalterado" um registro cuja designação ou valor suplementar mudou.
+- Os registros próprios vinham em ordem alfabética, e o seletor diria "Mais recentes". O servidor manda o mais novo antes.
+
+**Consequências.** Mexe na API: depois do merge, rodar o **Deploy da API**. Sem migração própria (a da D-298 vai junto).
+
+**Não confirmado.** A ajuda pública do MAPDL que lemos não diz se `TB,PLAS,…,MISO` aceita um número de pontos diferente em
+cada temperatura. O cartão escreve em `NPTS` a maior tabela e não completa as outras, porque completar seria inventar pontos.
+Nenhum cartão foi aberto num solver (TM5-e).
+
+**Fica de fora.** Busca `comp:` em % atômica; família de temperaturas em Nastran e LS-DYNA; tolerância dimensional em
+Processos, que não tem fonte cadastrada; auditoria da recusa de escrita (TM7-b), que pede migração.
+
+**Numeração.** D-299, Sessão 258.

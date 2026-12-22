@@ -166,6 +166,7 @@ def _path_body(**overrides) -> dict:
         "y_quantity": "tensao",
         "y_unit": "MPa",
         "source_label": "Ensaio cíclico fictício",
+        "data_quality": "ESTIMADO",
         "path_kind": "path",
         "series": [{"points": [{"x": x, "y": y} for x, y in LOOP]}],
     }

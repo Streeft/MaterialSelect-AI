@@ -50,6 +50,8 @@ class CaeFormat:
     plastic: bool = False
     #: Most points the format's table admits; a longer one is refused, never thinned.
     plastic_max_points: int | None = None
+    #: TM5-b1 (D-299): writes every series of the curve, one table per temperature.
+    plastic_family: bool = False
 
 
 _DECK = "text/plain; charset=utf-8"
@@ -171,8 +173,41 @@ PLASTIC_FORMATS: dict[str, CaeFormat] = {
     )
 }
 
+#: TM5-b1 (D-299): the two formats whose temperature column is a plain field of
+#: the same options the one-temperature card writes. Nastran needs a MATT1 with
+#: TABLEST and LS-DYNA another material model (``*MAT_106``); neither is offered
+#: until its card is written from the public description and checked.
+FAMILY_FORMATS: dict[str, CaeFormat] = {
+    f.key: f
+    for f in (
+        CaeFormat(
+            "mapdl-plastic-temp",
+            mapdl.FAMILY_LABEL,
+            "-mapdl-plastico-temperaturas.inp",
+            _DECK,
+            mapdl.PLASTIC_REQUIRED,
+            mapdl.SUPPORTED,
+            mapdl.render,
+            plastic=True,
+            plastic_max_points=mapdl.PLASTIC_MAX_POINTS,
+            plastic_family=True,
+        ),
+        CaeFormat(
+            "abaqus-plastic-temp",
+            abaqus.FAMILY_LABEL,
+            "-abaqus-plastico-temperaturas.inp",
+            _DECK,
+            abaqus.PLASTIC_REQUIRED,
+            abaqus.SUPPORTED,
+            abaqus.render,
+            plastic=True,
+            plastic_family=True,
+        ),
+    )
+}
+
 #: Every format the route admits, elastic and thermal first.
-ALL_FORMATS: dict[str, CaeFormat] = {**CAE_FORMATS, **PLASTIC_FORMATS}
+ALL_FORMATS: dict[str, CaeFormat] = {**CAE_FORMATS, **PLASTIC_FORMATS, **FAMILY_FORMATS}
 
 
 def refusal_reason(card: CaeCard, fmt: CaeFormat) -> str | None:
@@ -183,14 +218,12 @@ def refusal_reason(card: CaeCard, fmt: CaeFormat) -> str | None:
             "plástica. O formato exige uma série tensão–deformação convertida, e o arquivo "
             "não é gerado sem ela."
         )
-    if (
-        fmt.plastic_max_points is not None
-        and card.plastic is not None
-        and len(card.plastic.rows) > fmt.plastic_max_points
-    ):
+    tables = card.plastic_family or ((card.plastic,) if card.plastic is not None else ())
+    longest = max((len(table.rows) for table in tables), default=0)
+    if fmt.plastic_max_points is not None and longest > fmt.plastic_max_points:
         return (
             f"Não é possível gerar o cartão {fmt.label} de “{card.name}”: a tabela plástica "
-            f"tem {len(card.plastic.rows)} pontos, e o formato admite até "
+            f"tem {longest} pontos, e o formato admite até "
             f"{fmt.plastic_max_points}. Os pontos não são reamostrados nem descartados para "
             "caber."
         )

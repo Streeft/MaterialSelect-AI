@@ -406,8 +406,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 - ~~**TM7-c — outros universos no diff.**~~ ✔ Parcial (D-109, Sessão 64):
   processos, modais, atributos de processo, composição e curvas entram no diff
   (mesma identidade externa, comparação no canônico, filtro `universo`).
-  **Resíduo:** designações, valores suplementares e valores do dataset ainda
-  ficam de fora; e o **modal** é reaproveitado pelo slug entre releases (uma
+  Designações, valores suplementares e valores do dataset entraram na D-299.
+  **Resíduo:** o **modal** é reaproveitado pelo slug entre releases (uma
   linha só, com uma ref nova por release), então hoje só a presença dele
   difere — os valores do modal só mudam entre releases quando o TM7-a decidir
   como gravar o modal por release.
@@ -446,12 +446,11 @@ TM2 foi entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 - ~~**TM2-f — qualidade e fonte reaproveitada nos formulários novos.**~~ ✔ Composição
   feita na D-255 (Sessão 212): qualidade por linha, fonte cadastrada selecionável ou
   rótulo novo, e a linha regravada mantém qualidade e fonte; linha nova sem elas é 400.
-  **Resta:** o mesmo nos formulários de designações (fonte selecionável) e de curvas
-  (qualidade e fonte), que seguem com rótulo digitado.
+  Designações e curvas ✔ na D-299 (Sessão 258).
 - ~~**TM2-g — edição por linha.**~~ ✔ Composição feita na D-255 (Sessão 212):
   `POST/PUT/DELETE …/composicao/linhas`, validada com a composição inteira e
-  auditada; "Salvar linha" e remoção com confirmação na ficha. Designações seguem
-  substituídas em conjunto (curvas já são por curva desde a D-106).
+  auditada; "Salvar linha" e remoção com confirmação na ficha. Designações
+  por linha ✔ na D-299 (`…/designacoes/linhas`); curvas já são por curva desde a D-106.
 - ~~**TM2-c — % atômica e composição por condição.**~~ ✔ Entregue (Sessão 72,
   [D-117](DECISIONS.md)): `condition_label` na linha de composição (parte da chave,
   migração `703bbf25ce90`), `comp:Cr>=12@laminado` na busca e no estágio, seletor de
@@ -461,9 +460,9 @@ TM2 foi entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   `material_compositions.ndjson` não tem condição; o importador e o diff só leem
   linhas sem condição. Abrir um campo `condition?` quando um bundle trouxer
   composição por estado. Aberto pela Sessão 72.
-- **TM2-i — % atômica nas exportações e na busca.** ▁ A % atômica derivada está só
-  na ficha; planilhas, relatórios e cartões CAE seguem em % em massa, e `comp:` não
-  pergunta em % atômica. Aberto pela Sessão 72.
+- **TM2-i — % atômica na busca.** ▁ As exportações já levam a % atômica derivada
+  (D-299). Resta `comp:` perguntar em % atômica: a busca lê a tabela no banco, e a
+  % atômica é derivada na leitura, então pede uma coluna guardada ou outro filtro.
 - **TM2-j — fechamento estrito da % atômica.** ▃ Decisão do autor: D-117 corrigiu a
   regra delegada para exigir que os **mínimos** admitidos somem 100 % (sem mundo
   fechado). Se o autor aceitar que os elementos listados são toda a liga quando os
@@ -497,8 +496,7 @@ TM2 foi entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   diz a razão (D-118). ~~O resultado não é guardado na URL~~ ✔ entregue
   (Sessão 133, [D-175](DECISIONS.md)): `curva_valor` e `curva_valor_un` vão no
   endereço quando a leitura é feita, o link a restaura, e valor ou unidade
-  inválidos são ditos e saem do endereço. **Resíduo:** o resultado não é
-  exportado.
+  inválidos são ditos e saem do endereço. O resultado sai em arquivo desde a D-299.
 - ~~**TM4-c — histerese e curvas não monotônicas.**~~ ✔ Entregue (Sessão 73,
   [D-118](DECISIONS.md)): `path_kind` (`function`/`path`, migração
   `8bc0982d66b8`); trajetória na ordem declarada, sem faixa; valor por x e
@@ -550,9 +548,10 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   declarada na curva (migração `81adb0b92f72`), E(T) de ponto exato de curva
   declarada `young`, truncamento na estricção, ancoragem só no limite elástico;
   tudo o mais é 422 com o motivo. **Resíduos:**
-  - **TM5-b1 — família de temperaturas num cartão só.** ▃ `*PLASTIC` com
-    coluna de temperatura, `TBTEMP`, `MATT1`/`TABLEST`, `*MAT_106`, com E(T)
-    também no campo elástico; hoje o cartão vale numa temperatura.
+  - **TM5-b1 — família de temperaturas num cartão só.** ▃ MAPDL (`TBTEMP`) e Abaqus
+    (`*PLASTIC` com temperatura) ✔ na D-299, com E(T). Restam Nastran
+    (`MATT1`/`TABLEST`) e LS-DYNA (`*MAT_106`), e conferir num MAPDL de verdade se
+    `MISO` aceita um número de pontos diferente por temperatura.
   - ~~**TM5-b2 — diálogo do front.**~~ Entregue (Sessão 129,
     [D-171](DECISIONS.md)): o diálogo oferece os quatro `*-plastic` com a
     escolha de curva e de série (nunca feita por ele).
@@ -581,10 +580,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 **Ambiente "Oficina" — o que resta (roteiro em `22-oficina.md`).** As camadas e os miúdos foram feitos (D-256 a D-264 e D-298).
 Resta um laudo do projeto **emitido e versionado** (selo, código, envio), sem pedido ainda.
 
-**Material 3 — o que ficou de fora da D-252b.** ▁ A onda (*wavy*) dos indicadores de progresso linear e circular, que o M3
-deixa opcional "para mais expressividade": candidata às esperas longas (importação, ingestão), nunca às curtas, que já têm o
-`LoadingIndicator`. O primeiro menu de escolha do app (ordenar, unidade) deve usar `MenuItem selected`, que hoje só aparece na
-vitrine. Outras listas de registros podem passar à `.m3-list-segmented` quando forem revistas.
+**Material 3 — o que ficou de fora da D-252b.** ▁ A onda linear e o menu com item escolhido entraram na D-299 (envio de
+arquivos e "Ordenar por"). A onda circular segue de fora: nenhuma espera longa do app usa indicador circular. Outras listas de registros podem passar à `.m3-list-segmented` quando forem revistas.
 
 ## Baixa prioridade
 
@@ -1909,7 +1906,7 @@ aplicadas pelo próprio deploy (a D-249 traz a `13dda33de502`, a tabela `user_ap
 - ~~Etapa IA-2b (frontend)~~ — feita na D-230b (Dimensionar, Custo, Eco, Baterias, Sintetizar, Painel, Meus registros e as duas telas de Admin; as 15 telas têm o painel).
 - ~~Sugestão da IA em Sintetizar~~ — feita no D-234: o `set_param` aceita um número que o modelo escolheu dentro da faixa do pedido (`origin: "sugestao_ia"`), marcado "revise" e só aplicado depois do `ConfirmDialog` do painel.
 - ~~Sugestão da IA na Eco, A × B e `part_mass`~~ — feitas no D-234 (`{comparison}` no contexto; `part_mass` = massa unitária de um produto de um só componente; faixa (0, 10⁶] kg).
-- Sugestão da IA: o painel não guarda a resposta ao trocar de página (o servidor reaproveita o mesmo contexto por 10 min); na Ficha do processo `search` abre a lista, e a ação `compare` no Catálogo não limita a 5 materiais no cliente (o servidor já manda 3).
+- Sugestão da IA: o painel não guarda a resposta ao trocar de página (o servidor reaproveita o mesmo contexto por 10 min); na Ficha do processo `search` abre a lista, ~~e a ação `compare` no Catálogo não limita a 5 materiais no cliente~~ (sem objeto desde a D-187: o limite é 5000 e o servidor manda 3).
 - A memória do modo JSON rebaixado, o cache das sugestões e o contador do diagnóstico são por máquina e somem num reinício (como o cache do plano).
 - ~~`claude-api` e `claude-cli` respondem `suggest`/`probe` sem o teto próprio de tempo e saída~~ e ~~o 429 dos embeddings com a mensagem genérica~~ — feitos no D-247 (teto de saída, tempo e tentativas nos dois provedores; o 429 diz quando tentar de novo e que a busca segue léxica). ~~A busca ainda cai para a léxica sem aviso na tela~~ — feito na D-252 (`retrieval_degraded` e uma linha discreta nos Cadernos, no assistente e na explicação).
 
@@ -1926,7 +1923,7 @@ aplicadas pelo próprio deploy (a D-249 traz a `13dda33de502`, a tabela `user_ap
 **Pendências do TODO, parte 11 (D-254).**
 - Ordenar pelo cabeçalho vale para as tabelas de rótulo e contagem (Fontes, Processos em Tabela, histórico do Importar). Ficam sem ordenação, de propósito:
   Classes e Propriedades do Admin (árvore e edição na linha), o ranking e as lacunas do Painel (ordem do servidor) e as listas de Meus registros e Cadernos
-  (cartões e linhas com seleção, não tabelas). Se pedirem, um "Ordenar por" nessas duas é um seletor, não um cabeçalho.
+  (cartões e linhas com seleção, não tabelas). ~~Um "Ordenar por" nessas duas~~ ✔ entregue na D-299, como seletor.
 - No celular, Fontes, Processos em Tabela e o histórico do Importar continuam tabelas com rolagem lateral: só o catálogo tem os cartões que a substituem.
   Cartões para elas seriam um desenho à parte (D-50).
 - Processos agrupa só a galeria de famílias; as visões Tabela e Lista seguem planas (a Tabela ordena por Subfamília). Um limite diferente de 12 por família

@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 258 — 22/12/26 — Pendências das outras telas (D-299)
+
+Ficha: designações com fonte por linha e "Salvar linha"; curvas com fonte, qualidade e medida; leitura de curva em arquivo; %
+atômica nas exportações. Cartão CAE com uma tabela por temperatura no MAPDL e no Abaqus. Mudanças entre versões passam a ver
+designações, valores suplementares e valores do dataset. "Ordenar por" em Cadernos e Meus registros e progresso ondulado no
+envio de arquivos. Quatro correções, entre elas a que apagava equivalências ao salvar designações. Pede o Deploy da API.
+
+---
+
 ## Sessão 257 — 22/12/26 — Oficina: as camadas que faltavam (D-298)
 
 Projeto: ordem das peças arrastando ou pelo menu, anotações, esquema em blocos e um clique para o Eco e o Custo. Bandeja: ordem

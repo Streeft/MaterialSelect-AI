@@ -555,7 +555,8 @@ def export_material_cae(
         description=(
             "mapdl, matml, abaqus, nastran, lsdyna, nastran-thermal, lsdyna-thermal, ou um "
             "cartão elastoplástico: mapdl-plastic, abaqus-plastic, nastran-plastic, "
-            "lsdyna-plastic (D-119)."
+            "lsdyna-plastic (D-119). Com uma tabela por temperatura: mapdl-plastic-temp e "
+            "abaqus-plastic-temp (D-299), que levam todas as séries da curva."
         )
     ),
     unidades: str = Query(
@@ -641,6 +642,37 @@ def export_material_curve(
     return _file_response(report, fmt)
 
 
+@router.get("/materiais/{material_id}/curvas/{curve_id}/valor.{fmt}")
+def export_curve_value(
+    material_id: int,
+    curve_id: int,
+    fmt: str,
+    em: float = Query(allow_inf_nan=False, description="Valor de x em que a curva é lida."),
+    unidade_em: str = Query(description="Unidade de `em`."),
+    unidade_y: str | None = Query(default=None, description="Unidade de leitura do eixo y."),
+    unidade_parametro: str | None = Query(
+        default=None, description="Unidade de leitura do parâmetro da família."
+    ),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> Response:
+    """One reading of a curve as CSV or XLSX (TM4-b, D-299): the screen's own answer."""
+    if fmt not in CURVE_SUPPORTED_FORMATS:
+        raise ValidationError(
+            f"Formato de exportação de curva não suportado: '{fmt}'. "
+            f"Use {', '.join(CURVE_SUPPORTED_FORMATS)}."
+        )
+    report = CurveService(db, user.id).value_report(
+        material_id,
+        curve_id,
+        at=em,
+        at_unit=unidade_em,
+        y_unit=unidade_y,
+        parameter_unit=unidade_parametro,
+    )
+    return _file_response(report, fmt)
+
+
 RELEASE_DIFF_SUPPORTED_FORMATS = ("csv", "xlsx")
 
 
@@ -651,7 +683,9 @@ def export_release_diff(
     fmt: str,
     tipo: str | None = Query(default=None, description="Filtro: tipo de mudança."),
     classe: str | None = Query(default=None, description="Filtro: slug da classe."),
-    universo: str | None = Query(default=None, description="Filtro: material, processo ou modal."),
+    universo: str | None = Query(
+        default=None, description="Filtro: material, processo, modal ou base."
+    ),
     pagina: int | None = Query(
         default=None,
         description="Página dos registros, a partir de 1; sem `pagina` nem `por_pagina`, o diff inteiro.",

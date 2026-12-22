@@ -616,6 +616,7 @@ export default function MaterialSheet() {
                         <DesignationEditor
                           materialId={data.id}
                           designations={data.designations}
+                          materialIsDemo={data.is_demo}
                           onDone={() => setEditing(null)}
                         />
                       ) : (
@@ -665,7 +666,11 @@ export default function MaterialSheet() {
                   title={ptBR.curves.title}
                   info={ptBR.curves.hint}
                 >
-                  <MaterialCurves materialId={data.id} canEdit={canEditIdentity} />
+                  <MaterialCurves
+                    materialId={data.id}
+                    canEdit={canEditIdentity}
+                    materialIsDemo={data.is_demo}
+                  />
                 </CollapsibleSection>
 
                 {/* D-233: the sources behind the sheet, each with a one-click ABNT citation. */}

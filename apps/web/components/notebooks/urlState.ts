@@ -1,4 +1,5 @@
-import type { UrlCodec, UrlSpec } from "@/lib/urlState";
+import { NOTEBOOK_ORDERS } from "@/lib/listOrder";
+import { enumCodec, type UrlCodec, type UrlSpec } from "@/lib/urlState";
 
 export type NotebookPanel = "sources" | "chat" | "studio";
 
@@ -57,7 +58,7 @@ export const notebookUrlSpec: UrlSpec<{
   artifact: { param: "artefato", codec: idCodec, defaultValue: null },
 };
 
-/** The list's own view: the archived ones (`?arquivados=1`). */
+/** The list's own view: the archived ones (`?arquivados=1`) and the order (`?ordem=`, D-299). */
 export const notebooksListUrlSpec = {
   archived: {
     param: "arquivados",
@@ -67,5 +68,6 @@ export const notebooksListUrlSpec = {
     } satisfies UrlCodec<boolean>,
     defaultValue: false,
   },
+  order: { param: "ordem", codec: enumCodec(NOTEBOOK_ORDERS), defaultValue: "recentes" as const },
 };
 

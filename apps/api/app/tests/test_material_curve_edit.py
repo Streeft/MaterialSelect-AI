@@ -29,6 +29,7 @@ def _curve(**overrides) -> dict:
         "y_quantity": "tensao",
         "y_unit": "MPa",
         "source_label": "Relatório de ensaio Z",
+        "data_quality": "ESTIMADO",
         "series": [
             {
                 "points": [
@@ -125,7 +126,7 @@ class TestCreate:
         del body["source_label"]
         assert (
             client.post(f"/api/materials/{_material_id(db_session)}/curvas", json=body).status_code
-            == 422
+            == 400
         )
 
     def test_a_family_keeps_its_parameter_trail(self, client, db_session) -> None:

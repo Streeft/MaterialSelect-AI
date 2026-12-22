@@ -32,6 +32,7 @@ CURVE = {
     "y_quantity": "tensao",
     "y_unit": "MPa",
     "source_label": "Folha X",
+    "data_quality": "ESTIMADO",
     "series": [{"points": [{"x": 0, "y": 0}, {"x": 1, "y": 100}]}],
 }
 
@@ -55,6 +56,17 @@ PROBES: dict[tuple[str, str], object] = {
     },
     ("DELETE", PREFIX + "/composicao/linhas/{entry_id}"): None,
     ("PUT", PREFIX + "/designacoes"): {"designations": []},
+    ("POST", PREFIX + "/designacoes/linhas"): {
+        "system": "UNS",
+        "code": "S30400",
+        "source_label": "Folha X",
+    },
+    ("PUT", PREFIX + "/designacoes/linhas/{designation_id}"): {
+        "system": "UNS",
+        "code": "S30400",
+        "source_label": "Folha X",
+    },
+    ("DELETE", PREFIX + "/designacoes/linhas/{designation_id}"): None,
     ("DELETE", PREFIX): None,
     ("POST", PREFIX + "/curvas"): CURVE,
     ("PUT", PREFIX + "/curvas/{curve_id}"): CURVE,
@@ -118,7 +130,7 @@ def test_every_material_write_route_is_covered() -> None:
 @pytest.mark.parametrize(("method", "template"), sorted(PROBES))
 def test_official_material_refuses_the_write(client, db_session, method, template) -> None:
     mid = _official(db_session)
-    path = template.format(material_id=mid, curve_id=1, entry_id=1)
+    path = template.format(material_id=mid, curve_id=1, entry_id=1, designation_id=1)
     body = PROBES[(method, template)]
     response = (
         client.request(method, path, json=body)

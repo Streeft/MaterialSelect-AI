@@ -16,7 +16,13 @@ import pytest
 
 from app.calculations.units import to_canonical
 from app.domain.plasticity import plastic_table
-from app.exporters.cae import ALL_FORMATS, CAE_FORMATS, PLASTIC_FORMATS, refusal_reason
+from app.exporters.cae import (
+    ALL_FORMATS,
+    CAE_FORMATS,
+    FAMILY_FORMATS,
+    PLASTIC_FORMATS,
+    refusal_reason,
+)
 from app.exporters.cae.card import (
     CAE_NOTICE,
     CAE_PLASTIC_NOTICE,
@@ -24,6 +30,7 @@ from app.exporters.cae.card import (
     PlasticInput,
     build_card,
     with_plastic,
+    with_plastic_family,
 )
 from app.exporters.cae.quantities import UNIT_SYSTEMS
 from app.exporters.cae.text import ascii_fold
@@ -103,7 +110,7 @@ def test_the_plastic_formats_are_apart_from_the_elastic_ones() -> None:
         "lsdyna-plastic",
     }
     assert not set(PLASTIC_FORMATS) & set(CAE_FORMATS)
-    assert ALL_FORMATS == {**CAE_FORMATS, **PLASTIC_FORMATS}
+    assert ALL_FORMATS == {**CAE_FORMATS, **PLASTIC_FORMATS, **FAMILY_FORMATS}
     assert all(f.plastic for f in PLASTIC_FORMATS.values())
     assert not any(f.plastic for f in CAE_FORMATS.values())
 
@@ -284,3 +291,67 @@ def test_mapdl_refuses_a_table_longer_than_its_limit() -> None:
     reason = refusal_reason(card, PLASTIC_FORMATS["mapdl-plastic"]) or ""
     assert "admite até 100" in reason
     assert refusal_reason(card, PLASTIC_FORMATS["abaqus-plastic"]) is None
+
+
+# --- one table per temperature (TM5-b1, D-299) --------------------------------------
+
+#: The same alloy, hotter and softer; invented like the rest.
+HOT_ENGINEERING = [(0.0, 0.0), (0.001, 180e6), (0.02, 220e6), (0.08, 280e6)]
+E_HOT = 1.8e11
+HOT = replace(PLASTIC_INPUT, series_position=1, temperature=to_canonical(300, "degC", "K")[0])
+
+
+def _family_card(system: str = "mm-t-s", **material_flags):
+    card = build_card(_material(**material_flags), UNIT_SYSTEMS[system])
+    cold = plastic_table(ENGINEERING, strain_measure="engineering", youngs_modulus=E_AT_T)
+    hot = plastic_table(HOT_ENGINEERING, strain_measure="engineering", youngs_modulus=E_HOT)
+    # Hot first on purpose: the card orders by temperature, not by the series.
+    return with_plastic_family(card, [(HOT, hot), (PLASTIC_INPUT, cold)])
+
+
+@pytest.mark.parametrize("fmt", sorted(FAMILY_FORMATS))
+def test_each_family_format_matches_its_golden_file(fmt: str) -> None:
+    rendered = FAMILY_FORMATS[fmt].render(_family_card())
+    golden = GOLDEN_DIR / f"liga-exemplo-mm-t-s{FAMILY_FORMATS[fmt].suffix}"
+    if os.environ.get("UPDATE_CAE_GOLDEN"):
+        golden.write_text(rendered, encoding="utf-8", newline="\n")
+    assert rendered == golden.read_text(encoding="utf-8")
+    assert all(len(line) <= 80 for line in rendered.splitlines() if not line.startswith("**"))
+
+
+def test_the_abaqus_family_repeats_the_options_with_their_temperature() -> None:
+    text = FAMILY_FORMATS["abaqus-plastic-temp"].render(_family_card())
+    data = [line for line in text.splitlines() if not line.startswith("**")]
+    elastic = data.index("*ELASTIC, TYPE=ISOTROPIC")
+    assert data[elastic + 1 : elastic + 3] == ["200000., 0.3, 293.15", "180000., 0.3, 573.15"]
+    rows = [[float(x) for x in line.split(",")] for line in data[data.index("*PLASTIC") + 1 :]]
+    temperatures = [row[2] for row in rows]
+    assert temperatures == sorted(temperatures) and set(temperatures) == {293.15, 573.15}
+    # Every table starts at zero plastic strain.
+    assert rows[0][1] == 0.0 and rows[temperatures.index(573.15)][1] == 0.0
+
+
+def test_the_mapdl_family_sizes_the_table_by_the_longest() -> None:
+    card = _family_card()
+    text = FAMILY_FORMATS["mapdl-plastic-temp"].render(card)
+    longest = max(len(member.rows) for member in card.plastic_family)
+    lines = text.splitlines()
+    assert f"TB,PLAS,MATID,2,{longest},MISO" in lines
+    assert [line for line in lines if line.startswith("TBTEMP")] == [
+        "TBTEMP,293.15",
+        "TBTEMP,573.15",
+    ]
+    assert "MPDATA,EX,MATID,1,200000." in lines and "MPDATA,EX,MATID,2,180000." in lines
+    # E comes only from the temperature table: no constant EX beside it.
+    assert not any(line.startswith("MP,EX") for line in lines)
+
+
+def test_a_family_in_us_units_writes_absolute_fahrenheit() -> None:
+    card = _family_card("in-lbf-s")
+    assert [round(member.temperature, 3) for member in card.plastic_family] == [68.0, 572.0]
+
+
+def test_a_family_longer_than_the_limit_is_refused_by_its_longest_table() -> None:
+    card = _family_card()
+    fmt = replace(FAMILY_FORMATS["mapdl-plastic-temp"], plastic_max_points=3)
+    assert "tem 4 pontos" in (refusal_reason(card, fmt) or "")

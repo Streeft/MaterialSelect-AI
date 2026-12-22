@@ -11,7 +11,7 @@ stores it again.
 
 "Of the shared catalogue": a person's own records (D-62) are not in any
 release, so editing one must not throw away a diff that took seconds to
-compute. A value, composition row or curve is in the catalogue when its
+compute. A value, composition row, designation or curve is in the catalogue when its
 material (or process) is the target of a ``CatalogRecordRef``, or — for a
 curve — when it carries a dataset. The definition tables are small and rarely
 written, so any write to one invalidates without asking.
@@ -24,11 +24,18 @@ from typing import Any
 from sqlalchemy import delete, event, inspect, select
 from sqlalchemy.orm import ORMExecuteState, Session
 
-from app.models.catalog import CatalogDataset, CatalogRecordRef, CatalogReleaseDiff
+from app.models.catalog import (
+    CatalogDataset,
+    CatalogDatasetValue,
+    CatalogRecordRef,
+    CatalogReleaseDiff,
+    CatalogSupplementalValue,
+)
 from app.models.material import Material
 from app.models.material_class import MaterialClass
 from app.models.material_composition import MaterialCompositionEntry
 from app.models.material_curve import MaterialCurve, MaterialCurvePoint, MaterialCurveSeries
+from app.models.material_designation import MaterialDesignation
 from app.models.material_property_value import MaterialPropertyValue
 from app.models.process import Process, ProcessClass
 from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttributeValue
@@ -39,6 +46,8 @@ from app.models.transport_mode import TransportMode
 ALWAYS = (
     CatalogDataset,
     CatalogRecordRef,
+    CatalogSupplementalValue,
+    CatalogDatasetValue,
     PropertyDefinition,
     MaterialClass,
     ProcessClass,
@@ -53,6 +62,7 @@ WATCHED_TABLES = frozenset(
         Material,
         MaterialPropertyValue,
         MaterialCompositionEntry,
+        MaterialDesignation,
         MaterialCurve,
         MaterialCurveSeries,
         MaterialCurvePoint,
@@ -80,7 +90,9 @@ def _touches_catalogue(session: Session, objects: list[Any]) -> bool:
             return True
         if isinstance(obj, Material):
             material_ids.update(_state_value(obj, "id"))
-        elif isinstance(obj, MaterialPropertyValue | MaterialCompositionEntry):
+        elif isinstance(
+            obj, MaterialPropertyValue | MaterialCompositionEntry | MaterialDesignation
+        ):
             material_ids.update(_state_value(obj, "material_id"))
         elif isinstance(obj, MaterialCurve):
             if _state_value(obj, "dataset_id"):

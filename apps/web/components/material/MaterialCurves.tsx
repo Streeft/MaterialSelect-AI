@@ -57,10 +57,13 @@ export const CURVE_PARAMS = {
 export function MaterialCurves({
   materialId,
   canEdit = false,
+  materialIsDemo = false,
 }: {
   materialId: number;
   /** The server would accept a write here (own record or curator, not official). */
   canEdit?: boolean;
+  /** Only a demonstration material may cite a demonstration source. */
+  materialIsDemo?: boolean;
 }) {
   const qc = useQueryClient();
   // TM4-d: "new" | "edit" while the editor is open.
@@ -157,6 +160,7 @@ export function MaterialCurves({
       <CurveEditor
         materialId={materialId}
         curve={editing === "edit" ? curve.data : undefined}
+        materialIsDemo={materialIsDemo}
         onDone={() => setEditing(null)}
       />
     );

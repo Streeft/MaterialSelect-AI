@@ -12,29 +12,42 @@ the record would still not enter the diff, for its owner or anyone else.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.domain.designation import system_label
 from app.domain.release_diff import (
     COMPOSITION_UNIT,
+    DATASET_CLASS_NAME,
+    DATASET_CLASS_SLUG,
     TRANSPORT_CLASS_NAME,
     TRANSPORT_CLASS_SLUG,
     CompositionSnapshot,
     CurvePointSnapshot,
     CurveSeriesSnapshot,
     CurveSnapshot,
+    PreservedSnapshot,
     RecordSnapshot,
     Universe,
     ValueSnapshot,
 )
-from app.models.catalog import CatalogDataset, CatalogImportRun, CatalogRecordRef
+from app.models.catalog import (
+    CatalogDataset,
+    CatalogDatasetValue,
+    CatalogImportRun,
+    CatalogRecordRef,
+    CatalogSupplementalValue,
+)
 from app.models.material import Material
 from app.models.material_class import MaterialClass
 from app.models.material_composition import MaterialCompositionEntry
 from app.models.material_curve import MaterialCurve, MaterialCurvePoint, MaterialCurveSeries
+from app.models.material_designation import MaterialDesignation
 from app.models.material_property_value import MaterialPropertyValue
 from app.models.process import Process, ProcessClass
 from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttributeValue
@@ -49,6 +62,28 @@ TRANSPORT_ENERGY_KEY = "modal:intensidade_energetica"
 TRANSPORT_CARBON_KEY = "modal:intensidade_carbono"
 TRANSPORT_ENERGY_UNIT = "MJ/(t*km)"
 TRANSPORT_CARBON_UNIT = "kg CO2/(t*km)"
+
+
+#: How much of a preserved text a change shows; the file of the source has the rest.
+PRESERVED_TEXT_MAX = 200
+
+
+def _preserved(name: str, kind: str, unit: str | None, payload: object) -> PreservedSnapshot:
+    """A preserved value for comparison: its content's digest and what a person reads."""
+    content = json.dumps([kind, unit, payload], sort_keys=True, ensure_ascii=False)
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    if payload is None:
+        text = "sem conteúdo"
+    elif isinstance(payload, dict | list):
+        # A table or an equation has no short form: the digest tells two apart.
+        text = f"conteúdo estruturado ({kind}), assinatura {digest[:8]}"
+    else:
+        text = str(payload)
+        if len(text) > PRESERVED_TEXT_MAX:
+            text = f"{text[:PRESERVED_TEXT_MAX]}… (assinatura {digest[:8]})"
+        if unit:
+            text = f"{text} {unit}"
+    return PreservedSnapshot(name=name, text=text, digest=digest)
 
 
 @dataclass(frozen=True)
@@ -128,15 +163,16 @@ class CatalogReleaseRepository:
                 select(ProcessClass.id).where(ProcessClass.slug == slug)
             ).scalar_one_or_none()
             is not None
-            or slug == TRANSPORT_CLASS_SLUG
+            or slug in (TRANSPORT_CLASS_SLUG, DATASET_CLASS_SLUG)
         )
 
     def snapshots(self, dataset_id: int) -> list[RecordSnapshot]:
-        """Every shared record of one release, in the three universes."""
+        """Every shared record of one release, and the values of the release itself."""
         return [
             *self.material_snapshots(dataset_id),
             *self.process_snapshots(dataset_id),
             *self.transport_snapshots(dataset_id),
+            *self.dataset_value_snapshots(dataset_id),
         ]
 
     def material_snapshots(self, dataset_id: int) -> list[RecordSnapshot]:
@@ -206,6 +242,8 @@ class CatalogReleaseRepository:
 
         composition = self._compositions(dataset_id, set(values))
         curves = self._curves(dataset_id, set(values))
+        designations = self._designations(dataset_id, set(values))
+        preserved = self._supplemental(dataset_id, CatalogSupplementalValue.material_id)
         return [
             RecordSnapshot(
                 external_table=row[0],
@@ -222,6 +260,8 @@ class CatalogReleaseRepository:
                 values=values[row[4]],
                 composition=composition.get(row[4], {}),
                 curves=curves.get(row[4], {}),
+                designations=designations.get(row[4], {}),
+                preserved=preserved.get(row[4], {}),
             )
             for row in records
         ]
@@ -270,6 +310,61 @@ class CatalogReleaseRepository:
                 ),
             )
         return out
+
+    def _designations(self, dataset_id: int, material_ids: set[int]) -> dict[int, dict[str, str]]:
+        """Designations per material, keyed as the catalogue compares them (system, code)."""
+        out: dict[int, dict[str, str]] = {}
+        for row in self.db.execute(
+            select(MaterialDesignation)
+            .join(CatalogRecordRef, CatalogRecordRef.material_id == MaterialDesignation.material_id)
+            .where(CatalogRecordRef.dataset_id == dataset_id)
+        ).scalars():
+            if row.material_id in material_ids:
+                region = f" ({row.region})" if row.region else ""
+                out.setdefault(row.material_id, {})[
+                    f"{row.system.value}:{row.code_key}"
+                ] = f"{system_label(row.system)} {row.code}{region}"
+        return out
+
+    def _supplemental(self, dataset_id: int, target) -> dict[int, dict[str, PreservedSnapshot]]:
+        """The values a release preserved as they came, per record (``target`` is its column)."""
+        value = CatalogSupplementalValue
+        out: dict[int, dict[str, PreservedSnapshot]] = {}
+        for record_id, attribute, name, kind, unit, payload in self.db.execute(
+            select(
+                target,
+                value.external_attribute_id,
+                value.attribute_name,
+                value.value_kind,
+                value.original_unit,
+                value.payload,
+            ).where(value.dataset_id == dataset_id, target.is_not(None))
+        ):
+            out.setdefault(record_id, {})[attribute] = _preserved(name, kind, unit, payload)
+        return out
+
+    def dataset_value_snapshots(self, dataset_id: int) -> list[RecordSnapshot]:
+        """The release's own values (D-299): one record each, matched by namespace and key."""
+        return [
+            RecordSnapshot(
+                external_table=row.namespace,
+                external_record_id=row.key,
+                raw_record_sha256=row.raw_value_sha256,
+                record_id=row.id,
+                name=row.key,
+                class_slug=DATASET_CLASS_SLUG,
+                class_name=DATASET_CLASS_NAME,
+                universe=Universe.DATASET,
+                preserved={
+                    "conteudo": _preserved(
+                        "Conteúdo", row.value_kind, row.original_unit, row.payload
+                    )
+                },
+            )
+            for row in self.db.execute(
+                select(CatalogDatasetValue).where(CatalogDatasetValue.dataset_id == dataset_id)
+            ).scalars()
+        ]
 
     def _curves(
         self, dataset_id: int, material_ids: set[int]
@@ -393,6 +488,7 @@ class CatalogReleaseRepository:
                 measurement_condition=value.measurement_condition,
                 labels=tuple(value.labels or ()),
             )
+        preserved = self._supplemental(dataset_id, CatalogSupplementalValue.process_id)
         return [
             RecordSnapshot(
                 external_table=row[0],
@@ -407,6 +503,7 @@ class CatalogReleaseRepository:
                 class_name=row[9],
                 universe=Universe.PROCESS,
                 values=values[row[4]],
+                preserved=preserved.get(row[4], {}),
             )
             for row in records
         ]
@@ -420,6 +517,7 @@ class CatalogReleaseRepository:
         per release the diff already compares them.
         """
         out = []
+        preserved = self._supplemental(dataset_id, CatalogSupplementalValue.transport_mode_id)
         for ref, mode in self.db.execute(
             select(CatalogRecordRef, TransportMode)
             .join(TransportMode, TransportMode.id == CatalogRecordRef.transport_mode_id)
@@ -452,6 +550,7 @@ class CatalogReleaseRepository:
                     class_name=TRANSPORT_CLASS_NAME,
                     universe=Universe.TRANSPORT,
                     values=values,
+                    preserved=preserved.get(mode.id, {}),
                 )
             )
         return out

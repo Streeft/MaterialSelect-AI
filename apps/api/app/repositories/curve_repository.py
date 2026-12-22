@@ -47,6 +47,9 @@ class CurveRepository:
             is not None
         )
 
+    def get_source(self, source_id: int) -> Source | None:
+        return self.db.get(Source, source_id)
+
     def get_or_create_source(self, label: str, *, is_demo: bool = False) -> Source:
         """A hand-entered curve names its source by label, like a property value does."""
         existing = self.db.execute(select(Source).where(Source.label == label)).scalars().first()

@@ -1879,6 +1879,26 @@ div[data-surface="rail"] .msds-rail-item {
   pointer-events: none; user-select: none;
 }
 
+/* D-299: the wavy linear progress of M3 Expressive, for the waits long enough to
+   be looked at (a file going up, the server reading it). The done part is a
+   4 px stroke on a 40 px wave, the rest a flat 4 px track after a 4 px gap. The
+   wave travels; under reduced motion it stands still and the width still tells
+   the progress. */
+.m3-wavy { display: flex; align-items: center; gap: 4px; height: 10px; }
+.m3-wavy-done {
+  flex: none; height: 10px; min-width: 10px;
+  background: rgb(var(--m3-primary));
+  --m3-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M-20 5Q-10 -1 0 5T20 5T40 5T60 5' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E");
+  -webkit-mask: var(--m3-wave) 0 0 / 40px 10px repeat-x;
+  mask: var(--m3-wave) 0 0 / 40px 10px repeat-x;
+  transition: width var(--motion-effects-slow-dur) var(--motion-effects-slow);
+  animation: m3-wave-travel 1.6s linear infinite;
+}
+.m3-wavy-rest { flex: 1 1 0; height: 4px; border-radius: 2px; background: rgb(var(--m3-secondary-container)); }
+@keyframes m3-wave-travel {
+  to { -webkit-mask-position: 40px 0; mask-position: 40px 0; }
+}
+
 /* D-252b: the M3 Expressive segmented list (ListTokens, androidx-main). Each item
    is its own segment on surface, 2 px apart (SegmentedGap), at CornerExtraSmall
    (4) with the list's outer corners at CornerLarge (16). Hover and focus morph

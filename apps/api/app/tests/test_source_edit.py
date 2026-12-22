@@ -279,6 +279,7 @@ def test_the_sheet_lists_the_source_of_a_curve(client, db_session) -> None:
             "y_quantity": "tensao",
             "y_unit": "MPa",
             "source_label": "Fonte só da curva",
+            "data_quality": "ESTIMADO",
             "series": [{"points": [{"x": 0, "y": 0}, {"x": 1, "y": 300}]}],
         },
     )

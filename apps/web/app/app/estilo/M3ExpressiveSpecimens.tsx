@@ -4,7 +4,7 @@
 // not product copy, which is why it is written here and not in `lib/i18n.ts`.
 
 import { useState } from "react";
-import { MenuButton, MenuItem, Tabs } from "@/components/ui";
+import { MenuButton, MenuItem, Tabs, UploadList } from "@/components/ui";
 
 /** The 15 M3 roles, baseline beside emphasized (D-252b). */
 const ROLES = [
@@ -124,6 +124,25 @@ export function M3ExpressiveSpecimens() {
             </li>
           ))}
         </ul>
+      </div>
+
+      <div>
+        <h3 className="mb-2 text-body font-semibold text-ink">Progresso ondulado</h3>
+        <div className="max-w-md">
+          <UploadList
+            label="Exemplo de envio"
+            items={[
+              { key: "a", name: "norma.pdf", progress: 0.6, status: "sending" },
+              { key: "b", name: "ensaio.pdf", progress: null, status: "sending" },
+            ]}
+            statusLabels={{
+              sending: "Enviando",
+              reading: "Lendo o arquivo",
+              done: "Pronto",
+              failed: "Falhou",
+            }}
+          />
+        </div>
       </div>
     </div>
   );

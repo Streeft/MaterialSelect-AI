@@ -96,6 +96,22 @@ beforeEach(() => {
 });
 
 describe("CurveValueReader (TM4-b, D-110)", () => {
+  it("offers the reading on screen as a file, with the same question (D-299)", async () => {
+    api.getCurveValue.mockResolvedValue(answer());
+    mount();
+    await userEvent.type(screen.getByLabelText(t.fieldAt("Deformação de engenharia")), "0,1");
+    await userEvent.click(screen.getByRole("button", { name: t.submit }));
+    await userEvent.click(await screen.findByRole("button", { name: t.exportLabel }));
+    const csv = await screen.findByRole("menuitem", { name: /Leitura \(CSV\)/ });
+    const url = new URL(csv.getAttribute("href")!, "http://localhost");
+    expect(url.pathname).toBe("/api/exports/materiais/2/curvas/11/valor.csv");
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      em: "0.1",
+      unidade_em: "%",
+      unidade_y: "MPa",
+    });
+  });
+
   it("asks the backend with the x typed, its unit and the figure's own reading units", async () => {
     api.getCurveValue.mockResolvedValue(answer());
     mount();

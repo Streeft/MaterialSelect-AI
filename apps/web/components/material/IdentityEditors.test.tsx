@@ -4,7 +4,7 @@ import { screen } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ptBR } from "@/lib/i18n";
-import type { CompositionEntry } from "@/lib/types";
+import type { CompositionEntry, Designation } from "@/lib/types";
 
 const t = ptBR.detail.edit;
 
@@ -15,6 +15,9 @@ const api = vi.hoisted(() => ({
   addMaterialCompositionEntry: vi.fn(),
   updateMaterialCompositionEntry: vi.fn(),
   deleteMaterialCompositionEntry: vi.fn(),
+  addMaterialDesignation: vi.fn(),
+  updateMaterialDesignation: vi.fn(),
+  deleteMaterialDesignation: vi.fn(),
 }));
 vi.mock("@/lib/api", () => ({
   replaceMaterialComposition: api.replaceMaterialComposition,
@@ -23,6 +26,9 @@ vi.mock("@/lib/api", () => ({
   addMaterialCompositionEntry: api.addMaterialCompositionEntry,
   updateMaterialCompositionEntry: api.updateMaterialCompositionEntry,
   deleteMaterialCompositionEntry: api.deleteMaterialCompositionEntry,
+  addMaterialDesignation: api.addMaterialDesignation,
+  updateMaterialDesignation: api.updateMaterialDesignation,
+  deleteMaterialDesignation: api.deleteMaterialDesignation,
 }));
 
 const { CompositionEditor, DesignationEditor } = await import("./IdentityEditors");
@@ -211,22 +217,59 @@ describe("uma linha por vez (TM2-g, D-255)", () => {
   });
 });
 
-describe("edição das designações (TM2-a)", () => {
-  it("sends the code as typed with its source", async () => {
-    mount(
-      <DesignationEditor
-        materialId={7}
-        designations={[
-          { system: "UNS", system_label: "UNS", code: "S30400", region: null, source_label: "Norma Y", citation: null, is_demo: false },
-        ]}
-        onDone={vi.fn()}
-      />,
-    );
+describe("edição das designações (TM2-a, D-299)", () => {
+  const uns: Designation = {
+    id: 21,
+    system: "UNS",
+    system_label: "UNS",
+    code: "S30400",
+    region: null,
+    source_id: 5,
+    source_label: "Norma Y",
+    citation: null,
+    is_demo: false,
+  };
+
+  it("sends the code as typed with its registered source", async () => {
+    mount(<DesignationEditor materialId={7} designations={[uns]} onDone={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: ptBR.actions.save }));
     await waitFor(() =>
       expect(api.replaceMaterialDesignations).toHaveBeenCalledWith(7, [
-        { system: "UNS", code: "S30400", region: null, source_label: "Norma Y", citation: null },
+        { system: "UNS", code: "S30400", region: null, source_id: 5, citation: null },
       ]),
     );
+  });
+
+  it("saves one row in place, by its id", async () => {
+    api.updateMaterialDesignation.mockResolvedValue({
+      designations: [{ ...uns, region: "EUA" }],
+    });
+    mount(<DesignationEditor materialId={7} designations={[uns]} onDone={vi.fn()} />);
+    await userEvent.type(screen.getByRole("textbox", { name: t.region }), "EUA");
+    await userEvent.click(screen.getByRole("button", { name: t.saveRow(1) }));
+    await waitFor(() =>
+      expect(api.updateMaterialDesignation).toHaveBeenCalledWith(7, 21, {
+        system: "UNS",
+        code: "S30400",
+        region: "EUA",
+        source_id: 5,
+        citation: null,
+      }),
+    );
+    expect(api.replaceMaterialDesignations).not.toHaveBeenCalled();
+    expect(await screen.findByRole("status")).toHaveTextContent(t.rowSaved(1));
+  });
+
+  it("warns that the declared equivalences leave with the row", async () => {
+    api.deleteMaterialDesignation.mockResolvedValue({ designations: [] });
+    mount(<DesignationEditor materialId={7} designations={[uns]} onDone={vi.fn()} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: `${ptBR.actions.remove}: ${t.rowLabel(1)}` }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent(t.removeDesignationMessage);
+    expect(api.deleteMaterialDesignation).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: ptBR.actions.remove }));
+    await waitFor(() => expect(api.deleteMaterialDesignation).toHaveBeenCalledWith(7, 21));
   });
 });

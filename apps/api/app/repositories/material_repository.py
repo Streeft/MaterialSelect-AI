@@ -665,11 +665,19 @@ class MaterialRepository:
         self.db.flush()
 
     def replace_designations(self, material: Material, rows: list) -> None:
-        """Swap the designation rows, same reasoning as ``replace_composition``."""
-        material.designations.clear()
+        """Leave ``rows`` as the material's designations: a stored row among them stays itself.
+
+        The ones left out go first, so the unique ``(material, system, code)``
+        key never sees a removed row next to the new one of the same code.
+        """
+        kept = {id(row) for row in rows}
+        for row in list(material.designations):
+            if id(row) not in kept:
+                material.designations.remove(row)
         self.db.flush()
         for row in rows:
-            material.designations.append(row)
+            if row not in material.designations:
+                material.designations.append(row)
         self.db.flush()
 
     def is_official(self, material_id: int) -> bool:

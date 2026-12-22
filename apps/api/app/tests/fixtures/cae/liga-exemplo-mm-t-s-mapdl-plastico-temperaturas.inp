@@ -1,0 +1,132 @@
+! MaterialSelect AI - cartao de material para Ansys MAPDL (comandos MP e TB,PLAS
+! MISO por temperatura)
+!
+! Cartao elastoplastico com uma tabela por temperatura para pre-processamento
+! CAE. O modulo de Young e a curva plastica de cada temperatura saem das curvas
+! cadastradas, convertidas por regra declarada no proprio arquivo. As demais
+! propriedades sao pontos representativos de catalogo, independentes de
+! temperatura. O arquivo nao interpola nem extrapola, e propriedade nao
+! cadastrada foi omitida, nunca preenchida com zero nem com valor padrao.
+! Confira cada valor e o sistema de unidades antes de usar o cartao num modelo.
+!
+! Material: Liga Exemplo CAE-1 (id 901; classe Metais)
+! Designacoes: sem designacao cadastrada
+! Composicao quimica (% em massa): sem composicao cadastrada
+! Composicao e designacoes sao informativas: nenhum campo do cartao as le.
+! Sistema de unidades: SI mm-t-s (mm, t, s, N, MPa, K)
+! Unidades base: comprimento mm, massa t (tonelada), tempo s, forca N, tensao
+! MPa, temperatura K
+! Valores convertidos da unidade canonica do catalogo pelo Pint.
+!
+! Propriedades (valor completo; um campo de largura fixa pode arredondar):
+! densidade [DENS] = 7.85E-09 t*mm^-3; qualidade: ESTIMADO; fonte: Fonte de
+! teste CAE; licenca: Licenca de teste CAE
+! modulo de Young [EX]: um por temperatura, nas curvas abaixo
+! coeficiente de Poisson [PRXY] = 0.3 adimensional; qualidade: ESTIMADO; fonte:
+! Fonte de teste CAE; licenca: Licenca de teste CAE
+! coeficiente de expansao termica [ALPX] = 1.2E-05 K^-1; qualidade: ESTIMADO;
+! fonte: Fonte de teste CAE; licenca: Licenca de teste CAE
+! condutividade termica [KXX] = 50. mW*mm^-1*K^-1; qualidade: ESTIMADO; fonte:
+! Fonte de teste CAE; licenca: Licenca de teste CAE
+! calor especifico [C] = 460000000. mJ*t^-1*K^-1; qualidade: ESTIMADO; fonte:
+! Fonte de teste CAE; licenca: Licenca de teste CAE
+! modulo de cisalhamento = 80769.2307692 MPa; qualidade: ESTIMADO; derivado: G =
+! E/2(1+nu), solido isotropico, a partir do E e do nu representativos do
+! catalogo (informativo: o material isotropico deste cartao e definido por E e
+! nu, e o solver calcula G a partir deles)
+! modulo volumetrico = 175000. MPa; qualidade: ESTIMADO; derivado: K =
+! E/3(1-2nu), solido isotropico, a partir do E e do nu representativos do
+! catalogo (informativo: o material isotropico deste cartao e definido por E e
+! nu, e o solver calcula K a partir deles)
+! temperatura de fusao: nao cadastrado
+!
+! Familia de temperaturas (2): 293.15 K = 20. degC = 68. degF, 573.15 K = 300.
+! degC = 572. degF.
+! Temperatura no cartao em K. O campo de temperatura do seu modelo tem de usar a
+! mesma unidade.
+! Entre duas temperaturas quem interpola e o solver, nao este arquivo.
+!
+! Curva plastica (D-119):
+! Curva tensao-deformacao: curva id 41 "Tracao CAE-1 (engenharia)"; qualidade:
+! ESTIMADO; fonte: Fonte de teste CAE; licenca: Licenca de teste CAE; citacao:
+! Curva inventada para teste nao e ensaio.
+! Serie exportada: posicao 0; condicoes declaradas: Tracao uniaxial, 20 C.
+! Temperatura da serie: 293.15 K = 20. degC = 68. degF. A tabela abaixo vale
+! nela.
+! Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+! Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva
+! id 42 "Modulo de Young temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte
+! de teste CAE; licenca: Licenca de teste CAE; citacao: Curva inventada para
+! teste nao e ensaio.
+! Modulo de Young representativo do catalogo (210000. MPa) NAO usado: o cartao
+! usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+! Conversao engenharia -> verdadeira: sigma_t = sigma*(1+eps), eps_t =
+! ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+! Pontos depois da tensao maxima de engenharia descartados: 1.
+! Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+! Pontos do trecho elastico antes do limite elastico descartados: 1.
+! Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado
+! antes da ancoragem: -2.3431E-06.
+! Pontos depois do escoamento com eps_p < 0 descartados: 0.
+! Tabela plastica (4 pontos; tensao verdadeira em MPa, deformacao plastica
+! adimensional):
+! ponto 2 da serie: eps_p = 0.; sigma_t = 250.3125 MPa
+! ponto 3 da serie: eps_p = 0.00843533085317; sigma_t = 303. MPa
+! ponto 4 da serie: eps_p = 0.0467951641694; sigma_t = 399. MPa
+! ponto 5 da serie: eps_p = 0.110976685307; sigma_t = 470.4 MPa
+!
+! Curva plastica (D-119):
+! Curva tensao-deformacao: curva id 41 "Tracao CAE-1 (engenharia)"; qualidade:
+! ESTIMADO; fonte: Fonte de teste CAE; licenca: Licenca de teste CAE; citacao:
+! Curva inventada para teste nao e ensaio.
+! Serie exportada: posicao 1; condicoes declaradas: Tracao uniaxial, 20 C.
+! Temperatura da serie: 573.15 K = 300. degC = 572. degF. A tabela abaixo vale
+! nela.
+! Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+! Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva
+! id 42 "Modulo de Young temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte
+! de teste CAE; licenca: Licenca de teste CAE; citacao: Curva inventada para
+! teste nao e ensaio.
+! Modulo de Young representativo do catalogo (210000. MPa) NAO usado: o cartao
+! usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+! Conversao engenharia -> verdadeira: sigma_t = sigma*(1+eps), eps_t =
+! ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+! Pontos depois da tensao maxima de engenharia descartados: 0.
+! Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+! Pontos do trecho elastico antes do limite elastico descartados: 1.
+! Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado
+! antes da ancoragem: -1.49967E-06.
+! Pontos depois do escoamento com eps_p < 0 descartados: 0.
+! Tabela plastica (3 pontos; tensao verdadeira em MPa, deformacao plastica
+! adimensional):
+! ponto 2 da serie: eps_p = 0.; sigma_t = 180.18 MPa
+! ponto 3 da serie: eps_p = 0.0185559606295; sigma_t = 224.4 MPa
+! ponto 4 da serie: eps_p = 0.0752810411361; sigma_t = 302.4 MPa
+!
+! Troque MATID se o numero 1 ja estiver em uso no seu modelo.
+! ALPX e o coeficiente secante; a temperatura de referencia (TREF ou MP,REFT) e
+! parametro do modelo, nao do material, e nao e definida aqui.
+/UNITS,MPA
+MATID=1
+MP,DENS,MATID,7.85E-09
+MP,PRXY,MATID,0.3
+MP,ALPX,MATID,1.2E-05
+MP,KXX,MATID,50.
+MP,C,MATID,460000000.
+! Modulo de Young por temperatura
+MPTEMP
+MPTEMP,1,293.15
+MPTEMP,2,573.15
+MPDATA,EX,MATID,1,200000.
+MPDATA,EX,MATID,2,180000.
+! Encruamento isotropico multilinear: eps_p, tensao verdadeira
+TB,PLAS,MATID,2,4,MISO
+TBTEMP,293.15
+TBPT,DEFI,0.,250.3125
+TBPT,DEFI,0.00843533085317,303.
+TBPT,DEFI,0.0467951641694,399.
+TBPT,DEFI,0.110976685307,470.4
+TBTEMP,573.15
+TBPT,DEFI,0.,180.18
+TBPT,DEFI,0.0185559606295,224.4
+TBPT,DEFI,0.0752810411361,302.4

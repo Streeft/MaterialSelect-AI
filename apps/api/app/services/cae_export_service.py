@@ -15,14 +15,27 @@ cannot be built is a 422 that names it.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
 from app.domain.curves import KINDS, lower_first
 from app.domain.errors import ExportRefusedError, NotFoundError, ValidationError
-from app.domain.plasticity import ModulusPoint, PlasticityError, match_temperature, plastic_table
-from app.exporters.cae import ALL_FORMATS, PLASTIC_FORMATS, CaeFormat, refusal_reason
+from app.domain.plasticity import (
+    ModulusPoint,
+    PlasticityError,
+    PlasticTable,
+    match_temperature,
+    plastic_table,
+)
+from app.exporters.cae import (
+    ALL_FORMATS,
+    FAMILY_FORMATS,
+    PLASTIC_FORMATS,
+    CaeFormat,
+    refusal_reason,
+)
 from app.exporters.cae.card import (
     CaeCard,
     CatalogueValue,
@@ -31,6 +44,7 @@ from app.exporters.cae.card import (
     PlasticInput,
     build_card,
     with_plastic,
+    with_plastic_family,
 )
 from app.exporters.cae.quantities import QUANTITIES, UNIT_SYSTEMS
 from app.models.enums import CurveKind
@@ -124,6 +138,7 @@ class CaeExportService:
                 key=fmt.key,
                 label=fmt.label,
                 plastic=fmt.plastic,
+                plastic_family=fmt.plastic_family,
                 required=[CaeRequirementOut(key=q.key, label=q.label) for q in fmt.required],
                 plastic_max_points=fmt.plastic_max_points,
             )
@@ -151,7 +166,12 @@ class CaeExportService:
         if not fmt.plastic and (curve_id is not None or series_position is not None):
             raise ValidationError(
                 f"O formato '{fmt_key}' não carrega curva plástica; para ela, use "
-                f"{', '.join(PLASTIC_FORMATS)}."
+                f"{', '.join([*PLASTIC_FORMATS, *FAMILY_FORMATS])}."
+            )
+        if fmt.plastic_family and series_position is not None:
+            raise ValidationError(
+                f"O formato '{fmt_key}' leva todas as séries da curva, uma por temperatura. "
+                "Tire o parâmetro 'serie', ou use um formato de uma temperatura só."
             )
         system = UNIT_SYSTEMS.get(system_key)
         if system is None:
@@ -194,13 +214,54 @@ class CaeExportService:
                 f"A curva {curve_id} é de {KINDS[curve.kind].label.lower()}; a curva plástica "
                 "sai de uma curva tensão–deformação."
             )
-        series = self._series(curve, series_position)
 
         def refuse(why: str) -> ExportRefusedError:
             return ExportRefusedError(
                 f"Não é possível gerar o cartão {fmt.label} de “{material.name}” com a "
                 f"curva “{curve.title}”: {why}"
             )
+
+        if fmt.plastic_family:
+            return self._family_card(card, material, curve, refuse)
+        series = self._series(curve, series_position)
+        return with_plastic(card, *self._member(material, curve, series, refuse))
+
+    def _family_card(
+        self,
+        card: CaeCard,
+        material: Material,
+        curve: MaterialCurve,
+        refuse: Callable[[str], ExportRefusedError],
+    ) -> CaeCard:
+        """Every series of the curve, one table each (TM5-b1, D-299).
+
+        All or nothing: a series that cannot be converted refuses the file and
+        names itself. Left out, its temperature would be read off the neighbours
+        by the solver and nobody would know.
+        """
+        if len(curve.series) < 2:
+            raise refuse(
+                "a curva tem uma temperatura só, e este formato existe para uma família. "
+                "Use o formato elastoplástico de uma temperatura."
+            )
+        members = []
+        for series in curve.series:
+            name = _series_name(series)
+
+            def refuse_series(why: str, name: str = name) -> ExportRefusedError:
+                return refuse(f"série {name}: {why}")
+
+            members.append(self._member(material, curve, series, refuse_series))
+        return with_plastic_family(card, members)
+
+    def _member(
+        self,
+        material: Material,
+        curve: MaterialCurve,
+        series: MaterialCurveSeries,
+        refuse: Callable[[str], ExportRefusedError],
+    ) -> tuple[PlasticInput, PlasticTable]:
+        """One series as a hardening table with the E of its temperature, or the refusal."""
 
         if curve.path_kind != "function":
             # D-118: a loop (loading and unloading) is not a hardening law.
@@ -250,8 +311,7 @@ class CaeExportService:
         except PlasticityError as exc:
             raise refuse(lower_first(str(exc))) from exc
         modulus_curve = next(c for c in modulus_curves if c.id == hit.curve_id)
-        return with_plastic(
-            card,
+        return (
             PlasticInput(
                 curve=_provenance(curve),
                 series_position=series.position,

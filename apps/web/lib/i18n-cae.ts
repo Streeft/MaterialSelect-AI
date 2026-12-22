@@ -9,6 +9,7 @@ export const caeText = {
     elastic: "Elástico",
     thermal: "Térmico",
     plastic: "Elastoplástico (com curva tensão–deformação)",
+    family: "Elastoplástico, uma tabela por temperatura",
   },
   formats: {
     "nastran-thermal": "Nastran térmico (MAT4)",
@@ -17,6 +18,8 @@ export const caeText = {
     "abaqus-plastic": "Abaqus elastoplástico (*PLASTIC)",
     "nastran-plastic": "Nastran elastoplástico (MATS1, TABLES1)",
     "lsdyna-plastic": "LS-DYNA elastoplástico (*MAT_PIECEWISE_LINEAR_PLASTICITY)",
+    "mapdl-plastic-temp": "Ansys MAPDL por temperatura (TBTEMP, MISO)",
+    "abaqus-plastic-temp": "Abaqus por temperatura (*PLASTIC)",
   },
   requirements: {
     loading: "Lendo o que este formato exige…",
@@ -27,6 +30,8 @@ export const caeText = {
     none: "Este formato não exige propriedade mínima. Leva as propriedades cadastradas e marca as que faltam como ausentes.",
     plasticExtra:
       "Exige também a curva tensão–deformação e a série escolhidas abaixo. A curva precisa dizer se é de engenharia ou verdadeira e ter a temperatura da série. O material precisa ter a curva do módulo de Young × temperatura. Se faltar algo, o app recusa e diz o que falta.",
+    familyExtra:
+      "Leva todas as séries da curva escolhida abaixo, uma tabela por temperatura. Cada série precisa ter a temperatura e um ponto do módulo de Young nela. Se uma falhar, o app recusa o arquivo e diz qual.",
     maxPoints: (n: string) =>
       `A tabela plástica aceita até ${n} pontos. Os pontos não são reamostrados nem descartados.`,
   },
@@ -47,6 +52,9 @@ export const caeText = {
     label: "Série da curva",
     placeholder: "Escolha a série",
     hint: "A curva tem mais de uma série. A exportação nunca escolhe a série por você.",
+    family: (n: number) => `As ${n} séries da curva vão para o cartão, uma por temperatura.`,
+    familySingle:
+      "Esta curva tem uma só série. Escolha uma curva com mais temperaturas ou um formato de uma temperatura.",
     single: "A curva tem uma só série. É ela que vai para o cartão.",
     loading: "Lendo as séries da curva…",
     errorTitle: "Não foi possível ler as séries da curva",

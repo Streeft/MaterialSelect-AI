@@ -21,6 +21,12 @@ from app.calculations.atomic_percent import (
 from app.domain.atomic_weights import ATOMIC_WEIGHTS, TABLE_VERSION, atomic_weight
 from app.domain.composition import EntryFacts
 from app.domain.elements import SYMBOLS
+from app.exporters.identity import (
+    CompositionLine,
+    atomic_summary,
+    atomic_text,
+    composition_sheet,
+)
 
 
 def facts(
@@ -221,3 +227,36 @@ class TestAbsent:
         # With a balance the sum is incomplete too; the reason names the cause.
         result = derive_atomic_percent([("Al", point(6.0)), ("Ti", facts(balance=True))])
         assert result.reason is AtomicAbsentReason.RESTO_DECLARADO
+
+
+# --- in the exported files (TM2-i, D-299) --------------------------------------------
+
+
+def _line(element: str, **atomic) -> CompositionLine:
+    base = {
+        "element": element,
+        "state": "faixa",
+        "minimum": None,
+        "maximum": None,
+        "nominal": 50.0,
+        "data_quality": "Medido",
+        "source_label": "Fonte fictícia",
+    }
+    return CompositionLine(**{**base, **atomic})
+
+
+def test_an_exported_atomic_percent_is_a_range_a_point_or_the_reason() -> None:
+    assert atomic_text(_line("Fe", atomic_min=97.12345, atomic_max=98.0)) == "97.123 a 98 %"
+    assert atomic_text(_line("Fe", atomic_min=50.0, atomic_max=50.0)) == "50 %"
+    assert atomic_text(_line("Fe", atomic_absence="Fe é resto.")) == "ausente: Fe é resto"
+
+
+def test_the_deck_line_says_each_reason_once() -> None:
+    lines = [_line("Fe", atomic_absence="motivo."), _line("C", atomic_absence="motivo.")]
+    assert atomic_summary(lines) == "ausente: motivo"
+
+
+def test_the_composition_sheet_has_the_derived_column() -> None:
+    sheet = composition_sheet([("Liga", [_line("Fe", atomic_min=50.0, atomic_max=50.0)])])
+    column = sheet.header.index("% atômica (derivada)")
+    assert sheet.rows[0][column] == "50 %"

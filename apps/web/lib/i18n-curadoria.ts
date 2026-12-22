@@ -224,6 +224,12 @@ export const curadoriaText = {
   },
   // Cadernos: "Duplicar com conversa" and archiving several at once.
   notebooks: {
+    orders: {
+      recentes: "Mexidos por último",
+      criacao: "Criados por último",
+      titulo: "Título",
+      fontes: "Mais fontes",
+    },
     duplicateWithChat: "Duplicar com conversa",
     duplicateWithChatHint:
       "Leva também a conversa e os itens do Estúdio. Não gera nada de novo nem gasta o limite do dia.",
@@ -273,6 +279,7 @@ export const curadoriaText = {
   },
   // Meus registros: deleting several own records at once.
   records: {
+    orders: { recentes: "Mais recentes", nome: "Nome", classe: "Classe" },
     selectOwn: (name: string) => `Selecionar o registro ${name}`,
     selected: (n: number) => (n === 1 ? "1 registro selecionado" : `${n} registros selecionados`),
     deleteSelected: "Excluir selecionados",

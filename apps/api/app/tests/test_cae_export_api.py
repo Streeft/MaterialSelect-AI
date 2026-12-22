@@ -336,6 +336,8 @@ def test_the_formats_listing_reads_the_registry_the_refusal_reads(client: TestCl
         "abaqus-plastic",
         "nastran-plastic",
         "lsdyna-plastic",
+        "mapdl-plastic-temp",
+        "abaqus-plastic-temp",
     ]
     labels = {key: [q["label"] for q in f["required"]] for key, f in formats.items()}
     assert labels["mapdl"] == ["módulo de Young", "coeficiente de Poisson"]
@@ -348,6 +350,8 @@ def test_the_formats_listing_reads_the_registry_the_refusal_reads(client: TestCl
         "abaqus-plastic",
         "nastran-plastic",
         "lsdyna-plastic",
+        "mapdl-plastic-temp",
+        "abaqus-plastic-temp",
     }
     assert formats["mapdl-plastic"]["plastic_max_points"] is not None
     assert formats["abaqus-plastic"]["plastic_max_points"] is None

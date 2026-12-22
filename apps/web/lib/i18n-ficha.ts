@@ -54,6 +54,11 @@ export const fichaText = {
       `${found} de ${total} ${total === 1 ? "série tem" : "séries têm"} ponto declarado em ${at}.`,
     announce: (found: number, total: number, at: string) =>
       `Leitura em ${at}: ${found} de ${total} ${total === 1 ? "série" : "séries"} com ponto declarado.`,
+    exportLabel: "Exportar leitura",
+    exportCsv: "Leitura (CSV)",
+    exportCsvHint: "O valor, a regra e a fonte em texto",
+    exportXlsx: "Leitura (Excel)",
+    exportXlsxHint: "Os mesmos dados em planilha",
     quality: "Qualidade do dado",
     ruleLabel: "Regra da leitura",
     pathTitle: "Leitura de valor indisponível nesta trajetória",

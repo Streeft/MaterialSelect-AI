@@ -11,6 +11,9 @@ import type {
   CurveKindSpec,
   CurvePathKind,
   CurveQuantityOption,
+  DataQuality,
+  ModulusKind,
+  StrainMeasure,
 } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import {
@@ -27,8 +30,13 @@ import {
   InfoTip,
 } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
+import { SourceField, toCitedSource, type SourceChoice } from "@/components/material/SourceField";
 
 const t = ptBR.curves.edit;
+
+const QUALITIES: DataQuality[] = ["MEDIDO", "IMPORTADO", "ESTIMADO"];
+const MEASURES: StrainMeasure[] = ["engineering", "true"];
+const MODULI: ModulusKind[] = ["young", "shear", "bulk"];
 
 interface SeriesState {
   key: number;
@@ -104,11 +112,13 @@ function quantityOf(options: CurveQuantityOption[], key: string): CurveQuantityO
 export function CurveEditor({
   materialId,
   curve,
+  materialIsDemo = false,
   onDone,
 }: {
   materialId: number;
   /** The curve being replaced, or `undefined` to write a new one. */
   curve?: Curve;
+  materialIsDemo?: boolean;
   onDone: () => void;
 }) {
   const qc = useQueryClient();
@@ -122,6 +132,7 @@ export function CurveEditor({
       key={curve?.id ?? "new"}
       materialId={materialId}
       curve={curve}
+      materialIsDemo={materialIsDemo}
       specs={kinds.data}
       onDone={onDone}
       onSaved={async () => {
@@ -135,12 +146,14 @@ export function CurveEditor({
 function Form({
   materialId,
   curve,
+  materialIsDemo,
   specs,
   onDone,
   onSaved,
 }: {
   materialId: number;
   curve?: Curve;
+  materialIsDemo: boolean;
   specs: CurveKindSpec[];
   onDone: () => void;
   onSaved: () => Promise<void>;
@@ -162,7 +175,15 @@ function Form({
   const [yLabel, setYLabel] = useState(curve?.y_axis.title ?? "");
   const [pq, setPq] = useState(curve?.parameter?.quantity ?? "");
   const [pathKind, setPathKind] = useState<CurvePathKind>(curve?.path_kind ?? "function");
-  const [source, setSource] = useState(curve?.source_label ?? "");
+  const [source, setSource] = useState<SourceChoice>({
+    sourceId: curve?.source_id != null ? String(curve.source_id) : "",
+    source: curve?.source_label ?? "",
+  });
+  // D-299: said, never assumed — "" until chosen on a new curve.
+  const [quality, setQuality] = useState<DataQuality | "">(curve?.data_quality ?? "");
+  // D-119: "" is "not declared", which the elastoplastic card refuses by name.
+  const [measure, setMeasure] = useState<StrainMeasure | "">(curve?.strain_measure ?? "");
+  const [modulus, setModulus] = useState<ModulusKind | "">(curve?.modulus_kind ?? "");
   const [citation, setCitation] = useState(curve?.citation ?? "");
   const [series, setSeries] = useState<SeriesState[]>(() =>
     curve
@@ -194,6 +215,9 @@ function Form({
   const yOption = quantityOf(spec.y_quantities, yq);
   const pOption = quantityOf(spec.parameter_quantities, pq);
 
+  const hasMeasure = kind === "TENSAO_DEFORMACAO";
+  const hasModulus = yq === "modulo";
+
   function changeKind(next: CurveKind) {
     const nextSpec = specs.find((s) => s.kind === next)!;
     setKind(next);
@@ -223,6 +247,9 @@ function Form({
         points: parsed.points,
       });
     }
+    const cited = toCitedSource(source);
+    if (cited === null) return setProblem(t.sourceRequired);
+    if (quality === "") return setProblem(t.qualityRequired);
     setProblem(null);
     save.mutate({
       kind,
@@ -237,8 +264,11 @@ function Form({
       parameter_quantity: pq || null,
       path_kind: pathKind,
       series: built,
-      source_label: source.trim(),
+      ...cited,
       citation: citation.trim() || null,
+      data_quality: quality,
+      strain_measure: hasMeasure && measure !== "" ? measure : null,
+      modulus_kind: hasModulus && modulus !== "" ? modulus : null,
     });
   }
 
@@ -269,8 +299,21 @@ function Form({
           ))}
         </Select>
         <Input label={t.titleField} className="w-72" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Input label={t.source} className="w-56" value={source} onChange={(e) => setSource(e.target.value)} />
+        <SourceField value={source} materialIsDemo={materialIsDemo} onChange={setSource} />
         <Input label={t.citation} className="w-48" value={citation} onChange={(e) => setCitation(e.target.value)} />
+        <Select
+          label={t.quality}
+          className="w-36"
+          value={quality}
+          onChange={(e) => setQuality(e.target.value as DataQuality | "")}
+        >
+          {quality === "" && <SelectOption value="">{t.qualityPick}</SelectOption>}
+          {QUALITIES.map((q) => (
+            <SelectOption key={q} value={q}>
+              {ptBR.quality[q]}
+            </SelectOption>
+          ))}
+        </Select>
       </div>
       <Input
         label={t.description}
@@ -352,6 +395,38 @@ function Form({
             </SelectOption>
           ))}
         </Select>
+        {hasMeasure && (
+          <Select
+            label={t.measure}
+            hint={t.measureHint}
+            className="w-56"
+            value={measure}
+            onChange={(e) => setMeasure(e.target.value as StrainMeasure | "")}
+          >
+            <SelectOption value="">{t.notDeclared}</SelectOption>
+            {MEASURES.map((m) => (
+              <SelectOption key={m} value={m}>
+                {t.measures[m]}
+              </SelectOption>
+            ))}
+          </Select>
+        )}
+        {hasModulus && (
+          <Select
+            label={t.modulus}
+            hint={t.modulusHint}
+            className="w-56"
+            value={modulus}
+            onChange={(e) => setModulus(e.target.value as ModulusKind | "")}
+          >
+            <SelectOption value="">{t.notDeclared}</SelectOption>
+            {MODULI.map((m) => (
+              <SelectOption key={m} value={m}>
+                {t.moduli[m]}
+              </SelectOption>
+            ))}
+          </Select>
+        )}
       </div>
 
       {series.map((s, i) => (

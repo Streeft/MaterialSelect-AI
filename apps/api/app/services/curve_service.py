@@ -43,6 +43,7 @@ from app.domain.errors import (
     NotFoundError,
     ValidationError,
 )
+from app.exporters.cells import format_number
 from app.exporters.report import Report, Sheet, standard_notices
 from app.models.enums import AuditAction, AuditEntityType, CurveKind
 from app.models.material_curve import MaterialCurve
@@ -66,6 +67,7 @@ from app.schemas.curve import (
     UnitOption,
 )
 from app.services.audit_service import diff_fields, record_change
+from app.services.cited_source import cited_source
 from app.services.record_permissions import OFFICIAL_READ_ONLY, ensure_identity_writable
 
 DATA_QUALITY_LABELS = {"MEDIDO": "Medido", "IMPORTADO": "Importado", "ESTIMADO": "Estimado"}
@@ -192,10 +194,39 @@ class CurveService:
         return (
             f"{KINDS[curve.kind].label}; x em {curve.x_original_unit}, y em "
             f"{curve.y_original_unit}; {len(curve.series)} série(s); {points} ponto(s); "
-            f"fonte {curve.source.label}"
+            f"fonte {curve.source.label}; "
+            f"qualidade {DATA_QUALITY_LABELS[curve.data_quality.value].lower()}"
+            + "".join(
+                f"; {name} {value}"
+                for name, field in (("medida", "strain_measure"), ("módulo", "modulus_kind"))
+                if (value := getattr(curve, field)) is not None
+            )
         )
 
-    def _build_rows(self, material, payload: CurveIn) -> MaterialCurve:
+    @staticmethod
+    def _declared_measures(payload: CurveIn, previous: MaterialCurve | None) -> dict:
+        """What the curve declares of itself (D-119): said now, or kept from the stored one.
+
+        Kept only where it still means something: a curve whose y axis stopped
+        being a modulus has no modulus kind left to keep.
+        """
+        stated = payload.model_fields_set
+        measure, modulus = payload.strain_measure, payload.modulus_kind
+        if previous is not None:
+            if "strain_measure" not in stated and payload.kind is CurveKind.TENSAO_DEFORMACAO:
+                measure = previous.strain_measure
+            if "modulus_kind" not in stated and payload.y_quantity == "modulo":
+                modulus = previous.modulus_kind
+        return {"strain_measure": measure, "modulus_kind": modulus}
+
+    def _build_rows(
+        self, material, payload: CurveIn, previous: MaterialCurve | None = None
+    ) -> MaterialCurve:
+        quality = payload.data_quality or (previous.data_quality if previous else None)
+        if quality is None:
+            raise ValidationError(
+                "Informe a qualidade do dado da curva: medido, importado ou estimado."
+            )
         try:
             normalized = build_curve(
                 payload.kind,
@@ -205,6 +236,7 @@ class CurveService:
                 y_unit=payload.y_unit,
                 parameter_quantity=payload.parameter_quantity,
                 path_kind=payload.path_kind,
+                **self._declared_measures(payload, previous),
                 series=[
                     SeriesInput(
                         label=s.label,
@@ -218,9 +250,16 @@ class CurveService:
             )
         except CurveError as exc:
             raise ValidationError(str(exc)) from exc
-        source = self.repo.get_or_create_source(
-            payload.source_label.strip(), is_demo=material.is_demo
-        )
+        source = cited_source(
+            self.repo,
+            source_id=payload.source_id,
+            source_label=payload.source_label,
+            is_demo=material.is_demo,
+        ) or (previous.source if previous else None)
+        if source is None:
+            raise ValidationError(
+                "Informe a fonte da curva: escolha uma cadastrada ou escreva o rótulo de uma nova."
+            )
         return curve_rows(
             normalized,
             material_id=material.id,
@@ -230,7 +269,7 @@ class CurveService:
             x_label=payload.x_label,
             y_label=payload.y_label,
             citation=payload.citation,
-            data_quality=payload.data_quality,
+            data_quality=quality,
             is_demo=material.is_demo,
         )
 
@@ -263,7 +302,7 @@ class CurveService:
         current = self._load(material_id, curve_id)
         self._ensure_hand_written(current)
         before = {f"curva {current.title}": self._summary(current)}
-        fresh = self._build_rows(material, payload)
+        fresh = self._build_rows(material, payload, current)
         # Delete and re-insert under the same id rather than patching the rows:
         # the series and their points are replaced whole anyway, and a curve the
         # builder accepted is exactly the rows ``curve_rows`` writes.
@@ -470,6 +509,7 @@ class CurveService:
                 for index, s in enumerate(drawn.series)
             ],
             notes=drawn.notes,
+            source_id=curve.source_id,
             source_label=curve.source.label,
             citation=curve.citation,
             data_quality=curve.data_quality,
@@ -675,4 +715,87 @@ class CurveService:
                 includes_own_records=curve.material.owner_id is not None,
             ),
             sheets=[about, points],
+        )
+
+    def value_report(
+        self,
+        material_id: int,
+        curve_id: int,
+        *,
+        at: float,
+        at_unit: str,
+        y_unit: str | None = None,
+        parameter_unit: str | None = None,
+    ) -> Report:
+        """One reading of a curve as a document (TM4-b, D-299).
+
+        The same answer the screen shows, from the same call: a series with no
+        point declared at the asked x says so in words on its row.
+        """
+        curve = self._load(material_id, curve_id)
+        value = self.read_value(
+            material_id,
+            curve_id,
+            at=at,
+            at_unit=at_unit,
+            y_unit=y_unit,
+            parameter_unit=parameter_unit,
+        )
+        shown = f"{format_number(value.at)} {value.at_unit_label}".strip()
+        no_band = "sem faixa declarada"
+        parameter = f"Parâmetro ({value.parameter_unit_label or 'sem família'})"
+        rows: list[list[object]] = []
+        for index, series in enumerate(value.series):
+            head: list[object] = [
+                series.label or f"Série {index + 1}",
+                series.parameter_value if series.parameter_value is not None else "sem família",
+            ]
+            absent = series.absence or "ausente"
+            measured: list[object] = (
+                [
+                    series.y,
+                    series.y_min if series.y_min is not None else no_band,
+                    series.y_max if series.y_max is not None else no_band,
+                    series.x_original,
+                    series.y_original,
+                ]
+                if series.found
+                else [absent] * 5
+            )
+            rows.append([*head, *measured, series.conditions or "não informadas"])
+        about = Sheet(
+            name="Leitura",
+            header=["Campo", "Valor"],
+            rows=[
+                ["Material", curve.material.name],
+                ["Curva", value.title],
+                [value.x_quantity_label, shown],
+                ["Regra da leitura", value.rule],
+                ["Séries com ponto declarado", f"{value.found_count} de {len(value.series)}"],
+                ["Traçado", PATH_KINDS[curve.path_kind]],
+                ["Fonte", value.source_label],
+                ["Citação", value.citation or "não informada"],
+                ["Qualidade do dado", DATA_QUALITY_LABELS.get(curve.data_quality.value, "")],
+            ],
+        )
+        y_name = value.y_quantity_label
+        readings = Sheet(
+            name="Valores",
+            header=[
+                "Série",
+                parameter,
+                f"{y_name} ({value.y_unit_label})",
+                f"{y_name} mín. ({value.y_unit_label})",
+                f"{y_name} máx. ({value.y_unit_label})",
+                f"x original ({curve.x_original_unit})",
+                f"y original ({curve.y_original_unit})",
+                "Condições declaradas",
+            ],
+            rows=rows,
+        )
+        return Report(
+            title=f"Leitura da curva — {value.title} — {curve.material.name}",
+            subtitle=f"{value.x_quantity_label}: {shown}.",
+            notices=standard_notices(includes_own_records=curve.material.owner_id is not None),
+            sheets=[about, readings],
         )

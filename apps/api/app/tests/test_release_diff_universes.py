@@ -13,11 +13,13 @@ from sqlalchemy.orm import Session
 from app.domain.display_units import Reading
 from app.domain.errors import ValidationError
 from app.domain.release_diff import (
+    ABSENT_TEXT,
     ChangeKind,
     CompositionSnapshot,
     CurvePointSnapshot,
     CurveSeriesSnapshot,
     CurveSnapshot,
+    PreservedSnapshot,
     PropertyInfo,
     RecordSnapshot,
     RecordStatus,
@@ -310,6 +312,7 @@ def test_universes_are_counted_and_filtered() -> None:
         "material": 1,
         "processo": 1,
         "modal": 0,
+        "base": 0,
     }
     only = filter_diffs(diffs, universe=Universe.PROCESS)
     assert [d.external_record_id for d in only] == ["p1"]
@@ -321,6 +324,32 @@ def test_universes_are_counted_and_filtered() -> None:
 def test_a_record_cannot_change_universe() -> None:
     with pytest.raises(ValidationError):
         diff_releases([rec("x")], [rec("x", universe=Universe.PROCESS)], {})
+
+
+def _kept(text: str, digest: str) -> PreservedSnapshot:
+    return PreservedSnapshot(name="Observação", text=text, digest=digest)
+
+
+def test_designations_and_preserved_values_are_compared() -> None:
+    base = rec(
+        "m1",
+        designations={"UNS:g10450": "UNS G10450", "SAE:1045": "SAE 1045"},
+        preserved={"a": _kept("antes", "1"), "b": _kept("igual", "2")},
+    )
+    target = rec(
+        "m1",
+        designations={"UNS:g10450": "UNS G10450 (EUA)", "DIN:ck45": "DIN Ck45"},
+        preserved={"a": _kept("depois", "3"), "b": _kept("igual", "2"), "c": _kept("novo", "4")},
+    )
+    (diff,) = diff_releases([base], [target], {})
+    changes = {c.field: (c.kind, c.before_text, c.after_text) for c in diff.changes}
+    assert changes == {
+        "designacao:UNS:g10450": (ChangeKind.TEXT, "UNS G10450", "UNS G10450 (EUA)"),
+        "designacao:SAE:1045": (ChangeKind.PRESENCE, "SAE 1045", ABSENT_TEXT),
+        "designacao:DIN:ck45": (ChangeKind.PRESENCE, ABSENT_TEXT, "DIN Ck45"),
+        "suplementar:a": (ChangeKind.TEXT, "antes", "depois"),
+        "suplementar:c": (ChangeKind.PRESENCE, ABSENT_TEXT, "novo"),
+    }
 
 
 # -- end to end: rows written straight into the database -------------------------
@@ -503,6 +532,7 @@ def test_the_service_diffs_processes_modes_composition_and_curves(
         ("material", 1),
         ("processo", 1),
         ("modal", 1),
+        ("base", 0),
     ]
     items = {i["external_record_id"]: i for i in body["items"]}
     assert items["t-u"]["status"] == "inalterado"

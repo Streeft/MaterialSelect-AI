@@ -1,6 +1,7 @@
 import type { Bookmark, MaterialListItem } from "@/lib/types";
 import { bookmarkClass, bookmarkName } from "@/components/my-records/bookmark";
 import { matchesQuery } from "@/lib/search";
+import { RECORD_ORDERS, type RecordOrder } from "@/lib/listOrder";
 import { enumCodec, textCodec, type UrlSpec } from "@/lib/urlState";
 
 /** What "Meus registros" keeps in the address (D-219): the search, the class and the kind. */
@@ -17,6 +18,8 @@ export interface RecordFilters {
   /** Class slug; empty is every class. */
   classe: string;
   tipo: RecordKind;
+  /** D-299: the order of the three lists. */
+  ordem: RecordOrder;
 }
 
 export const MY_RECORDS_URL: UrlSpec<RecordFilters> = {
@@ -28,6 +31,7 @@ export const MY_RECORDS_URL: UrlSpec<RecordFilters> = {
     codec: enumCodec(RECORD_KINDS),
     defaultValue: "todos",
   },
+  ordem: { param: "ordem", codec: enumCodec(RECORD_ORDERS), defaultValue: "recentes" },
 };
 
 /** Stable identity of a bookmark across both universes. */

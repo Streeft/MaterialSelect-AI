@@ -15,6 +15,7 @@ import {
   filterOwn,
   type RecordKind,
 } from "@/lib/myRecordsFilter";
+import { RECORD_ORDERS, orderRecords } from "@/lib/listOrder";
 import { useUrlState } from "@/lib/urlState";
 import { useUndoableDelete } from "@/lib/useUndoableDelete";
 import { ptBR } from "@/lib/i18n";
@@ -42,6 +43,7 @@ import {
   ListSkeleton,
   PageHeader,
   Section,
+  SortMenu,
   StepCard,
   ToggleChip,
 } from "@/components/ui";
@@ -216,9 +218,19 @@ export default function MyRecordsPage() {
   const undoableDelete = useUndoableDelete();
 
   const data = query.data;
-  const favorites = data ? filterBookmarks(data.favorites, filters) : [];
-  const recents = data ? filterBookmarks(data.recents, filters) : [];
-  const own = data ? filterOwn(data.own_records, filters) : [];
+  const inOrder = (bookmarks: Bookmark[]) =>
+    orderRecords(bookmarks, filters.ordem, (b) => ({
+      name: bookmarkName(b),
+      klass: bookmarkClass(b)?.name,
+    }));
+  const favorites = data ? inOrder(filterBookmarks(data.favorites, filters)) : [];
+  const recents = data ? inOrder(filterBookmarks(data.recents, filters)) : [];
+  const own = data
+    ? orderRecords(filterOwn(data.own_records, filters), filters.ordem, (m) => ({
+        name: m.name,
+        klass: m.class_name,
+      }))
+    : [];
   const classes = data
     ? classOptions([...data.favorites, ...data.recents], data.own_records)
     : [];
@@ -356,6 +368,7 @@ export default function MyRecordsPage() {
                 value={filters.q}
                 onChange={(e) => setFilters({ q: e.target.value })}
               />
+              <div className="flex flex-wrap items-center gap-3">
               <p className="text-body text-ink-muted" aria-live="polite">
                 {t.count(
                   (showFavorites ? favorites.length : 0) +
@@ -363,6 +376,12 @@ export default function MyRecordsPage() {
                     (showOwn ? own.length : 0),
                 )}
               </p>
+              <SortMenu
+                value={filters.ordem}
+                options={RECORD_ORDERS.map((value) => ({ value, label: rec.orders[value] }))}
+                onChange={(next) => setFilters({ ordem: next })}
+              />
+              </div>
             </div>
             <FilterBar
               fields={[

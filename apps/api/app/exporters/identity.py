@@ -50,6 +50,10 @@ class CompositionLine:
     is_demo: bool = False
     #: The condition the source states the row for (TM2-c); ``None`` = none.
     condition_label: str | None = None
+    #: D-299: atomic percent derived from the whole composition (D-117), or why not.
+    atomic_min: float | None = None
+    atomic_max: float | None = None
+    atomic_absence: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,36 @@ def content_text(line: CompositionLine, *, ascii_only: bool = False) -> str:
     return f"{text} %"
 
 
+def _share(value: float) -> str:
+    return format_number(round(value, 3))
+
+
+def atomic_text(line: CompositionLine) -> str:
+    """The derived atomic percent of one element, or the written absence."""
+    if line.atomic_min is None or line.atomic_max is None:
+        reason = (line.atomic_absence or "").rstrip(".")
+        return f"ausente: {reason}" if reason else "ausente"
+    low, high = _share(line.atomic_min), _share(line.atomic_max)
+    return f"{low} %" if low == high else f"{low} a {high} %"
+
+
+def atomic_summary(lines: Sequence[CompositionLine]) -> str:
+    """One line for a deck: every element's atomic percent, or each reason once."""
+    if not lines:
+        return NO_COMPOSITION
+    parts: list[str] = []
+    for line in lines:
+        where = f" [{line.condition_label}]" if line.condition_label else ""
+        if line.atomic_min is None:
+            part = f"{atomic_text(line)}{where}"
+            if part in parts:
+                continue
+        else:
+            part = f"{line.element} {atomic_text(line)}{where}"
+        parts.append(part)
+    return "; ".join(parts)
+
+
 def composition_summary(lines: Sequence[CompositionLine], *, ascii_only: bool = False) -> str:
     """One line (``ascii_only`` for solver decks, which fold ``≤`` away): ``Fe resto (...); Cr 16 a 18 %``; or the written absence."""
     if not lines:
@@ -112,7 +146,7 @@ def composition_sheet(
     rows: list[list[object]] = []
     for name, lines in items:
         if not lines:
-            rows.append([name, "—", "—", NO_COMPOSITION, "—", "—", "—"])
+            rows.append([name, "—", "—", NO_COMPOSITION, "—", "—", "—", "—"])
             continue
         for line in lines:
             rows.append(
@@ -121,6 +155,7 @@ def composition_sheet(
                     line.element,
                     line.condition_label or NO_CONDITION,
                     content_text(line),
+                    atomic_text(line),
                     line.data_quality,
                     line.source_label,
                     line.citation or "—",
@@ -133,6 +168,7 @@ def composition_sheet(
             "Elemento",
             "Condição",
             "Teor (% em massa)",
+            "% atômica (derivada)",
             "Qualidade do dado",
             "Fonte",
             "Citação",
@@ -144,7 +180,9 @@ def composition_sheet(
             "Elemento que a composição não lista é desconhecido, não 0 %. "
             "Material sem composição aparece como 'sem composição cadastrada'. "
             "Cada condição (fundido, laminado…) é uma composição própria; "
-            "'sem condição declarada' é a composição que a fonte não atrelou a condição."
+            "'sem condição declarada' é a composição que a fonte não atrelou a condição.",
+            "A % atômica é calculada a partir da % em massa e dos pesos atômicos da IUPAC. "
+            "Ela só existe quando a composição fecha em 100 %. Sem isso, o motivo vai escrito.",
         ],
     )
 

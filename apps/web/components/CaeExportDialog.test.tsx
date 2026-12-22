@@ -172,6 +172,8 @@ describe("CaeExportDialog (D-104)", () => {
       "abaqus-plastic",
       "nastran-plastic",
       "lsdyna-plastic",
+      "mapdl-plastic-temp",
+      "abaqus-plastic-temp",
     ]);
     const systems = Array.from(
       (screen.getByLabelText(t.unitsLabel) as HTMLSelectElement).options,
@@ -236,8 +238,16 @@ function spec(
   required: { key: string; label: string }[],
   plastic = false,
   maxPoints: number | null = null,
+  family = false,
 ): CaeFormatSpec {
-  return { key, label: key, plastic, required, plastic_max_points: maxPoints };
+  return {
+    key,
+    label: key,
+    plastic,
+    required,
+    plastic_max_points: maxPoints,
+    plastic_family: family,
+  };
 }
 
 const SPECS: CaeFormatSpec[] = [
@@ -252,6 +262,8 @@ const SPECS: CaeFormatSpec[] = [
   spec("abaqus-plastic", [REQUIRED.young, REQUIRED.poisson], true),
   spec("nastran-plastic", [REQUIRED.young, REQUIRED.poisson], true),
   spec("lsdyna-plastic", [REQUIRED.density, REQUIRED.young, REQUIRED.poisson], true),
+  spec("mapdl-plastic-temp", [REQUIRED.young, REQUIRED.poisson], true, 100, true),
+  spec("abaqus-plastic-temp", [REQUIRED.young, REQUIRED.poisson], true, null, true),
 ];
 
 function summary(id: number, title: string, seriesCount: number, kind = "TENSAO_DEFORMACAO") {
@@ -387,6 +399,27 @@ describe("CaeExportDialog: elastoplastic formats (D-119, D-171)", () => {
     expect(load.curve).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: t.download }));
     expect(download).toHaveBeenCalledWith(7, "lsdyna-plastic", "mm-t-s", { curve: 5 });
+  });
+
+  it("takes every series of the curve in a per-temperature format (D-299)", async () => {
+    const user = userEvent.setup();
+    const load = loaders();
+    const { download } = open(load);
+    await user.selectOptions(screen.getByLabelText(t.formatLabel), "abaqus-plastic-temp");
+    await user.selectOptions(await screen.findByLabelText(x.curve.label), "11");
+    expect(screen.getByText(x.series.family(2))).toBeInTheDocument();
+    expect(screen.queryByLabelText(x.series.label)).toBeNull();
+    await user.click(screen.getByRole("button", { name: t.download }));
+    expect(download).toHaveBeenCalledWith(7, "abaqus-plastic-temp", "mm-t-s", { curve: 11 });
+  });
+
+  it("does not offer a per-temperature file for a curve with one series", async () => {
+    const user = userEvent.setup();
+    open(loaders({ curves: vi.fn().mockResolvedValue(curveList(summary(5, "Curva única", 1))) }));
+    await user.selectOptions(screen.getByLabelText(t.formatLabel), "mapdl-plastic-temp");
+    await user.selectOptions(await screen.findByLabelText(x.curve.label), "5");
+    expect(screen.getByText(x.series.familySingle)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.download })).toBeDisabled();
   });
 
   it("offers only stress-strain curves", async () => {
