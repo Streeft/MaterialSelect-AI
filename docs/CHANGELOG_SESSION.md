@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 260 — 22/12/26 — A checagem de sessão que falha mostra o erro (D-301)
+
+**O que mudou.** Com a API fora do alcance, a tela mostra o erro com "Tentar de novo". Antes, ficava em "Verificando sessão…"
+e repetia o pedido sem parar.
+
+**Testes.** `gateLoop.test.tsx` (novo): sessão e assinatura. Frontend: 2986 em 272 arquivos.
+
+---
+
 ## Sessão 259 — 22/12/26 — Mapas responde ao clique na hora (D-300)
 
 **O que mudou.** O gráfico de Mapas deixou de ser redesenhado a cada render da página. O controle tocado pinta primeiro e a

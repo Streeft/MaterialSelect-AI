@@ -16632,3 +16632,24 @@ decomposto. Um teste (`ashbyRedraw.test.tsx`) falha se a figura voltar a ser red
 **O que não muda.** Nenhuma geometria passou para o navegador (ADR 0004). Não mexe na API.
 
 **Numeração.** D-300, Sessão 259.
+
+---
+
+## D-301 — Uma checagem de sessão que falha não recomeça sozinha
+
+**Contexto.** Numa prévia da Vercel, a tela ficou em "Verificando sessão…" para sempre, com mais de 1.000 pedidos em poucos
+segundos. A API recusa a origem da prévia, e isso é esperado. O defeito estava no que a tela fez com a falha.
+
+**Causa.** A tela de erro mantém o menu (D-200), e o menu também lê a sessão. Ao montar sobre uma checagem com erro, ele
+perguntava de novo. A porta voltava a "Verificando", tirava o menu, falhava, e o ciclo recomeçava. A checagem da assinatura
+tinha o mesmo defeito. Com a API fora do ar, cada aba aberta faria isso em produção.
+
+**Decisão.** Só o `AuthGate` refaz uma checagem que falhou (`retryOnMount: true`). Os demais leitores de `useCurrentUser` e
+`useBillingStatus` leem a resposta que existe. O leitor repete em "Tentar de novo".
+
+**Consequências.** `gateLoop.test.tsx` usa um menu que lê o que o menu real lê. Sem a correção, contou 174 pedidos em 150 ms.
+
+**O que não muda.** As prévias da Vercel continuam sem login: a API aceita só os endereços oficiais e o Google volta para o
+site oficial. Liberar as prévias deixaria a produção mais exposta sem resolver o login.
+
+**Numeração.** D-301, Sessão 260.

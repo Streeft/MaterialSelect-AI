@@ -59,7 +59,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     isError: userIsError,
     error: userError,
     refetch: refetchUser,
-  } = useCurrentUser();
+  } = useCurrentUser({ retryOnMount: true });
   const isUnauthenticated =
     userIsError && userError instanceof ApiError && userError.status === 401;
 
@@ -73,7 +73,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     isError: billingIsError,
     error: billingError,
     refetch: refetchBilling,
-  } = useBillingStatus({ enabled: billingEnabled });
+  } = useBillingStatus({ enabled: billingEnabled, retryOnMount: true });
   // `has_access` and not `active`: in open mode (D-83) the server admits a
   // login with no subscription, and the rule lives there, not here.
   const isNotSubscribed =
