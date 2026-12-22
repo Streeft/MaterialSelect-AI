@@ -3,7 +3,7 @@
 import { describeApiError } from "@/lib/errors";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCurveValue } from "@/lib/api";
+import { curveValueExportUrl, getCurveValue } from "@/lib/api";
 import type { Curve, CurveSeriesValue, CurveValue } from "@/lib/types";
 import { fichaText } from "@/lib/i18n-ficha";
 import { formatNumber, prettyUnit } from "@/lib/format";
@@ -14,6 +14,8 @@ import {
   DataQualityBadge,
   InfoTip,
   Input,
+  MenuButton,
+  MenuItem,
   MissingValue,
   RowHeader,
   Select,
@@ -27,6 +29,7 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
+import { IconDownload } from "@/components/ui/icons";
 import { ptBR } from "@/lib/i18n";
 
 const t = fichaText.curveValue;
@@ -250,6 +253,14 @@ function atText(result: CurveValue): string {
 
 function ReadingResult({ curve, result }: { curve: Curve; result: CurveValue }) {
   const at = atText(result);
+  // The answer's own question, so the file cannot ask something else.
+  const fileUrl = (format: "csv" | "xlsx") =>
+    curveValueExportUrl(result.material_id, result.curve_id, format, {
+      at: result.at,
+      atUnit: result.at_unit,
+      y: result.y_unit,
+      parameter: curve.parameter?.unit,
+    });
   const original = (value: number | null, unit: string) =>
     value === null
       ? null
@@ -266,9 +277,19 @@ function ReadingResult({ curve, result }: { curve: Curve; result: CurveValue }) 
 
   return (
     <div className="flex min-w-0 flex-col gap-2" data-curve-value="result">
-      <p className="text-support text-ink">
-        {t.foundCount(result.found_count, result.series.length, at)}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-support text-ink">
+          {t.foundCount(result.found_count, result.series.length, at)}
+        </p>
+        <MenuButton label={t.exportLabel} icon={<IconDownload className="h-4 w-4" />}>
+          <MenuItem href={fileUrl("csv")} download hint={t.exportCsvHint}>
+            {t.exportCsv}
+          </MenuItem>
+          <MenuItem href={fileUrl("xlsx")} download hint={t.exportXlsxHint}>
+            {t.exportXlsx}
+          </MenuItem>
+        </MenuButton>
+      </div>
       <TableScroll label={t.resultCaption(result.title, at)}>
         <Table>
           <TableCaption>{t.resultCaption(result.title, at)}</TableCaption>

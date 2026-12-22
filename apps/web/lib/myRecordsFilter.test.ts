@@ -47,7 +47,7 @@ const proc: Bookmark = {
   },
 };
 const all = [material(aco), material(pet), proc];
-const none = { visao: "todos" as const, q: "", classe: "", tipo: "todos" as const };
+const none = { visao: "todos" as const, q: "", classe: "", tipo: "todos" as const, ordem: "recentes" as const };
 
 describe("filtros de Meus registros", () => {
   it("lê q, classe e tipo do endereço e ignora tipo desconhecido", () => {
@@ -56,7 +56,9 @@ describe("filtros de Meus registros", () => {
       q: "aco",
       classe: "metais",
       tipo: "processo",
+      ordem: "recentes",
     });
+    expect(readUrlState(MY_RECORDS_URL, "?ordem=nome").ordem).toBe("nome");
     expect(readUrlState(MY_RECORDS_URL, "?tipo=xyz").tipo).toBe("todos");
     // D-232b: the view is in the address too; an unknown one is "Todos".
     expect(readUrlState(MY_RECORDS_URL, "?visao=favoritos").visao).toBe("favoritos");

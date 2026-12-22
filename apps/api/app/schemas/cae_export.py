@@ -20,3 +20,5 @@ class CaeFormatOut(BaseModel):
     required: list[CaeRequirementOut]
     #: Most points of the plastic table the format admits; None when it has no limit.
     plastic_max_points: int | None = None
+    #: Takes every series of the curve, one table per temperature (D-299): no ``serie``.
+    plastic_family: bool = False

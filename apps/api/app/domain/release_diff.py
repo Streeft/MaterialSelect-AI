@@ -94,17 +94,23 @@ class Universe(str, Enum):
     MATERIAL = "material"
     PROCESS = "processo"
     TRANSPORT = "modal"
+    #: A value of the release itself, not of a record of it (D-299).
+    DATASET = "base"
 
 
 UNIVERSE_LABELS: dict[Universe, str] = {
     Universe.MATERIAL: "Material",
     Universe.PROCESS: "Processo",
     Universe.TRANSPORT: "Modal de transporte",
+    Universe.DATASET: "Dado da base",
 }
 
 #: A transport mode has no class table; this is the label its class column shows.
 TRANSPORT_CLASS_SLUG = "modal-de-transporte"
 TRANSPORT_CLASS_NAME = "Modal de transporte"
+#: The same for a value of the release itself.
+DATASET_CLASS_SLUG = "dado-da-base"
+DATASET_CLASS_NAME = "Dado da base"
 
 
 class ValueState(str, Enum):
@@ -281,6 +287,20 @@ class CurveSnapshot:
 
 
 @dataclass(frozen=True)
+class PreservedSnapshot:
+    """A provider value kept as it came, outside every calculation (D-102, D-299).
+
+    Text, tables, equations: nothing here has a unit the catalogue converts, so
+    the comparison is of content. ``digest`` identifies the payload whatever the
+    order its keys were written in; ``text`` is what a person reads.
+    """
+
+    name: str
+    text: str
+    digest: str
+
+
+@dataclass(frozen=True)
 class RecordSnapshot:
     """One record (material, process or transport mode) of one release.
 
@@ -308,6 +328,10 @@ class RecordSnapshot:
     composition: Mapping[str, CompositionSnapshot] = field(default_factory=dict)
     #: Curve external id → the curve (materials only).
     curves: Mapping[str, CurveSnapshot] = field(default_factory=dict)
+    #: ``<system>:<code key>`` → the designation as text (materials only).
+    designations: Mapping[str, str] = field(default_factory=dict)
+    #: Source attribute id → the value preserved as it came.
+    preserved: Mapping[str, PreservedSnapshot] = field(default_factory=dict)
 
     @property
     def key(self) -> tuple[str, str]:
@@ -645,6 +669,49 @@ def _composition_changes(base: RecordSnapshot, target: RecordSnapshot) -> list[F
     return changes
 
 
+DESIGNATION_PREFIX = "designacao:"
+PRESERVED_PREFIX = "suplementar:"
+
+
+def _designation_changes(base: RecordSnapshot, target: RecordSnapshot) -> list[FieldChange]:
+    """Designations match on system and code; what is left to differ is the region."""
+    changes = []
+    for key in sorted(set(base.designations) | set(target.designations)):
+        before, after = base.designations.get(key), target.designations.get(key)
+        if _same_text(before, after):
+            continue
+        changes.append(
+            FieldChange(
+                field=f"{DESIGNATION_PREFIX}{key}",
+                label="Designação",
+                kind=(ChangeKind.TEXT if before and after else ChangeKind.PRESENCE),
+                before_text=before or ABSENT_TEXT,
+                after_text=after or ABSENT_TEXT,
+            )
+        )
+    return changes
+
+
+def _preserved_changes(base: RecordSnapshot, target: RecordSnapshot) -> list[FieldChange]:
+    changes = []
+    for key in sorted(set(base.preserved) | set(target.preserved)):
+        before, after = base.preserved.get(key), target.preserved.get(key)
+        if before is not None and after is not None and before.digest == after.digest:
+            continue
+        shown = after or before
+        assert shown is not None
+        changes.append(
+            FieldChange(
+                field=f"{PRESERVED_PREFIX}{key}",
+                label=shown.name,
+                kind=ChangeKind.TEXT if before and after else ChangeKind.PRESENCE,
+                before_text=before.text if before else ABSENT_TEXT,
+                after_text=after.text if after else ABSENT_TEXT,
+            )
+        )
+    return changes
+
+
 def _plural(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
@@ -861,6 +928,8 @@ def diff_releases(
             + _value_changes(old, new, properties)
             + _composition_changes(old, new)
             + _curve_changes(old, new)
+            + _designation_changes(old, new)
+            + _preserved_changes(old, new)
         )
         status = RecordStatus.CHANGED if changes else RecordStatus.UNCHANGED
         diffs.append(RecordDiff(key[0], key[1], status, old, new, changes))

@@ -80,7 +80,7 @@ const STATUS_TONE: Record<ReleaseRecordStatus, BadgeTone> = {
   inalterado: "neutral",
 };
 
-const UNIVERSES: ReleaseUniverse[] = ["material", "processo", "modal"];
+const UNIVERSES: ReleaseUniverse[] = ["material", "processo", "modal", "base"];
 
 function isUniverse(value: string | null): value is ReleaseUniverse {
   return UNIVERSES.includes(value as ReleaseUniverse);

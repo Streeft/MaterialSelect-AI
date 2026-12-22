@@ -131,3 +131,38 @@ class TestApi:
             ).status_code
             == 404
         )
+
+
+class TestExport:
+    """The reading as a file (TM4-b, D-299): the same answer, absence written."""
+
+    def _url(self, material, curve, fmt: str, query: str) -> str:
+        return f"/api/exports/materiais/{material.id}/curvas/{curve.id}/valor.{fmt}?{query}"
+
+    def test_the_file_carries_the_value_and_where_it_came_from(
+        self, client, db_session: Session
+    ) -> None:
+        material = _new_material(db_session, "Aço real E × T arquivo")
+        curve = _add_temperature_curve(db_session, material)
+        response = client.get(self._url(material, curve, "csv", "em=20&unidade_em=degC"))
+        assert response.status_code == 200, response.text
+        assert READ_RULE in response.text and curve.source.label in response.text
+        assert "1 de 1" in response.text
+
+    def test_no_declared_point_is_a_sentence_not_a_blank(self, client, db_session: Session) -> None:
+        material = _new_material(db_session, "Aço real E × T sem ponto")
+        curve = _add_temperature_curve(db_session, material)
+        response = client.get(self._url(material, curve, "csv", "em=21&unidade_em=degC"))
+        assert response.status_code == 200
+        assert "Sem ponto declarado em 21" in response.text and "0 de 1" in response.text
+
+    def test_xlsx_works_and_other_formats_are_refused(self, client, db_session: Session) -> None:
+        material = _new_material(db_session, "Aço real E × T planilha")
+        curve = _add_temperature_curve(db_session, material)
+        ask = "em=20&unidade_em=degC"
+        assert client.get(self._url(material, curve, "xlsx", ask)).status_code == 200
+        assert client.get(self._url(material, curve, "docx", ask)).status_code == 400
+        # The reading refuses what the screen refuses.
+        assert (
+            client.get(self._url(material, curve, "csv", "em=20&unidade_em=psi")).status_code == 400
+        )

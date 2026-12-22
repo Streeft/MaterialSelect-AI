@@ -919,6 +919,9 @@ pessoa, nunca do diálogo nem da exportação (sem curva tensão–deformação 
 material, o diálogo escreve isso e não oferece o arquivo); a recusa 422 aparece
 com a frase do servidor. Textos em `lib/i18n-cae.ts`.
 
+**D-299 (TM5-b1):** `mapdl-plastic-temp` e `abaqus-plastic-temp` levam **todas** as séries de temperatura da curva; `serie`
+não é aceita. Uma série que não converte recusa o cartão inteiro, com o nome dela.
+
 **D-119 (Sessão 74, TM5-b):** `abaqus-plastic`, `mapdl-plastic`,
 `nastran-plastic` e `lsdyna-plastic` exigem `curva` (e `serie` quando há mais
 de uma) — nunca escolhidas pela exportação. A curva declara `strain_measure`

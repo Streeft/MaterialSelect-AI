@@ -76,6 +76,7 @@ export {
 export { FileDrop, UploadList, type UploadItem } from "./FileDrop";
 export { GuidedBlock, type GuidedBlockState } from "./GuidedBlock";
 export { MenuButton, MenuItem } from "./Menu";
+export { SortMenu } from "./SortMenu";
 export { CopyLinkItem } from "./CopyLinkItem";
 export { StatTile, type StatTileTone } from "./StatTile";
 export { RemovableChip } from "./RemovableChip";

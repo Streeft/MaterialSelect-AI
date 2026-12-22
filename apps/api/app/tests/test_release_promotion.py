@@ -562,16 +562,24 @@ def test_the_diff_of_the_two_releases_still_works(
     assert response.status_code == 200, response.text
     body = response.json()
     assert {c["status"]: c["count"] for c in body["counts"]} == {
-        "alterado": 0,
+        "alterado": 2,
         "novo": 2,
         "desativado": 3,
-        "inalterado": 3,
+        "inalterado": 2,
     }
     items = {item["external_record_id"]: item for item in body["items"]}
     # The superseded row is inactive, and that is not a change of the record.
     assert items["mat-a"]["status"] == "inalterado"
     assert items["mat-a"]["base"]["is_active"] is False
     assert items["mat-a"]["target"]["is_active"] is True
+    # The preserved text of the process and the release's own factor did change (D-299).
+    process, factor = items["proc-1"], items["fator"]
+    assert [c["field"] for c in process["changes"]] == ["suplementar:A1"]
+    assert (process["changes"][0]["before_text"], process["changes"][0]["after_text"]) == (
+        "R1",
+        "R2",
+    )
+    assert factor["universe"] == "base" and factor["status"] == "alterado"
     releases = {r["slug"]: r for r in client.get("/api/catalogo/releases").json()}
     assert releases["promo-r1"]["is_active"] is False
     assert releases["promo-r2"]["is_active"] is True

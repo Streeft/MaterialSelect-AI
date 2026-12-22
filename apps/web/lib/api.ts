@@ -451,15 +451,29 @@ export function getCurveValue(
   curveId: number,
   ask: CurveValueRequest,
 ): Promise<CurveValue> {
+  return request<CurveValue>(
+    `/api/materials/${materialId}/curvas/${curveId}/valor?${curveValueQuery(ask)}`,
+  );
+}
+
+function curveValueQuery(ask: CurveValueRequest): string {
   const params = new URLSearchParams({
     em: String(ask.at),
     unidade_em: ask.atUnit,
   });
   if (ask.y) params.set("unidade_y", ask.y);
   if (ask.parameter) params.set("unidade_parametro", ask.parameter);
-  return request<CurveValue>(
-    `/api/materials/${materialId}/curvas/${curveId}/valor?${params.toString()}`,
-  );
+  return params.toString();
+}
+
+/** The reading on screen as a file (D-299): the same question, answered by the same rule. */
+export function curveValueExportUrl(
+  materialId: number,
+  curveId: number,
+  format: "csv" | "xlsx",
+  ask: CurveValueRequest,
+): string {
+  return `${API_URL}/api/exports/materiais/${materialId}/curvas/${curveId}/valor.${format}?${curveValueQuery(ask)}`;
 }
 
 /** The curve's points as a file, in the same reading units as the figure. */
@@ -628,6 +642,36 @@ export function replaceMaterialDesignations(
   return request<MaterialDetail>(`/api/materials/${id}/designacoes`, {
     method: "PUT",
     body: JSON.stringify({ designations }),
+  });
+}
+
+/** D-299: add one designation; the others stay as stored. */
+export function addMaterialDesignation(id: number, row: DesignationIn): Promise<MaterialDetail> {
+  return request<MaterialDetail>(`/api/materials/${id}/designacoes/linhas`, {
+    method: "POST",
+    body: JSON.stringify(row),
+  });
+}
+
+/** D-299: rewrite one stored designation in place, keeping its declared equivalences. */
+export function updateMaterialDesignation(
+  id: number,
+  designationId: number,
+  row: DesignationIn,
+): Promise<MaterialDetail> {
+  return request<MaterialDetail>(`/api/materials/${id}/designacoes/linhas/${designationId}`, {
+    method: "PUT",
+    body: JSON.stringify(row),
+  });
+}
+
+/** D-299: remove one designation, and the equivalences declared with it. */
+export function deleteMaterialDesignation(
+  id: number,
+  designationId: number,
+): Promise<MaterialDetail> {
+  return request<MaterialDetail>(`/api/materials/${id}/designacoes/linhas/${designationId}`, {
+    method: "DELETE",
   });
 }
 
@@ -1921,7 +1965,9 @@ export type CaeFormat =
   | "mapdl-plastic"
   | "abaqus-plastic"
   | "nastran-plastic"
-  | "lsdyna-plastic";
+  | "lsdyna-plastic"
+  | "mapdl-plastic-temp"
+  | "abaqus-plastic-temp";
 export type CaeUnitSystem = "m-kg-s" | "mm-t-s" | "in-lbf-s";
 
 /** One entry of `GET /api/exports/cae/formatos` (D-171). */
@@ -1933,6 +1979,8 @@ export interface CaeFormatSpec {
   /** Quantities the record must carry; a card missing one is refused (422). */
   required: { key: string; label: string }[];
   plastic_max_points: number | null;
+  /** Takes every series of the curve, one table per temperature (D-299): no `serie`. */
+  plastic_family: boolean;
 }
 
 /** The formats and what each requires, read from the server's own registry. */

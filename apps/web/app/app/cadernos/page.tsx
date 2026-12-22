@@ -13,6 +13,7 @@ import {
 } from "@/lib/api";
 import type { NotebookTemplateId } from "@/lib/types";
 import { EmptyArchiveInterrupted, emptyArchiveInBatches } from "@/lib/emptyArchive";
+import { NOTEBOOK_ORDERS, orderNotebooks } from "@/lib/listOrder";
 import { useUrlState } from "@/lib/urlState";
 import { ptBR } from "@/lib/i18n";
 import { curadoriaText } from "@/lib/i18n-curadoria";
@@ -28,6 +29,7 @@ import {
   ListSkeleton,
   MenuItem,
   PageHeader,
+  SortMenu,
   SplitButton,
 } from "@/components/ui";
 import { IconPlus } from "@/components/ui/icons";
@@ -49,7 +51,7 @@ export default function NotebooksPage() {
   const client = useQueryClient();
   const router = useRouter();
   // D-218: the archived ones are a view of the same list, kept in the address.
-  const [{ archived }, setView] = useUrlState(notebooksListUrlSpec);
+  const [{ archived, order }, setView] = useUrlState(notebooksListUrlSpec);
   const notebooks = useQuery({
     queryKey: [...NOTEBOOKS_KEY, archived ? "arquivados" : "ativos"],
     queryFn: () => listNotebooks(archived),
@@ -76,7 +78,7 @@ export default function NotebooksPage() {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [confirming, setConfirming] = useState(false);
-  const visible = notebooks.data ?? [];
+  const visible = orderNotebooks(notebooks.data ?? [], order);
   // A selection the list no longer shows (another view, a refetch) is not acted on.
   const chosen = visible.filter((notebook) => picked.has(notebook.id));
   const batch = useMutation({
@@ -206,6 +208,13 @@ export default function NotebooksPage() {
               >
                 {c.emptyArchive}
               </Button>
+            ) : null}
+            {visible.length > 1 ? (
+              <SortMenu
+                value={order}
+                options={NOTEBOOK_ORDERS.map((value) => ({ value, label: c.orders[value] }))}
+                onChange={(next) => setView({ order: next })}
+              />
             ) : null}
             <ButtonGroup label={t.listViews}>
               <ButtonGroupItem
@@ -351,7 +360,7 @@ export default function NotebooksPage() {
           aria-label={t.listLabel}
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          {notebooks.data.map((notebook, index) => (
+          {visible.map((notebook, index) => (
             <li key={notebook.id}>
               <NotebookCard
                 notebook={notebook}

@@ -43,6 +43,7 @@ const GROUPS: { group: keyof typeof x.formatGroups; formats: CaeFormat[] }[] = [
     group: "plastic",
     formats: ["mapdl-plastic", "abaqus-plastic", "nastran-plastic", "lsdyna-plastic"],
   },
+  { group: "family", formats: ["mapdl-plastic-temp", "abaqus-plastic-temp"] },
 ];
 const FORMAT_LABELS: Record<CaeFormat, string> = { ...t.formats, ...x.formats };
 const SYSTEMS: CaeUnitSystem[] = ["m-kg-s", "mm-t-s", "in-lbf-s"];
@@ -107,7 +108,9 @@ export function CaeExportDialog({
   const spec = formats.data?.find((f) => f.key === format);
   // Until the server's list arrives (or if it cannot be read) the key's own
   // suffix says whether a curve is needed: a plastic card without one is a 400.
-  const plastic = spec ? spec.plastic : format.endsWith("-plastic");
+  const plastic = spec ? spec.plastic : format.includes("-plastic");
+  // D-299: takes every series of the curve, so there is no series to choose.
+  const family = spec ? spec.plastic_family : format.endsWith("-plastic-temp");
 
   const curves = useQuery({
     queryKey: ["cae-dialog-curves", materialId],
@@ -121,13 +124,17 @@ export function CaeExportDialog({
   const curveDetail = useQuery({
     queryKey: ["cae-dialog-curve", materialId, curveId],
     queryFn: () => read.curve(materialId, Number(curveId)),
-    enabled: open && plastic && severalSeries,
+    enabled: open && plastic && severalSeries && !family,
   });
 
   const choice: CaePlasticChoice | undefined =
     curve === undefined
       ? undefined
-      : severalSeries
+      : family
+        ? severalSeries
+          ? { curve: curve.id }
+          : undefined
+        : severalSeries
         ? seriesPosition === ""
           ? undefined
           : { curve: curve.id, series: Number(seriesPosition) }
@@ -139,6 +146,8 @@ export function CaeExportDialog({
       ? null
       : curve === undefined
         ? x.curve.chooseFirst
+        : family
+          ? null
         : curveDetail.data
           ? x.series.chooseFirst
           : null;
@@ -218,7 +227,7 @@ export function CaeExportDialog({
           ))}
         </Select>
 
-        <Requirements query={formats} spec={spec} plastic={plastic} />
+        <Requirements query={formats} spec={spec} plastic={plastic} family={family} />
 
         {plastic ? (
           <>
@@ -253,10 +262,14 @@ export function CaeExportDialog({
               </Select>
             )}
 
-            {curve && !severalSeries ? (
+            {curve && family ? (
+              <p className="text-support text-ink-muted">
+                {severalSeries ? x.series.family(curve.series_count) : x.series.familySingle}
+              </p>
+            ) : curve && !severalSeries ? (
               <p className="text-support text-ink-muted">{x.series.single}</p>
             ) : null}
-            {severalSeries ? (
+            {severalSeries && !family ? (
               curveDetail.isPending ? (
                 <LoadingState label={x.series.loading} className="py-2" />
               ) : curveDetail.isError ? (
@@ -315,10 +328,12 @@ function Requirements({
   query,
   spec,
   plastic,
+  family,
 }: {
   query: { isPending: boolean; isError: boolean; refetch: () => unknown };
   spec: { required: { label: string }[]; plastic_max_points: number | null } | undefined;
   plastic: boolean;
+  family: boolean;
 }) {
   const r = x.requirements;
   if (spec) {
@@ -329,7 +344,7 @@ function Requirements({
             ? r.some(spec.required.map((q) => q.label).join(", "))
             : r.none}
         </p>
-        {plastic ? <p className="text-support text-ink-muted">{r.plasticExtra}</p> : null}
+        {plastic ? <p className="text-support text-ink-muted">{family ? r.familyExtra : r.plasticExtra}</p> : null}
         {spec.plastic_max_points !== null ? (
           <p className="text-support text-ink-muted">
             {r.maxPoints(formatNumber(spec.plastic_max_points))}

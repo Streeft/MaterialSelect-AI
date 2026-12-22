@@ -26,6 +26,12 @@ total strain is rebuilt for it. ``NTEMP = 1`` and no ``TBTEMP``: one series,
 one temperature, declared in the comments. At most :data:`PLASTIC_MAX_POINTS`
 points — the per-temperature ceiling the public help gives for ``TB,MISO``,
 kept as the conservative bound; a longer table is refused, never thinned.
+
+**One table per temperature** (``mapdl-plastic-temp``, D-299): ``MPTEMP`` holds
+the temperatures and ``MPDATA,EX`` one Young's modulus for each;
+``TB,PLAS,MAT,NTEMP,NPTS,MISO`` is followed by a ``TBTEMP`` before the points of
+each temperature, ascending. ``NPTS`` is the longest of the tables. This is the
+only place a temperature table is written: the other properties have one value.
 """
 
 from __future__ import annotations
@@ -44,6 +50,7 @@ from app.exporters.cae.text import comment_block, real
 
 LABEL = "Ansys MAPDL (comandos MP)"
 PLASTIC_LABEL = "Ansys MAPDL (comandos MP e TB,PLAS MISO)"
+FAMILY_LABEL = "Ansys MAPDL (comandos MP e TB,PLAS MISO por temperatura)"
 PLASTIC_MAX_POINTS = 100
 
 #: quantity key -> MP label, in the order written.
@@ -66,7 +73,8 @@ def _comment(lines: list[str]) -> list[str]:
 
 
 def render(card: CaeCard) -> str:
-    format_label = PLASTIC_LABEL if card.plastic is not None else LABEL
+    family = card.plastic_family
+    format_label = FAMILY_LABEL if family else PLASTIC_LABEL if card.plastic is not None else LABEL
     out = _comment(header_lines(card, format_label, FIELDS))
     out += _comment(
         [
@@ -79,6 +87,8 @@ def render(card: CaeCard) -> str:
     out.append(f"/UNITS,{card.system.mapdl_units}")
     out.append("MATID=1")
     for quantity in SUPPORTED:
+        if family and quantity is YOUNG:
+            continue
         value = card.get(quantity)
         label = FIELDS[quantity.key]
         if value.present:
@@ -86,7 +96,21 @@ def render(card: CaeCard) -> str:
             out.append(f"MP,{label},MATID,{real(value.value)}")
         else:
             out += _comment([f"MP,{label} omitido: {value.omitted_reason}"])
-    if card.plastic is not None:
+    if family:
+        out += _comment(["Modulo de Young por temperatura"])
+        out.append("MPTEMP")
+        for index, member in enumerate(family, start=1):
+            out.append(f"MPTEMP,{index},{real(member.temperature)}")
+        for index, member in enumerate(family, start=1):
+            out.append(f"MPDATA,EX,MATID,{index},{real(member.youngs_modulus)}")
+        out += _comment(["Encruamento isotropico multilinear: eps_p, tensao verdadeira"])
+        longest = max(len(member.rows) for member in family)
+        out.append(f"TB,PLAS,MATID,{len(family)},{longest},MISO")
+        for member in family:
+            out.append(f"TBTEMP,{real(member.temperature)}")
+            for row in member.rows:
+                out.append(f"TBPT,DEFI,{real(row.plastic_strain)},{real(row.stress)}")
+    elif card.plastic is not None:
         rows = card.plastic.rows
         out += _comment(["Encruamento isotropico multilinear: eps_p, tensao verdadeira"])
         out.append(f"TB,PLAS,MATID,1,{len(rows)},MISO")

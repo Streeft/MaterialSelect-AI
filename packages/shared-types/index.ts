@@ -101,6 +101,9 @@ export interface DesignationBrief {
  * records sharing a code are not thereby the same material (TM1).
  */
 export interface Designation extends DesignationBrief {
+  /** D-299: the stored row, for editing it alone. */
+  id?: number;
+  source_id?: number;
   region: string | null;
   source_label: string;
   citation: string | null;
@@ -256,7 +259,8 @@ export interface DesignationIn {
   system: DesignationSystem;
   code: string;
   region?: string | null;
-  source_label: string;
+  source_id?: number;
+  source_label?: string;
   citation?: string | null;
 }
 
@@ -4315,6 +4319,10 @@ export interface CurveSeriesIn {
 export type CurvePathKind = "function" | "path";
 
 /** A whole curve being written; an update replaces it entirely (TM4-d). */
+/** Engineering or true, as the source declares it (D-119). */
+export type StrainMeasure = "engineering" | "true";
+export type ModulusKind = "young" | "shear" | "bulk";
+
 export interface CurveIn {
   kind: CurveKind;
   title: string;
@@ -4329,9 +4337,14 @@ export interface CurveIn {
   /** D-118; omitted is `function`. */
   path_kind?: CurvePathKind;
   series: CurveSeriesIn[];
-  source_label: string;
+  source_id?: number;
+  source_label?: string;
   citation?: string | null;
   data_quality?: DataQuality;
+  /** D-119: stress–strain only; `null` is "not declared". */
+  strain_measure?: StrainMeasure | null;
+  /** D-119: only where y is a modulus; `null` is "not declared". */
+  modulus_kind?: ModulusKind | null;
 }
 
 export interface CurveQuantityOption {
@@ -4444,6 +4457,10 @@ export interface Curve {
   path_kind_label?: string;
   series: CurveSeries[];
   notes: string[];
+  /** D-119; `null` or absent is "not declared". */
+  strain_measure?: StrainMeasure | null;
+  modulus_kind?: ModulusKind | null;
+  source_id?: number;
   source_label: string;
   citation: string | null;
   data_quality: DataQuality;
@@ -4521,7 +4538,7 @@ export type ReleaseValueState =
   | "rotulos";
 
 /** Which table of the catalogue a record belongs to (TM7-c). */
-export type ReleaseUniverse = "material" | "processo" | "modal";
+export type ReleaseUniverse = "material" | "processo" | "modal" | "base";
 
 export interface ReleaseUniverseCount {
   universe: ReleaseUniverse;

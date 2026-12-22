@@ -17,6 +17,12 @@ choice the catalogue does not hold.
 stress against true plastic strain, the first line at plastic strain zero (the
 public Abaqus documentation of the option). No temperature column: the card
 holds one series, at one temperature, declared in the comments.
+
+**One table per temperature** (``abaqus-plastic-temp``, D-299): the same options
+with their temperature field filled — ``E, nu, temperature`` in ``*ELASTIC`` and
+``yield stress, plastic strain, temperature`` in ``*PLASTIC`` — every line of one
+temperature together, temperatures ascending. Poisson's ratio has no
+temperature curve in the catalogue, so the one value is repeated.
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ from app.exporters.cae.text import comment_block, real, solver_label
 
 LABEL = "Abaqus (.inp, *MATERIAL)"
 PLASTIC_LABEL = "Abaqus (.inp, *MATERIAL com *ELASTIC e *PLASTIC)"
+FAMILY_LABEL = "Abaqus (.inp, *ELASTIC e *PLASTIC por temperatura)"
 NAME_MAX = 80
 
 FIELDS = {
@@ -59,7 +66,8 @@ _SINGLE = (
 
 
 def render(card: CaeCard) -> str:
-    label = PLASTIC_LABEL if card.plastic is not None else LABEL
+    family = card.plastic_family
+    label = FAMILY_LABEL if family else PLASTIC_LABEL if card.plastic is not None else LABEL
     out = comment_block("** ", header_lines(card, label, FIELDS))
     out.append(f"*MATERIAL, NAME={solver_label(card.name, NAME_MAX)}")
     young, poisson = card.get(YOUNG), card.get(POISSON)
@@ -68,7 +76,12 @@ def render(card: CaeCard) -> str:
     if young.present and poisson.present:
         assert young.value is not None and poisson.value is not None
         out.append("*ELASTIC, TYPE=ISOTROPIC")
-        out.append(f"{real(young.value)}, {real(poisson.value)}")
+        for member in family:
+            out.append(
+                f"{real(member.youngs_modulus)}, {real(poisson.value)}, {real(member.temperature)}"
+            )
+        if not family:
+            out.append(f"{real(young.value)}, {real(poisson.value)}")
     for quantity, keyword in _SINGLE:
         value = card.get(quantity)
         if value.present:
@@ -77,7 +90,17 @@ def render(card: CaeCard) -> str:
             out.append(real(value.value))
         else:
             out += comment_block("** ", [f"{keyword} omitido: {value.omitted_reason}"])
-    if card.plastic is not None:
+    if family:
+        out += comment_block(
+            "** ", ["Tensao verdadeira, deformacao plastica verdadeira, temperatura"]
+        )
+        out.append("*PLASTIC")
+        for member in family:
+            for row in member.rows:
+                out.append(
+                    f"{real(row.stress)}, {real(row.plastic_strain)}, {real(member.temperature)}"
+                )
+    elif card.plastic is not None:
         out += comment_block("** ", ["Tensao verdadeira, deformacao plastica verdadeira"])
         out.append("*PLASTIC")
         for row in card.plastic.rows:

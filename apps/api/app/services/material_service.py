@@ -92,6 +92,7 @@ from app.schemas.material import (
 from app.schemas.property import PropertyGroup, PropertyValueOut
 from app.schemas.sources import SourceReferenceOut
 from app.services.audit_service import diff_fields, record_change
+from app.services.cited_source import cited_source
 from app.services.process_service import ProcessService
 from app.services.record_permissions import ensure_identity_writable
 
@@ -192,10 +193,12 @@ def _copy_row(row, **overrides):
 
 def _designation_out(designation: MaterialDesignation) -> DesignationOut:
     return DesignationOut(
+        id=designation.id,
         system=designation.system,
         system_label=system_label(designation.system),
         code=designation.code,
         region=designation.region,
+        source_id=designation.source_id,
         source_label=designation.source.label,
         citation=designation.citation,
         # A demo source makes the row fictitious too (the D-104 rule): a real
@@ -1060,23 +1063,14 @@ class MaterialService:
         previous: MaterialCompositionEntry | None,
     ) -> Source:
         """The source a row cites (TM2-f): a registered one, a label, or the stored row's."""
-        label = (entry_in.source_label or "").strip()
-        if entry_in.source_id is not None:
-            source = self.repo.get_source(entry_in.source_id)
-            if source is None:
-                raise ValidationError(
-                    "Fonte não encontrada. Escolha outra ou escreva o rótulo de uma nova."
-                )
-            if source.is_demo and not material.is_demo:
-                # A demonstration source is fictitious: a real record choosing
-                # it would pass a made-up provenance off as a real one.
-                raise ValidationError(
-                    f"A fonte '{source.label}' é de demonstração e não pode ser escolhida "
-                    "para um registro real."
-                )
+        source = cited_source(
+            self.repo,
+            source_id=entry_in.source_id,
+            source_label=entry_in.source_label,
+            is_demo=material.is_demo,
+        )
+        if source is not None:
             return source
-        if label:
-            return self.repo.get_or_create_source(label, is_demo=material.is_demo)
         if previous is not None:
             return previous.source
         raise ValidationError(
@@ -1127,49 +1121,126 @@ class MaterialService:
     def replace_designations(
         self, material_id: int, payload: DesignationsReplaceIn
     ) -> MaterialDetail:
-        """Replace a material's designations, with audit.
+        """Write a material's whole list of designations, with audit.
 
         The system is the closed vocabulary (the schema's enum); the code is kept
         as written. Two rows with the same system and code (compared by
         ``designation_key``) are one fact written twice and are refused. No
         equivalence is ever inferred between materials (D-105).
+
+        D-299: a designation already stored is rewritten **in place**. The
+        declared equivalences (D-115) point at its row, so deleting it to write
+        the same code again would take them along without a word.
         """
         material = self._writable_identity(material_id)
         before = self._designation_snapshot(material)
+        keys = [self._designation_key(item) for item in payload.designations]
+        self._refuse_repeated(payload.designations, keys)
 
-        seen: set[tuple[str, str]] = set()
-        for item in payload.designations:
-            try:
-                key = designation_key(item.code)
-            except DesignationError as exc:
-                raise ValidationError(str(exc)) from exc
-            if (item.system.value, key) in seen:
-                raise ValidationError(
-                    f"Designação repetida: {system_label(item.system)} {item.code.strip()}."
-                )
-            seen.add((item.system.value, key))
-
-        rows = [self._designation_row(material, item) for item in payload.designations]
+        stored = {(r.system.value, r.code_key): r for r in material.designations}
+        rows = [
+            self._designation_row(material, item, stored.get(key))
+            for item, key in zip(payload.designations, keys, strict=True)
+        ]
         self.repo.replace_designations(material, rows)
-
-        after = {
-            f"designação {system_label(r.system)} {r.code}": self._designation_repr(r) for r in rows
-        }
-        self._audit_update(material, diff_fields(before, after))
+        self._audit_update(material, diff_fields(before, self._designation_snapshot(material)))
         self.repo.commit()
         return self.get_material_detail(material_id)
 
-    def _designation_row(self, material: Material, item: DesignationIn) -> MaterialDesignation:
-        source = self.repo.get_or_create_source(item.source_label.strip(), is_demo=material.is_demo)
-        return MaterialDesignation(
-            material_id=material.id,
-            system=item.system,
-            code=item.code,
-            region=item.region,
-            source_id=source.id,
-            citation=item.citation,
+    def add_designation(self, material_id: int, item: DesignationIn) -> MaterialDetail:
+        """Add one designation; the ones stored are left as they are (D-299)."""
+        material = self._writable_identity(material_id)
+        before = self._designation_snapshot(material)
+        self._refuse_taken(material, item, None)
+        material.designations.append(self._designation_row(material, item, None))
+        self.repo.db.flush()
+        self._audit_update(material, diff_fields(before, self._designation_snapshot(material)))
+        self.repo.commit()
+        return self.get_material_detail(material_id)
+
+    def update_designation(
+        self, material_id: int, designation_id: int, item: DesignationIn
+    ) -> MaterialDetail:
+        """Rewrite one designation in place; its equivalences keep pointing at it (D-299)."""
+        material = self._writable_identity(material_id)
+        target = self._designation(material, designation_id)
+        before = self._designation_snapshot(material)
+        self._refuse_taken(material, item, target)
+        self._designation_row(material, item, target)
+        self.repo.db.flush()
+        self._audit_update(material, diff_fields(before, self._designation_snapshot(material)))
+        self.repo.commit()
+        return self.get_material_detail(material_id)
+
+    def delete_designation(self, material_id: int, designation_id: int) -> MaterialDetail:
+        """Remove one designation, and with it the equivalences declared on it."""
+        material = self._writable_identity(material_id)
+        target = self._designation(material, designation_id)
+        before = self._designation_snapshot(material)
+        material.designations.remove(target)
+        self.repo.db.flush()
+        self._audit_update(material, diff_fields(before, self._designation_snapshot(material)))
+        self.repo.commit()
+        return self.get_material_detail(material_id)
+
+    @staticmethod
+    def _designation(material: Material, designation_id: int) -> MaterialDesignation:
+        for row in material.designations:
+            if row.id == designation_id:
+                return row
+        raise NotFoundError("Designação não encontrada. Ela pode ter sido apagada.")
+
+    @staticmethod
+    def _designation_key(item: DesignationIn) -> tuple[str, str]:
+        try:
+            return item.system.value, designation_key(item.code)
+        except DesignationError as exc:
+            raise ValidationError(str(exc)) from exc
+
+    @staticmethod
+    def _refuse_repeated(items: list[DesignationIn], keys: list[tuple[str, str]]) -> None:
+        seen: set[tuple[str, str]] = set()
+        for item, key in zip(items, keys, strict=True):
+            if key in seen:
+                raise ValidationError(
+                    f"Designação repetida: {system_label(item.system)} {item.code.strip()}."
+                )
+            seen.add(key)
+
+    def _refuse_taken(
+        self, material: Material, item: DesignationIn, target: MaterialDesignation | None
+    ) -> None:
+        key = self._designation_key(item)
+        if any(
+            r is not target and (r.system.value, r.code_key) == key for r in material.designations
+        ):
+            raise ValidationError(
+                f"Designação repetida: {system_label(item.system)} {item.code.strip()}."
+            )
+
+    def _designation_row(
+        self, material: Material, item: DesignationIn, previous: MaterialDesignation | None
+    ) -> MaterialDesignation:
+        """The row for ``item``: the stored one rewritten, or a new one."""
+        source = cited_source(
+            self.repo,
+            source_id=item.source_id,
+            source_label=item.source_label,
             is_demo=material.is_demo,
-        )
+        ) or (previous.source if previous else None)
+        if source is None:
+            raise ValidationError(
+                f"Informe a fonte de {system_label(item.system)} {item.code.strip()}: "
+                "escolha uma fonte cadastrada ou escreva o rótulo de uma nova."
+            )
+        row = previous or MaterialDesignation(material_id=material.id, is_demo=material.is_demo)
+        row.system = item.system
+        row.code = item.code
+        row.region = item.region
+        row.source_id = source.id
+        row.source = source
+        row.citation = item.citation
+        return row
 
     def _writable_identity(self, material_id: int) -> Material:
         """The material, if this viewer may write its composition/designations.

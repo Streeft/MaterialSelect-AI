@@ -247,3 +247,41 @@ def test_another_persons_curve_is_not_found(
         )
     response = _get(client, material_id, "abaqus-plastic", curva=curve.id, serie=0)
     assert response.status_code == 404
+
+
+# --- one table per temperature (TM5-b1, D-299) --------------------------------------
+
+
+def test_the_family_formats_take_every_series_of_the_curve(
+    client: TestClient, db_session: Session
+) -> None:
+    material_id, curve = _setup(client, db_session)
+    abaqus = _get(client, material_id, "abaqus-plastic-temp", curva=curve.id)
+    assert abaqus.status_code == 200, abaqus.text
+    assert "293.15" in abaqus.text and "573.15" in abaqus.text
+    assert "-abaqus-plastico-temperaturas.inp" in abaqus.headers["content-disposition"]
+    mapdl = _get(client, material_id, "mapdl-plastic-temp", curva=curve.id)
+    assert mapdl.status_code == 200 and "TB,PLAS,MATID,2," in mapdl.text
+
+
+def test_a_family_format_does_not_take_one_series(client: TestClient, db_session: Session) -> None:
+    material_id, curve = _setup(client, db_session)
+    response = _get(client, material_id, "abaqus-plastic-temp", curva=curve.id, serie=0)
+    assert response.status_code == 400 and "todas as séries" in response.json()["detail"]
+
+
+def test_a_family_needs_two_temperatures(client: TestClient, db_session: Session) -> None:
+    material_id, curve = _setup(client, db_session, temperatures=(20.0,))
+    response = _get(client, material_id, "abaqus-plastic-temp", curva=curve.id)
+    assert response.status_code == 422 and "temperatura só" in response.json()["detail"]
+
+
+def test_one_bad_temperature_refuses_the_whole_family_and_is_named(
+    client: TestClient, db_session: Session
+) -> None:
+    # 150 °C has no exact point on the modulus curve (20 and 300 only).
+    material_id, curve = _setup(client, db_session, temperatures=(20.0, 150.0, 300.0))
+    response = _get(client, material_id, "abaqus-plastic-temp", curva=curve.id)
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert "150 degC" in detail and "não é interpolado" in detail

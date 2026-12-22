@@ -121,7 +121,10 @@ class DesignationOut(DesignationBrief):
     sharing a code are not thereby declared the same material (TM1).
     """
 
+    #: The stored row (D-299): what the per-row edit and removal address.
+    id: int | None = None
     region: str | None = None
+    source_id: int | None = None
     source_label: str
     citation: str | None = None
     is_demo: bool = False
@@ -167,7 +170,20 @@ class CompositionEntryOut(BaseModel):
     is_demo: bool = False
 
 
-class CompositionEntryIn(BaseModel):
+class CitedSourceIn(BaseModel):
+    """A source by its id or by a label, never both (TM2-f)."""
+
+    source_id: int | None = Field(default=None, ge=1)
+    source_label: str | None = Field(default=None, min_length=1, max_length=160)
+
+    @model_validator(mode="after")
+    def _one_source(self) -> CitedSourceIn:
+        if self.source_id is not None and self.source_label is not None:
+            raise ValueError("Informe a fonte cadastrada ou o rótulo de uma nova, não os dois.")
+        return self
+
+
+class CompositionEntryIn(CitedSourceIn):
     """One element of a composition being written (TM2-a, D-105).
 
     ``state`` picks the shape, exactly as on output: ``faixa`` takes at least one
@@ -192,17 +208,9 @@ class CompositionEntryIn(BaseModel):
     value_max: float | None = Field(default=None, allow_inf_nan=False)
     value_nominal: float | None = Field(default=None, allow_inf_nan=False)
     unit: str | None = Field(default=None, max_length=40)
-    source_id: int | None = Field(default=None, ge=1)
-    source_label: str | None = Field(default=None, min_length=1, max_length=160)
     citation: str | None = Field(default=None, max_length=500)
     notes: str | None = Field(default=None, max_length=500)
     data_quality: DataQuality | None = None
-
-    @model_validator(mode="after")
-    def _one_source(self) -> CompositionEntryIn:
-        if self.source_id is not None and self.source_label is not None:
-            raise ValueError("Informe a fonte cadastrada ou o rótulo de uma nova, não os dois.")
-        return self
 
 
 class CompositionReplaceIn(BaseModel):
@@ -253,13 +261,16 @@ class AtomicCompositionOut(BaseModel):
     message: str | None = None
 
 
-class DesignationIn(BaseModel):
-    """One designation being written: a code in a closed vocabulary of systems."""
+class DesignationIn(CitedSourceIn):
+    """One designation being written: a code in a closed vocabulary of systems.
+
+    The source may be left out only when the row rewrites a stored one, whose
+    source is then kept (D-299); a new designation without one is refused.
+    """
 
     system: DesignationSystem
     code: str = Field(min_length=1, max_length=120)
     region: str | None = Field(default=None, max_length=80)
-    source_label: str = Field(min_length=1, max_length=160)
     citation: str | None = Field(default=None, max_length=500)
 
 

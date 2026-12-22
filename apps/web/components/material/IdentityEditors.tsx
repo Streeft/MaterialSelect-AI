@@ -2,14 +2,16 @@
 
 import { describeApiError } from "@/lib/errors";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   addMaterialCompositionEntry,
+  addMaterialDesignation,
   deleteMaterialCompositionEntry,
-  listSources,
+  deleteMaterialDesignation,
   replaceMaterialComposition,
   replaceMaterialDesignations,
   updateMaterialCompositionEntry,
+  updateMaterialDesignation,
 } from "@/lib/api";
 import type {
   CompositionEntry,
@@ -34,6 +36,7 @@ import {
   InfoTip,
 } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
+import { SourceField, toCitedSource } from "@/components/material/SourceField";
 
 const t = ptBR.detail.edit;
 
@@ -104,12 +107,7 @@ function compositionRowFrom(entry: CompositionEntry): CompositionRow {
 function toCompositionIn(row: CompositionRow): CompositionEntryIn | string {
   const element = row.element.trim();
   if (row.quality === "") return t.qualityRequired(element);
-  const source =
-    row.sourceId !== ""
-      ? { source_id: Number(row.sourceId) }
-      : row.source.trim() !== ""
-        ? { source_label: row.source.trim() }
-        : null;
+  const source = toCitedSource(row);
   if (source === null) return t.sourceRequired(element);
   const base = {
     element,
@@ -153,7 +151,6 @@ export function CompositionEditor({
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [removing, setRemoving] = useState<{ row: CompositionRow; n: number } | null>(null);
-  const sources = useQuery({ queryKey: ["sources"], queryFn: listSources, staleTime: 60_000 });
   const save = useMutation({
     mutationFn: (payload: CompositionEntryIn[]) => replaceMaterialComposition(materialId, payload),
     onSuccess: async () => {
@@ -193,8 +190,6 @@ export function CompositionEditor({
       setProblem(describeApiError(e));
     },
   });
-
-  const sourceOptions = (sources.data ?? []).filter((s) => materialIsDemo || !s.is_demo);
 
   const update = (key: number, patch: Partial<CompositionRow>) =>
     setRows((current) => current.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -305,38 +300,11 @@ export function CompositionEditor({
                 </SelectOption>
               ))}
             </Select>
-            <Select
-              label={t.source}
-              className="w-56"
-              value={row.sourceId}
-              onChange={(e) => {
-                const chosen = sourceOptions.find((s) => String(s.id) === e.target.value);
-                update(row.key, {
-                  sourceId: e.target.value,
-                  source: chosen ? chosen.label : e.target.value === "" ? "" : row.source,
-                });
-              }}
-            >
-              <SelectOption value="">{t.newSource}</SelectOption>
-              {/* The row's own source stays choosable while the list loads or
-                  when it is not in it. */}
-              {row.sourceId !== "" && !sourceOptions.some((s) => String(s.id) === row.sourceId) && (
-                <SelectOption value={row.sourceId}>{row.source}</SelectOption>
-              )}
-              {sourceOptions.map((s) => (
-                <SelectOption key={s.id} value={String(s.id)}>
-                  {s.label}
-                </SelectOption>
-              ))}
-            </Select>
-            {row.sourceId === "" && (
-              <Input
-                label={t.newSourceLabel}
-                className="w-56"
-                value={row.source}
-                onChange={(e) => update(row.key, { source: e.target.value })}
-              />
-            )}
+            <SourceField
+              value={row}
+              materialIsDemo={materialIsDemo}
+              onChange={(next) => update(row.key, next)}
+            />
             <Input
               label={t.citation}
               className="w-44"
@@ -434,60 +402,133 @@ export function CompositionEditor({
 
 interface DesignationRow {
   key: number;
+  /** The stored row; `null` for one not written yet. */
+  id: number | null;
   system: DesignationSystem;
   code: string;
   region: string;
+  sourceId: string;
   source: string;
   citation: string;
 }
 
+function designationRowFrom(d: Designation): DesignationRow {
+  return {
+    key: rowKey++,
+    id: d.id ?? null,
+    system: d.system,
+    code: d.code,
+    region: d.region ?? "",
+    sourceId: d.source_id != null ? String(d.source_id) : "",
+    source: d.source_label,
+    citation: d.citation ?? "",
+  };
+}
+
+function toDesignationIn(row: DesignationRow): DesignationIn | string {
+  const code = row.code.trim();
+  const source = toCitedSource(row);
+  if (source === null) return t.designationSourceRequired(code);
+  return {
+    system: row.system,
+    code,
+    region: row.region.trim() || null,
+    ...source,
+    citation: row.citation.trim() || null,
+  };
+}
+
+/**
+ * The designations of a material, saved whole or one row at a time (D-299).
+ *
+ * A stored row keeps its identity when it is saved again, so what a source
+ * declared equivalent to it stays declared. Removing one takes those
+ * declarations along, and the confirmation says so.
+ */
 export function DesignationEditor({
   materialId,
   designations,
+  materialIsDemo = false,
   onDone,
 }: {
   materialId: number;
   designations: Designation[];
+  materialIsDemo?: boolean;
   onDone: () => void;
 }) {
   const qc = useQueryClient();
-  const [rows, setRows] = useState<DesignationRow[]>(() =>
-    designations.map((d) => ({
-      key: rowKey++,
-      system: d.system,
-      code: d.code,
-      region: d.region ?? "",
-      source: d.source_label,
-      citation: d.citation ?? "",
-    })),
-  );
+  const [rows, setRows] = useState<DesignationRow[]>(() => designations.map(designationRowFrom));
   const [problem, setProblem] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<{ row: DesignationRow; n: number } | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["material", materialId] });
+  const failed = (e: Error) => setProblem(describeApiError(e));
   const save = useMutation({
     mutationFn: (payload: DesignationIn[]) => replaceMaterialDesignations(materialId, payload),
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ["material", materialId] });
+      await refresh();
       onDone();
     },
-    onError: (e: Error) => setProblem(describeApiError(e)),
+    onError: failed,
+  });
+  const saveRow = useMutation({
+    mutationFn: ({ row, payload }: { row: DesignationRow; payload: DesignationIn; n: number }) =>
+      row.id === null
+        ? addMaterialDesignation(materialId, payload)
+        : updateMaterialDesignation(materialId, row.id, payload),
+    onSuccess: async (detail, { row, payload, n }) => {
+      const stored = detail.designations.find(
+        (d) => (row.id !== null ? d.id === row.id : d.system === row.system && d.code === payload.code),
+      );
+      if (stored) {
+        setRows((current) =>
+          current.map((r) => (r.key === row.key ? { ...designationRowFrom(stored), key: r.key } : r)),
+        );
+      }
+      setNotice(t.rowSaved(n));
+      await refresh();
+    },
+    onError: failed,
+  });
+  const removeRow = useMutation({
+    mutationFn: (row: DesignationRow) => deleteMaterialDesignation(materialId, row.id as number),
+    onSuccess: async (_detail, row) => {
+      setRows((current) => current.filter((r) => r.key !== row.key));
+      setRemoving(null);
+      setNotice(t.rowRemoved);
+      await refresh();
+    },
+    onError: (e: Error) => {
+      setRemoving(null);
+      failed(e);
+    },
   });
   const update = (key: number, patch: Partial<DesignationRow>) =>
     setRows((current) => current.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  const submit = () => {
+    const built = rows.map(toDesignationIn);
+    const error = built.find((b): b is string => typeof b === "string");
+    if (error) return setProblem(error);
+    setProblem(null);
+    setNotice(null);
+    save.mutate(built as DesignationIn[]);
+  };
+
+  const submitRow = (row: DesignationRow, n: number) => {
+    const payload = toDesignationIn(row);
+    if (typeof payload === "string") return setProblem(payload);
+    setProblem(null);
+    setNotice(null);
+    saveRow.mutate({ row, payload, n });
+  };
 
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        setProblem(null);
-        save.mutate(
-          rows.map((r) => ({
-            system: r.system,
-            code: r.code.trim(),
-            region: r.region.trim() || null,
-            source_label: r.source.trim(),
-            citation: r.citation.trim() || null,
-          })),
-        );
+        submit();
       }}
     >
       <div className="flex items-start gap-1">
@@ -522,11 +563,10 @@ export function DesignationEditor({
               value={row.region}
               onChange={(e) => update(row.key, { region: e.target.value })}
             />
-            <Input
-              label={t.source}
-              className="w-56"
-              value={row.source}
-              onChange={(e) => update(row.key, { source: e.target.value })}
+            <SourceField
+              value={row}
+              materialIsDemo={materialIsDemo}
+              onChange={(next) => update(row.key, next)}
             />
             <Input
               label={t.citation}
@@ -534,13 +574,26 @@ export function DesignationEditor({
               value={row.citation}
               onChange={(e) => update(row.key, { citation: e.target.value })}
             />
-            <IconButton
-              className="ml-auto"
-              size="sm"
-              label={`${ptBR.actions.remove}: ${t.rowLabel(i + 1)}`}
-              icon={<IconTrash />}
-              onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-            />
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={saveRow.isPending && saveRow.variables?.row.key === row.key}
+                onClick={() => submitRow(row, i + 1)}
+              >
+                {t.saveRow(i + 1)}
+              </Button>
+              <IconButton
+                size="sm"
+                label={`${ptBR.actions.remove}: ${t.rowLabel(i + 1)}`}
+                icon={<IconTrash />}
+                onClick={() =>
+                  row.id === null
+                    ? setRows((current) => current.filter((r) => r.key !== row.key))
+                    : setRemoving({ row, n: i + 1 })
+                }
+              />
+            </div>
           </CardBody>
         </Card>
       ))}
@@ -549,22 +602,32 @@ export function DesignationEditor({
           {problem}
         </p>
       )}
+      {notice && !problem && (
+        <p role="status" className="text-body text-ink-muted">
+          {notice}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           icon={<IconPlus />}
           onClick={() =>
-            setRows((current) => [
-              ...current,
-              {
-                key: rowKey++,
-                system: "UNS",
-                code: "",
-                region: "",
-                source: current[current.length - 1]?.source ?? "",
-                citation: "",
-              },
-            ])
+            setRows((current) => {
+              const last = current[current.length - 1];
+              return [
+                ...current,
+                {
+                  key: rowKey++,
+                  id: null,
+                  system: "UNS",
+                  code: "",
+                  region: "",
+                  sourceId: last?.sourceId ?? "",
+                  source: last?.source ?? "",
+                  citation: "",
+                },
+              ];
+            })
           }
         >
           {t.addDesignation}
@@ -576,6 +639,15 @@ export function DesignationEditor({
           {ptBR.actions.cancel}
         </Button>
       </div>
+      <ConfirmDialog
+        open={removing !== null}
+        title={removing ? t.removeDesignationTitle(removing.n) : ""}
+        message={t.removeDesignationMessage}
+        confirmLabel={ptBR.actions.remove}
+        pending={removeRow.isPending}
+        onConfirm={() => removing && removeRow.mutate(removing.row)}
+        onCancel={() => setRemoving(null)}
+      />
     </form>
   );
 }

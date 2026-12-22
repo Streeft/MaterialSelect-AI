@@ -10,8 +10,8 @@ the header of each side, the status and every change with both stored values
 What is **not** stored is every stored value of every record: once the
 changes are known, the service never reads a record's values again, and
 keeping them would store the catalogue a second time. A loaded record has
-empty ``values``, ``composition`` and ``curves``; nothing downstream of the
-diff reads them.
+empty ``values``, ``composition``, ``curves``, ``designations`` and
+``preserved``; nothing downstream of the diff reads them.
 
 Absence stays absence: ``None`` is written as JSON ``null`` and read back as
 ``None``, never as a number, and a non-finite number refuses the dump (the
@@ -39,7 +39,7 @@ from app.domain.release_diff import (
 #: Bump whenever ``app.domain.release_diff`` changes what it computes, or this
 #: module changes what it writes: a stored diff of another version is never
 #: served, it is recomputed from the rows.
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 _HEADER_FIELDS = (
     "external_table",

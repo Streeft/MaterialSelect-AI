@@ -29,6 +29,7 @@ from app.schemas.material import (
     ChartData,
     CompositionEntryIn,
     CompositionReplaceIn,
+    DesignationIn,
     DesignationsReplaceIn,
     MaterialBatchDeleteIn,
     MaterialBatchDeleteOut,
@@ -413,6 +414,56 @@ def delete_composition_entry(
     """Remove one composition row (TM2-g, D-255), with audit."""
     return MaterialService(db, user, unit_choices, can_edit_shared).delete_composition_entry(
         material_id, entry_id
+    )
+
+
+@router.post(
+    "/{material_id}/designacoes/linhas",
+    response_model=MaterialDetail,
+    status_code=status.HTTP_201_CREATED,
+)
+def add_designation(
+    material_id: int,
+    payload: DesignationIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    unit_choices: dict[str, str] = Depends(get_unit_choices),
+    can_edit_shared: bool = Depends(can_edit_shared_catalog),
+) -> MaterialDetail:
+    """Add one designation (TM2-g, D-299); the others are left as stored."""
+    return MaterialService(db, user, unit_choices, can_edit_shared).add_designation(
+        material_id, payload
+    )
+
+
+@router.put("/{material_id}/designacoes/linhas/{designation_id}", response_model=MaterialDetail)
+def update_designation(
+    material_id: int,
+    designation_id: int,
+    payload: DesignationIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    unit_choices: dict[str, str] = Depends(get_unit_choices),
+    can_edit_shared: bool = Depends(can_edit_shared_catalog),
+) -> MaterialDetail:
+    """Rewrite one designation in place (TM2-g, D-299): its declared equivalences stay."""
+    return MaterialService(db, user, unit_choices, can_edit_shared).update_designation(
+        material_id, designation_id, payload
+    )
+
+
+@router.delete("/{material_id}/designacoes/linhas/{designation_id}", response_model=MaterialDetail)
+def delete_designation(
+    material_id: int,
+    designation_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    unit_choices: dict[str, str] = Depends(get_unit_choices),
+    can_edit_shared: bool = Depends(can_edit_shared_catalog),
+) -> MaterialDetail:
+    """Remove one designation (TM2-g, D-299), with audit."""
+    return MaterialService(db, user, unit_choices, can_edit_shared).delete_designation(
+        material_id, designation_id
     )
 
 

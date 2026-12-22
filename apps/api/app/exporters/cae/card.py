@@ -34,6 +34,7 @@ from app.calculations.units import UnitError, from_canonical, to_canonical
 from app.domain.plasticity import PlasticTable
 from app.exporters.cae.quantities import (
     BULK,
+    MELTING,
     POISSON,
     QUANTITIES,
     SHEAR,
@@ -147,6 +148,18 @@ class CurveProvenance:
     is_demo: bool
 
 
+#: Replaces it on a card with one table per temperature (TM5-b1, D-299).
+CAE_FAMILY_NOTICE = (
+    "Cartão elastoplástico com uma tabela por temperatura para pré-processamento CAE. O "
+    "módulo de Young e a curva plástica de cada temperatura saem das curvas cadastradas, "
+    "convertidas por regra declarada no próprio arquivo. As demais propriedades são pontos "
+    "representativos de catálogo, independentes de temperatura. O arquivo não interpola "
+    "nem extrapola, e propriedade não cadastrada foi omitida, nunca preenchida com zero "
+    "nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o "
+    "cartão num modelo."
+)
+
+
 @dataclass(frozen=True)
 class PlasticInput:
     """What the plastic card is built from, besides the table itself (D-119)."""
@@ -188,6 +201,11 @@ class PlasticCard:
     discarded_after_necking: int
     discarded_negative: int
     anchor_residual: float
+    #: E at this temperature, in the system's stress unit.
+    youngs_modulus: float
+    #: The temperature as a card's temperature column takes it.
+    temperature: float
+    temperature_unit: str
 
     @property
     def yield_stress(self) -> float:
@@ -221,6 +239,9 @@ class CaeCard:
     #: The catalogue's representative E, kept to say it was **not** used when
     #: ``plastic`` replaced it with E at the series' temperature.
     catalogue_young: CardValue | None = None
+    #: TM5-b1 (D-299): one table per temperature, coldest first; empty on a card
+    #: of a single temperature.
+    plastic_family: tuple[PlasticCard, ...] = ()
 
     def get(self, quantity: CaeQuantity) -> CardValue:
         return self.values[quantity.key]
@@ -428,6 +449,9 @@ def with_plastic(card: CaeCard, plastic: PlasticInput, table: PlasticTable) -> C
         discarded_after_necking=table.discarded_after_necking,
         discarded_negative=table.discarded_negative,
         anchor_residual=table.anchor_residual,
+        youngs_modulus=stress(table.youngs_modulus),
+        temperature=from_canonical(plastic.temperature, "K", system.pint_unit(MELTING.key)),
+        temperature_unit=system.symbol(MELTING.key),
     )
     is_demo = card.is_demo or plastic_card.is_demo
     notices = [CAE_PLASTIC_NOTICE if n == CAE_NOTICE else n for n in card.notices]
@@ -438,4 +462,23 @@ def with_plastic(card: CaeCard, plastic: PlasticInput, table: PlasticTable) -> C
         is_demo=is_demo,
         plastic=plastic_card,
         catalogue_young=card.get(YOUNG),
+    )
+
+
+def with_plastic_family(card: CaeCard, members: list[tuple[PlasticInput, PlasticTable]]) -> CaeCard:
+    """``card`` with one hardening table and one E per temperature, coldest first (D-299).
+
+    Each member goes through :func:`with_plastic`, so a family is the same cards
+    a person would export one by one, in one file.
+    """
+    cards = sorted(
+        (with_plastic(card, plastic, table) for plastic, table in members),
+        key=lambda c: c.plastic.source.temperature,  # type: ignore[union-attr]
+    )
+    first = cards[0]
+    return replace(
+        first,
+        notices=[CAE_FAMILY_NOTICE if n == CAE_PLASTIC_NOTICE else n for n in first.notices],
+        is_demo=any(c.is_demo for c in cards),
+        plastic_family=tuple(c.plastic for c in cards if c.plastic is not None),
     )
