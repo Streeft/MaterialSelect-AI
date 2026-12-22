@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  memo,
+  useDeferredValue,
   useMemo,
   useReducer,
   useRef,
@@ -10,13 +12,14 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import type { Data, Layout, LayoutAxis } from "plotly.js";
+import type { Config, Data, Layout, LayoutAxis } from "plotly.js";
 import type { ChartScale, MapPoint, PropertyMap } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { formatNumber, prettyUnit } from "@/lib/format";
 import { chartFileName, escapeHover, logTicks, toClosedRing, toXY, withAlpha } from "@/lib/charts";
 import { chartTheme, classVisual } from "@/lib/design/palette";
+import { useStableCallback } from "@/lib/useStableCallback";
 import {
   ButtonGroup,
   ButtonGroupItem,
@@ -35,6 +38,78 @@ import { pointerToData } from "./plotlyPointer";
 
 // Plotly touches window/document, so it must never render on the server.
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
+
+// One object for the life of the page: `react-plotly.js` compares it by identity, and a new one
+// is a full redraw of the figure — which, written inline, every render of the page used to be.
+const PLOT_CONFIG: Partial<Config> = {
+  displaylogo: false,
+  responsive: true,
+  // Export lives in the card's toolbar (with the legend and title the modebar's camera would
+  // leave out); the box is drawn through the "Modo do cursor" toggle (box, lasso where the page
+  // takes a set of records, D-213). Zoom, pan and reset stay — nothing else offers them.
+  modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d"],
+};
+// A default written inline is a new array, and so a new figure, on every render.
+const NO_IDS: number[] = [];
+const PLOT_STYLE = { width: "100%", height: "100%" };
+
+type PlotEvent = (event: unknown) => void;
+
+/** Runs `work` in the first task after the next paint. */
+function afterPaint(work: () => void) {
+  requestAnimationFrame(() => setTimeout(work, 0));
+}
+
+/**
+ * The Plotly figure, redrawn only when what it draws changes (D-300). A redraw of a full catalogue
+ * costs hundreds of milliseconds, so the page's other states (a fold, a hover, a tooltip) must not
+ * reach it. The handlers are stable (`useStableCallback`) and so never cause one either.
+ */
+const MapPlot = memo(function MapPlot({
+  data,
+  layout,
+  onSelected,
+  onRelayout,
+  onHover,
+  onUnhover,
+}: {
+  data: Data[];
+  layout: Partial<Layout>;
+  onSelected?: PlotEvent;
+  onRelayout: PlotEvent;
+  onHover: PlotEvent;
+  onUnhover: () => void;
+}) {
+  // `react-plotly.js` keeps its bound handlers across an unmount it purged, so
+  // after React's development double-mount (StrictMode) it believes
+  // `onSelected` is still attached and skips it — the first box drawn after a
+  // page load was silently ignored in `next dev`. Once Plotly has initialised,
+  // new handler identities and a new `revision` make it bind them again.
+  // Harmless in production, where the component mounts once.
+  const [revision, rebind] = useReducer((n: number) => n + 1, 0);
+  const handlers = useMemo(
+    () => ({
+      onSelected: onSelected ? (event: unknown) => onSelected(event) : undefined,
+      onRelayout: (event: unknown) => onRelayout(event),
+      onHover: (event: unknown) => onHover(event),
+      onUnhover: () => onUnhover(),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `revision` renews the identities
+    [onSelected, onRelayout, onHover, onUnhover, revision],
+  );
+  return (
+    <Plot
+      data={data}
+      layout={layout}
+      config={PLOT_CONFIG}
+      revision={revision}
+      {...handlers}
+      onInitialized={rebind}
+      style={PLOT_STYLE}
+      useResizeHandler
+    />
+  );
+});
 
 const t = ptBR.map;
 
@@ -307,7 +382,7 @@ export function AshbyMap({
   recordLabel,
   displayScale,
   isFetching = false,
-  highlightIds = [],
+  highlightIds = NO_IDS,
   showEnvelopes = true,
   showIntervals = true,
   showLabels = false,
@@ -368,13 +443,6 @@ export function AshbyMap({
     onHiddenSeriesChange?.(next);
   };
   const selectedSet = useMemo(() => new Set(selectedIds ?? []), [selectedIds]);
-  // `react-plotly.js` keeps its bound handlers across an unmount it purged, so
-  // after React's development double-mount (StrictMode) it believes
-  // `onSelected` is still attached and skips it — the first box drawn after a
-  // page load was silently ignored in `next dev`. One re-render once Plotly has
-  // initialised hands it fresh handler identities, which it does rebind.
-  // Harmless in production, where the component mounts once.
-  const [, rebindHandlers] = useReducer((n: number) => n + 1, 0);
 
   const handleDragModeToggle = (mode: CursorMode) => {
     setLocalDragMode(mode);
@@ -417,8 +485,8 @@ export function AshbyMap({
   const handleHover = (event: { points?: { customdata?: unknown }[] }) => {
     const data = event.points?.[0]?.customdata;
     if (typeof data === "number") {
-      const point = map.points[data];
-      setTip(point ? tipFor(point, map) : null);
+      const point = drawn.map.points[data];
+      setTip(point ? tipFor(point, drawn.map) : null);
       onHoverPoint?.(point ? point.material_id : null);
       return;
     }
@@ -430,7 +498,7 @@ export function AshbyMap({
       return;
     }
     if (typeof data === "string" && data.startsWith("level:")) {
-      const level = map.index?.levels[Number(data.slice("level:".length))];
+      const level = drawn.map.index?.levels[Number(data.slice("level:".length))];
       if (!level) return setTip(null);
       setTip({
         title: t.indexLine,
@@ -472,6 +540,9 @@ export function AshbyMap({
     isFetching && displayScale && displayScale !== map.scale && map.envelopes_alt.length > 0;
   const renderEnvelopes = useAltEnvelopes ? map.envelopes_alt : map.envelopes;
 
+  // D-300: Plotly redraws its own marks when a box ends or the empty figure is clicked, and that
+  // alone takes most of a frame. What was picked is read here, at once; the page hears of it after
+  // that frame is painted, instead of adding its own work to it.
   const handleSelected = (
     event:
       | {
@@ -488,10 +559,10 @@ export function AshbyMap({
       const ids = new Set<number>();
       for (const hit of event.points ?? []) {
         if (typeof hit.customdata !== "number") continue;
-        const point = map.points[hit.customdata];
+        const point = drawn.map.points[hit.customdata];
         if (point) ids.add(point.material_id);
       }
-      onSelectPoints?.(Array.from(ids));
+      afterPaint(() => onSelectPoints?.(Array.from(ids)));
       return;
     }
     // Two different events arrive here with no box, and only one is a clear.
@@ -505,7 +576,7 @@ export function AshbyMap({
     const rx = event?.range?.x;
     const ry = event?.range?.y;
     if (!rx || !ry) {
-      onSelectBox?.(null);
+      afterPaint(() => onSelectBox?.(null));
       return;
     }
     const x0 = rx[0];
@@ -518,7 +589,7 @@ export function AshbyMap({
       y0 === undefined ||
       y1 === undefined
     ) {
-      onSelectBox?.(null);
+      afterPaint(() => onSelectBox?.(null));
       return;
     }
     // Plotly reports a box on a log axis in *data* units, not as exponents
@@ -534,12 +605,13 @@ export function AshbyMap({
       return Number(n.toPrecision(4));
     };
 
-    onSelectBox?.({
+    const box = {
       xMin: cleanNum(xMinVal),
       xMax: cleanNum(xMaxVal),
       yMin: cleanNum(yMinVal),
       yMax: cleanNum(yMaxVal),
-    });
+    };
+    afterPaint(() => onSelectBox?.(box));
   };
 
   const shapes = useMemo<PlotlyShape[]>(() => {
@@ -609,6 +681,7 @@ export function AshbyMap({
 
     // 2. One scatter trace per class, so the legend doubles as a class filter.
     const byClass = new Map<string, MapPoint[]>();
+    const position = new Map(map.points.map((point, index) => [point, index]));
     for (const point of map.points) {
       const bucket = byClass.get(point.class_slug);
       if (bucket) bucket.push(point);
@@ -628,7 +701,7 @@ export function AshbyMap({
         text: members.map((p) => p.material_name),
         // D-95: Plotly finds the point; the readout is the app's own tooltip.
         // `none` (not `skip`) keeps the hover events firing.
-        customdata: members.map((p) => map.points.indexOf(p)),
+        customdata: members.map((p) => position.get(p) ?? -1),
         hoverinfo: "none",
         type: "scatter",
         mode: showLabels ? "text+markers" : "markers",
@@ -877,6 +950,19 @@ export function AshbyMap({
     };
   }, [map, paint, displayScale, plotDragMode, shapes, selectionBox, selectedSet]);
 
+  // D-300: the control the reader touched is painted first and the figure follows in the next,
+  // interruptible render — the click answers at once however many points there are. `map` travels
+  // with the figure because the handlers read a point by its position in what is on screen.
+  const figure = useMemo(() => ({ data: traces, layout, map }), [traces, layout, map]);
+  const drawn = useDeferredValue(figure);
+  const onPlotSelected = useStableCallback(handleSelected as unknown as PlotEvent);
+  const onPlotRelayout = useStableCallback(handleRelayout as unknown as PlotEvent);
+  const onPlotHover = useStableCallback(handleHover as unknown as PlotEvent);
+  const onPlotUnhover = useStableCallback(() => {
+    setTip(null);
+    onHoverPoint?.(null);
+  });
+
   // The legend MSDS draws under its scatter: one button per class (colour *and*
   // marker shape, D-28), then one per index level the backend traced.
   const legendItems = useMemo<LegendItem[]>(() => {
@@ -921,18 +1007,18 @@ export function AshbyMap({
       },
       {
         key: "x",
-        header: axisTitle(map.x_axis.property_name, map.x_axis.symbol, map.x_axis.unit),
+        header: axisTitle(drawn.map.x_axis.property_name, drawn.map.x_axis.symbol, drawn.map.x_axis.unit),
         numeric: true,
         cell: (point) => axisCell(point, "x"),
       },
       {
         key: "y",
-        header: axisTitle(map.y_axis.property_name, map.y_axis.symbol, map.y_axis.unit),
+        header: axisTitle(drawn.map.y_axis.property_name, drawn.map.y_axis.symbol, drawn.map.y_axis.unit),
         numeric: true,
         cell: (point) => axisCell(point, "y"),
       },
     ];
-    if (map.index) {
+    if (drawn.map.index) {
       result.push({
         key: "index",
         header: t.indexValue,
@@ -950,7 +1036,7 @@ export function AshbyMap({
       });
     }
     return result;
-  }, [map]);
+  }, [drawn.map]);
 
   const isRegionActive =
     Boolean(selectionBox) &&
@@ -960,6 +1046,22 @@ export function AshbyMap({
       selectionBox?.yMax !== null);
 
   const figureCaption = isRegionActive ? `${t.figure} — ${ptBR.chart.selectedRegion}` : t.figure;
+
+  // One row per point, behind "Ver tabela de dados": built when the numbers change, not on every
+  // hover. The caption is the only part of it that follows the selection.
+  const rowName = recordLabel ?? ptBR.compare.columnMaterial;
+  const table = useMemo(
+    () => (
+      <FigureData
+        caption={figureCaption}
+        rows={drawn.map.points}
+        rowKey={(point) => point.record_id ?? point.material_id}
+        rowHeader={{ header: rowName, cell: (point) => point.material_name }}
+        columns={columns}
+      />
+    ),
+    [figureCaption, drawn.map.points, rowName, columns],
+  );
 
   return (
     <ChartFrame
@@ -1005,18 +1107,7 @@ export function AshbyMap({
         ) : null
       }
       empty={map.points.length === 0 ? <EmptyState title={t.empty} /> : undefined}
-      table={
-        <FigureData
-          caption={figureCaption}
-          rows={map.points}
-          rowKey={(point) => point.record_id ?? point.material_id}
-          rowHeader={{
-            header: recordLabel ?? ptBR.compare.columnMaterial,
-            cell: (point) => point.material_name,
-          }}
-          columns={columns}
-        />
-      }
+      table={table}
     >
       {/* D-221: the legend sits above the drawing, inside the first screen —
           under a figure as tall as the viewport it was never seen. */}
@@ -1038,30 +1129,13 @@ export function AshbyMap({
         role="group"
         aria-label={ptBR.chart.figureLabel(t.figure)}
       >
-        <Plot
-          data={traces}
-          layout={layout}
-          config={{
-            displaylogo: false,
-            responsive: true,
-            // Export lives in the card's toolbar (with the legend and title the
-            // modebar's camera would leave out); the box is drawn through the
-            // "Modo do cursor" toggle (box, lasso where the page takes a set
-            // of records, D-213). Zoom, pan and reset stay — nothing else offers them.
-            modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d"],
-          }}
-          onSelected={
-            enableBoxSelect ? (handleSelected as unknown as (event: unknown) => void) : undefined
-          }
-          onRelayout={handleRelayout as unknown as (event: unknown) => void}
-          onHover={handleHover as unknown as (event: unknown) => void}
-          onUnhover={() => {
-            setTip(null);
-            onHoverPoint?.(null);
-          }}
-          onInitialized={() => rebindHandlers()}
-          style={{ width: "100%", height: "100%" }}
-          useResizeHandler
+        <MapPlot
+          data={drawn.data}
+          layout={drawn.layout}
+          onSelected={enableBoxSelect ? onPlotSelected : undefined}
+          onRelayout={onPlotRelayout}
+          onHover={onPlotHover}
+          onUnhover={onPlotUnhover}
         />
         <ChartTooltip content={tip} />
         {activeDragMode === "line" && lineDragAvailable ? (

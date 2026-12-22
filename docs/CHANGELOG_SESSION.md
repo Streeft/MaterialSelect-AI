@@ -120,6 +120,19 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 259 — 22/12/26 — Mapas responde ao clique na hora (D-300)
+
+**O que mudou.** O gráfico de Mapas deixou de ser redesenhado a cada render da página. O controle tocado pinta primeiro e a
+figura vem em seguida. Na medição local com 75 materiais, a pior interação caiu de 728 para 88 ms (mediana). Com a CPU 4
+vezes mais lenta, de 5144 para 568 ms.
+
+**Testes.** `ashbyRedraw.test.tsx` (novo): mouse no ponto e render da página não redesenham a figura. Os testes de caixa e
+laço passam a esperar o aviso, que agora chega depois da pintura. Frontend: 2984 em 271 arquivos.
+
+**Arquivos.** `AshbyMap.tsx`, `mapas/page.tsx`, `mapas/PointList.tsx`, `lib/useStableCallback.ts`.
+
+---
+
 ## Sessão 258 — 22/12/26 — Pendências das outras telas (D-299)
 
 Ficha: designações com fonte por linha e "Salvar linha"; curvas com fonte, qualidade e medida; leitura de curva em arquivo; %

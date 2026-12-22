@@ -91,8 +91,8 @@ quitados".
 ## Média prioridade
 
 **Medição de uso (D-279), lida em 22/12/2026: 412 eventos em 30 dias.** Amostra pequena: só Mapas e Seleção passam de 20 medidas.
-▁ **Mapas responde devagar ao toque:** INP de 276 ms no p75 (36 medidas), acima dos 200 ms recomendados. É o único ponto fora do limite
-com amostra que preste. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
+▁ **~~Mapas responde devagar ao toque~~ (INP de 276 ms no p75, 36 medidas): corrigido na D-300.** Falta confirmar em produção: rodar
+`resumo_uso` algumas semanas depois do deploy. Em aparelho muito lento (CPU 4×) a tela ainda passa de 200 ms. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
 cada): poucas para concluir. ▁ LCP e CLS bons em todas as telas. ▁ Só um "i" aberto e nenhuma resposta à pergunta do fim da Seleção.
 Ler de novo com mais uso. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 

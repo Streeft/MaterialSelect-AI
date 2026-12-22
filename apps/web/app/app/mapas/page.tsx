@@ -1,7 +1,15 @@
 "use client";
 
 import { describeApiError } from "@/lib/errors";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  startTransition,
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -38,6 +46,7 @@ import { TrayStrip } from "@/components/tray/TrayStrip";
 import { formatNumber } from "@/lib/format";
 import { useUrlState } from "@/lib/urlState";
 import { recordMapUrl } from "@/lib/navMemory";
+import { useStableCallback } from "@/lib/useStableCallback";
 import { useDebounced } from "@/lib/useDebounced";
 import { useWindowClass } from "@/lib/useWindowClass";
 import { atLeast } from "@/lib/design/breakpoints";
@@ -490,6 +499,21 @@ function MapsPageContent() {
     () => (mapPoints ?? []).filter((p) => !hiddenSeries.has(`class:${p.class_slug}`)),
     [mapPoints, hiddenSeries],
   );
+
+  // D-300: the list follows the figure one render behind the control that changed them, and the
+  // point under the pointer or the focus never holds up the event that names it.
+  // The axes travel with the points: a header one render ahead would name another unit over them.
+  const mapX = map.data?.x_axis;
+  const mapY = map.data?.y_axis;
+  const listed = useDeferredValue(
+    useMemo(
+      () => (mapX && mapY ? { points: visiblePoints, xAxis: mapX, yAxis: mapY } : null),
+      [visiblePoints, mapX, mapY],
+    ),
+  );
+  const onListToggle = useStableCallback(togglePoint);
+  const onListFocus = useStableCallback((id: number | null) => startTransition(() => setFocusId(id)));
+  const onFigureHover = useStableCallback((id: number | null) => startTransition(() => setHoverId(id)));
 
   function togglePoint(id: number) {
     const next = selectedSet.has(id)
@@ -1075,7 +1099,7 @@ function MapsPageContent() {
                 onSelectPoints={(ids) => setLive({ box: null, selection: ids })}
                 selectedIds={selectedIds}
                 activeId={focusId}
-                onHoverPoint={setHoverId}
+                onHoverPoint={onFigureHover}
                 hiddenSeries={hiddenSeries}
                 onHiddenSeriesChange={setHiddenSeries}
                 movableLine={movableLine}
@@ -1093,16 +1117,18 @@ function MapsPageContent() {
                 }}
               />
 
-              <PointList
-                points={visiblePoints}
-                xAxis={map.data.x_axis}
-                yAxis={map.data.y_axis}
-                selected={selectedSet}
-                hoverId={hoverId}
-                onFocusPoint={setFocusId}
-                onToggle={togglePoint}
-                recordLabel={universe === "process" ? t.columnProcess : undefined}
-              />
+              {listed && (
+                <PointList
+                  points={listed.points}
+                  xAxis={listed.xAxis}
+                  yAxis={listed.yAxis}
+                  selected={selectedSet}
+                  hoverId={hoverId}
+                  onFocusPoint={onListFocus}
+                  onToggle={onListToggle}
+                  recordLabel={universe === "process" ? t.columnProcess : undefined}
+                />
+              )}
 
               {map.data.notes.length > 0 && (
                 <Section id="observacoes" title={t.notesTitle} headingLevel={2}>

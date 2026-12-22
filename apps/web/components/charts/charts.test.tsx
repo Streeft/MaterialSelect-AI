@@ -4,6 +4,7 @@ import { renderWithQuery as render } from "@/lib/testing/queryWrapper";
 // See the note in components/layout/layout.test.tsx: MWC button roles live
 // inside a shadow root, invisible to plain @testing-library/react queries.
 import { screen, within } from "shadow-dom-testing-library";
+import { waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChartToolbar } from "./ChartToolbar";
 import { ComparisonView } from "./ComparisonView";
@@ -661,12 +662,14 @@ describe("AshbyMap — seleção interativa e cursor", () => {
     const selectBtn = await screen.findByTestId("simulate-selection");
     await user.click(selectBtn);
 
-    expect(onSelectBox).toHaveBeenCalledWith({
-      xMin: 2000,
-      xMax: 8000,
-      yMin: 50,
-      yMax: 300,
-    });
+    await waitFor(() =>
+      expect(onSelectBox).toHaveBeenCalledWith({
+        xMin: 2000,
+        xMax: 8000,
+        yMin: 50,
+        yMax: 300,
+      }),
+    );
   });
 
   it("dispara onSelectBox com null ao limpar seleção", async () => {
@@ -685,7 +688,9 @@ describe("AshbyMap — seleção interativa e cursor", () => {
     const clearBtn = await screen.findByTestId("simulate-clear");
     await user.click(clearBtn);
 
-    expect(onSelectBox).toHaveBeenCalledWith(null);
+    await waitFor(() =>
+      expect(onSelectBox).toHaveBeenCalledWith(null),
+    );
   });
 
   it("lê a caixa num eixo log em unidades de dado, sem elevar 10 ao valor", async () => {
@@ -699,7 +704,9 @@ describe("AshbyMap — seleção interativa e cursor", () => {
 
     await user.click(await screen.findByTestId("simulate-selection"));
 
-    expect(onSelectBox).toHaveBeenCalledWith({ xMin: 2000, xMax: 8000, yMin: 50, yMax: 300 });
+    await waitFor(() =>
+      expect(onSelectBox).toHaveBeenCalledWith({ xMin: 2000, xMax: 8000, yMin: 50, yMax: 300 }),
+    );
   });
 
   it("não apaga a região quando o Plotly reemite a seleção num re-render", async () => {
@@ -710,6 +717,8 @@ describe("AshbyMap — seleção interativa e cursor", () => {
     );
 
     await user.click(await screen.findByTestId("simulate-reselect"));
+    // D-300: the page is told after the next paint, so "never" is asserted past it.
+    await new Promise((resolve) => setTimeout(resolve, 60));
 
     expect(onSelectBox).not.toHaveBeenCalled();
   });
