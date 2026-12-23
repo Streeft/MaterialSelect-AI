@@ -120,6 +120,16 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 261 — 23/12/26 — Evidências de licença das fontes abertas (D-103, C0)
+
+**O que mudou.** As páginas de licença da Wikidata e dos itens JARVIS-DFT 3D e 2D foram lidas e arquivadas, e o autor
+aprovou as duas fontes. O JARVIS só pode ser coletado depois de decidir como marcar o dado calculado. Nenhum dado foi coletado. O Materials Project recusa acesso automático e
+espera a leitura do autor.
+
+**Testes.** Só documentação.
+
+---
+
 ## Sessão 260 — 22/12/26 — A checagem de sessão que falha mostra o erro (D-301)
 
 **O que mudou.** Com a API fora do alcance, a tela mostra o erro com "Tentar de novo". Antes, ficava em "Verificando sessão…"

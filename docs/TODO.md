@@ -42,13 +42,14 @@ dos bytes licenciados.**
 Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 [`catalogo/fontes.md` §7](catalogo/fontes.md):
 
-- **C0:** abrir diretamente as páginas de licença do Materials Project, da
-  Wikidata e de cada item JARVIS-DFT no figshare, arquivar cópia datada em
-  `catalogo/autorizacoes/evidencias/` e promover as linhas a APROVADA (a sessão
-  de 07/10/2026 teve a leitura direta bloqueada).
+- **C0:** Wikidata e JARVIS-DFT 3D (v11) e 2D (v8) **aprovados pelo autor** em
+  23/12/2026. Falta o Materials Project, que recusa acesso automático: abra a página e
+  salve o PDF ([passos](catalogo/autorizacoes/evidencias/README.md)).
 - **Materials Project:** escrever ao suporte antes de um download grande.
 - **"Calculado":** decidir como o dado DFT é marcado (enum, valor suplementar
-  ou rótulo da fonte) — fecha o rascunho do D-103.
+  ou rótulo da fonte) — fecha o rascunho do D-103 e **libera a coleta do JARVIS**.
+- **Coleta da Wikidata:** liberada pela licença; só declarações com referência, pelo
+  pipeline do D-102.
 - **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
@@ -238,7 +239,7 @@ sempre (princípios 1 a 4, D-24, ADR 0004).
   (o "parecido" segue sendo o Find Similar, D-63). **Só há dado demo**
   (`seed_demo_equivalences`, 5 grupos fictícios). Resíduos: (a) **dado real**,
   bloqueado até haver fonte APROVADA em `docs/catalogo/fontes.md` que publique
-  equivalências (nenhuma está; condição C0); (b) o bundle do D-102 ainda não
+  equivalências (nenhuma das aprovadas foi conferida para isso); (b) o bundle do D-102 ainda não
   aceita `equivalences.ndjson`; (c) não há tela de edição — o curador usa a API
   (`/api/equivalencias`); (d) a busca (`norma:`/`designacao:`) não expande por
   equivalência, de propósito: seria inferir.
