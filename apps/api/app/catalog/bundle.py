@@ -18,6 +18,10 @@ SCHEMA_VERSION = 1
 #: slug when present, so it can travel in a URL and never reads as a name.
 _LINEAGE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?")
 
+#: What a dataset may say about its own numbers (D-302). A dataset of simulated
+#: values says so for all of them; "measured" is never taken from a bundle.
+DECLARABLE_QUALITIES = ("IMPORTADO", "CALCULADO")
+
 
 class BundleValidationError(ValueError):
     """The bundle is malformed, incomplete or fails an integrity check."""
@@ -146,6 +150,14 @@ def verify_bundle(path: str | Path) -> VerifiedBundle:
                 "dataset.lineage, quando declarada, precisa ser um slug de até 120 "
                 "caracteres (minúsculas, dígitos e hífen), por exemplo "
                 "'granta-edupack-l3-standard'."
+            )
+
+        quality = dataset.get("data_quality")
+        if quality is not None and quality not in DECLARABLE_QUALITIES:
+            raise BundleValidationError(
+                "dataset.data_quality, quando declarada, precisa ser "
+                + " ou ".join(DECLARABLE_QUALITIES)
+                + "."
             )
 
         declared = manifest.get("files")

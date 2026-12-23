@@ -118,7 +118,7 @@ def sources(
     user: User = Depends(get_current_user),
     filters: DashboardFilters = Depends(get_filters),
 ) -> SourcesOut:
-    """Provenance (medido/importado/estimado/ausente) per source."""
+    """Provenance (medido/importado/calculado/estimado/ausente) per source."""
     return DashboardService(db, user.id, filters=filters).sources()
 
 

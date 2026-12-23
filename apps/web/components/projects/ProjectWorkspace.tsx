@@ -70,7 +70,7 @@ const t = ptBR.projects;
 
 const ROLES: readonly PartRole[] = ["estrutural", "fixacao", "acabamento", "outro"];
 const QUANTITIES: readonly AssemblyQuantity[] = ["mass", "material_cost", "embodied_energy", "carbon"];
-const QUALITIES: readonly string[] = ["MEDIDO", "IMPORTADO", "ESTIMADO"];
+const QUALITIES: readonly string[] = ["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO"];
 
 /**
  * The unit printed after a number. A cost has none to print: the catalogue records cost per mass

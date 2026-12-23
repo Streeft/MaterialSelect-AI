@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.domain.errors import ConflictError, NotFoundError, ValidationError
 from app.models.saved_view import SavedView
 from app.repositories.saved_view_repository import SavedViewRepository
-from app.schemas.saved_view import SavedViewIn, SavedViewOut, SavedViewPatch
+from app.schemas.saved_view import SavedViewConfig, SavedViewIn, SavedViewOut, SavedViewPatch
 
 #: Tabs per screen. A bar with more than this many tabs is not a view list
 #: any more, and the cap keeps one account from filling the table.
@@ -43,6 +43,7 @@ class SavedViewService:
             raise ValidationError("Só o Painel e o Início guardam layout de blocos.")
         if payload.kind != "layout" and payload.scope in LAYOUT_ONLY_SCOPES:
             raise ValidationError("O Início guarda só o layout dos blocos, não visões.")
+        self._check_address(payload.scope, payload.config)
         view = SavedView(
             user_id=self.user_id,
             scope=payload.scope,
@@ -65,12 +66,21 @@ class SavedViewService:
         if patch.kind is not None:
             view.kind = patch.kind
         if patch.config is not None:
+            self._check_address(view.scope, patch.config)
             view.config = patch.config.model_dump(exclude_none=True)
         if patch.position is not None:
             view.position = patch.position
         self.repo.commit()
         self.repo.refresh(view)
         return SavedViewOut.model_validate(view)
+
+    @staticmethod
+    def _check_address(scope: str, config: SavedViewConfig) -> None:
+        """D-303: a saved comparison is its address; no other screen keeps one."""
+        if (scope == "comparador") != (config.address is not None):
+            raise ValidationError(
+                "Só o Comparar guarda uma comparação, e ela precisa do endereço dos materiais."
+            )
 
     def delete_view(self, view_id: int) -> None:
         view = self._own(view_id)

@@ -128,6 +128,8 @@ const config: Config = {
           "medido-soft": v("--quality-medido-soft"),
           importado: v("--quality-importado"),
           "importado-soft": v("--quality-importado-soft"),
+          calculado: v("--quality-calculado"),
+          "calculado-soft": v("--quality-calculado-soft"),
           estimado: v("--quality-estimado"),
           "estimado-soft": v("--quality-estimado-soft"),
           ausente: v("--quality-ausente"),

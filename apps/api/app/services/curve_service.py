@@ -70,7 +70,12 @@ from app.services.audit_service import diff_fields, record_change
 from app.services.cited_source import cited_source
 from app.services.record_permissions import OFFICIAL_READ_ONLY, ensure_identity_writable
 
-DATA_QUALITY_LABELS = {"MEDIDO": "Medido", "IMPORTADO": "Importado", "ESTIMADO": "Estimado"}
+DATA_QUALITY_LABELS = {
+    "MEDIDO": "Medido",
+    "IMPORTADO": "Importado",
+    "CALCULADO": "Calculado",
+    "ESTIMADO": "Estimado",
+}
 
 
 def _unit_label(unit: str) -> str:
@@ -225,7 +230,7 @@ class CurveService:
         quality = payload.data_quality or (previous.data_quality if previous else None)
         if quality is None:
             raise ValidationError(
-                "Informe a qualidade do dado da curva: medido, importado ou estimado."
+                "Informe a qualidade do dado da curva: medido, importado, calculado ou estimado."
             )
         try:
             normalized = build_curve(

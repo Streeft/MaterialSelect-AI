@@ -23,7 +23,7 @@ from app.models.enums import PropertyCategory
 # The four provenance states the interface already paints, plus the fifth thing
 # that is not a provenance at all — a slot with no row behind it. It is reported
 # separately rather than folded into "ausente" because no one declared it.
-QualityBucket = Literal["MEDIDO", "IMPORTADO", "ESTIMADO", "AUSENTE", "NAO_REGISTRADO"]
+QualityBucket = Literal["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO", "AUSENTE", "NAO_REGISTRADO"]
 
 
 class Coverage(BaseModel):
@@ -238,6 +238,7 @@ class SourceQualityOut(BaseModel):
     values: int = Field(ge=0, description="Valores com número")
     medido: int = Field(ge=0)
     importado: int = Field(ge=0)
+    calculado: int = Field(default=0, ge=0)
     estimado: int = Field(ge=0)
     declared_missing: int = Field(ge=0)
     share_pct: float | None = Field(default=None, description="Dos valores com número")

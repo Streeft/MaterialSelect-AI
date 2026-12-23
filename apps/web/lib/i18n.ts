@@ -2907,7 +2907,7 @@ export const ptBR = {
       newSource: "Nova fonte (escrever o rótulo)",
       newSourceLabel: "Rótulo da nova fonte",
       qualityRequired: (element: string) =>
-        `${element || "Linha"}: escolha a qualidade do dado (medido, importado ou estimado).`,
+        `${element || "Linha"}: escolha a qualidade do dado (medido, importado, calculado ou estimado).`,
       sourceRequired: (element: string) =>
         `${element || "Linha"}: escolha uma fonte cadastrada ou escreva o rótulo de uma nova.`,
       saveRow: (n: number) => `Salvar linha ${n}`,
@@ -3682,13 +3682,14 @@ export const ptBR = {
   quality: {
     MEDIDO: "Medido",
     IMPORTADO: "Importado",
+    CALCULADO: "Calculado",
     ESTIMADO: "Estimado",
     // Not a value of the backend's DataQuality enum: absence is the *lack* of a
-    // value, not a fourth kind of one. It is named here because the interface
+    // value, not one more kind of one. It is named here because the interface
     // has to show it, and showing it as an empty cell is what the project's
     // third principle forbids.
     AUSENTE: "Ausente",
-    // A quinta coisa que o painel precisa nomear e o resto da interface não:
+    // Mais uma coisa que o painel precisa nomear e o resto da interface não:
     // nenhuma linha existe para este par material×propriedade. Diferente de
     // AUSENTE, que é uma declaração — alguém procurou e não achou.
     NAO_REGISTRADO: "Não registrado",
@@ -3696,6 +3697,7 @@ export const ptBR = {
   qualityHint: {
     MEDIDO: "Medido diretamente, com a condição de ensaio registrada.",
     IMPORTADO: "Veio de um conjunto de dados externo, com a fonte registrada.",
+    CALCULADO: "Veio de simulação ou modelo teórico, não de ensaio. A fonte está registrada.",
     ESTIMADO: "Inferido, não medido. Confira antes de decidir com base nele.",
     AUSENTE: "Nenhum valor cadastrado.",
     NAO_REGISTRADO: "Nenhum registro para este par. Ninguém preencheu ainda.",
@@ -4068,7 +4070,7 @@ export const ptBR = {
     unknown: "não informado",
     missingTitle: "Sem valor cadastrado",
     missingBody:
-      "Não há valor medido, importado ou estimado para esta propriedade neste material.",
+      "Não há valor medido, importado, calculado ou estimado para esta propriedade neste material.",
   },
 
   indexCard: {

@@ -22,18 +22,26 @@ const t = ptBR.dashboard;
 // Fixed reading order — MEDIDO first (the strongest kind of evidence) down to
 // NAO_REGISTRADO last (no evidence at all). The API has no reason to send the
 // slices in this order, so the chart imposes it rather than trusting the wire.
-const ORDER: QualityBucket[] = ["MEDIDO", "IMPORTADO", "ESTIMADO", "AUSENTE", "NAO_REGISTRADO"];
+const ORDER: QualityBucket[] = [
+  "MEDIDO",
+  "IMPORTADO",
+  "CALCULADO",
+  "ESTIMADO",
+  "AUSENTE",
+  "NAO_REGISTRADO",
+];
 
 /**
  * The colour of each bucket, as the same tokens `DataQualityBadge` paints with,
  * so a bar here and the badge on a material sheet cannot disagree about what
  * "estimado" looks like. `NAO_REGISTRADO` is not a quality at all — it is a
  * slot with no row behind it — so it borrows `--edge-strong`, a neutral already
- * used for structure, instead of a sixth quality token invented for one chart.
+ * used for structure, instead of one more quality token invented for one chart.
  */
 const BUCKET_TOKEN: Record<QualityBucket, `--${string}`> = {
   MEDIDO: "--quality-medido",
   IMPORTADO: "--quality-importado",
+  CALCULADO: "--quality-calculado",
   ESTIMADO: "--quality-estimado",
   AUSENTE: "--quality-ausente",
   NAO_REGISTRADO: "--edge-strong",
@@ -41,9 +49,9 @@ const BUCKET_TOKEN: Record<QualityBucket, `--${string}`> = {
 
 /**
  * How the whole catalogue's (material, property) pairs split across the
- * panel's five-state vocabulary — MSDS `BarChart`, one row per state (D-80).
+ * panel's six-state vocabulary — MSDS `BarChart`, one row per state (D-80).
  *
- * A horizontal bar rather than a pie: five categories on a pie ask the eye to
+ * A horizontal bar rather than a pie: six categories on a pie ask the eye to
  * compare angles, and the two smallest slices here (imported, estimated) are
  * usually the ones a reader most needs to see clearly. Each row is labelled in
  * words, so the figure needs no legend; the share at the end of each row is

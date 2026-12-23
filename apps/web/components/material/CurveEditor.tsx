@@ -34,7 +34,7 @@ import { SourceField, toCitedSource, type SourceChoice } from "@/components/mate
 
 const t = ptBR.curves.edit;
 
-const QUALITIES: DataQuality[] = ["MEDIDO", "IMPORTADO", "ESTIMADO"];
+const QUALITIES: DataQuality[] = ["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO"];
 const MEASURES: StrainMeasure[] = ["engineering", "true"];
 const MODULI: ModulusKind[] = ["young", "shear", "bulk"];
 

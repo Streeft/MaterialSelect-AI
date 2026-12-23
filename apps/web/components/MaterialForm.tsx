@@ -215,6 +215,7 @@ export function MaterialForm({ classes, properties, initial, copyFrom }: Materia
                   <Select label={ptBR.form.quality} {...register(`values.${index}.data_quality`)}>
                     <SelectOption value="MEDIDO">{ptBR.quality.MEDIDO}</SelectOption>
                     <SelectOption value="IMPORTADO">{ptBR.quality.IMPORTADO}</SelectOption>
+                    <SelectOption value="CALCULADO">{ptBR.quality.CALCULADO}</SelectOption>
                     <SelectOption value="ESTIMADO">{ptBR.quality.ESTIMADO}</SelectOption>
                   </Select>
                 </div>

@@ -178,6 +178,10 @@ nenhuma (nunca se deduz pelo nome). O importador recusa reimportar a mesma
 release com outra linha. Declare a mesma `lineage` em todas as releases do
 mesmo catálogo (por exemplo, a versão seguinte do EduPack L3 Standard).
 
+`data_quality` é opcional e vale para o conjunto todo: `IMPORTADO` (o padrão) ou
+`CALCULADO`, para valores que a fonte publicou como simulação
+([D-302](DECISIONS.md)). `MEDIDO` e `ESTIMADO` são recusados.
+
 O slug identifica **uma release imutável**. Se os bytes de origem mudarem,
 cria-se outro slug/release; o importador nunca aceita que o mesmo dataset passe
 a significar bytes diferentes.

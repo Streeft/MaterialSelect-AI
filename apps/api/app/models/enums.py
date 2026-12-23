@@ -66,10 +66,16 @@ class DataQuality(str, enum.Enum):
 
     The distinction is required by the methodology: measured data must never be
     silently mixed with estimated or imported data.
+
+    ``CALCULADO`` (D-302) is a value that came out of a simulation or a
+    theoretical model (DFT, for one), published by its source as such. It is
+    not what the application computes: a derived value inherits the worst
+    quality of its inputs.
     """
 
     MEDIDO = "MEDIDO"
     IMPORTADO = "IMPORTADO"
+    CALCULADO = "CALCULADO"
     ESTIMADO = "ESTIMADO"
 
 
