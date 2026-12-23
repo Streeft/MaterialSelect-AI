@@ -122,6 +122,8 @@ def _summarise_quality(material: Material) -> DataQualitySummary:
             summary.medido += 1
         elif value.data_quality is DataQuality.IMPORTADO:
             summary.importado += 1
+        elif value.data_quality is DataQuality.CALCULADO:
+            summary.calculado += 1
         else:
             summary.estimado += 1
     return summary
@@ -146,6 +148,7 @@ def _quality_from_facts(facts: ValueFacts) -> DataQualitySummary:
     return DataQualitySummary(
         medido=facts.medido,
         importado=facts.importado,
+        calculado=facts.calculado,
         estimado=facts.estimado,
         missing=facts.missing,
     )
@@ -514,6 +517,7 @@ class MaterialService:
             is_demo=material.is_demo,
             measured=quality.medido,
             imported=quality.importado,
+            calculated=quality.calculado,
             estimated=quality.estimado,
             missing=quality.missing,
             reference_count=facts.references,
@@ -1092,7 +1096,7 @@ class MaterialService:
         if quality is None:
             raise ValidationError(
                 f"Informe a qualidade do dado de {row.element}"
-                f"{_condition_suffix(row.condition_label)}: medido, importado ou estimado."
+                f"{_condition_suffix(row.condition_label)}: medido, importado, calculado ou estimado."
             )
         return MaterialCompositionEntry(
             material_id=material.id,

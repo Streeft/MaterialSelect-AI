@@ -118,6 +118,7 @@ const AI_PARAMS: Record<string, { field: keyof Recipe; kind: SynthesisKind }> = 
 const QUALITY_STATES: readonly string[] = [
   "MEDIDO",
   "IMPORTADO",
+  "CALCULADO",
   "ESTIMADO",
   "AUSENTE",
 ];

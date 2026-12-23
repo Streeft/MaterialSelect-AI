@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
 import type { DataQuality } from "@/lib/types";
 import {
+  IconQualityCalculated,
   IconQualityEstimated,
   IconQualityImported,
   IconQualityMeasured,
@@ -23,7 +24,7 @@ import {
  * label to assistive technology.
  */
 
-/** The backend's three qualities plus absence, which is not one of them. */
+/** The backend's four qualities plus absence, which is not one of them. */
 export type QualityState = DataQuality | "AUSENTE";
 
 const STYLES: Record<QualityState, { box: string; icon: ReactNode }> = {
@@ -34,6 +35,10 @@ const STYLES: Record<QualityState, { box: string; icon: ReactNode }> = {
   IMPORTADO: {
     box: "border-quality-importado/35 bg-quality-importado-soft text-quality-importado",
     icon: <IconQualityImported className="h-3.5 w-3.5" />,
+  },
+  CALCULADO: {
+    box: "border-quality-calculado/35 bg-quality-calculado-soft text-quality-calculado",
+    icon: <IconQualityCalculated className="h-3.5 w-3.5" />,
   },
   ESTIMADO: {
     box: "border-quality-estimado/35 bg-quality-estimado-soft text-quality-estimado",
@@ -85,7 +90,7 @@ export function MissingValue({ className }: { className?: string }) {
 
 /** Legend for a screen that shows many values at once. */
 export function DataQualityLegend({ className }: { className?: string }) {
-  const states: QualityState[] = ["MEDIDO", "IMPORTADO", "ESTIMADO", "AUSENTE"];
+  const states: QualityState[] = ["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO", "AUSENTE"];
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <p className="text-caption font-semibold text-ink-subtle">

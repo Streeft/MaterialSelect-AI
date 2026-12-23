@@ -33,7 +33,7 @@ const h = React.createElement;
     }, display);
   }
 
-  var QUALITY_LABEL = { MEDIDO: "Medido", IMPORTADO: "Importado", ESTIMADO: "Estimado", AUSENTE: "Ausente" };
+  var QUALITY_LABEL = { MEDIDO: "Medido", IMPORTADO: "Importado", CALCULADO: "Calculado", ESTIMADO: "Estimado", AUSENTE: "Ausente" };
 
   function DataQualityBadge(props) {
     var state = props.state || "AUSENTE";

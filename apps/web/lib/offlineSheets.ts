@@ -33,7 +33,7 @@ export interface OfflineRow {
   symbol: string | null;
   /** The value as the sheet wrote it, unit included. `null` is absence. */
   value: string | null;
-  /** "Medido", "Importado", "Estimado" or "Ausente". */
+  /** "Medido", "Importado", "Calculado", "Estimado" or "Ausente". */
   quality: string;
   source: string | null;
   condition: string | null;

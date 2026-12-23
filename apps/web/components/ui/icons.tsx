@@ -390,6 +390,14 @@ export const IconQualityImported = (p: IconProps) => (
   </Svg>
 );
 
+/** CALCULADO — came out of a simulation or a model (D-302). An equals sign. */
+export const IconQualityCalculated = (p: IconProps) => (
+  <Svg {...p} gesture="draw">
+    <circle cx="12" cy="12" r="8" />
+    <path d="M8.5 10h7M8.5 14h7" />
+  </Svg>
+);
+
 /** ESTIMADO — inferred, not measured. The approximation sign. */
 export const IconQualityEstimated = (p: IconProps) => (
   <Svg {...p} gesture="draw">

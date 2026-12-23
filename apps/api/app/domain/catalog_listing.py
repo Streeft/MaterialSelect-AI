@@ -49,6 +49,7 @@ class ListingRow(Generic[R]):
     is_demo: bool
     measured: int
     imported: int
+    calculated: int
     estimated: int
     missing: int
     reference_count: int
@@ -61,7 +62,7 @@ def matches_quality(row: ListingRow, quality: Quality) -> bool:
     "Completo" needs at least one value and no hole; a material with nothing
     registered is not complete, it is empty.
     """
-    filled = row.measured + row.imported + row.estimated
+    filled = row.measured + row.imported + row.calculated + row.estimated
     if quality == "complete":
         return row.missing == 0 and filled > 0
     if quality == "gaps":

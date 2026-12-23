@@ -311,7 +311,7 @@ def _card_value(quantity: CaeQuantity, system: UnitSystem, stored: CatalogueValu
 
 
 #: Worst first: a derived value is no more reliable than the least reliable input.
-_QUALITY_RANK = {"ESTIMADO": 0, "IMPORTADO": 1, "MEDIDO": 2}
+_QUALITY_RANK = {"ESTIMADO": 0, "CALCULADO": 1, "IMPORTADO": 2, "MEDIDO": 3}
 
 
 def _canonical_number(stored: CatalogueValue | None, unit: str) -> float | None:

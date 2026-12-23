@@ -85,7 +85,7 @@ def test_listing_summarises_data_quality_without_counting_absence_as_a_value(cli
 
     assert ceramica["quality"]["missing"] == len(missing)
     assert ceramica["quality"]["missing"] > 0
-    recorded = sum(ceramica["quality"][k] for k in ("medido", "importado", "estimado"))
+    recorded = sum(ceramica["quality"][k] for k in ("medido", "importado", "calculado", "estimado"))
     assert recorded == len(props) - len(missing)
 
 

@@ -12,7 +12,7 @@ import { FigureData } from "../charts/FigureData";
 import { HorizontalBars, type BarRow, type BarSegment } from "../charts/HorizontalBars";
 import { tok } from "../charts/figureKit";
 
-type Key = "medido" | "importado" | "estimado" | "declared_missing";
+type Key = "medido" | "importado" | "calculado" | "estimado" | "declared_missing";
 
 /**
  * Provenance per source (D-193): one stacked bar per source, in the quality
@@ -25,6 +25,7 @@ export function SourceQualityChart({ data }: { data: DashboardSources }) {
     () => [
       { key: "medido", label: ptBR.quality.MEDIDO, color: tok("--quality-medido") },
       { key: "importado", label: ptBR.quality.IMPORTADO, color: tok("--quality-importado") },
+      { key: "calculado", label: ptBR.quality.CALCULADO, color: tok("--quality-calculado") },
       { key: "estimado", label: ptBR.quality.ESTIMADO, color: tok("--quality-estimado") },
       { key: "declared_missing", label: ptBR.quality.AUSENTE, color: tok("--quality-ausente") },
     ],
@@ -37,7 +38,13 @@ export function SourceQualityChart({ data }: { data: DashboardSources }) {
       data.sources.map((s) => ({
         key: s.key,
         label: name(s),
-        values: { medido: s.medido, importado: s.importado, estimado: s.estimado, declared_missing: s.declared_missing },
+        values: {
+          medido: s.medido,
+          importado: s.importado,
+          calculado: s.calculado ?? 0,
+          estimado: s.estimado,
+          declared_missing: s.declared_missing,
+        },
         valueLabel: s.share_pct === null ? s.values.toLocaleString("pt-BR") : formatPercent(s.share_pct),
       })),
     [data.sources],
@@ -64,7 +71,7 @@ export function SourceQualityChart({ data }: { data: DashboardSources }) {
               key: seg.key,
               header: seg.label,
               numeric: true,
-              cell: (s: SourceQuality) => s[seg.key as Key].toLocaleString("pt-BR"),
+              cell: (s: SourceQuality) => (s[seg.key as Key] ?? 0).toLocaleString("pt-BR"),
             })),
             {
               key: "share",

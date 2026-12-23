@@ -120,7 +120,14 @@ class TestProvenanceMix:
         # read as "100% estimado".
         data = _overview(client)
         buckets = {slice_["bucket"]: slice_ for slice_ in data["by_quality"]}
-        assert set(buckets) == {"MEDIDO", "IMPORTADO", "ESTIMADO", "AUSENTE", "NAO_REGISTRADO"}
+        assert set(buckets) == {
+            "MEDIDO",
+            "IMPORTADO",
+            "CALCULADO",
+            "ESTIMADO",
+            "AUSENTE",
+            "NAO_REGISTRADO",
+        }
         assert sum(b["count"] for b in buckets.values()) == 255
         # Every seeded value was written with quality=ESTIMADO.
         assert buckets["ESTIMADO"]["count"] == 53

@@ -47,7 +47,7 @@ function MaterialCard({
   selection?: CardSelection;
 }) {
   const { quality } = material;
-  const filled = quality.medido + quality.importado + quality.estimado;
+  const filled = quality.medido + quality.importado + (quality.calculado ?? 0) + quality.estimado;
   const total = filled + quality.missing;
   // D-258: a card can be carried to the tray, by dragging or by the button in its head.
   const target: TrayTarget = { kind: "material", id: material.id, name: material.name };

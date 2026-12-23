@@ -380,8 +380,8 @@ Para refazer os números: seção 7.
 
 - **Os 678 materiais do seed (679 em produção) são fictícios ou estimados.** Estão
   marcados `is_demo` no banco, e o catálogo ampliado e os atributos de processo são
-  `ESTIMADO` (a qualidade do dado tem três níveis: `MEDIDO`, `IMPORTADO` e
-  `ESTIMADO`; [`models/enums.py`](../apps/api/app/models/enums.py)). Nenhum valor do
+  `ESTIMADO` (a qualidade do dado tem quatro níveis: `MEDIDO`, `IMPORTADO`,
+  `CALCULADO`, da D-302, e `ESTIMADO`; [`models/enums.py`](../apps/api/app/models/enums.py)). Nenhum valor do
   catálogo é medição de uma liga ou lote específico.
 - **Por que é demonstrativo.** O catálogo oficial licenciado (Granta EduPack, com
   21 `data.gdb` e 3 273 637 888 bytes) tem o pipeline pronto, mas **a carga não foi
@@ -540,7 +540,7 @@ roteiro em [`13-deploy.md`](13-deploy.md).
 | **Canônica / original** | Unidade padrão de cálculo × unidade em que o dado foi escrito; ambas ficam guardadas |
 | **Pint** | Biblioteca Python de unidades e dimensões usada em toda conversão |
 | **`is_demo`** | Marcador no banco de que a linha é fictícia |
-| **Qualidade do dado** | `MEDIDO`, `IMPORTADO` ou `ESTIMADO` (e ausente, sem valor) |
+| **Qualidade do dado** | `MEDIDO`, `IMPORTADO`, `CALCULADO` ou `ESTIMADO` (e ausente, sem valor) |
 | **L1 / L2 / L3** | Níveis de profundidade da visão (quantas propriedades se vê); não mudam o cálculo |
 | **Guardrail** | Verificação executável que recusa saída de IA que invente número, entidade ou unidade |
 | **Mock** | Provedor de IA determinístico, sem rede, usado por padrão e nos testes |

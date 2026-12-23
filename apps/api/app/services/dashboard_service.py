@@ -474,10 +474,14 @@ class DashboardService:
         for sid, quality, missing, count, _ in rows:
             key = "declared_missing" if missing else quality.value.lower()
             tallies[sid][key] += count
-        values_total = sum(t["medido"] + t["importado"] + t["estimado"] for t in tallies.values())
+
+        def with_number(t: dict[str, int]) -> int:
+            return sum(t[quality.value.lower()] for quality in DataQuality)
+
+        values_total = sum(with_number(t) for t in tallies.values())
         out = []
         for sid, t in tallies.items():
-            filled = t["medido"] + t["importado"] + t["estimado"]
+            filled = with_number(t)
             source = catalogue.get(sid) if sid is not None else None
             out.append(
                 SourceQualityOut(
@@ -489,6 +493,7 @@ class DashboardService:
                     values=filled,
                     medido=t["medido"],
                     importado=t["importado"],
+                    calculado=t["calculado"],
                     estimado=t["estimado"],
                     declared_missing=t["declared_missing"],
                     share_pct=share(filled, values_total),
@@ -998,6 +1003,7 @@ class DashboardService:
                         "Valores",
                         "Medido",
                         "Importado",
+                        "Calculado",
                         "Estimado",
                         "Ausentes declarados",
                         "Participação (%)",
@@ -1009,6 +1015,7 @@ class DashboardService:
                             x.values,
                             x.medido,
                             x.importado,
+                            x.calculado,
                             x.estimado,
                             x.declared_missing,
                             _or_words(x.share_pct),
@@ -1067,7 +1074,7 @@ class DashboardService:
         """The provenance mix, over every slot rather than over every row.
 
         The denominator is ``slots``, not the number of stored values, so the
-        five slices add up to the whole catalogue. Sharing out only the rows that
+        slices add up to the whole catalogue. Sharing out only the rows that
         exist would let a catalogue with two measured values and ten thousand
         empty slots report "100% medido".
         """

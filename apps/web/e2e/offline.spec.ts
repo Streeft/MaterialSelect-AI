@@ -41,6 +41,6 @@ test("uma ficha aberta com conexão aparece em /offline.html, com a data da leit
 
   const firstValue = page.locator("tbody tr").first();
   await expect(firstValue).toContainText("lido em " + today);
-  await expect(firstValue).toContainText(/Medido|Importado|Estimado|Ausente/);
+  await expect(firstValue).toContainText(/Medido|Importado|Calculado|Estimado|Ausente/);
   await page.screenshot({ path: "test-results/offline-ficha.png", fullPage: true });
 });

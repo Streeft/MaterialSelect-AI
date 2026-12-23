@@ -163,9 +163,9 @@ describe("qualidade do dado", () => {
     expect(container.textContent).not.toContain("0");
   });
 
-  it("names all four states in the legend", async () => {
+  it("names every state in the legend", async () => {
     const { container } = render(<DataQualityLegend />);
-    for (const state of ["MEDIDO", "IMPORTADO", "ESTIMADO", "AUSENTE"] as const) {
+    for (const state of ["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO", "AUSENTE"] as const) {
       expect(screen.getByText(ptBR.quality[state])).toBeInTheDocument();
     }
     await expectAccessible(container);

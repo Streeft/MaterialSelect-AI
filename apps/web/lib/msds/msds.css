@@ -157,6 +157,8 @@ body {
 .msds-quality-medido .msds-quality-glyph { background: rgb(var(--quality-medido)); }
 .msds-quality-importado { background: rgb(var(--quality-importado-soft)); color: rgb(var(--quality-importado)); border-color: color-mix(in srgb, rgb(var(--quality-importado)) 35%, transparent); }
 .msds-quality-importado .msds-quality-glyph { background: rgb(var(--quality-importado)); }
+.msds-quality-calculado { background: rgb(var(--quality-calculado-soft)); color: rgb(var(--quality-calculado)); border-color: color-mix(in srgb, rgb(var(--quality-calculado)) 35%, transparent); }
+.msds-quality-calculado .msds-quality-glyph { background: rgb(var(--quality-calculado)); }
 .msds-quality-estimado { background: rgb(var(--quality-estimado-soft)); color: rgb(var(--quality-estimado)); border-color: color-mix(in srgb, rgb(var(--quality-estimado)) 35%, transparent); }
 .msds-quality-estimado .msds-quality-glyph { background: rgb(var(--quality-estimado)); }
 .msds-quality-ausente { background: rgb(var(--quality-ausente-soft)); color: rgb(var(--quality-ausente)); border: 1px dashed rgb(var(--quality-ausente)); }

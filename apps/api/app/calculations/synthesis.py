@@ -100,8 +100,14 @@ MODULO = "modulo_young"
 
 #: Melhor para pior. Um valor calculado herda a **pior** qualidade entre os
 #: valores que a regra leu: medido é o que alguém mediu, importado o que outra
-#: base afirmou, estimado o que alguém arbitrou.
-_QUALITY_ORDER = (DataQuality.MEDIDO, DataQuality.IMPORTADO, DataQuality.ESTIMADO)
+#: base afirmou, calculado o que saiu de uma simulação (D-302), estimado o que
+#: alguém arbitrou.
+_QUALITY_ORDER = (
+    DataQuality.MEDIDO,
+    DataQuality.IMPORTADO,
+    DataQuality.CALCULADO,
+    DataQuality.ESTIMADO,
+)
 
 
 class SynthesisError(ValueError):
