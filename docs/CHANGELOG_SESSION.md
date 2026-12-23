@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 263 — 23/12/26 — Comparação guardada com nome (D-303)
+
+**O que mudou.** O Comparar guarda a comparação na conta, com nome: abrir, atualizar, renomear e excluir. Sem migração.
+Pede o Deploy da API.
+
+**Testes.** `test_saved_comparisons.py`, `comparar-guardadas.test.tsx` e `e2e/comparacao-guardada.spec.ts` (novos).
+
+---
+
 ## Sessão 261 — 23/12/26 — Evidências de licença das fontes abertas (D-103, C0)
 
 **O que mudou.** As páginas de licença da Wikidata e dos itens JARVIS-DFT 3D e 2D foram lidas e arquivadas, e o autor

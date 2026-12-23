@@ -255,9 +255,8 @@ sempre (princípios 1 a 4, D-24, ADR 0004).
   (conferidos pelo servidor ao abrir), com "Copiar link". ~~(a) A escolha de
   propriedades e a normalização ainda não vão no link~~ ✔ entregue (D-174,
   Sessão 132): vão em `propriedades` e `normalizacao`, e o que não vale mais é
-  dito e sai do pedido e do endereço. Resíduo: (b) guardar a comparação com nome,
-  para reabrir sem o link, exige backend e decisão do autor (nada disso fica no
-  navegador, de propósito).
+  dito e sai do pedido e do endereço. ~~(b) guardar a comparação com nome~~ ✔ entregue
+  (D-303, Sessão 263): fica na conta, e nada disso fica no navegador.
 - ~~Processos: todo o leque do Ashby~~ ✔ entregue (D-192, Sessão 149): 144 processos demo, vínculo por subclasse e lista
   negra. ~~Agrupar a tela Processos por subfamília (o card de Conformação passa de 100 itens)~~ — feito na D-254 (seções que fecham, com contagem). Pendente: revisar
   uma amostra dos atributos estimados.

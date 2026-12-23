@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type ComponentProps, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getComparison, listMaterials, listPerformanceIndices, listProperties } from "@/lib/api";
@@ -12,6 +12,7 @@ import { CompareSuggestions } from "@/components/charts/CompareSuggestions";
 import { ComputedTable } from "@/components/charts/ComputedSection";
 import { CopyCompareLink } from "@/components/charts/CopyCompareLink";
 import { CustomIndexForm } from "@/components/charts/CustomIndexForm";
+import { SavedComparisons } from "@/components/charts/SavedComparisons";
 import { indexCheckKey, useIndexChecks } from "@/components/charts/useIndexChecks";
 import { MAX_COMPUTED, expressionKey } from "@/lib/compare-expression";
 import type { ComparisonRequest, NormalizationMethod, SuggestAction } from "@/lib/types";
@@ -66,8 +67,18 @@ const MAX_PROPERTIES = MAX_COMPARE_PROPERTIES;
 
 const parseIds = parseIdList;
 
-function ComparePageContent() {
-  const params = useSearchParams();
+function ComparePageContent({
+  params,
+  saved,
+}: {
+  /** The address this comparison starts from, read once. */
+  params: URLSearchParams;
+  /** D-303: which kept comparison is open, and how to open another one whole. */
+  saved: Pick<
+    ComponentProps<typeof SavedComparisons>,
+    "openedId" | "onOpenedChange" | "onOpen"
+  >;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   // D-163: what the link carries besides the materials, read once. The address
@@ -399,6 +410,12 @@ function ComparePageContent() {
           </ul>
         </Alert>
       )}
+
+      <SavedComparisons
+        search={compareSearch("", linkState)}
+        canSave={selectedMaterials.length > 0 && properties.data !== undefined && !checkingLink}
+        {...saved}
+      />
 
       {selectedMaterials.length === 0 && (
         <CompareSuggestions
@@ -739,10 +756,33 @@ function ComparePageContent() {
   );
 }
 
+/**
+ * The page's state starts from an address (D-163). Opening a saved comparison
+ * is starting again from another one, so the content is mounted afresh. The
+ * address bar cannot be the key: the page rewrites it at every choice.
+ */
+function CompareFromAddress() {
+  const params = useSearchParams();
+  const [start, setStart] = useState(() => ({ search: params.toString(), opening: 0 }));
+  const [openedId, setOpenedId] = useState<number | null>(null);
+  const initial = useMemo(() => new URLSearchParams(start.search), [start.search]);
+  return (
+    <ComparePageContent
+      key={start.opening}
+      params={initial}
+      saved={{
+        openedId,
+        onOpenedChange: setOpenedId,
+        onOpen: (search) => setStart((now) => ({ search, opening: now.opening + 1 })),
+      }}
+    />
+  );
+}
+
 export default function ComparePage() {
   return (
     <Suspense fallback={<LoadingState label={t.loading} />}>
-      <ComparePageContent />
+      <CompareFromAddress />
     </Suspense>
   );
 }
