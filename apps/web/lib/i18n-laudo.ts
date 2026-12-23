@@ -11,6 +11,18 @@ export const laudoText = {
   noStudyDescription: "O laudo parte de um estudo salvo. Abra \"Meus estudos\" na Seleção e escolha \"Laudo de engenharia\".",
   goToSelection: "Ir para a Seleção",
   studyErrorTitle: "Não foi possível abrir o estudo",
+  // --- Laudo de um projeto com peças (D-304) ---
+  project: {
+    title: "Laudo do projeto",
+    description:
+      "Confira o projeto, preencha quem assina e para quem é, pré-visualize e emita. A versão emitida fica congelada, com código de verificação e QR.",
+    breadcrumb: "Projetos",
+    errorTitle: "Não foi possível abrir o projeto",
+    confirmMessage:
+      "Emitir congela esta versão. O laudo é salvo como está hoje, com código de verificação e QR. Mudanças no catálogo ou no projeto não alteram o laudo. Para corrigir, emita uma nova versão. Você assina depois, no PDF.",
+    noParts: "O projeto ainda não tem peças. Adicione uma antes de emitir.",
+    link: "Emitir laudo do projeto",
+  },
   engineerTitle: "Responsável técnico",
   engineerDescription: "Aparece na capa e no bloco de assinatura como você escrever. O app não confere registro nem ART.",
   engineerName: "Nome",

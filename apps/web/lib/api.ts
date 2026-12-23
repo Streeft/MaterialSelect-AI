@@ -1640,6 +1640,9 @@ export interface LaudoInputs {
 export interface IssuedLaudo {
   id: number;
   study_id: number | null;
+  /** D-304: the project with parts, when the laudo is about one. */
+  assembly_id?: number | null;
+  subject_kind?: "estudo" | "projeto";
   study_name: string;
   version: number;
   engineer_name: string;
@@ -1688,6 +1691,10 @@ const LAUDO_QUERY: Array<[keyof LaudoInputs, string]> = [
 
 /** The visual laudo's preview (watermarked), built from the form's fields. */
 export function laudoPreviewUrl(studyId: number, inputs: LaudoInputs): string {
+  return `${API_URL}/api/exports/estudos/${studyId}/laudo.html${laudoQuery(inputs)}`;
+}
+
+function laudoQuery(inputs: LaudoInputs): string {
   const params = new URLSearchParams();
   for (const [key, name] of LAUDO_QUERY) {
     const value = inputs[key];
@@ -1696,7 +1703,7 @@ export function laudoPreviewUrl(studyId: number, inputs: LaudoInputs): string {
     if (text) params.set(name, text);
   }
   const query = params.toString();
-  return `${API_URL}/api/exports/estudos/${studyId}/laudo.html${query ? `?${query}` : ""}`;
+  return query ? `?${query}` : "";
 }
 
 /**
@@ -1737,6 +1744,26 @@ export function laudoVersionFileUrl(
   format: "docx" | "pptx",
 ): string {
   return `${API_URL}/api/exports/estudos/${studyId}/laudo/versoes/${version}.${format}`;
+}
+
+/** D-304: the same four steps for the laudo of a project with parts. */
+export function projectLaudoPreviewUrl(assemblyId: number, inputs: LaudoInputs): string {
+  return `${API_URL}/api/exports/projetos/${assemblyId}/laudo/previa.html${laudoQuery(inputs)}`;
+}
+
+export function issueProjectLaudo(assemblyId: number, inputs: LaudoInputs): Promise<IssuedLaudo> {
+  return request<IssuedLaudo>(`/api/exports/projetos/${assemblyId}/laudo/emitir`, {
+    method: "POST",
+    body: JSON.stringify(inputs),
+  });
+}
+
+export function listProjectLaudoVersions(assemblyId: number): Promise<IssuedLaudo[]> {
+  return request<IssuedLaudo[]>(`/api/exports/projetos/${assemblyId}/laudo/versoes`);
+}
+
+export function projectLaudoVersionUrl(assemblyId: number, version: number): string {
+  return `${API_URL}/api/exports/projetos/${assemblyId}/laudo/versoes/${version}.html`;
 }
 
 // --- Aparência na conta (D-249) --------------------------------------------------

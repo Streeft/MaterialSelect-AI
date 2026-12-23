@@ -16653,3 +16653,30 @@ tinha o mesmo defeito. Com a API fora do ar, cada aba aberta faria isso em produ
 site oficial. Liberar as prévias deixaria a produção mais exposta sem resolver o login.
 
 **Numeração.** D-301, Sessão 260.
+
+## D-304 — Laudo do projeto emitido e versionado
+
+**Data:** 23/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Completa a D-263 e reusa a D-241, a D-242 e a D-243.
+
+**Contexto.** O laudo do projeto (D-263) é uma página viva: muda com o catálogo. Quem assina precisa de uma versão fixa.
+
+**Decisão.**
+
+1. O laudo do projeto é emitido como o do estudo: versão numerada, HTML congelado, código, QR e verificação pública.
+2. A tabela é a mesma (`issued_report`), com `assembly_id` e `subject_kind` (`estudo` ou `projeto`). Assim o envio por
+   e-mail, o PDF assinado, a validade e a revogação do link servem aos dois sem código novo.
+3. A capa abre com o **resultado do ensaio**, não com um material recomendado. O resumo diz o que falta, peça por peça.
+   O anexo é o documento inteiro da D-263. Não há seção de IA.
+4. Emite-se em qualquer resultado: "Ainda não solucionado" sai escrito na capa. Só projeto sem peças é recusado.
+5. O documento sobrevive à exclusão do projeto.
+6. O documento da D-263 continua como está, sem selo, em HTML, XLSX, CSV e DOCX.
+
+**Migração:** `d304c5d6e7f8`, aditiva. As linhas que existem ficam como `estudo` e nenhum documento emitido muda. O
+downgrade apaga os laudos de projeto, que sem as colunas passariam por laudos de estudo.
+
+**Alternativa descartada.** Tabela própria: repetiria envio, PDF assinado, fila e link.
+
+**Fora desta decisão.** Word e PowerPoint da versão emitida de um projeto: a leitura do congelado (D-252) conhece só o
+documento do estudo. O Word do projeto de hoje segue na D-263.

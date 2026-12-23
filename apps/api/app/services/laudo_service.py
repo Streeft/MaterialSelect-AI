@@ -64,7 +64,7 @@ from app.exporters.laudo import (
 from app.exporters.laudo_theme import format_br
 from app.exporters.qr import qr_svg
 from app.exporters.report import Sheet, standard_notices
-from app.models.issued_report import IssuedReport
+from app.models.issued_report import SUBJECT_STUDY, IssuedReport
 from app.models.user import User
 from app.repositories.issued_report_pdf_repository import IssuedReportPdfRepository
 from app.repositories.issued_report_repository import IssuedReportRepository
@@ -205,20 +205,12 @@ class LaudoService:
             ]
 
         lights = self._lights(result, recommended, inputs, cost, footprints, processes)
-        engineer = Engineer(
-            name=inputs.engineer_name,
-            title=inputs.engineer_title,
-            registration=inputs.engineer_registration,
-            art=inputs.art_number,
-            city=inputs.city,
-            issue_date=inputs.issue_date,
-        )
         return LaudoDocument(
             study_name=study.name,
             description=study.description or "",
             client_name=inputs.client_name,
             client_project=inputs.client_project,
-            engineer=engineer,
+            engineer=engineer_of(inputs),
             recommendation=recommended,
             no_recommendation=self._no_recommendation(result) if recommended is None else None,
             key_figures=self._key_figures(result, finalists, recommended, cost, footprints, inputs),
@@ -1153,66 +1145,21 @@ class LaudoService:
     # --- issuing -------------------------------------------------------------
 
     def issue(self, study_id: int, project_id: int, inputs: LaudoInputs) -> IssuedReport:
-        missing = [
-            label for name, label in REQUIRED_TO_ISSUE.items() if getattr(inputs, name) is None
-        ]
-        if missing:
-            raise ValidationError("Para emitir o laudo, preencha: " + ", ".join(missing) + ".")
-        version = self.issued.next_version(project_id, study_id)
-        doc = self.document(study_id, project_id, inputs, version=version)
-        unsealed = render_laudo(doc, draft=False)
-        digest = laudo_digest(unsealed)
-        url = verify_url(digest)
-        report = IssuedReport(
+        require_signatory(inputs)
+        version = self.issued.next_version(project_id, study_id=study_id)
+        return freeze(
+            self.db,
+            self.document(study_id, project_id, inputs, version=version),
+            inputs,
             project_id=project_id,
-            study_id=study_id,
             issued_by_id=self.viewer_id,
-            study_name=doc.study_name,
             version=version,
-            engineer_name=inputs.engineer_name or "",
-            engineer_title=inputs.engineer_title,
-            engineer_registration=inputs.engineer_registration,
-            art_number=inputs.art_number,
-            city=inputs.city,
-            issue_date=inputs.issue_date,
-            client_name=inputs.client_name,
-            client_project=inputs.client_project,
-            inputs=inputs.model_dump(mode="json"),
-            html="",
-            content_sha256=digest,
-            issued_at=datetime.now(UTC),
+            study_id=study_id,
         )
-        self.issued.add(report)
-        self.db.flush()
-        report.html = seal_document(
-            unsealed,
-            Seal(
-                version=version,
-                digest=digest,
-                verify_url=url,
-                qr_svg=qr_svg(url),
-                issued_at=report.issued_at,
-            ),
-        )
-        self.issued.commit()
-        return report
 
     def versions(self, study_id: int, project_id: int) -> list[IssuedReportOut]:
         self._require_study(study_id, project_id)
-        reports = self.issued.list_for_study(project_id, study_id)
-        # One query for the signed PDFs of every version (metadata only, never the bytes).
-        uploads: dict[int, list] = {}
-        for row in IssuedReportPdfRepository(self.db).history_for_many(
-            project_id, [r.id for r in reports]
-        ):
-            bucket = uploads.setdefault(row.issued_report_id, [])
-            bucket.append(pdf_out(row, current=not bucket))
-        return [
-            self.out(
-                r, signed_pdf=uploads.get(r.id, [None])[0], pdf_count=len(uploads.get(r.id, []))
-            )
-            for r in reports
-        ]
+        return versions_out(self.db, project_id, self.issued.list_for_study(project_id, study_id))
 
     def version(self, study_id: int, project_id: int, version: int) -> IssuedReport:
         self._require_study(study_id, project_id)
@@ -1225,30 +1172,120 @@ class LaudoService:
         if self.export.selection_repo.get_study(study_id, project_id) is None:
             raise NotFoundError(f"Estudo não encontrado: {study_id}")
 
-    @staticmethod
-    def out(
-        report: IssuedReport, *, signed_pdf: SignedPdfOut | None = None, pdf_count: int = 0
-    ) -> IssuedReportOut:
-        return IssuedReportOut(
-            id=report.id,
-            study_id=report.study_id,
-            study_name=report.study_name,
-            version=report.version,
-            engineer_name=report.engineer_name,
-            engineer_title=report.engineer_title,
-            engineer_registration=report.engineer_registration,
-            art_number=report.art_number,
-            city=report.city,
-            issue_date=report.issue_date,
-            client_name=report.client_name,
-            client_project=report.client_project,
-            content_sha256=report.content_sha256,
-            short_code=short_code(report.content_sha256),
-            verify_url=verify_url(report.content_sha256),
+
+# --- issuing, whatever the laudo is about (D-241, D-304) ----------------------
+
+
+def engineer_of(inputs: LaudoInputs) -> Engineer:
+    return Engineer(
+        name=inputs.engineer_name,
+        title=inputs.engineer_title,
+        registration=inputs.engineer_registration,
+        art=inputs.art_number,
+        city=inputs.city,
+        issue_date=inputs.issue_date,
+    )
+
+
+def require_signatory(inputs: LaudoInputs) -> None:
+    missing = [label for name, label in REQUIRED_TO_ISSUE.items() if getattr(inputs, name) is None]
+    if missing:
+        raise ValidationError("Para emitir o laudo, preencha: " + ", ".join(missing) + ".")
+
+
+def freeze(
+    db: Session,
+    doc: LaudoDocument,
+    inputs: LaudoInputs,
+    *,
+    project_id: int,
+    issued_by_id: int | None,
+    version: int,
+    study_id: int | None = None,
+    assembly_id: int | None = None,
+    subject_kind: str = SUBJECT_STUDY,
+) -> IssuedReport:
+    """Render ``doc``, hash it, seal it and store it as a version that never changes."""
+    issued = IssuedReportRepository(db)
+    unsealed = render_laudo(doc, draft=False)
+    digest = laudo_digest(unsealed)
+    url = verify_url(digest)
+    report = IssuedReport(
+        project_id=project_id,
+        study_id=study_id,
+        assembly_id=assembly_id,
+        subject_kind=subject_kind,
+        issued_by_id=issued_by_id,
+        study_name=doc.study_name,
+        version=version,
+        engineer_name=inputs.engineer_name or "",
+        engineer_title=inputs.engineer_title,
+        engineer_registration=inputs.engineer_registration,
+        art_number=inputs.art_number,
+        city=inputs.city,
+        issue_date=inputs.issue_date,
+        client_name=inputs.client_name,
+        client_project=inputs.client_project,
+        inputs=inputs.model_dump(mode="json"),
+        html="",
+        content_sha256=digest,
+        issued_at=datetime.now(UTC),
+    )
+    issued.add(report)
+    db.flush()
+    report.html = seal_document(
+        unsealed,
+        Seal(
+            version=version,
+            digest=digest,
+            verify_url=url,
+            qr_svg=qr_svg(url),
             issued_at=report.issued_at,
-            signed_pdf=signed_pdf,
-            signed_pdf_count=pdf_count,
-        )
+        ),
+    )
+    issued.commit()
+    return report
+
+
+def versions_out(
+    db: Session, project_id: int, reports: list[IssuedReport]
+) -> list[IssuedReportOut]:
+    # One query for the signed PDFs of every version (metadata only, never the bytes).
+    uploads: dict[int, list] = {}
+    for row in IssuedReportPdfRepository(db).history_for_many(project_id, [r.id for r in reports]):
+        bucket = uploads.setdefault(row.issued_report_id, [])
+        bucket.append(pdf_out(row, current=not bucket))
+    return [
+        issued_out(r, signed_pdf=uploads.get(r.id, [None])[0], pdf_count=len(uploads.get(r.id, [])))
+        for r in reports
+    ]
+
+
+def issued_out(
+    report: IssuedReport, *, signed_pdf: SignedPdfOut | None = None, pdf_count: int = 0
+) -> IssuedReportOut:
+    return IssuedReportOut(
+        id=report.id,
+        study_id=report.study_id,
+        study_name=report.study_name,
+        subject_kind=report.subject_kind,
+        assembly_id=report.assembly_id,
+        version=report.version,
+        engineer_name=report.engineer_name,
+        engineer_title=report.engineer_title,
+        engineer_registration=report.engineer_registration,
+        art_number=report.art_number,
+        city=report.city,
+        issue_date=report.issue_date,
+        client_name=report.client_name,
+        client_project=report.client_project,
+        content_sha256=report.content_sha256,
+        short_code=short_code(report.content_sha256),
+        verify_url=verify_url(report.content_sha256),
+        issued_at=report.issued_at,
+        signed_pdf=signed_pdf,
+        signed_pdf_count=pdf_count,
+    )
 
 
 def verify_code(db: Session, code: str) -> IssuedReportVerificationOut:
@@ -1262,6 +1299,7 @@ def verify_code(db: Session, code: str) -> IssuedReportVerificationOut:
     report = matches[0]
     return IssuedReportVerificationOut(
         study_name=report.study_name,
+        subject_kind=report.subject_kind,
         version=report.version,
         issue_date=report.issue_date,
         issued_at=report.issued_at,

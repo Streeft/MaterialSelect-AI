@@ -98,6 +98,10 @@ class IssuedReportOut(BaseModel):
 
     id: int
     study_id: int | None
+    #: The project with parts, when the laudo is about one (D-304).
+    assembly_id: int | None = None
+    #: ``estudo`` or ``projeto``; ``study_name`` is the name of either.
+    subject_kind: str = "estudo"
     study_name: str
     version: int
     engineer_name: str
@@ -122,6 +126,7 @@ class IssuedReportVerificationOut(BaseModel):
     """What anyone holding the code may read: no client, no content, no inputs."""
 
     valid: bool = True
+    subject_kind: str = "estudo"
     study_name: str
     version: int
     issue_date: date | None = None

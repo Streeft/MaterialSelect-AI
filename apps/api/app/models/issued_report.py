@@ -29,10 +29,19 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+#: What an issued laudo is about (D-304). Kept as a word of its own: the study or the
+#: project may be deleted, and the document still has to say what it was.
+SUBJECT_STUDY = "estudo"
+SUBJECT_PROJECT = "projeto"
+
+
 class IssuedReport(Base):
     __tablename__ = "issued_report"
     __table_args__ = (
         UniqueConstraint("project_id", "study_id", "version", name="uq_issued_report_version"),
+        UniqueConstraint(
+            "project_id", "assembly_id", "version", name="uq_issued_report_assembly_version"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -42,12 +51,20 @@ class IssuedReport(Base):
     study_id: Mapped[int | None] = mapped_column(
         ForeignKey("selection_study.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    #: D-304: the project with parts, when the laudo is about one; ``study_id`` is then null.
+    assembly_id: Mapped[int | None] = mapped_column(
+        ForeignKey("assembly.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    subject_kind: Mapped[str] = mapped_column(
+        String(16), nullable=False, default=SUBJECT_STUDY, server_default=SUBJECT_STUDY
+    )
     #: Who pressed "Emitir" — the account, not the engineer named on the page.
     issued_by_id: Mapped[int | None] = mapped_column(
         ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    #: The name of the study, or of the project, on the day it was issued.
     study_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    #: 1, 2, 3… per study, in issue order.
+    #: 1, 2, 3… per study or project, in issue order.
     version: Mapped[int] = mapped_column(Integer, nullable=False)
 
     engineer_name: Mapped[str] = mapped_column(String(160), nullable=False)

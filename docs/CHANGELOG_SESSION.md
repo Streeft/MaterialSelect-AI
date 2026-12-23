@@ -120,6 +120,17 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 264 — 23/12/26 — Laudo do projeto emitido e versionado (D-304)
+
+**O que mudou.** O projeto com peças ganha a tela de laudo: pré-visualizar, emitir, ver versões, enviar e anexar o PDF
+assinado. A capa abre com o resultado do ensaio. Tem migração (`d304c5d6e7f8`), aditiva. Pede o Deploy da API.
+
+**Avaliado e não feito.** Cartões com várias temperaturas em Nastran e LS-DYNA, e busca em % atômica: motivos no TODO.
+
+**Testes.** `test_project_laudo.py`, `ProjectLaudoScreen.test.tsx` e `e2e/laudo-projeto.spec.ts` (novos).
+
+---
+
 ## Sessão 261 — 23/12/26 — Evidências de licença das fontes abertas (D-103, C0)
 
 **O que mudou.** As páginas de licença da Wikidata e dos itens JARVIS-DFT 3D e 2D foram lidas e arquivadas, e o autor

@@ -58,7 +58,7 @@ from app.domain.errors import (
     ServiceUnavailableError,
     ValidationError,
 )
-from app.exporters.laudo import recommended_name, short_code
+from app.exporters.laudo import recommended_name, short_code, trial_verdict
 from app.exporters.laudo_email import LaudoEmail, default_subject, render_html, render_text
 from app.exporters.xml_text import xml_legal
 from app.models.enums import AuditAction, AuditEntityType
@@ -273,6 +273,7 @@ class ReportDeliveryService:
             engineer_name=report.engineer_name,
             engineer_title=report.engineer_title,
             material=recommended_name(report.html),
+            verdict=trial_verdict(report.html),
             short_code=short_code(report.content_sha256),
             public_url=link,
             verify_url=verify_url(report.content_sha256),

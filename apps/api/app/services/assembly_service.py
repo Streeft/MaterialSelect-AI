@@ -33,6 +33,7 @@ from app.domain.ordering import place_at
 from app.models.assembly import Assembly, AssemblyPart
 from app.repositories.assembly_repository import AssemblyRepository
 from app.repositories.chart_repository import ChartRepository
+from app.repositories.issued_report_repository import IssuedReportRepository
 from app.schemas.assembly import (
     TOTAL_UNITS,
     AssemblyBriefOut,
@@ -121,7 +122,10 @@ class AssemblyService:
         return self._out(self._own(assembly_id))
 
     def delete_assembly(self, assembly_id: int) -> None:
-        self.repo.delete(self._own(assembly_id))
+        assembly = self._own(assembly_id)
+        # D-304: an issued laudo outlives the project it is about.
+        IssuedReportRepository(self.repo.db).release_assembly(assembly.id)
+        self.repo.delete(assembly)
         self.repo.commit()
 
     # --- the trial (D-260) ----------------------------------------------------

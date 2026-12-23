@@ -3,20 +3,26 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getAssembly,
   getStudy,
   issueLaudo,
+  issueProjectLaudo,
   laudoFileUrl,
   laudoPreviewUrl,
   laudoVersionFileUrl,
   laudoVersionUrl,
   listLaudoDeliveries,
   listLaudoVersions,
+  listProjectLaudoVersions,
+  projectLaudoPreviewUrl,
+  projectLaudoVersionUrl,
   type IssuedLaudo,
   type LaudoInputs,
 } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { LAUDO_REQUIRED, laudoText as t } from "@/lib/i18n-laudo";
+import { assemblyKey } from "@/components/projects/keys";
 import { DeliveriesDialog } from "./DeliveriesDialog";
 import {
   DeliveryStatusBadge,
@@ -48,6 +54,62 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
+
+/** What the laudo is about, and where its four steps are answered (D-241, D-304). */
+interface LaudoSubject {
+  key: readonly [string, number];
+  title: string;
+  description: string;
+  confirmMessage: string;
+  errorTitle: string;
+  breadcrumb: (name: string | undefined) => { label: string; href?: string }[];
+  load: () => Promise<{ name: string; part_count?: number }>;
+  versions: () => Promise<IssuedLaudo[]>;
+  issue: (inputs: LaudoInputs) => Promise<IssuedLaudo>;
+  previewUrl: (inputs: LaudoInputs) => string;
+  versionUrl: (version: number) => string;
+  /** Word and PowerPoint, and the part's mass and batch, exist for a study only. */
+  studyId: number | null;
+}
+
+function studySubject(id: number): LaudoSubject {
+  return {
+    key: ["study", id],
+    title: t.title,
+    description: t.description,
+    confirmMessage: t.confirmMessage,
+    errorTitle: t.studyErrorTitle,
+    breadcrumb: () => [{ label: t.breadcrumbSelection, href: "/app/selecao" }, { label: t.title }],
+    load: () => getStudy(id),
+    versions: () => listLaudoVersions(id),
+    issue: (inputs) => issueLaudo(id, inputs),
+    previewUrl: (inputs) => laudoPreviewUrl(id, inputs),
+    versionUrl: (version) => laudoVersionUrl(id, version),
+    studyId: id,
+  };
+}
+
+function projectSubject(id: number): LaudoSubject {
+  const p = t.project;
+  return {
+    key: assemblyKey(id),
+    title: p.title,
+    description: p.description,
+    confirmMessage: p.confirmMessage,
+    errorTitle: p.errorTitle,
+    breadcrumb: (name) => [
+      { label: p.breadcrumb, href: "/app/projetos" },
+      { label: name ?? "…", href: `/app/projetos/${id}` },
+      { label: p.title },
+    ],
+    load: () => getAssembly(id),
+    versions: () => listProjectLaudoVersions(id),
+    issue: (inputs) => issueProjectLaudo(id, inputs),
+    previewUrl: (inputs) => projectLaudoPreviewUrl(id, inputs),
+    versionUrl: (version) => projectLaudoVersionUrl(id, version),
+    studyId: null,
+  };
+}
 
 type FormState = Record<keyof LaudoInputs, string>;
 
@@ -122,15 +184,19 @@ export function LaudoScreen({ studyId }: { studyId: number | null }) {
       </>
     );
   }
-  return <LaudoForStudy studyId={studyId} />;
+  return <LaudoFor subject={studySubject(studyId)} />;
 }
 
-function LaudoForStudy({ studyId }: { studyId: number }) {
-  const study = useQuery({ queryKey: ["study", studyId], queryFn: () => getStudy(studyId) });
-  const versions = useQuery({
-    queryKey: ["laudo-versions", studyId],
-    queryFn: () => listLaudoVersions(studyId),
-  });
+/** D-304: the same screen for a project with parts, without what only a study has. */
+export function ProjectLaudoScreen({ projectId }: { projectId: number }) {
+  return <LaudoFor subject={projectSubject(projectId)} />;
+}
+
+function LaudoFor({ subject }: { subject: LaudoSubject }) {
+  const { studyId } = subject;
+  const versionsKey = ["laudo-versions", ...subject.key];
+  const study = useQuery({ queryKey: subject.key, queryFn: subject.load });
+  const versions = useQuery({ queryKey: versionsKey, queryFn: subject.versions });
   const queryClient = useQueryClient();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [confirming, setConfirming] = useState(false);
@@ -140,14 +206,20 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
   const missing = LAUDO_REQUIRED.filter(([key]) => !inputs[key as keyof LaudoInputs]).map(
     ([, label]) => label,
   );
+  const noParts = study.data?.part_count === 0;
+  const blocked = noParts
+    ? t.project.noParts
+    : missing.length > 0
+      ? t.issueMissing(missing.join(", "))
+      : undefined;
   const nextVersion = (versions.data?.[0]?.version ?? 0) + 1;
 
   const issue = useMutation({
-    mutationFn: () => issueLaudo(studyId, inputs),
+    mutationFn: () => subject.issue(inputs),
     onSuccess: (result) => {
       setConfirming(false);
       setIssued(result);
-      void queryClient.invalidateQueries({ queryKey: ["laudo-versions", studyId] });
+      void queryClient.invalidateQueries({ queryKey: versionsKey });
     },
     onError: () => setConfirming(false),
   });
@@ -160,8 +232,8 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
   if (study.isError) {
     return (
       <>
-        <PageHeader title={t.title} />
-        <ErrorState title={t.studyErrorTitle} error={study.error} onRetry={() => study.refetch()} />
+        <PageHeader title={subject.title} />
+        <ErrorState title={subject.errorTitle} error={study.error} onRetry={() => study.refetch()} />
       </>
     );
   }
@@ -169,43 +241,47 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
   return (
     <>
       <PageHeader
-        title={t.title}
+        title={subject.title}
         description={study.data ? study.data.name : undefined}
-        info={t.description}
-        breadcrumb={[{ label: t.breadcrumbSelection, href: "/app/selecao" }, { label: t.title }]}
+        info={subject.description}
+        breadcrumb={subject.breadcrumb(study.data?.name)}
         eyebrow={false}
         secondaryActions={
           <>
             <ButtonLink
-              href={laudoPreviewUrl(studyId, inputs)}
+              href={subject.previewUrl(inputs)}
               target="_blank"
               rel="noopener noreferrer"
               title={t.previewHint}
             >
               {t.preview}
             </ButtonLink>
-            <ButtonLink href={laudoFileUrl(studyId, inputs, "docx")} download title={t.docxHint}>
-              {t.docx}
-            </ButtonLink>
-            <ButtonLink href={laudoFileUrl(studyId, inputs, "pptx")} download title={t.pptxHint}>
-              {t.pptx}
-            </ButtonLink>
+            {studyId !== null ? (
+              <>
+                <ButtonLink href={laudoFileUrl(studyId, inputs, "docx")} download title={t.docxHint}>
+                  {t.docx}
+                </ButtonLink>
+                <ButtonLink href={laudoFileUrl(studyId, inputs, "pptx")} download title={t.pptxHint}>
+                  {t.pptx}
+                </ButtonLink>
+              </>
+            ) : null}
           </>
         }
         primaryAction={
           <Button
             variant="primary"
-            disabled={missing.length > 0}
-            title={missing.length > 0 ? t.issueMissing(missing.join(", ")) : undefined}
+            disabled={blocked !== undefined}
+            title={blocked}
             onClick={() => setConfirming(true)}
           >
             {t.issue}
           </Button>
         }
       />
-      {missing.length > 0 ? (
+      {blocked ? (
         <p className="text-caption text-ink-muted" id="laudo-missing">
-          {t.issueMissing(missing.join(", "))}
+          {blocked}
         </p>
       ) : null}
       {issued ? (
@@ -253,36 +329,38 @@ function LaudoForStudy({ studyId }: { studyId: number }) {
             <Input label={t.clientName} maxLength={160} value={form.client_name} onChange={field("client_name")} />
             <Input label={t.clientProject} maxLength={160} value={form.client_project} onChange={field("client_project")} />
           </StepCard>
-          <StepCard title={t.partTitle} info={t.partDescription}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <NumberInput
-                label={t.partMass}
-                unit="kg"
-                min={0}
-                step="any"
-                value={form.part_mass_kg}
-                onChange={field("part_mass_kg")}
-              />
-              <NumberInput
-                label={t.batch}
-                unit="peças"
-                min={1}
-                step="any"
-                hint={t.batchHint}
-                value={form.batch_size}
-                onChange={field("batch_size")}
-              />
-            </div>
-          </StepCard>
+          {studyId !== null ? (
+            <StepCard title={t.partTitle} info={t.partDescription}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <NumberInput
+                  label={t.partMass}
+                  unit="kg"
+                  min={0}
+                  step="any"
+                  value={form.part_mass_kg}
+                  onChange={field("part_mass_kg")}
+                />
+                <NumberInput
+                  label={t.batch}
+                  unit="peças"
+                  min={1}
+                  step="any"
+                  hint={t.batchHint}
+                  value={form.batch_size}
+                  onChange={field("batch_size")}
+                />
+              </div>
+            </StepCard>
+          ) : null}
         </div>
       </div>
 
-      <VersionsList studyId={studyId} versions={versions} />
+      <VersionsList subject={subject} versions={versions} />
 
       <ConfirmDialog
         open={confirming}
         title={t.confirmTitle(nextVersion)}
-        message={t.confirmMessage}
+        message={subject.confirmMessage}
         confirmLabel={t.confirmLabel}
         pending={issue.isPending}
         onConfirm={() => issue.mutate()}
@@ -336,12 +414,13 @@ function DeliveriesCell({ issued }: { issued: IssuedLaudo }) {
 }
 
 function VersionsList({
-  studyId,
+  subject,
   versions,
 }: {
-  studyId: number;
+  subject: LaudoSubject;
   versions: ReturnType<typeof useQuery<IssuedLaudo[]>>;
 }) {
+  const { studyId } = subject;
   const [sending, setSending] = useState<IssuedLaudo | null>(null);
   const [signing, setSigning] = useState<IssuedLaudo | null>(null);
   const [deliveries, setDeliveries] = useState<IssuedLaudo | null>(null);
@@ -409,31 +488,35 @@ function VersionsList({
                     <span className="flex flex-wrap gap-2">
                       <ButtonLink
                         size="sm"
-                        href={laudoVersionUrl(studyId, version.version)}
+                        href={subject.versionUrl(version.version)}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={t.openLabel(version.version)}
                       >
                         {t.open}
                       </ButtonLink>
-                      <ButtonLink
-                        size="sm"
-                        href={laudoVersionFileUrl(studyId, version.version, "docx")}
-                        download
-                        title={t.versionWordHint}
-                        aria-label={t.versionWordLabel(version.version)}
-                      >
-                        {t.versionWord}
-                      </ButtonLink>
-                      <ButtonLink
-                        size="sm"
-                        href={laudoVersionFileUrl(studyId, version.version, "pptx")}
-                        download
-                        title={t.versionPptxHint}
-                        aria-label={t.versionPptxLabel(version.version)}
-                      >
-                        {t.versionPptx}
-                      </ButtonLink>
+                      {studyId !== null ? (
+                        <>
+                          <ButtonLink
+                            size="sm"
+                            href={laudoVersionFileUrl(studyId, version.version, "docx")}
+                            download
+                            title={t.versionWordHint}
+                            aria-label={t.versionWordLabel(version.version)}
+                          >
+                            {t.versionWord}
+                          </ButtonLink>
+                          <ButtonLink
+                            size="sm"
+                            href={laudoVersionFileUrl(studyId, version.version, "pptx")}
+                            download
+                            title={t.versionPptxHint}
+                            aria-label={t.versionPptxLabel(version.version)}
+                          >
+                            {t.versionPptx}
+                          </ButtonLink>
+                        </>
+                      ) : null}
                       <Button
                         size="sm"
                         aria-label={t.signedActionLabel(version.version)}

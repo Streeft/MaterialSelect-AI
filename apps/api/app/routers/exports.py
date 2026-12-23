@@ -61,7 +61,8 @@ from app.services.catalog_release_service import CatalogReleaseService
 from app.services.curve_service import CurveService
 from app.services.export_service import ExportService
 from app.services.heavy_request_gate import get_gate
-from app.services.laudo_service import LaudoService
+from app.services.laudo_service import LaudoService, issued_out
+from app.services.project_laudo_service import ProjectLaudoService
 from app.services.report_delivery_service import ReportDeliveryService, attachment_filename
 from app.services.signed_pdf_service import SignedPdfService
 
@@ -195,6 +196,84 @@ def export_project_report(
     return _file_response(AssemblyReportService(db, project.id, user).report(assembly_id), fmt)
 
 
+def _signatory(
+    responsavel: str | None = Query(default=None, max_length=160),
+    titulo: str | None = Query(default=None, max_length=120),
+    registro: str | None = Query(default=None, max_length=60),
+    art: str | None = Query(default=None, max_length=60),
+    cidade: str | None = Query(default=None, max_length=80),
+    data: date | None = Query(default=None),
+    cliente: str | None = Query(default=None, max_length=160),
+    projeto: str | None = Query(default=None, max_length=160),
+) -> LaudoInputs:
+    return LaudoInputs(
+        engineer_name=responsavel,
+        engineer_title=titulo,
+        engineer_registration=registro,
+        art_number=art,
+        city=cidade,
+        issue_date=data,
+        client_name=cliente,
+        client_project=projeto,
+    )
+
+
+@router.get("/projetos/{assembly_id}/laudo/previa.html")
+def preview_project_laudo(
+    assembly_id: int,
+    inputs: LaudoInputs = Depends(_signatory),
+    db: Session = Depends(get_db),
+    project: Project = Depends(get_current_project),
+    user: User = Depends(get_current_user),
+) -> Response:
+    """What "Emitir" would freeze (D-304), with the "RASCUNHO" watermark and no seal."""
+    title, body = ProjectLaudoService(db, project.id, user).preview_html(assembly_id, inputs)
+    return _html_response(body, title)
+
+
+@router.post(
+    "/projetos/{assembly_id}/laudo/emitir",
+    response_model=IssuedReportOut,
+    status_code=201,
+    dependencies=[Depends(heavy_request)],
+)
+def issue_project_laudo(
+    assembly_id: int,
+    payload: LaudoInputs,
+    db: Session = Depends(get_db),
+    project: Project = Depends(get_current_project),
+    user: User = Depends(get_current_user),
+) -> IssuedReportOut:
+    """Freeze the project's laudo as a new version (D-304), as a study's is (D-241)."""
+    return issued_out(ProjectLaudoService(db, project.id, user).issue(assembly_id, payload))
+
+
+@router.get("/projetos/{assembly_id}/laudo/versoes", response_model=list[IssuedReportOut])
+def list_project_laudo_versions(
+    assembly_id: int,
+    db: Session = Depends(get_db),
+    project: Project = Depends(get_current_project),
+    user: User = Depends(get_current_user),
+) -> list[IssuedReportOut]:
+    """The issued versions of one project's laudo, newest first."""
+    return ProjectLaudoService(db, project.id, user).versions(assembly_id)
+
+
+@router.get("/projetos/{assembly_id}/laudo/versoes/{version}.html")
+def get_project_laudo_version(
+    assembly_id: int,
+    version: int,
+    db: Session = Depends(get_db),
+    project: Project = Depends(get_current_project),
+    user: User = Depends(get_current_user),
+) -> Response:
+    """One issued version, exactly as it was frozen."""
+    report = ProjectLaudoService(db, project.id, user).version(assembly_id, version)
+    return _html_response(
+        report.html, f"Laudo do projeto — {report.study_name} — versão {report.version}"
+    )
+
+
 @router.get("/estudos/{study_id}/laudo.{fmt}")
 def export_study_laudo(
     study_id: int,
@@ -286,8 +365,7 @@ def issue_study_laudo(
     Only the study's owner reaches it (the study is looked up in the caller's
     project; anyone else gets the same 404 a missing study does).
     """
-    service = LaudoService(db, user, unit_choices)
-    return service.out(service.issue(study_id, project.id, payload))
+    return issued_out(LaudoService(db, user, unit_choices).issue(study_id, project.id, payload))
 
 
 @router.get("/estudos/{study_id}/laudo/versoes", response_model=list[IssuedReportOut])

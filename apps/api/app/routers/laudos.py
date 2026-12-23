@@ -77,7 +77,7 @@ def _page(result: IssuedReportVerificationOut) -> str:
         engineer = f"{engineer} — {result.engineer_title}"
     rows = "".join(
         [
-            row("Estudo", result.study_name),
+            row("Projeto" if result.subject_kind == "projeto" else "Estudo", result.study_name),
             row("Versão", str(result.version)),
             row("Data de emissão", long_date(result.issue_date) if result.issue_date else None),
             row("Emitido em (UTC)", result.issued_at.strftime("%d/%m/%Y %H:%M")),
