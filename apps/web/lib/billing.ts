@@ -11,12 +11,15 @@ import { getBillingStatus } from "./api";
  * `enabled` exists so the gate can hold this query off until the session
  * check (`useCurrentUser`) has actually confirmed a login — a logged-out
  * visitor should only ever see one 401, not two side-by-side.
+ *
+ * `retryOnMount` is the gate's alone, for the reason in `useCurrentUser` (D-301).
  */
-export function useBillingStatus(options?: { enabled?: boolean }) {
+export function useBillingStatus(options?: { enabled?: boolean; retryOnMount?: boolean }) {
   return useQuery({
     queryKey: ["billing-status"],
     queryFn: getBillingStatus,
     retry: false,
+    retryOnMount: options?.retryOnMount ?? false,
     enabled: options?.enabled ?? true,
   });
 }
