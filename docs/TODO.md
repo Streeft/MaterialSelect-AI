@@ -46,8 +46,8 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
   23/12/2026. Falta o Materials Project, que recusa acesso automático: abra a página e
   salve o PDF ([passos](catalogo/autorizacoes/evidencias/README.md)).
 - **Materials Project:** escrever ao suporte antes de um download grande.
-- **"Calculado":** decidir como o dado DFT é marcado (enum, valor suplementar
-  ou rótulo da fonte) — fecha o rascunho do D-103 e **libera a coleta do JARVIS**.
+- **"Calculado":** ✔ resolvido na D-302 (`DataQuality.CALCULADO`, declarado no
+  `dataset.json`). **A coleta do JARVIS 3D (v11) e 2D (v8) está liberada.**
 - **Coleta da Wikidata:** liberada pela licença; só declarações com referência, pelo
   pipeline do D-102.
 - **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).

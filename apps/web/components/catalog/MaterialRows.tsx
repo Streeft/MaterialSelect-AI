@@ -36,10 +36,11 @@ import { HighlightText } from "./HighlightText";
 
 const t = ptBR.catalog;
 
-/** The three qualities, in the order the legend lists them, plus absence. */
+/** The four qualities, in the order the legend lists them, plus absence. */
 const PARTS: { state: QualityState; of: (q: DataQualitySummary) => number }[] = [
   { state: "MEDIDO", of: (q) => q.medido },
   { state: "IMPORTADO", of: (q) => q.importado },
+  { state: "CALCULADO", of: (q) => q.calculado ?? 0 },
   { state: "ESTIMADO", of: (q) => q.estimado },
   { state: "AUSENTE", of: (q) => q.missing },
 ];

@@ -26,7 +26,7 @@ export const valueSchema = z
     measurement_condition: z.string(),
     source_label: z.string(),
     notes: z.string(),
-    data_quality: z.enum(["MEDIDO", "IMPORTADO", "ESTIMADO"]),
+    data_quality: z.enum(["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO"]),
   })
   .superRefine((v, ctx) => {
     if (v.kind === "scalar") {

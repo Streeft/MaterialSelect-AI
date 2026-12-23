@@ -220,6 +220,7 @@ def _row(name: str, **kw) -> ListingRow[str]:
         is_demo=True,
         measured=0,
         imported=0,
+        calculated=0,
         estimated=0,
         missing=0,
         reference_count=0,

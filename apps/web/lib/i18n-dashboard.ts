@@ -242,7 +242,7 @@ export const dashboardText = {
 
   quality: {
     sourcesTitle: "Qualidade por fonte",
-    sourcesHint: "Valores de cada fonte: medidos, importados, estimados ou ausentes.",
+    sourcesHint: "Valores de cada fonte: medidos, importados, calculados, estimados ou ausentes.",
     sourcesFigure: "Qualidade por fonte",
     columnSource: "Fonte",
     columnMaterials: "Materiais",

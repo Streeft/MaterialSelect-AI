@@ -36,6 +36,7 @@ _CATEGORY_LABELS = {
 _QUALITY_LABELS = {
     "MEDIDO": "medido",
     "IMPORTADO": "importado",
+    "CALCULADO": "calculado",
     "ESTIMADO": "estimado",
 }
 

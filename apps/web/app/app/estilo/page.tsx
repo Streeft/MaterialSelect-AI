@@ -615,6 +615,7 @@ function StyleGuide() {
         <div className="flex flex-wrap items-center gap-2">
           <DataQualityBadge state="MEDIDO" />
           <DataQualityBadge state="IMPORTADO" />
+          <DataQualityBadge state="CALCULADO" />
           <DataQualityBadge state="ESTIMADO" />
           <MissingValue />
           {/* D-265: o selo que o servidor liga por `includes_demo`. */}

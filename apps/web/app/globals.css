@@ -155,6 +155,8 @@
   --quality-medido-soft: 224 242 241;
   --quality-importado: 106 27 154;
   --quality-importado-soft: 243 229 245;
+  --quality-calculado: 13 71 161;
+  --quality-calculado-soft: 227 242 253;
   --quality-estimado: 146 64 14;
   --quality-estimado-soft: 254 247 224;
   --quality-ausente: 95 99 104;
@@ -922,6 +924,8 @@
   --quality-medido-soft: 11 46 44;
   --quality-importado: 206 147 216;
   --quality-importado-soft: 42 22 51;
+  --quality-calculado: 144 202 249;
+  --quality-calculado-soft: 15 34 56;
   --quality-estimado: 252 211 77;
   --quality-estimado-soft: 51 42 10;
   --quality-ausente: 196 199 197;
