@@ -63,7 +63,8 @@ OPTIMADE, conjuntos CC BY) só aceita fonte com veredito APROVADA em
 [`catalogo/fontes.md`](catalogo/fontes.md), e entra pelo mesmo pipeline do
 D-102 — não há importador paralelo. Na verificação de 07/10/2026 nenhuma fonte
 saiu APROVADA: a leitura direta das páginas de licença foi bloqueada na sessão
-(condição C0). MatWeb, Total Materia, ASM, MMPDS e CAMPUS estão recusadas para
+(condição C0). Em 23/12/2026 o autor aprovou a Wikidata e o JARVIS-DFT 3D (v11)
+e 2D (v8). MatWeb, Total Materia, ASM, MMPDS e CAMPUS estão recusadas para
 extração em massa; o Total Materia ficou como inspiração de funcionalidade
 (backlog em `TODO.md`). O Granta segue a trilha do D-102; o documento de
 autorização dele está pendente de arquivo em `catalogo/autorizacoes/`. Regra
@@ -673,7 +674,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
-**Sessão 261 (D-103, C0):** licenças da Wikidata e do JARVIS-DFT 3D e 2D lidas e arquivadas, à espera da aprovação do autor. Só documentação.
+**Sessão 261 (D-103, C0):** licenças da Wikidata e do JARVIS-DFT 3D e 2D lidas, arquivadas e aprovadas pelo autor. Só documentação.
 **Sessão 260 (D-301):** checagem de sessão ou de assinatura que falha mostra o erro, em vez de recomeçar sem parar. Só frontend.
 **Sessão 259 (D-300):** Mapas responde ao clique na hora: a figura só é redesenhada quando muda, e um render depois do controle. Só frontend.
 **Sessão 258 (D-299):** fonte por linha em designações e curvas, cartão CAE por temperatura, % atômica e leitura de curva em arquivo, versões com designações e suplementares, "Ordenar por" em Cadernos e Meus registros. Pede o Deploy da API.

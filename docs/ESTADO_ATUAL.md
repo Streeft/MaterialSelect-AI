@@ -804,7 +804,7 @@ e espaço). O bundle do D-102 aceita `material_designations.ndjson` e
 **O portão de licença das fontes abertas foi reconciliado com o D-102**
 ([D-103](DECISIONS.md), rascunho, Sessão 58): fonte aberta entra só com
 veredito APROVADA em `docs/catalogo/fontes.md` e pelo pipeline do D-102, sem
-importador paralelo; nenhuma está APROVADA ainda (condição C0). Regra em
+importador paralelo; aprovadas em 23/12/2026: Wikidata e JARVIS-DFT 3D (v11) e 2D (v8). Regra em
 [`docs/20-catalogo-fontes-abertas.md`](20-catalogo-fontes-abertas.md).
 Só documentação.
 

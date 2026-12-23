@@ -2,25 +2,20 @@
 
 Cópias das páginas oficiais, para cumprir a condição C0 de
 [`fontes.md`](../../fontes.md) §2. **Nenhum dado de material foi baixado.** A
-leitura foi feita pelo agente, num navegador automatizado e sem login. **Nenhuma
-fonte foi aprovada aqui:** a aprovação é do autor.
+leitura foi feita pelo agente, num navegador automatizado e sem login. **O autor
+aprovou a Wikidata e os dois itens do JARVIS-DFT em 23/12/2026.**
 
-## O que decidir
+## O que foi decidido
 
-| Fonte | O que a página oficial diz | Falta | Recomendação |
+| Fonte | O que a página oficial diz | Falta | Decisão do autor |
 |---|---|---|---|
-| **Wikidata** | Dado estruturado (espaços *main*, *property*, *lexeme* e *entity schema*) sob CC0. Texto dos outros espaços sob CC BY-SA 4.0. | Só a sua aprovação. | Aprovar, com as condições da §4.2. |
-| **JARVIS-DFT 3D**, v11 | CC BY 4.0 na página do item e no registro do DOI. | Só a sua aprovação. | Aprovar só este item e esta versão. |
-| **JARVIS-DFT 2D**, v8 | CC BY 4.0 na página do item e no registro do DOI. | Só a sua aprovação. | Aprovar só este item e esta versão. |
-| **Materials Project** | **Não lida.** O site bloqueia acesso automático. | Você abrir a página e salvar o PDF. | Não aprovar ainda. |
+| **Wikidata** | Dado estruturado (espaços *main*, *property*, *lexeme* e *entity schema*) sob CC0. Texto dos outros espaços sob CC BY-SA 4.0. | Nada. | **Aprovada**, com as condições da §4.2. |
+| **JARVIS-DFT 3D**, v11 | CC BY 4.0 na página do item e no registro do DOI. | Decidir como marcar o calculado. | **Aprovada**, só este item e esta versão. |
+| **JARVIS-DFT 2D**, v8 | CC BY 4.0 na página do item e no registro do DOI. | Decidir como marcar o calculado. | **Aprovada**, só este item e esta versão. |
+| **Materials Project** | **Não lida.** O site bloqueia acesso automático. | Você abrir a página e salvar o PDF. | Sem decisão. |
 
-Aprovar a licença não libera a coleta do JARVIS: antes, falta decidir como marcar
+A aprovação da licença não libera a coleta do JARVIS: antes, falta decidir como marcar
 dado **calculado** (D-103, etapa F1).
-
-### Como aprovar
-
-Diga quais fontes aprova. A linha em `fontes.md` passa a APROVADA, com a data e
-quem conferiu.
 
 ### Materials Project: o que você precisa fazer
 
