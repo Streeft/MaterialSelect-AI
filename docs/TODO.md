@@ -42,10 +42,9 @@ dos bytes licenciados.**
 Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 [`catalogo/fontes.md` §7](catalogo/fontes.md):
 
-- **C0:** abrir diretamente as páginas de licença do Materials Project, da
-  Wikidata e de cada item JARVIS-DFT no figshare, arquivar cópia datada em
-  `catalogo/autorizacoes/evidencias/` e promover as linhas a APROVADA (a sessão
-  de 07/10/2026 teve a leitura direta bloqueada).
+- **C0:** Wikidata e JARVIS-DFT 3D e 2D lidos e arquivados em 23/12/2026; **falta a
+  sua aprovação** ([resumo para decidir](catalogo/autorizacoes/evidencias/README.md)).
+  O Materials Project recusa acesso automático: abra a página e salve o PDF.
 - **Materials Project:** escrever ao suporte antes de um download grande.
 - **"Calculado":** decidir como o dado DFT é marcado (enum, valor suplementar
   ou rótulo da fonte) — fecha o rascunho do D-103.

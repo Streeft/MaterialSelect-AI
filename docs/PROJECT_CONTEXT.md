@@ -673,6 +673,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 261 (D-103, C0):** licenças da Wikidata e do JARVIS-DFT 3D e 2D lidas e arquivadas, à espera da aprovação do autor. Só documentação.
 **Sessão 260 (D-301):** checagem de sessão ou de assinatura que falha mostra o erro, em vez de recomeçar sem parar. Só frontend.
 **Sessão 259 (D-300):** Mapas responde ao clique na hora: a figura só é redesenhada quando muda, e um render depois do controle. Só frontend.
 **Sessão 258 (D-299):** fonte por linha em designações e curvas, cartão CAE por temperatura, % atômica e leitura de curva em arquivo, versões com designações e suplementares, "Ordenar por" em Cadernos e Meus registros. Pede o Deploy da API.

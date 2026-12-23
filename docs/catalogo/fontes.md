@@ -62,6 +62,11 @@ condição **C0**, comum a toda linha APROVADA-CONDICIONAL, é:
 > Internet Archive) em `docs/catalogo/autorizacoes/evidencias/` e anota nesta
 > tabela a data e quem conferiu. Só então a linha vira APROVADA.
 
+**Leitura direta de 23/12/2026.** As páginas da Wikidata e dos dois itens JARVIS-DFT
+foram abertas e arquivadas em [`autorizacoes/evidencias/`](autorizacoes/evidencias/README.md). O texto confere
+com o resumo desta tabela. **As linhas seguem APROVADA-CONDICIONAL até o autor
+aprovar.** O Materials Project bloqueia acesso automático e continua sem leitura.
+
 ---
 
 ## 3. Fontes abertas — tabela de vereditos
@@ -70,14 +75,14 @@ Data de todas as verificações: **07/10/2026** (por busca, salvo onde dito; ver
 
 | Fonte | Licença | URL da licença | Atribuição exigida | Redistribuição | Veredito | Data | Observações |
 |---|---|---|---|---|---|---|---|
-| Materials Project (dados pela API) | CC-BY-4.0 | <https://next-gen.materialsproject.org/about/terms> (texto também em <https://legacy.materialsproject.org/terms>) | Sim: Materials Project + Jain et al., *APL Materials* 1, 011002 (2013) — <https://next-gen.materialsproject.org/about/cite> | Permitida, inclusive comercial, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente. Só pela API, nunca raspando o site; avisar o suporte antes de download grande; dado **calculado (DFT)**; MPContribs fora (termos próprios). §4.1 |
-| Wikidata (dados estruturados) | CC0-1.0 | <https://www.wikidata.org/wiki/Wikidata:Licensing> | Não exigida (registrar mesmo assim) | Permitida, sem restrição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente. Só declarações **com referência**; referência a base recusada não entra. §4.2 |
+| Materials Project (dados pela API) | CC-BY-4.0 | <https://next-gen.materialsproject.org/about/terms> (texto também em <https://legacy.materialsproject.org/terms>) | Sim: Materials Project + Jain et al., *APL Materials* 1, 011002 (2013) — <https://next-gen.materialsproject.org/about/cite> | Permitida, inclusive comercial, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente: em 23/12/2026 o site recusou o acesso automático; o autor precisa abrir a página. Só pela API, nunca raspando o site; avisar o suporte antes de download grande; dado **calculado (DFT)**; MPContribs fora (termos próprios). §4.1 |
+| Wikidata (dados estruturados) | CC0-1.0 | <https://www.wikidata.org/wiki/Wikidata:Licensing> | Não exigida (registrar mesmo assim) | Permitida, sem restrição | **APROVADA-CONDICIONAL** | 07/10/2026 | Página lida e arquivada em 23/12/2026 ([evidência](autorizacoes/evidencias/README.md)); falta a aprovação do autor. Só declarações **com referência**; referência a base recusada não entra. §4.2 |
 | NIST Chemistry WebBook (SRD 69) | © U.S. Secretary of Commerce, "All rights reserved" (Standard Reference Data Act, 15 U.S.C. § 290e) | <https://webbook.nist.gov/chemistry/> · <https://www.nist.gov/open/license> | — | Não concedida | **RECUSADA** | 07/10/2026 | Exige permissão escrita do NIST. Acesso livre não é licença. §4.3 |
 | NIST SRD (em bloco) | Copyright pelo SRD Act, por base | <https://www.nist.gov/open/license> · <https://www.nist.gov/srd> | Por base | Não concedida em bloco | **RECUSADA** (em bloco) | 07/10/2026 | Cada SRD vira linha própria. Dado NIST **não-SRD** é outra coisa (§4.3). |
 | NIST — conjuntos não-SRD (`data.nist.gov`) | Obra de servidor federal (17 U.S.C. § 105); licença NIST para o exterior | <https://www.nist.gov/open/license> | Citar a obra | Permitida | **PENDENTE** (por conjunto) | 07/10/2026 | Aprovável conjunto a conjunto, em linha própria, com C0. §4.3 |
 | NIST Atomic Weights and Isotopic Compositions (SRD 144) | Ambígua: tem número de SRD, mas o catálogo do data.gov aponta para a licença geral do NIST | <https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses> | A confirmar | A confirmar | **PENDENTE** | 07/10/2026 | Escalada ao autor. Rota sem ambiguidade: massas atômicas pela Wikidata (CC0), com a CIAAW/IUPAC como referência. §4.3 |
 | MIL-HDBK-5J (31/01/2003) | "Distribution Statement A — approved for public release; distribution is unlimited" (lido por busca, não na cópia oficial) | <https://quicksearch.dla.mil/> (ASSIST) · <https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/> | Citar o documento | Aparentemente irrestrita | **PENDENTE** | 07/10/2026 | Cancelado pela Força Aérea dos EUA em 2006; substituído pelo MMPDS. Ver o que falta em §4.4. |
-| JARVIS-DFT (NIST) | CC-BY-4.0 nos itens do figshare; software sob 17 U.S.C. § 105 | <https://figshare.com/authors/Kamal_Choudhary/4445539> · <https://github.com/usnistgov/jarvis> (licença do **software**, lida diretamente em 07/10/2026) | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente **por item do figshare**; dado **calculado (DFT)**. §4.5 |
+| JARVIS-DFT (NIST) | CC-BY-4.0 nos itens do figshare; software sob 17 U.S.C. § 105 | <https://figshare.com/authors/Kamal_Choudhary/4445539> · <https://github.com/usnistgov/jarvis> (licença do **software**, lida diretamente em 07/10/2026) | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | Itens 6815699 (3D, v11) e 6815705 (2D, v8) lidos e arquivados em 23/12/2026 ([evidência](autorizacoes/evidencias/README.md)); falta a aprovação do autor. Os outros itens seguem com C0 pendente; dado **calculado (DFT)**. §4.5 |
 | OPTIMADE (provedores individuais) | Não é fonte: é protocolo; cada provedor declara a sua (`license`, `available_licenses` em `/info`) | <https://www.optimade.org/> · <https://github.com/Materials-Consortia/providers> | Por provedor | Por provedor | **PENDENTE** (por provedor) | 07/10/2026 | Nenhum provedor aprovado em bloco. §4.6 |
 | Conjuntos CC BY no Zenodo, Mendeley Data e Figshare | Por conjunto (padrão CC-BY-4.0 no Zenodo e no figshare; Mendeley oferece CC0, CC BY e CC BY-NC) | <https://help.zenodo.org/docs/deposit/describe-records/licenses> · <https://info.figshare.com/?p=2627> | Por conjunto | Por conjunto | **PENDENTE** (por conjunto) | 07/10/2026 | Triagem em §4.7: NC e ND recusados; SA escalado; rótulo aberto sobre dado copiado de base comercial é recusado. |
 
@@ -152,6 +157,11 @@ substituída pelo MMPDS. Para aprovar faltam:
   **Isso é o software, não o dado.**
 - Os conjuntos no figshare aparecem sob CC BY 4.0, mas a licença é **por
   item**: cada arquivo baixado registra DOI e licença do item.
+- **Leitura de 23/12/2026:** os itens 3D (6815699, v11) e 2D (6815705, v8) mostram
+  CC BY 4.0 na página e no DataCite. A API do figshare devolve a licença vazia:
+  use o DataCite na coleta.
+- O índice do JARVIS-Tools inclui conjuntos de **outras bases** (AFLOW, OQMD, C2DB,
+  COD, Materials Project…). Cada um precisa de linha própria.
 - Dado **calculado (DFT)**.
 
 ### 4.6 OPTIMADE
@@ -280,9 +290,9 @@ O que se registra aqui, por ser fato documental:
 
 ## 7. Pendências para o autor decidir
 
-1. **C0:** conferir diretamente, de uma máquina com acesso, as páginas do
-   Materials Project, da Wikidata e do JARVIS-DFT, arquivar as cópias em
-   `autorizacoes/evidencias/` e promover as linhas a APROVADA.
+1. **C0:** aprovar ou não a Wikidata e os itens JARVIS-DFT 3D e 2D, já lidos e
+   arquivados ([resumo para decidir](autorizacoes/evidencias/README.md)), e abrir você mesmo a página do
+   Materials Project, que recusa acesso automático.
 2. **Materials Project:** escrever ao suporte do MP antes do download grande
    (exigência dos termos).
 3. **"Calculado":** escolher como o dado DFT é marcado (D-103, questão aberta).
