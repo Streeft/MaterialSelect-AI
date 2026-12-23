@@ -19,6 +19,7 @@ import {
 import { describeApiError } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { ptBR } from "@/lib/i18n";
+import { laudoText } from "@/lib/i18n-laudo";
 import type {
   Assembly,
   AssemblyFigure,
@@ -513,6 +514,7 @@ export function ProjectWorkspace({ id }: { id: number }) {
         }
         menu={
           <>
+            <MenuItem href={`/app/projetos/${id}/laudo`}>{laudoText.project.link}</MenuItem>
             {/* D-263: the project as a document. Links, so the browser opens or saves the file. */}
             <MenuItem href={projectReportUrl(id, "html")} target="_blank" rel="noopener">
               {t.report.menu.html}
@@ -696,6 +698,12 @@ export function ProjectWorkspace({ id }: { id: number }) {
               <InfoTip label={t.report.open} className="-my-1">
                 {t.report.hint}
               </InfoTip>
+              <Link
+                href={`/app/projetos/${id}/laudo`}
+                className="touch-target ml-3 font-semibold text-brand-700 underline"
+              >
+                {laudoText.project.link}
+              </Link>
             </p>
           ) : null}
         </Section>

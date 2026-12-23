@@ -120,6 +120,17 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 264 — 23/12/26 — Laudo do projeto emitido e versionado (D-304)
+
+**O que mudou.** O projeto com peças ganha a tela de laudo: pré-visualizar, emitir, ver versões, enviar e anexar o PDF
+assinado. A capa abre com o resultado do ensaio. Tem migração (`d304c5d6e7f8`), aditiva. Pede o Deploy da API.
+
+**Avaliado e não feito.** Cartões com várias temperaturas em Nastran e LS-DYNA, e busca em % atômica: motivos no TODO.
+
+**Testes.** `test_project_laudo.py`, `ProjectLaudoScreen.test.tsx` e `e2e/laudo-projeto.spec.ts` (novos).
+
+---
+
 ## Sessão 263 — 23/12/26 — Comparação guardada com nome (D-303)
 
 **O que mudou.** O Comparar guarda a comparação na conta, com nome: abrir, atualizar, renomear e excluir. Sem migração.

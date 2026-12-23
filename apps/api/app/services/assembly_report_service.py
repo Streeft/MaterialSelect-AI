@@ -44,7 +44,7 @@ ROLE_LABELS = {
 }
 
 #: The four sums, in reading order: (field on the part, key of the total, label).
-_QUANTITIES = (
+QUANTITIES = (
     ("mass", "mass", "Massa"),
     ("material_cost", "material_cost", "Custo do material"),
     ("embodied_energy", "embodied_energy", "Energia incorporada"),
@@ -152,7 +152,7 @@ class AssemblyReportService:
 
     def _figures(self, project: AssemblyOut) -> Sheet:
         """The four figures of each part, for the quantity declared."""
-        units = {key: getattr(project.totals, key).unit for _field, key, _label in _QUANTITIES}
+        units = {key: getattr(project.totals, key).unit for _field, key, _label in QUANTITIES}
         return Sheet(
             name="Números por peça",
             header=[
@@ -161,13 +161,13 @@ class AssemblyReportService:
                 # note above says why (D-257) — a unit in the header would read as one.
                 *(
                     label if key == "material_cost" else self._with_unit(label, units[key])
-                    for _field, key, label in _QUANTITIES
+                    for _field, key, label in QUANTITIES
                 ),
             ],
             rows=[
                 [
                     part.name,
-                    *(self._figure(getattr(part, field)) for field, _key, _label in _QUANTITIES),
+                    *(self._figure(getattr(part, field)) for field, _key, _label in QUANTITIES),
                 ]
                 for part in project.parts
             ],
@@ -180,7 +180,7 @@ class AssemblyReportService:
 
     def _totals(self, project: AssemblyOut) -> Sheet:
         rows = []
-        for _field, key, label in _QUANTITIES:
+        for _field, key, label in QUANTITIES:
             total: TotalOut = getattr(project.totals, key)
             rows.append(
                 [

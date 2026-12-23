@@ -137,8 +137,19 @@ class Recommendation:
     standing: str = ""
 
 
+@dataclass(frozen=True)
+class TrialHeadline:
+    """What leads the laudo of a project with parts (D-304): its trial, not a material."""
+
+    verdict: str
+    summary: str
+    #: A ``STATUS`` key: the glyph beside the verdict.
+    status: str
+
+
 @dataclass
 class LaudoDocument:
+    #: The study's name, or the project's when ``trial`` is set.
     study_name: str
     description: str = ""
     client_name: str | None = None
@@ -148,6 +159,9 @@ class LaudoDocument:
     #: then says why.
     recommendation: Recommendation | None = None
     no_recommendation: str | None = None
+    #: Set on the laudo of a project (D-304). There is then no recommended material, no
+    #: section per tool and no interpretation by the AI, and none of them is printed as missing.
+    trial: TrialHeadline | None = None
     key_figures: list[KeyFigure] = field(default_factory=list)
     why: list[str] = field(default_factory=list)
     traffic_light: str = ""
@@ -231,6 +245,19 @@ def recommended_name(document: str) -> str | None:
         return None
     text = unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip()
     return text or None
+
+
+_VERDICT = re.compile(
+    r'<div class="eyebrow">Resultado do ensaio</div><div class="name">(.*?)</div>', re.S
+)
+
+
+def trial_verdict(document: str) -> str | None:
+    """The verdict on the cover of a project's laudo (D-304), read back like the material is."""
+    found = _VERDICT.search(document)
+    if found is None:
+        return None
+    return unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip() or None
 
 
 def signed_pdf_bar(href: str, short_hash: str, uploaded_at: datetime) -> str:
@@ -478,13 +505,19 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
     when = long_date(engineer.issue_date) if engineer.issue_date else None
     place = ", ".join(p for p in (engineer.city, when) if p) or None
     hero = (
-        '<div class="cover-hero"><div class="eyebrow">Material recomendado</div>'
-        f'<div class="name">{_e(doc.recommendation.name)}</div>'
-        f'<div class="support">{_e(doc.recommendation.standing)}</div></div>'
-        if doc.recommendation
-        else '<div class="cover-hero"><div class="eyebrow">Material recomendado</div>'
-        f'<div class="support">{_e(doc.no_recommendation or "Nenhum material recomendado.")}'
-        "</div></div>"
+        '<div class="cover-hero"><div class="eyebrow">Resultado do ensaio</div>'
+        f'<div class="name">{_e(doc.trial.verdict)}</div>'
+        f'<div class="support">{_e(doc.trial.summary)}</div></div>'
+        if doc.trial
+        else (
+            '<div class="cover-hero"><div class="eyebrow">Material recomendado</div>'
+            f'<div class="name">{_e(doc.recommendation.name)}</div>'
+            f'<div class="support">{_e(doc.recommendation.standing)}</div></div>'
+            if doc.recommendation
+            else '<div class="cover-hero"><div class="eyebrow">Material recomendado</div>'
+            f'<div class="support">{_e(doc.no_recommendation or "Nenhum material recomendado.")}'
+            "</div></div>"
+        )
     )
     status = (
         f'<span class="badge badge-draft">{_e(DRAFT_MARK)}</span>'
@@ -494,7 +527,8 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
     return (
         '<div class="sheet cover">'
         '<div class="cover-band">'
-        '<div class="eyebrow">Laudo de engenharia · seleção de materiais</div>'
+        f'<div class="eyebrow">Laudo de engenharia · '
+        f'{"projeto com peças" if doc.trial else "seleção de materiais"}</div>'
         f"<h1>Laudo de engenharia: {_e(doc.study_name)}</h1>"
         + (f'<p class="lead">{_e(doc.description)}</p>' if doc.description else "")
         + "</div>"
@@ -563,7 +597,17 @@ def _scope(items: list[ScopeItem]) -> str:
 
 
 def _summary(doc: LaudoDocument, number: int) -> str:
-    if doc.recommendation:
+    if doc.trial:
+        mark = STATUS[doc.trial.status]
+        hero = (
+            f'<div class="hero{"" if doc.trial.status == "ok" else " none"}">'
+            f'<div class="hero-mark" aria-hidden="true" style="background:{mark.colour};color:#fff">'
+            f"{_e(mark.glyph)}</div><div>"
+            '<div class="eyebrow">Resultado do ensaio</div>'
+            f'<div class="name">{_e(doc.trial.verdict)}</div>'
+            f'<div class="standing" style="color:inherit">{_e(doc.trial.summary)}</div></div></div>'
+        )
+    elif doc.recommendation:
         rec = doc.recommendation
         cls = f" · {rec.class_name}" if rec.class_name else ""
         hero = (
@@ -580,7 +624,7 @@ def _summary(doc: LaudoDocument, number: int) -> str:
         )
     cards = "".join(_card(card) for card in doc.key_figures[:5])
     why = (
-        '<h3>Por que este material</h3><ul class="why">'
+        f'<h3>{"O que falta" if doc.trial else "Por que este material"}</h3><ul class="why">'
         + "".join(f"<li>{_e(line)}</li>" for line in doc.why)
         + "</ul>"
         if doc.why
@@ -712,10 +756,15 @@ def _annex(doc: LaudoDocument, first_number: int) -> str:
     return (
         '<div class="sheet page annex">'
         f'<h2><span class="num">{first_number}.</span>Anexo técnico</h2>'
-        '<p class="annex-intro support">As tabelas completas do estudo, para auditoria: '
-        "o problema, os limites e o funil, os candidatos, as contribuições, os excluídos "
-        "por dado ausente, a sensibilidade e a origem de cada valor.</p>"
-        f'<div class="notices">{notices}</div>'
+        + (
+            '<p class="annex-intro support">As tabelas completas do projeto, para auditoria: as '
+            "peças, os números de cada uma, a soma, o ensaio e os casos de carga declarados.</p>"
+            if doc.trial
+            else '<p class="annex-intro support">As tabelas completas do estudo, para auditoria: '
+            "o problema, os limites e o funil, os candidatos, as contribuições, os excluídos "
+            "por dado ausente, a sensibilidade e a origem de cada valor.</p>"
+        )
+        + f'<div class="notices">{notices}</div>'
         f"{sheets}"
         '<footer class="colophon">Gerado por MaterialSelect AI: seleção de materiais pela '
         "metodologia de Ashby, com cálculo sem IA e a origem de cada valor.</footer>"
@@ -740,8 +789,9 @@ def render_laudo(doc: LaudoDocument, *, draft: bool) -> str:
         rich = not section.unavailable and bool(section.figures)
         middle.append(_section(section, number, new_page=position > 0 and rich))
         number += 1
-    middle.append(_narrative(doc, number))
-    number += 1
+    if doc.trial is None:
+        middle.append(_narrative(doc, number))
+        number += 1
     middle.append(_signature(doc, number, draft))
     number += 1
     middle.append("</div>")

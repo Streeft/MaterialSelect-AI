@@ -49,6 +49,8 @@ class LaudoEmail:
     signed_pdf: bool = False
     #: The last day the public link opens the laudo; ``None`` says nothing about it.
     valid_until: date | None = None
+    #: The laudo of a project with parts (D-304): its trial's verdict leads, not a material.
+    verdict: str | None = None
 
 
 def default_subject(study_name: str, version: int) -> str:
@@ -80,8 +82,15 @@ def _engineer_line(mail: LaudoEmail) -> str:
     return mail.engineer_name
 
 
-def _material_line(mail: LaudoEmail) -> str:
-    return mail.material or "nenhum material recomendado neste estudo"
+def _headline(mail: LaudoEmail) -> tuple[str, str]:
+    if mail.verdict:
+        return "Resultado do ensaio", mail.verdict
+    return "Material recomendado", mail.material or "nenhum material recomendado neste estudo"
+
+
+def _subject_line(mail: LaudoEmail) -> tuple[str, str]:
+    kind = "Projeto" if mail.verdict else "Estudo"
+    return kind, f"{mail.study_name} (versão {mail.version})"
 
 
 def render_text(mail: LaudoEmail) -> str:
@@ -92,8 +101,8 @@ def render_text(mail: LaudoEmail) -> str:
     lines += [
         "Segue o laudo de engenharia emitido.",
         "",
-        f"Material recomendado: {_material_line(mail)}",
-        f"Estudo: {mail.study_name} (versão {mail.version})",
+        ": ".join(_headline(mail)),
+        ": ".join(_subject_line(mail)),
         f"Engenheiro responsável: {_engineer_line(mail)}",
         "",
     ]
@@ -168,8 +177,8 @@ def render_html(mail: LaudoEmail) -> str:
         f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;'
         f'background:{hero_ground};border-radius:8px;margin:0 0 20px"><tr><td style="padding:12px 16px">'
         '<table role="presentation" cellpadding="0" cellspacing="0">'
-        f'{row("Material recomendado", _material_line(mail))}'
-        f'{row("Estudo", f"{mail.study_name} (versão {mail.version})")}'
+        f"{row(*_headline(mail))}"
+        f"{row(*_subject_line(mail))}"
         f'{row("Engenheiro responsável", _engineer_line(mail))}'
         "</table></td></tr></table>"
         f'<div style="margin:0 0 24px">{button}</div>'

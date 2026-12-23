@@ -463,6 +463,8 @@ TM2 foi entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 - **TM2-i — % atômica na busca.** ▁ As exportações já levam a % atômica derivada
   (D-299). Resta `comp:` perguntar em % atômica: a busca lê a tabela no banco, e a
   % atômica é derivada na leitura, então pede uma coluna guardada ou outro filtro.
+  Avaliado na Sessão 264 e deixado de lado: só há % atômica quando a composição fecha em 100 % (TM2-j), então toda liga
+  com "resto" ficaria fora da busca. Decidir o TM2-j antes.
 - **TM2-j — fechamento estrito da % atômica.** ▃ Decisão do autor: D-117 corrigiu a
   regra delegada para exigir que os **mínimos** admitidos somem 100 % (sem mundo
   fechado). Se o autor aceitar que os elementos listados são toda a liga quando os
@@ -550,7 +552,9 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   tudo o mais é 422 com o motivo. **Resíduos:**
   - **TM5-b1 — família de temperaturas num cartão só.** ▃ MAPDL (`TBTEMP`) e Abaqus
     (`*PLASTIC` com temperatura) ✔ na D-299, com E(T). Restam Nastran
-    (`MATT1`/`TABLEST`) e LS-DYNA (`*MAT_106`), e conferir num MAPDL de verdade se
+    (`MATT1`/`TABLEST`) e LS-DYNA (`*MAT_106`). Pesquisado na Sessão 264 e não escrito:
+    as páginas públicas da Altair e da Autodesk divergem sobre `MATS1` apontar para `TABLEST`, e a do `*MAT_106` não foi
+    achada. Precisa do manual do solver usado. Falta também conferir num MAPDL de verdade se
     `MISO` aceita um número de pontos diferente por temperatura.
   - ~~**TM5-b2 — diálogo do front.**~~ Entregue (Sessão 129,
     [D-171](DECISIONS.md)): o diálogo oferece os quatro `*-plastic` com a
@@ -577,8 +581,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
 
 ---
 
-**Ambiente "Oficina" — o que resta (roteiro em `22-oficina.md`).** As camadas e os miúdos foram feitos (D-256 a D-264 e D-298).
-Resta um laudo do projeto **emitido e versionado** (selo, código, envio), sem pedido ainda.
+**Ambiente "Oficina" — o que resta (roteiro em `22-oficina.md`).** As camadas e os miúdos foram feitos (D-256 a D-264 e D-298),
+e o laudo do projeto emitido e versionado também (D-304). Resta o Word e o PowerPoint da versão emitida de um projeto.
 
 **Material 3 — o que ficou de fora da D-252b.** ▁ A onda linear e o menu com item escolhido entraram na D-299 (envio de
 arquivos e "Ordenar por"). A onda circular segue de fora: nenhuma espera longa do app usa indicador circular. Outras listas de registros podem passar à `.m3-list-segmented` quando forem revistas.
