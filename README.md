@@ -57,7 +57,8 @@ cada uma, os números medidos e as limitações (incluindo o que é demonstrativ
 - **Mapas** — mapas de Ashby com escala log, envelopes por classe e linhas de
   índice cuja inclinação é derivada da própria expressão (`E/ρ` → 1,
   `E^(1/2)/ρ` → 2). Um eixo pode ser uma propriedade ou um índice.
-- **Comparar** — tabela com proveniência de cada valor, gráficos, busca de
+- **Comparar** — tabela com proveniência de cada valor, gráficos, comparações
+  guardadas com nome na conta ([D-303](docs/DECISIONS.md)), busca de
   **materiais semelhantes** a uma referência, com peso e critério por
   propriedade e uma tolerância de ±x% ("dentro da faixa" conta como igual),
   geral ou própria de cada propriedade, e

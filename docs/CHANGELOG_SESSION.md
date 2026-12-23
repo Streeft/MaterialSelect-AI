@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 263 — 23/12/26 — Comparação guardada com nome (D-303)
+
+**O que mudou.** O Comparar guarda a comparação na conta, com nome: abrir, atualizar, renomear e excluir. Sem migração.
+Pede o Deploy da API.
+
+**Testes.** `test_saved_comparisons.py`, `comparar-guardadas.test.tsx` e `e2e/comparacao-guardada.spec.ts` (novos).
+
+---
+
 ## Sessão 262 — 23/12/26 — "Calculado" como qualidade de dado (D-302)
 
 **O que mudou.** Valor que veio de simulação tem marca própria, contada à parte no catálogo, no Painel e nas planilhas. O

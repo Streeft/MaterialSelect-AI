@@ -49,6 +49,43 @@ export function useSavedViews(scope: SavedViewScope) {
 }
 
 /**
+ * Deletes a saved view. D-130: it leaves the list at once and the deletion
+ * waits for the snackbar, whose "Desfazer" brings it back. Outside the app
+ * shell (no snackbar) it is deleted straight away. `what` names it there.
+ */
+export function useViewRemoval(
+  saved: { queryKey: readonly unknown[]; remove: (id: number) => Promise<void> },
+  what: (name: string) => string,
+) {
+  const queryClient = useQueryClient();
+  const snackbar = useOptionalSnackbar();
+  return (view: SavedView) => {
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: saved.queryKey });
+    void queryClient.cancelQueries({ queryKey: saved.queryKey });
+    queryClient.setQueryData<SavedView[]>(saved.queryKey, (old) =>
+      old?.filter((v) => v.id !== view.id),
+    );
+    const commit = () =>
+      saved
+        .remove(view.id)
+        .then(refresh)
+        .catch(() => {
+          refresh();
+          snackbar?.notify({ message: ptBR.snackbar.deleteFailed });
+        });
+    if (!snackbar) {
+      void commit();
+      return;
+    }
+    snackbar.notify({
+      message: ptBR.snackbar.removed(what(view.name)),
+      action: { label: ptBR.snackbar.undo, onAction: refresh },
+      onExpire: () => void commit(),
+    });
+  };
+}
+
+/**
  * Whether the screen's current filters differ from what a view saved. Keys
  * with no value count as absent on both sides, so "Classe: Qualquer" and a
  * view without the class filter agree.
@@ -103,8 +140,7 @@ export function useDatabaseView<K extends string>({
   store?: ViewStore<K>;
 }) {
   const saved = useSavedViews(scope);
-  const queryClient = useQueryClient();
-  const snackbar = useOptionalSnackbar();
+  const removeView = useViewRemoval(saved, ptBR.ds.viewWhat);
   const [ownFilters, setOwnFilters] = useState<Record<K, string | null>>(initialFilters);
   const [ownKind, setOwnKind] = useState<"table" | "gallery" | "list">(defaultKind);
   const filters = store ? store.filters : ownFilters;
@@ -175,33 +211,9 @@ export function useDatabaseView<K extends string>({
     },
     rename: (view: SavedView, name: string) =>
       saved.update.mutate({ id: view.id, patch: { name } }),
-    // D-130: the tab goes at once and the deletion waits for the snackbar,
-    // whose "Desfazer" brings it back. Outside the app shell (no snackbar) it
-    // is deleted straight away.
     remove: (view: SavedView) => {
       if (activeId === view.id) select(null);
-      const refresh = () => void queryClient.invalidateQueries({ queryKey: saved.queryKey });
-      void queryClient.cancelQueries({ queryKey: saved.queryKey });
-      queryClient.setQueryData<SavedView[]>(saved.queryKey, (old) =>
-        old?.filter((v) => v.id !== view.id),
-      );
-      const commit = () =>
-        saved
-          .remove(view.id)
-          .then(refresh)
-          .catch(() => {
-            refresh();
-            snackbar?.notify({ message: ptBR.snackbar.deleteFailed });
-          });
-      if (!snackbar) {
-        void commit();
-        return;
-      }
-      snackbar.notify({
-        message: ptBR.snackbar.removed(ptBR.ds.viewWhat(view.name)),
-        action: { label: ptBR.snackbar.undo, onAction: refresh },
-        onExpire: () => void commit(),
-      });
+      removeView(view);
     },
   };
 }

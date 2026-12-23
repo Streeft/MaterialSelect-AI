@@ -16681,3 +16681,24 @@ própria, esse número entraria como "Importado" e passaria por medido.
 - **`CatalogSupplementalValue`:** guardaria o número fora dos mapas e da Seleção.
 
 **Fora desta decisão.** Filtrar a Seleção por qualidade e misturar calculado com medido num mesmo ranking.
+
+## D-303 — Comparação guardada com nome
+
+**Data:** 23/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Fecha o resíduo (b) do item #14 (D-163, D-174).
+
+**Contexto.** O link do Comparar já leva tudo o que está na tela, mas quem o perde refaz a comparação.
+
+**Decisão.**
+
+1. A comparação guardada é o **próprio link** do Comparar, com nome, na conta (`saved_view`, escopo `comparador`).
+   Nenhum valor é guardado: ao abrir, o servidor lê o catálogo de hoje.
+2. O servidor só aceita as chaves do Comparar e exige ao menos um material. Nenhuma outra tela guarda endereço.
+3. Abrir uma guardada substitui a comparação inteira. O que não vale mais é avisado, como num link recebido.
+4. A faixa fica sempre à vista. "Atualizar" aparece quando a tela já não é igual à guardada.
+5. O limite é o das visões salvas: 20 por conta.
+
+**Sem migração:** a tabela e as rotas são as da D-209.
+
+**Alternativa descartada.** Tabela própria com colunas para cada escolha: repetiria as regras de leitura do link.

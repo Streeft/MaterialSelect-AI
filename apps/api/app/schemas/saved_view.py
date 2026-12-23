@@ -5,16 +5,35 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from typing import Literal
+from urllib.parse import parse_qsl
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 #: The screens that keep views. A new screen joins here, on purpose: a scope
 #: is a promise that some screen reads these rows back.
 #: D-232b (F6): "inicio" keeps only the home page's layout of blocks.
-SavedViewScope = Literal["catalogo", "processos", "glossario", "painel", "inicio"]
+SavedViewScope = Literal["catalogo", "processos", "glossario", "painel", "inicio", "comparador"]
 SavedViewKind = Literal["table", "gallery", "list", "layout"]
 
 _KEY = r"^[a-z0-9_.:-]{1,64}$"
+
+#: The comparator's own query keys (D-303), mirrored from ``LINK_KEYS`` in
+#: ``apps/web/lib/compare-link.ts``. Any other key is refused, not stored.
+COMPARE_KEYS = frozenset(
+    {
+        "materiais",
+        "referencia",
+        "limiar",
+        "calculadas",
+        "indice",
+        "propriedades",
+        "normalizacao",
+        "visao",
+        "diferencas",
+    }
+)
+#: Room for the comparison's own ceiling of 5000 materials (D-187).
+MAX_ADDRESS = 60_000
 
 
 class ViewSort(BaseModel):
@@ -38,6 +57,9 @@ class SavedViewConfig(BaseModel):
     #: Blocks of a layout, in order, and the ones hidden.
     blocks: list[str] | None = Field(default=None, max_length=50)
     hidden: list[str] | None = Field(default=None, max_length=50)
+    #: D-303: a comparison's link, without the "?". It holds the reader's
+    #: choices and no value; the screen checks each part again when it opens.
+    address: str | None = Field(default=None, min_length=1, max_length=MAX_ADDRESS)
 
     @field_validator("filters")
     @classmethod
@@ -48,6 +70,18 @@ class SavedViewConfig(BaseModel):
                 raise ValueError(f"Nome de filtro inválido: {key!r}")
             if item is not None and len(item) > 120:
                 raise ValueError(f"Valor do filtro {key!r} longo demais")
+        return value
+
+    @field_validator("address")
+    @classmethod
+    def _address(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        pairs = parse_qsl(value, keep_blank_values=True, max_num_fields=40)
+        if not pairs or any(key not in COMPARE_KEYS for key, _ in pairs):
+            raise ValueError("O endereço da comparação tem uma parte desconhecida.")
+        if not any(key == "materiais" and item for key, item in pairs):
+            raise ValueError("Escolha ao menos um material antes de guardar.")
         return value
 
     @field_validator("columns", "blocks", "hidden")

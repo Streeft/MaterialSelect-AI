@@ -2704,7 +2704,7 @@ export interface SavedChartListItem {
 // `app/schemas/saved_view.py`; `config` never carries a number about a
 // material, only slugs the server lists.
 
-export type SavedViewScope = "catalogo" | "processos" | "glossario" | "painel" | "inicio";
+export type SavedViewScope = "catalogo" | "processos" | "glossario" | "painel" | "inicio" | "comparador";
 export type SavedViewKind = "table" | "gallery" | "list" | "layout";
 
 export interface SavedViewConfig {
@@ -2713,6 +2713,8 @@ export interface SavedViewConfig {
   columns?: string[] | null;
   blocks?: string[] | null;
   hidden?: string[] | null;
+  /** D-303: the link of a saved comparison, without the "?". */
+  address?: string | null;
 }
 
 export interface SavedViewIn {
