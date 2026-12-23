@@ -129,6 +129,15 @@ Pede o Deploy da API.
 
 ---
 
+## Sessão 262 — 23/12/26 — "Calculado" como qualidade de dado (D-302)
+
+**O que mudou.** Valor que veio de simulação tem marca própria, contada à parte no catálogo, no Painel e nas planilhas. O
+bundle do catálogo declara isso no `dataset.json`. Sem migração. Pede o Deploy da API.
+
+**Testes.** `test_calculated_quality.py` (novo).
+
+---
+
 ## Sessão 261 — 23/12/26 — Evidências de licença das fontes abertas (D-103, C0)
 
 **O que mudou.** As páginas de licença da Wikidata e dos itens JARVIS-DFT 3D e 2D foram lidas e arquivadas, e o autor

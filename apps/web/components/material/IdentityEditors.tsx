@@ -60,7 +60,7 @@ function format(value: number | null): string {
 
 // --- Composition -------------------------------------------------------------
 
-const QUALITIES: DataQuality[] = ["MEDIDO", "IMPORTADO", "ESTIMADO"];
+const QUALITIES: DataQuality[] = ["MEDIDO", "IMPORTADO", "CALCULADO", "ESTIMADO"];
 
 interface CompositionRow {
   key: number;

@@ -612,6 +612,10 @@ class OfficialCatalogImporter:
         self.reviewer_email = reviewer_email
         self.dataset: CatalogDataset | None = None
         self.source: Source | None = None
+        # D-302: the bundle was verified, so this is one of DECLARABLE_QUALITIES.
+        self.quality = DataQuality(
+            bundle.manifest["dataset"].get("data_quality") or DataQuality.IMPORTADO.value
+        )
         self.material_classes: dict[str, MaterialClass] = {}
         self.properties: dict[str, PropertyDefinition] = {}
         self.materials: dict[str, Material] = {}
@@ -1037,7 +1041,7 @@ class OfficialCatalogImporter:
                     measurement_condition=row.get("measurement_condition"),
                     notes=row.get("notes"),
                     source_id=self.source.id,
-                    data_quality=DataQuality.IMPORTADO,
+                    data_quality=self.quality,
                     is_missing=value.is_missing,
                 )
             )
@@ -1100,7 +1104,7 @@ class OfficialCatalogImporter:
                     measurement_condition=row.get("measurement_condition"),
                     notes=row.get("notes"),
                     source_id=self.source.id,
-                    data_quality=DataQuality.IMPORTADO,
+                    data_quality=self.quality,
                     is_demo=False,
                 )
             )
@@ -1174,7 +1178,7 @@ class OfficialCatalogImporter:
                     notes=row.get("notes"),
                     source_id=self.source.id,
                     citation=row.get("citation"),
-                    data_quality=DataQuality.IMPORTADO,
+                    data_quality=self.quality,
                     is_demo=False,
                 )
             )
@@ -1216,7 +1220,7 @@ class OfficialCatalogImporter:
                     y_label=y_spec.get("label"),
                     source_id=self.source.id,
                     citation=row.get("citation"),
-                    data_quality=DataQuality.IMPORTADO,
+                    data_quality=self.quality,
                     is_demo=False,
                     dataset_id=self.dataset.id,
                     external_id=external_id,
@@ -1417,7 +1421,7 @@ class OfficialCatalogImporter:
                 "measurement_condition": row.get("measurement_condition"),
                 "notes": row.get("notes"),
                 "source_id": self.source.id,
-                "data_quality": DataQuality.IMPORTADO,
+                "data_quality": self.quality,
                 "is_missing": value.is_missing,
             }
             if existing is not None:

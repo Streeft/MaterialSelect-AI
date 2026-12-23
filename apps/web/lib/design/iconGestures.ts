@@ -93,6 +93,7 @@ export const APP_ICON_GESTURES = {
   IconLogout: "slide-right",
   IconQualityMeasured: "draw",
   IconQualityImported: "slide-down",
+  IconQualityCalculated: "draw",
   IconQualityEstimated: "draw",
   IconQualityMissing: "wobble",
   IconStar: "fill",

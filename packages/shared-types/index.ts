@@ -14,7 +14,7 @@ export type PropertyCategory =
   | "AMBIENTAL"
   | "ECONOMICA";
 
-export type DataQuality = "MEDIDO" | "IMPORTADO" | "ESTIMADO";
+export type DataQuality = "MEDIDO" | "IMPORTADO" | "CALCULADO" | "ESTIMADO";
 
 export type BetterDirection = "HIGHER" | "LOWER" | "NEUTRAL";
 
@@ -67,6 +67,8 @@ export interface PropertyGroup {
 export interface DataQualitySummary {
   medido: number;
   importado: number;
+  /** D-302. Absent when the API in service predates it: read as none. */
+  calculado?: number;
   estimado: number;
   missing: number;
 }
@@ -2456,6 +2458,8 @@ export interface SourceQuality {
   values: number;
   medido: number;
   importado: number;
+  /** D-302. Absent when the API in service predates it: read as none. */
+  calculado?: number;
   estimado: number;
   declared_missing: number;
   share_pct: number | null;

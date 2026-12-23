@@ -78,10 +78,9 @@ tentar).
 - **`is_demo=False`** em todo registro de fonte aberta. O commit de qualquer
   dataset recusa enquanto houver demo no banco (D-102, invariante 4).
 - **Calculado nunca se passa por medido.** Dado de DFT (Materials Project,
-  JARVIS) é marcado como calculado e nunca sobrescreve valor medido. Hoje
-  `DataQuality` tem `MEDIDO`, `IMPORTADO` e `ESTIMADO`; como representar
-  "calculado" — valor novo do enum, `CatalogSupplementalValue` ou rótulo da
-  `Source` — é decisão aberta no D-103.
+  JARVIS) é marcado como calculado e nunca sobrescreve valor medido. A marca
+  é `CALCULADO` em `DataQuality` ([D-302](DECISIONS.md)): o `dataset.json` do
+  conjunto declara `"data_quality": "CALCULADO"`.
 - **Unidade original + normalizada + método** preservados (princípio 4), o que
   também cumpre o "indicar modificação" da CC BY.
 - **Atribuição exigida pela licença** no rótulo da `Source` e no manifest do

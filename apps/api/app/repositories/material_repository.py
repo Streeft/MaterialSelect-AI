@@ -82,7 +82,7 @@ class ValueFacts:
 
     The catalogue list shows these counts for every row; reading them from an
     ORM object per stored value cost ~50 MB per listing with the full demo
-    catalogue. ``missing`` counts declared absences; the three qualities count
+    catalogue. ``missing`` counts declared absences; the four qualities count
     only present values, and ``references`` the present values citing a source
     — the same rules as ``_summarise_quality`` and ``_reference_count`` in the
     material service.
@@ -90,6 +90,7 @@ class ValueFacts:
 
     medido: int = 0
     importado: int = 0
+    calculado: int = 0
     estimado: int = 0
     missing: int = 0
     references: int = 0
@@ -293,10 +294,11 @@ class MaterialRepository:
                 MaterialPropertyValue.material_id,
                 tally(present & (MaterialPropertyValue.data_quality == DataQuality.MEDIDO)),
                 tally(present & (MaterialPropertyValue.data_quality == DataQuality.IMPORTADO)),
+                tally(present & (MaterialPropertyValue.data_quality == DataQuality.CALCULADO)),
                 tally(
                     present
                     & MaterialPropertyValue.data_quality.not_in(
-                        [DataQuality.MEDIDO, DataQuality.IMPORTADO]
+                        [DataQuality.MEDIDO, DataQuality.IMPORTADO, DataQuality.CALCULADO]
                     )
                 ),
                 tally(MaterialPropertyValue.is_missing.is_(True)),
@@ -311,10 +313,11 @@ class MaterialRepository:
             row[0]: ValueFacts(
                 medido=int(row[1]),
                 importado=int(row[2]),
-                estimado=int(row[3]),
-                missing=int(row[4]),
-                references=int(row[5]),
-                demo_sources=int(row[6]),
+                calculado=int(row[3]),
+                estimado=int(row[4]),
+                missing=int(row[5]),
+                references=int(row[6]),
+                demo_sources=int(row[7]),
             )
             for row in self.db.execute(stmt).all()
         }

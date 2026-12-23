@@ -94,12 +94,13 @@ class DataQualitySummary(BaseModel):
     Counted here rather than in the interface because it is an aggregation over
     rows the catalogue list does not send, and because a count derived in the
     browser would be a second, divergent answer to a question the database
-    already answers. ``missing`` is not a fourth quality: it is the number of
+    already answers. ``missing`` is not a quality: it is the number of
     properties explicitly recorded as having no value.
     """
 
     medido: int = 0
     importado: int = 0
+    calculado: int = 0
     estimado: int = 0
     missing: int = 0
 
@@ -298,7 +299,7 @@ class KeyValue(SortValue):
     """One of the few properties an envelope shows (D-298), as this reader reads it.
 
     The same absence rule as :class:`SortValue`; ``quality`` is the stored
-    value's own (MEDIDO, IMPORTADO, ESTIMADO) and ``None`` when there is no value.
+    value's own (MEDIDO, IMPORTADO, CALCULADO, ESTIMADO) and ``None`` when there is no value.
     """
 
     property_name: str

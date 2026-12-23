@@ -16654,6 +16654,34 @@ site oficial. Liberar as prévias deixaria a produção mais exposta sem resolve
 
 **Numeração.** D-301, Sessão 260.
 
+## D-302 — "Calculado" é uma qualidade de dado própria
+
+**Data:** 23/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Responde à questão aberta do
+[D-103](#d-103--fontes-abertas-e-portão-de-licença-do-catálogo-complementar).
+
+**Contexto.** O autor aprovou o JARVIS-DFT como fonte. Todo número de lá sai de simulação (DFT), não de ensaio. Sem marca
+própria, esse número entraria como "Importado" e passaria por medido.
+
+**Decisão.**
+
+1. `DataQuality` ganha `CALCULADO`, entre `IMPORTADO` e `ESTIMADO`. A ordem vale para o valor derivado, que herda a pior
+   qualidade dos insumos (sintetizador, varredura e cartão CAE).
+2. O nome é de **origem**: valor que a fonte publicou como simulado. O que o próprio app calcula não muda de marca.
+3. O `dataset.json` do bundle (D-102) aceita `data_quality`: `IMPORTADO` (o padrão) ou `CALCULADO`, para o conjunto todo.
+   `MEDIDO` é recusado: um arquivo não atesta ensaio.
+4. A tela conta e mostra o calculado à parte: selo, legenda, catálogo, formulários, Painel e planilha do Painel.
+
+**Sem migração.** A coluna é texto de até 12 caracteres, sem `CHECK` no banco.
+
+**Alternativas descartadas.**
+
+- **Só o rótulo da fonte:** some no gráfico, no filtro e no arquivo exportado.
+- **`CatalogSupplementalValue`:** guardaria o número fora dos mapas e da Seleção.
+
+**Fora desta decisão.** Filtrar a Seleção por qualidade e misturar calculado com medido num mesmo ranking.
+
 ## D-303 — Comparação guardada com nome
 
 **Data:** 23/12/2026
