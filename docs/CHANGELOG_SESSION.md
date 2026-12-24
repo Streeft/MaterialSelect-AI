@@ -128,6 +128,9 @@ importado. Sem migração. Pede o Deploy da API.
 
 **Testes.** `test_computed_crystals.py` (20 casos) e `ComputedCrystalsNote.test.tsx` (3 casos). Conferido no navegador com o JARVIS num banco local.
 
+**Depois do merge.** O teste E2E da bandeja trocava de página antes de o servidor salvar o segundo item e falhou uma vez na `main`.
+Agora ele espera a gravação (`e2e/tray.ts`). Só teste, sem mudança no app.
+
 ---
 
 ## Sessão 267 — 24/12/26 — Dados abertos ao lado da demonstração (D-308)
