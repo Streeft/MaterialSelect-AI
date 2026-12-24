@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 267 — 24/12/26 — Dados abertos ao lado da demonstração (D-308)
+
+**O que mudou.** O importador aceita os três pacotes da D-305 sem apagar o catálogo de demonstração, conferidos por hash. Quatro ações
+novas em Administração do banco. Nada foi importado em produção nesta sessão. Sem migração.
+
+**Testes.** `test_open_packages.py` (4 casos). Os três pacotes entraram num banco local com a demonstração completa.
+
+---
+
 ## Sessão 266 — 24/12/26 — Falha da IA com frase para quem lê (D-306) e nome MaterialSelect (D-307)
 
 **O que mudou.** Quando a IA falha, nenhuma tela mostra mais a mensagem do provedor. Cota esgotada e pedido recusado têm frase

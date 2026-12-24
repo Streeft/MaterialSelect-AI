@@ -16820,3 +16820,34 @@ D-247 tirou isso do Estúdio. O chat e o guia dos Cadernos, a explicação, a pr
 4. O cache da página sem conexão sobe para `msai-offline-v4`, para o app instalado trocar o nome nela.
 
 **Migração:** nenhuma.
+
+---
+
+## D-308 — Os dados abertos entram ao lado do catálogo de demonstração
+
+**Data:** 24/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Abre uma exceção ao item 4 da D-102.
+
+**Contexto.** O autor pediu a importação do JARVIS e da Wikidata em produção. O importador só grava depois do `excluir_demo`, que apagaria
+678 dos 679 materiais e os 144 processos. A regra faz sentido para uma base que substitui o catálogo, como a do Granta. Os dados abertos
+não substituem: são 2984 cristais calculados por DFT e 101 itens da Wikidata, quase sem resistência mecânica.
+
+**Decisão.**
+
+1. O bloqueio continua sendo o padrão. `--manter-demo` importa sem apagar nada, e só para os pacotes de `app/catalog/open_packages.py`.
+2. A lista guarda o SHA-256 do manifesto de cada pacote conferido. O manifesto traz o hash de cada arquivo, então um byte diferente é
+   recusado. Pacote novo pede entrada nova na lista, por PR.
+3. Quatro ações em **Administração do banco**: `catalogo_aberto_validar_jarvis`, `catalogo_aberto_importar_jarvis` e as duas da Wikidata.
+   O JARVIS é coletado na hora, porque a versão do figshare é fixa e o pacote sai idêntico. A Wikidata muda todo dia: o pacote conferido vem
+   do segredo `OFFICIAL_CATALOG_BUNDLE_URL`.
+4. Nada separa os dois conjuntos na tela além do selo de demonstração, da classe ("JARVIS-DFT 3D: cúbico") e da fonte de cada valor.
+
+**Medido** num banco local, com 678 e 3763 materiais: memória do processo de 178 para 203 MB; mapa de densidade por cisalhamento de 0,11
+para 0,61 s e de 284 para 1271 KB; seleção de 0,11 para 0,27 s; lista completa de 392 para 1574 KB. Não medido no servidor de produção nem
+no desenho do gráfico no navegador.
+
+**Consequência.** Seleções e mapas por densidade, cisalhamento, módulo volumétrico e Poisson passam a mostrar cristais junto das ligas.
+Um estudo já salvo dá outro resultado se for rodado de novo. Para desfazer, só o snapshot do banco tirado antes.
+
+**Migração:** nenhuma.

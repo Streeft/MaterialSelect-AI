@@ -1,0 +1,24 @@
+"""The open-data bundles that may enter beside the demonstration catalogue (D-308).
+
+The importer refuses to commit while fictitious records exist (D-102). That rule is
+about replacing the catalogue: a licensed base covers what the demo covers. The open
+bundles do not (crystals computed by DFT, and elements), so clearing the demo first
+would leave the app without alloys, polymers or processes.
+
+The exception is by content, not by name: only a bundle whose manifest hash is listed
+here was collected from an approved source, checked and tested beside the demo. The
+manifest carries the hash of every file, so one changed byte is another bundle.
+"""
+
+from __future__ import annotations
+
+#: ``dataset.slug`` → SHA-256 of ``manifest.json``, as collected on 2026-12-24 (D-305).
+OPEN_PACKAGES: dict[str, str] = {
+    "jarvis-dft-3d-v11": "0e4f77e10fdd87eb700ca1390adfd35a5b594f88328c39c764bf42f055ebf049",
+    "jarvis-dft-2d-v8": "607c861ff47606d2bb53e3b6fab4564dfa69a6fb36c009e6aa48c4582b2c2bc5",
+    "wikidata-2026-12-24": "3bfd71d02f11feb363cd2efd471b19e36429fd8123ab6f82fbc92974aed14e3a",
+}
+
+
+def is_open_package(slug: str, manifest_sha256: str) -> bool:
+    return OPEN_PACKAGES.get(slug) == manifest_sha256

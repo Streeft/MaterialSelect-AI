@@ -35,6 +35,10 @@ on:
           - excluir_demo
           - catalogo_oficial_validar
           - catalogo_oficial_importar
+          - catalogo_aberto_validar_jarvis
+          - catalogo_aberto_importar_jarvis
+          - catalogo_aberto_validar_wikidata
+          - catalogo_aberto_importar_wikidata
           - conhecimento_simular_remocao
           - conhecimento_remover
           - conhecimento_indexar_links
@@ -126,6 +130,17 @@ jobs:
               --output "$BUNDLE" "$OFFICIAL_CATALOG_BUNDLE_URL"
           }
 
+          coletar_jarvis() {
+            # D-308: os itens do figshare têm versão fixa, e o pacote sai igual
+            # byte a byte. O hash conferido em `open_packages.py` prova isso.
+            for item in jarvis-3d jarvis-2d; do
+              python -m app.catalog.collectors "$item" fetch --folder "$RUNNER_TEMP/$item"
+              python -m app.catalog.collectors "$item" build --folder "$RUNNER_TEMP/$item" \
+                --output "$RUNNER_TEMP/$item.zip" --accessed-on 2026-12-24
+              python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" --manter-demo
+            done
+          }
+
           case "$ACAO" in
             migrar)
               python -m alembic upgrade head
@@ -164,6 +179,32 @@ jobs:
                 --bundle "$BUNDLE" \
                 --reviewer-email "$EMAIL" \
                 --commit
+              ;;
+            catalogo_aberto_validar_jarvis)
+              # Só lê: coleta, confere o hash e mostra o que entraria.
+              coletar_jarvis
+              ;;
+            catalogo_aberto_importar_jarvis)
+              # D-308: entra ao lado do demo; não apaga nada. Os dois pacotes
+              # são conferidos antes de o primeiro ser gravado.
+              exigir_email
+              coletar_jarvis
+              for item in jarvis-3d jarvis-2d; do
+                python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" \
+                  --manter-demo --reviewer-email "$EMAIL" --commit
+              done
+              ;;
+            catalogo_aberto_validar_wikidata)
+              # A Wikidata muda todo dia: o pacote conferido vem do endereço
+              # privado, e outro pacote é recusado pelo hash.
+              baixar_catalogo_oficial
+              python -m app.catalog.official_import --bundle "$BUNDLE" --manter-demo
+              ;;
+            catalogo_aberto_importar_wikidata)
+              exigir_email
+              baixar_catalogo_oficial
+              python -m app.catalog.official_import --bundle "$BUNDLE" \
+                --manter-demo --reviewer-email "$EMAIL" --commit
               ;;
             conhecimento_simular_remocao)
               # Só lê: lista cada documento do Cérebro que casa com

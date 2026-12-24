@@ -7,6 +7,7 @@ import json
 
 from app.catalog.bundle import verify_bundle
 from app.catalog.importer import OfficialCatalogImporter, plan_promotion, validate_semantics
+from app.catalog.open_packages import is_open_package
 from app.db.base import SessionLocal
 
 
@@ -30,6 +31,14 @@ def _parser() -> argparse.ArgumentParser:
         "--reviewer-email",
         help="Existing MaterialSelect user who reviewed source/licence; required on commit.",
     )
+    parser.add_argument(
+        "--manter-demo",
+        action="store_true",
+        help=(
+            "Import beside the demonstration catalogue, deleting nothing. Only for the "
+            "open-data bundles listed in app.catalog.open_packages (D-308)."
+        ),
+    )
     return parser
 
 
@@ -52,14 +61,22 @@ def main() -> None:
             with SessionLocal() as db:
                 summary["promotion_plan"] = plan_promotion(db, bundle)
                 db.rollback()
+        if args.manter_demo:
+            summary["open_package"] = is_open_package(
+                str(bundle.manifest["dataset"]["slug"]), bundle.manifest_sha256
+            )
         print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
+        if summary.get("open_package") is False:
+            raise SystemExit("O pacote coletado não é o que foi conferido (D-308).")
         return
 
     if not args.reviewer_email:
         raise SystemExit("--reviewer-email é obrigatório com --commit.")
 
     with SessionLocal() as db:
-        result = OfficialCatalogImporter(db, bundle, reviewer_email=args.reviewer_email).run()
+        result = OfficialCatalogImporter(
+            db, bundle, reviewer_email=args.reviewer_email, keep_demo=args.manter_demo
+        ).run()
     summary["result"] = result
     print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
 
