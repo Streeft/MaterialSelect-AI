@@ -1,4 +1,4 @@
-# CLAUDE.md — Convenções do projeto MaterialSelect AI
+# CLAUDE.md — Convenções do projeto MaterialSelect
 
 Instruções para agentes/contribuidores trabalhando neste repositório. Esta é a
 **versão curta**, carregada automaticamente.

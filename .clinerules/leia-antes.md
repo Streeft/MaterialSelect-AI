@@ -1,4 +1,4 @@
-# Leia antes — MaterialSelect AI
+# Leia antes — MaterialSelect
 
 Regra do Cline. É só um ponteiro: as regras do projeto não estão aqui.
 

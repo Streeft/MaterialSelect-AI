@@ -59,7 +59,7 @@ _NAMES = {
 }
 
 #: The data source a derived value points at: no source stated it (D-255).
-DERIVED_SOURCE = "Derivado pelo MaterialSelect AI (relação isotrópica)"
+DERIVED_SOURCE = "Derivado pelo MaterialSelect (relação isotrópica)"
 
 
 def _text(value: str) -> str:
@@ -135,7 +135,7 @@ def render(card: CaeCard) -> str:
     notes.append(f"Designações: {designation_summary(card.designations)}.")
     notes.append(f"Composição química (% em massa): {composition_summary(card.composition)}.")
     notes.append(f"Sistema de unidades: {card.system.label}.")
-    notes.append(f"Material {card.material_id} exportado pelo MaterialSelect AI.")
+    notes.append(f"Material {card.material_id} exportado pelo MaterialSelect.")
     if omitted:
         notes.append("Omitidas, nunca preenchidas com zero: " + "; ".join(omitted) + ".")
     _sub(bulk, "Notes", " ".join(notes))
@@ -163,7 +163,7 @@ def render(card: CaeCard) -> str:
     # A comment for whoever opens the file in a text editor; constant text only,
     # so nothing a user typed can close it.
     header = (
-        "<!-- MaterialSelect AI - cartão MatML. "
+        "<!-- MaterialSelect - cartão MatML. "
         "Leia as Notes de BulkDetails: avisos e proveniência. -->"
     )
     assert "--" not in header[4:-3]

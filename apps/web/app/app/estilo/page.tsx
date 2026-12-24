@@ -339,7 +339,7 @@ function StyleGuide() {
                 MS
               </span>
               <div>
-                <p className="text-caption font-semibold text-rail-ink">MaterialSelect AI</p>
+                <p className="text-caption font-semibold text-rail-ink">MaterialSelect</p>
                 <p className="text-2xs text-rail-ink-muted">Moldura fixa de navegação</p>
               </div>
             </div>

@@ -265,7 +265,7 @@ lista, refeita a cada mudança de tela:
       executa, Esc fecha e devolve o foco; "?" lista todas as teclas, inclusive as da paleta (D-207).
 - [ ] Menu lateral: recolher um grupo anuncia "recolhido" e mantém a página atual à vista; "Fixar esta página" anuncia o estado
       (pressionado); em Fixados e Recentes o botão de fixar é separado do link (D-207).
-- [ ] A aba do navegador diz a tela ou o registro aberto ("Aço inoxidável 304 · MaterialSelect AI"), e as fichas de material,
+- [ ] A aba do navegador diz a tela ou o registro aberto ("Aço inoxidável 304 · MaterialSelect"), e as fichas de material,
       família, processo e caderno têm trilha com a página atual marcada (D-207).
 - [ ] Cabeçalho de página: secundárias, "⋯" e o `primary` por último; o "⋯" abre com Enter e setas e Esc devolve o foco (D-212).
 - [ ] Calculadoras (Dimensionar, Custo, Eco, Baterias, Sintetizar): a 1280 px os parâmetros ficam à esquerda e o resultado à

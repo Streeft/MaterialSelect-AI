@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EngineeringData version="18.0.0.60" versiondate="29.08.2016 15:02:00">
-  <Notes>MaterialSelect AI - cartao de material para Ansys Workbench (Engineering Data, XML)
+  <Notes>MaterialSelect - cartao de material para Ansys Workbench (Engineering Data, XML)
 
 Cartão de material para pré-processamento CAE. Os valores são pontos representativos de catálogo, independentes de temperatura, sem curvas de plasticidade, fadiga ou fluência. Propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo.
 

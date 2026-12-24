@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     # suspend its compute); "queue" keeps the old pool of 5 + 5.
     db_pool_mode: str = "null"
     cors_origins: str = "http://localhost:3000"
-    app_name: str = "MaterialSelect AI"
+    app_name: str = "MaterialSelect"
     environment: str = "development"
 
     # --- Protection of the public surface (D-223) --------------------------
@@ -327,7 +327,7 @@ class Settings(BaseSettings):
     # One socket timeout for connect, login and send, in seconds. Short on purpose.
     smtp_timeout_seconds: float = 10.0
     email_from: str = ""
-    email_from_name: str = "MaterialSelect AI"
+    email_from_name: str = "MaterialSelect"
     email_reply_to: str = ""
     # How many e-mails one process hands to the mail server at once; the next
     # waits briefly and is then refused, so a slow server cannot take every thread.

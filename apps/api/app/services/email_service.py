@@ -232,7 +232,7 @@ class SmtpEmailSender:
         message = build_message(
             email,
             sender=sender,
-            sender_name=settings.email_from_name.strip() or "MaterialSelect AI",
+            sender_name=settings.email_from_name.strip() or "MaterialSelect",
             reply_to=email.reply_to or settings.email_reply_to.strip() or None,
         )
         envelope = [*email.to, *email.cc]

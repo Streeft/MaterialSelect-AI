@@ -17,7 +17,7 @@ describe("manifest (D-142)", () => {
     expect(m.start_url).toBe("/app");
     expect(m.display).toBe("standalone");
     expect(m.lang).toBe("pt-BR");
-    expect(m.name).toBe("MaterialSelect AI");
+    expect(m.name).toBe("MaterialSelect");
   });
 
   it("has the icons an installable app needs, each one a real file", () => {
@@ -59,7 +59,7 @@ function loadWorker(cacheOf: Record<string, Map<string, unknown>> = {}, opts: { 
         match: async (url: string) => cacheOf[name]?.get(url),
       };
     },
-    keys: async () => ["msai-offline-v0", "msai-offline-v1", "msai-offline-v2", "msai-offline-v3", "other-app"],
+    keys: async () => ["msai-offline-v0", "msai-offline-v1", "msai-offline-v2", "msai-offline-v3", "msai-offline-v4", "other-app"],
     delete: async (name: string) => void deleted.push(name),
   };
   const skipWaiting = vi.fn();
@@ -91,7 +91,7 @@ describe("service worker (D-142)", () => {
     let waited: Promise<unknown> = Promise.resolve();
     w.listeners.activate!({ waitUntil: (p: Promise<unknown>) => (waited = p) });
     await waited;
-    expect(w.deleted).toEqual(["msai-offline-v0", "msai-offline-v1", "msai-offline-v2", "other-app"]);
+    expect(w.deleted).toEqual(["msai-offline-v0", "msai-offline-v1", "msai-offline-v2", "msai-offline-v3", "other-app"]);
     expect(w.claim).toHaveBeenCalled();
   });
 
@@ -111,7 +111,7 @@ describe("service worker (D-142)", () => {
   });
 
   it("answers a failed navigation with the offline page only when the device is offline (D-199)", async () => {
-    const w = loadWorker({ "msai-offline-v3": new Map([["/offline.html", "offline-page"]]) }, { online: false });
+    const w = loadWorker({ "msai-offline-v4": new Map([["/offline.html", "offline-page"]]) }, { online: false });
     w.setFetch(async () => {
       throw new TypeError("offline");
     });
@@ -121,7 +121,7 @@ describe("service worker (D-142)", () => {
   });
 
   it("lets the browser show the real error when a navigation fails while online (D-199)", async () => {
-    const w = loadWorker({ "msai-offline-v3": new Map([["/offline.html", "offline-page"]]) }, { online: true });
+    const w = loadWorker({ "msai-offline-v4": new Map([["/offline.html", "offline-page"]]) }, { online: true });
     w.setFetch(async () => {
       throw new TypeError("net::ERR_CONNECTION_REFUSED");
     });

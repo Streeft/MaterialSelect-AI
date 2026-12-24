@@ -1,9 +1,9 @@
 ---
-description: Ordem de leitura obrigatória antes de escrever código no MaterialSelect AI
+description: Ordem de leitura obrigatória antes de escrever código no MaterialSelect
 alwaysApply: true
 ---
 
-# Leia antes — MaterialSelect AI
+# Leia antes — MaterialSelect
 
 Regra do Cursor. É só um ponteiro: as regras do projeto não estão aqui.
 

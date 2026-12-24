@@ -574,7 +574,7 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
         )
         + '<div class="cover-foot">'
         f"<div>{status}"
-        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect AI: cálculo '
+        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect: cálculo '
         "sem IA, com a origem de cada valor.</p></div>"
         f'<div class="seal">{SEAL_OPEN}{SEAL_CLOSE}</div>'
         "</div></div></div>"
@@ -784,7 +784,7 @@ def _annex(doc: LaudoDocument, first_number: int) -> str:
         + (f'<p class="annex-intro support">{_e(doc.annex_intro)}</p>')
         + f'<div class="notices">{notices}</div>'
         f"{sheets}"
-        '<footer class="colophon">Gerado por MaterialSelect AI: seleção de materiais pela '
+        '<footer class="colophon">Gerado por MaterialSelect: seleção de materiais pela '
         "metodologia de Ashby, com cálculo sem IA e a origem de cada valor.</footer>"
         "</div>"
     )

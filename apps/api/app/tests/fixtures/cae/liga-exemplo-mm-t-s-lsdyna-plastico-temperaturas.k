@@ -1,5 +1,5 @@
 *KEYWORD
-$ MaterialSelect AI - cartao de material para LS-DYNA por temperatura
+$ MaterialSelect - cartao de material para LS-DYNA por temperatura
 $ (*MAT_ELASTIC_VISCOPLASTIC_THERMAL)
 $
 $ Cartao elastoplastico com uma tabela por temperatura para pre-processamento

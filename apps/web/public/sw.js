@@ -1,5 +1,5 @@
 /*
- * MaterialSelect AI service worker (D-142, D-152, D-199).
+ * MaterialSelect service worker (D-142, D-152, D-199).
  *
  * It does exactly one thing: when a page navigation fails because the device is
  * offline (navigator.onLine === false), it answers with /offline.html. A failure
@@ -11,7 +11,7 @@
  * localStorage (apps/web/lib/offlineSheets.ts), and the page only prints them.
  * Bump CACHE when /offline.html changes.
  */
-const CACHE = "msai-offline-v3";
+const CACHE = "msai-offline-v4";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

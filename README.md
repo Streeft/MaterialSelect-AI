@@ -1,4 +1,4 @@
-# MaterialSelect AI
+# MaterialSelect
 
 [![CI](https://github.com/Streeft/MaterialSelect-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Streeft/MaterialSelect-AI/actions/workflows/ci.yml)
 

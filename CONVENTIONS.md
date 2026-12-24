@@ -1,4 +1,4 @@
-# Convenções — MaterialSelect AI
+# Convenções — MaterialSelect
 
 Arquivo de convenções do Aider (`aider --read CONVENTIONS.md`). É só um
 ponteiro: as regras do projeto não estão aqui.

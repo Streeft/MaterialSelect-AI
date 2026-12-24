@@ -17,7 +17,7 @@ const metais: FamilyNoteEntry = {
   when_to_use: ["Peças que carregam carga."],
   watch_out: ["Corrosão em contato com eletrólito."],
   reference: null,
-  license: "Texto autoral do projeto MaterialSelect AI.",
+  license: "Texto autoral do projeto MaterialSelect.",
   review_status: "rascunho",
   lang: "pt-BR",
 };

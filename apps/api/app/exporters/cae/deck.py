@@ -58,7 +58,7 @@ def header_lines(
     """
     outside = outside or {}
     lines = [
-        f"MaterialSelect AI - cartao de material para {format_label}",
+        f"MaterialSelect - cartao de material para {format_label}",
         "",
         *card.notices,
         "",

@@ -1,4 +1,4 @@
-** MaterialSelect AI - cartao de material para Abaqus (.inp, *ELASTIC e *PLASTIC
+** MaterialSelect - cartao de material para Abaqus (.inp, *ELASTIC e *PLASTIC
 ** por temperatura)
 **
 ** Cartao elastoplastico com uma tabela por temperatura para pre-processamento

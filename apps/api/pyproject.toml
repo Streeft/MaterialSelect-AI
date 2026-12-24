@@ -1,7 +1,7 @@
 [project]
 name = "materialselect-api"
 version = "0.1.0"
-description = "MaterialSelect AI — deterministic backend for materials selection (Ashby methodology)."
+description = "MaterialSelect — deterministic backend for materials selection (Ashby methodology)."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.111",

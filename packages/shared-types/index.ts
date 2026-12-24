@@ -1,4 +1,4 @@
-// Shared API contract types for MaterialSelect AI.
+// Shared API contract types for MaterialSelect.
 //
 // Canonical (D-16/M4): apps/web imports this workspace package directly
 // (`@materialselect/shared-types`, transpiled via next.config.mjs) instead of

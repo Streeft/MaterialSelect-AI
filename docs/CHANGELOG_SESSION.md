@@ -120,10 +120,10 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
-## Sessão 266 — 24/12/26 — Falha da IA com frase para quem lê (D-306)
+## Sessão 266 — 24/12/26 — Falha da IA com frase para quem lê (D-306) e nome MaterialSelect (D-307)
 
 **O que mudou.** Quando a IA falha, nenhuma tela mostra mais a mensagem do provedor. Cota esgotada e pedido recusado têm frase
-própria. A checklist pós-deploy fechou. O workflow do Cérebro fica desativado, por decisão do autor. Sem migração. Pede o Deploy da API.
+própria. O app passa a se chamar "MaterialSelect", sem "AI", em telas, arquivos e e-mails. A checklist pós-deploy fechou. O workflow do Cérebro fica desativado, por decisão do autor. Sem migração. Pede o Deploy da API.
 
 **Testes.** Casos ajustados em `test_ai_api.py`, `test_ai_agent.py`, `test_ai_plan.py` e `test_ai_suggest.py`, e um novo em `test_ai_openai_compat.py`.
 

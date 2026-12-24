@@ -10,7 +10,7 @@ invioláveis) → [ARCHITECTURE.md](ARCHITECTURE.md) → [TODO.md](TODO.md).
 
 ## 1. O que é
 
-**MaterialSelect AI** — plataforma web de apoio à seleção de materiais de
+**MaterialSelect** — plataforma web de apoio à seleção de materiais de
 engenharia pela metodologia de Michael Ashby (mapas de propriedades e índices de
 desempenho). Trabalho de Conclusão de Curso em Engenharia de Materiais, UFRGS,
 semestre 2026/2.
@@ -674,7 +674,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
-**Sessão 266 (D-306):** a falha da IA mostra uma frase para quem lê, e o detalhe do provedor vai só para o log. Sem migração. Pede o Deploy da API.
+**Sessão 266 (D-306, D-307):** a falha da IA mostra uma frase para quem lê, e o detalhe do provedor vai só para o log. O app se chama "MaterialSelect", sem "AI". Sem migração. Pede o Deploy da API.
 **Sessão 265 (D-305):** coletores do JARVIS-DFT e da Wikidata (pacotes prontos, importação do autor), CAE por temperatura para Nastran e LS-DYNA, XML do Workbench, busca em % atômica, Word e PowerPoint do laudo de projeto emitido. Sem migração. Pede o Deploy da API.
 **Sessão 264 (D-304):** laudo do projeto emitido e versionado, com código, envio e PDF assinado. Migração `d304c5d6e7f8`, aditiva. Pede o Deploy da API.
 **Sessão 263 (D-303):** comparação guardada com nome no Comparar, na conta. Sem migração. Pede o Deploy da API.

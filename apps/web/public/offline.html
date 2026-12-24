@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4567A8">
-<title>Sem conexão · MaterialSelect AI</title>
+<title>Sem conexão · MaterialSelect</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -40,10 +40,10 @@
 </style>
 </head>
 <body>
-<div class="notice" role="status" id="notice"><strong>Sem conexão.</strong> <span id="notice-text">O MaterialSelect AI precisa da internet para abrir o catálogo, os estudos e os resultados.</span></div>
+<div class="notice" role="status" id="notice"><strong>Sem conexão.</strong> <span id="notice-text">O MaterialSelect precisa da internet para abrir o catálogo, os estudos e os resultados.</span></div>
 <main id="main">
   <h1>Sem conexão</h1>
-  <p>O MaterialSelect AI precisa da internet para abrir o catálogo, os estudos e os resultados.</p>
+  <p>O MaterialSelect precisa da internet para abrir o catálogo, os estudos e os resultados.</p>
   <p>Seu rascunho do assistente de seleção, se houver, continua salvo neste navegador.</p>
   <div id="sheets"></div>
   <button type="button" onclick="location.reload()">Tentar de novo</button>
@@ -89,7 +89,7 @@
     notice.textContent = "O que você vê abaixo foi lido neste aparelho, em dias anteriores, e pode estar desatualizado.";
     if (sheets.length === 0) {
       root.appendChild(el("p", "Nenhuma ficha de material foi aberta neste aparelho ainda. Uma ficha aberta com conexão fica guardada aqui, com a fonte e a data da leitura, para ser lida sem internet."));
-      notice.textContent = "O MaterialSelect AI precisa da internet para abrir o catálogo, os estudos e os resultados.";
+      notice.textContent = "O MaterialSelect precisa da internet para abrir o catálogo, os estudos e os resultados.";
       return;
     }
     root.appendChild(el("h2", "Fichas lidas neste aparelho"));

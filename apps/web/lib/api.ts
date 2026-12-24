@@ -1,4 +1,4 @@
-// Typed client for the MaterialSelect AI backend.
+// Typed client for the MaterialSelect backend.
 // Base URL comes from NEXT_PUBLIC_API_URL (default: http://localhost:8000).
 
 import type {

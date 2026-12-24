@@ -42,7 +42,7 @@ ISSUED_COPY_NOTE = (
     "documento congelado na emissão, não os de hoje. O laudo emitido, com o selo e o QR, segue "
     "sendo o PDF assinado: esta cópia não os carrega."
 )
-FOOTER = "Gerado por MaterialSelect AI: cálculo sem IA, com a origem de cada valor."
+FOOTER = "Gerado por MaterialSelect: cálculo sem IA, com a origem de cada valor."
 
 #: Usable width of an A4 page with 0.8 in margins, in inches.
 PAGE_WIDTH_IN = 6.67
@@ -735,7 +735,7 @@ def render_laudo_docx(document: LaudoDocument) -> bytes:
     doc = Document()
     _style_document(doc)
     doc.core_properties.title = xml_legal(f"Laudo de engenharia: {document.study_name}")
-    doc.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect AI")
+    doc.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect")
     doc.core_properties.subject = (
         f"Laudo de engenharia (cópia editável da versão emitida {document.version}, "
         f"código {document.issued_code})"

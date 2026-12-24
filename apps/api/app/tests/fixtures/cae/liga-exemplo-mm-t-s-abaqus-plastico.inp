@@ -1,4 +1,4 @@
-** MaterialSelect AI - cartao de material para Abaqus (.inp, *MATERIAL com
+** MaterialSelect - cartao de material para Abaqus (.inp, *MATERIAL com
 ** *ELASTIC e *PLASTIC)
 **
 ** Cartao elastoplastico de uma temperatura para pre-processamento CAE. O modulo

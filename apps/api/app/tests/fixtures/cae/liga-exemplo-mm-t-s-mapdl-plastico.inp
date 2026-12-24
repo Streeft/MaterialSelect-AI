@@ -1,4 +1,4 @@
-! MaterialSelect AI - cartao de material para Ansys MAPDL (comandos MP e TB,PLAS
+! MaterialSelect - cartao de material para Ansys MAPDL (comandos MP e TB,PLAS
 ! MISO)
 !
 ! Cartao elastoplastico de uma temperatura para pre-processamento CAE. O modulo

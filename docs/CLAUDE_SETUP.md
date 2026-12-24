@@ -1,6 +1,6 @@
 # Configuração do Claude Code para este projeto
 
-Leia isto ao retomar o MaterialSelect AI **numa máquina nova**. Não é sobre o
+Leia isto ao retomar o MaterialSelect **numa máquina nova**. Não é sobre o
 projeto em si — é sobre recriar o mesmo ambiente de assistente (marketplaces,
 plugins e skills) que a sessão de desenvolvimento já usa, sem depender de
 lembrar o que foi instalado onde.
@@ -8,7 +8,7 @@ lembrar o que foi instalado onde.
 O catálogo de skills disponível numa sessão do Claude Code não vive dentro do
 repositório — vive na conta e na máquina de quem roda o Claude Code
 (`~/.claude/`). `.claude/skills/` **deste** repositório está vazio de propósito:
-nenhuma skill aqui é específica do MaterialSelect AI. Por isso este arquivo é
+nenhuma skill aqui é específica do MaterialSelect. Por isso este arquivo é
 uma receita de reinstalação, não uma cópia de arquivos de terceiros — copiar o
 conteúdo de plugins de outros fornecedores para dentro de um repositório
 **público** seria redistribuir algo que não é nosso para redistribuir.

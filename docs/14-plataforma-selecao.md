@@ -1,6 +1,6 @@
 # Da ferramenta de TCC à plataforma de seleção (gap analysis e roteiro)
 
-Este documento compara o MaterialSelect AI com o modelo funcional descrito nos
+Este documento compara o MaterialSelect com o modelo funcional descrito nos
 manuais *Getting Started with Granta EduPack* (releases 2023 R1 e R2) e define o
 roteiro para fechar a distância.
 

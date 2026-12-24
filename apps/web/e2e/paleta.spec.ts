@@ -11,7 +11,7 @@ test("Ctrl+K, buscar aço e abrir um aço com Enter", async ({ page }) => {
   // First visit compiles the route on `next dev`; give it room on a shared runner.
   await expect(searchButton).toBeVisible({ timeout: 45_000 });
 
-  const dialog = page.getByRole("dialog", { name: "Buscar no MaterialSelect AI" });
+  const dialog = page.getByRole("dialog", { name: "Buscar no MaterialSelect" });
   // A key pressed before hydration reaches no listener: press again until it
   // opens, but never on an open palette (Ctrl+K also closes it).
   await expect(async () => {

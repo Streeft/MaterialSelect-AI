@@ -1,4 +1,4 @@
-! MaterialSelect AI - cartao de material para Ansys MAPDL (comandos MP)
+! MaterialSelect - cartao de material para Ansys MAPDL (comandos MP)
 !
 ! Cartao de material para pre-processamento CAE. Os valores sao pontos
 ! representativos de catalogo, independentes de temperatura, sem curvas de

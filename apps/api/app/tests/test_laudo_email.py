@@ -66,7 +66,7 @@ def smtp_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "smtp_password", SECRET)
     monkeypatch.setattr(settings, "smtp_starttls", True)
     monkeypatch.setattr(settings, "email_from", "laudos@exemplo.com")
-    monkeypatch.setattr(settings, "email_from_name", "MaterialSelect AI")
+    monkeypatch.setattr(settings, "email_from_name", "MaterialSelect")
     monkeypatch.setattr(settings, "email_reply_to", "")
 
 
@@ -291,12 +291,12 @@ class TestRenderedMessage:
             attachments=(EmailAttachment("laudo.html", "<html>é</html>".encode()),),
         )
         message = build_message(
-            email, sender="laudos@exemplo.com", sender_name="MaterialSelect AI", reply_to="r@x.com"
+            email, sender="laudos@exemplo.com", sender_name="MaterialSelect", reply_to="r@x.com"
         )
         parsed = message_from_bytes(message.as_bytes(), policy=policy.default)
         assert parsed["To"] == "a@x.com, b@x.com" and parsed["Cc"] == "c@x.com"
         assert parsed["Reply-To"] == "r@x.com"
-        assert "laudos@exemplo.com" in parsed["From"] and "MaterialSelect AI" in parsed["From"]
+        assert "laudos@exemplo.com" in parsed["From"] and "MaterialSelect" in parsed["From"]
         assert parsed["Subject"] == "Laudo — Suporte (versão 1)"
         kinds = [part.get_content_type() for part in parsed.walk()]
         assert "text/plain" in kinds and "text/html" in kinds

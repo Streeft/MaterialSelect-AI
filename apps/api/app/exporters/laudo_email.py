@@ -118,7 +118,7 @@ def render_text(mail: LaudoEmail) -> str:
         "",
         _attachment_sentence(mail),
         "",
-        "Enviado pelo MaterialSelect AI.",
+        "Enviado pelo MaterialSelect.",
     ]
     return "\n".join(lines)
 
@@ -189,6 +189,6 @@ def render_html(mail: LaudoEmail) -> str:
         f'<p style="margin:0;font-size:13px;line-height:1.5;color:{muted}">'
         f"{_e(_attachment_sentence(mail))}</p>"
         f'<hr style="border:0;border-top:1px solid {edge};margin:24px 0 12px">'
-        f'<p style="margin:0;font-size:12px;color:{muted}">Enviado pelo MaterialSelect AI.</p>'
+        f'<p style="margin:0;font-size:12px;color:{muted}">Enviado pelo MaterialSelect.</p>'
         "</td></tr></table></body></html>"
     )

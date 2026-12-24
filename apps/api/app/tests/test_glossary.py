@@ -21,7 +21,7 @@ from app.domain.glossary import (
 )
 
 LICENSE = (
-    "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório."
+    "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório."
 )
 
 

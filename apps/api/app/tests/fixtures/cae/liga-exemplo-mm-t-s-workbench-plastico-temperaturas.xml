@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EngineeringData version="18.0.0.60" versiondate="29.08.2016 15:02:00">
-  <Notes>MaterialSelect AI - cartao de material para Ansys Workbench por temperatura (Engineering Data, XML)
+  <Notes>MaterialSelect - cartao de material para Ansys Workbench por temperatura (Engineering Data, XML)
 
 Cartão elastoplástico com uma tabela por temperatura para pré-processamento CAE. O módulo de Young e a curva plástica de cada temperatura saem das curvas cadastradas, convertidas por regra declarada no próprio arquivo. As demais propriedades são pontos representativos de catálogo, independentes de temperatura. O arquivo não interpola nem extrapola, e propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo.
 

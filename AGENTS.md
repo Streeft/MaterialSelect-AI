@@ -1,4 +1,4 @@
-# AGENTS.md — MaterialSelect AI
+# AGENTS.md — MaterialSelect
 
 Instruções para qualquer agente de IA que escreva código neste repositório
 (Codex, Copilot, Jules, Gemini CLI, Antigravity, Cursor, Windsurf, Cline, Zed,

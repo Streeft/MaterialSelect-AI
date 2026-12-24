@@ -29,7 +29,7 @@ function stageKindWord(kind: StageKindWord): string {
 }
 
 export const ptBR = {
-  appName: "MaterialSelect AI",
+  appName: "MaterialSelect",
   tagline: "Apoio à seleção de materiais pelo método de Ashby",
   // D-130: o aviso (snackbar) e o "Desfazer" das exclusões.
   snackbar: {
@@ -46,7 +46,7 @@ export const ptBR = {
   // material, processo, caderno ou estudo salvo sem passar pelo menu.
   palette: {
     open: "Buscar",
-    title: "Buscar no MaterialSelect AI",
+    title: "Buscar no MaterialSelect",
     placeholder: "Buscar tela, material, processo, caderno, estudo ou ação",
     hint: "↑↓ para escolher · Enter para abrir · Esc para fechar · ? atalhos",
     shortcut: "Ctrl K",
@@ -4329,7 +4329,7 @@ export const ptBR = {
 
   auth: {
     loginTitle: "Entrar",
-    loginSubtitle: "Entre com sua conta Google para usar o MaterialSelect AI.",
+    loginSubtitle: "Entre com sua conta Google para usar o MaterialSelect.",
     loginButton: "Entrar com Google",
     loginHint:
       "Usamos só seu nome, e-mail e foto do Google para identificar você.",
@@ -4464,7 +4464,7 @@ export const ptBR = {
     title: "Assinatura",
     // D-222: only said when the server is set to require a subscription; in the
     // open access of D-208 there is nothing to buy and the page says so.
-    inactiveSubtitle: "Esta instalação exige uma assinatura ativa para usar o MaterialSelect AI.",
+    inactiveSubtitle: "Esta instalação exige uma assinatura ativa para usar o MaterialSelect.",
     activeSubtitle: "Sua assinatura está ativa.",
     subscribeButton: "Assinar",
     manageButton: "Gerenciar assinatura",

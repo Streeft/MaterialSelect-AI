@@ -1,4 +1,4 @@
-$ MaterialSelect AI - cartao de material para Nastran OptiStruct por temperatura
+$ MaterialSelect - cartao de material para Nastran OptiStruct por temperatura
 $ (MATT1, TABLEST, campo largo)
 $
 $ Cartao elastoplastico com uma tabela por temperatura para pre-processamento

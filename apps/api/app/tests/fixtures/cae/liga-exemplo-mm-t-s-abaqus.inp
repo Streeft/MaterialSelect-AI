@@ -1,4 +1,4 @@
-** MaterialSelect AI - cartao de material para Abaqus (.inp, *MATERIAL)
+** MaterialSelect - cartao de material para Abaqus (.inp, *MATERIAL)
 **
 ** Cartao de material para pre-processamento CAE. Os valores sao pontos
 ** representativos de catalogo, independentes de temperatura, sem curvas de

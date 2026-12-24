@@ -15,7 +15,7 @@ const entry = (slug: string): GlossaryEntry => ({
   definition: "Definição.",
   how_measured: null,
   reference: null,
-  license: "Texto autoral do projeto MaterialSelect AI.",
+  license: "Texto autoral do projeto MaterialSelect.",
   review_status: "rascunho",
   lang: "pt-BR",
 });

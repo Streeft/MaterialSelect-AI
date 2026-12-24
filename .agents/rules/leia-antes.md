@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# Leia antes — MaterialSelect AI
+# Leia antes — MaterialSelect
 
 Regra de workspace do Google Antigravity. É só um ponteiro: as regras do
 projeto não estão aqui.

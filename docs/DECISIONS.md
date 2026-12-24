@@ -16800,3 +16800,23 @@ D-247 tirou isso do Estúdio. O chat e o guia dos Cadernos, a explicação, a pr
 4. A camada desligada ou mal configurada continua com a mensagem de configuração (400).
 
 **Migração:** nenhuma.
+
+---
+
+## D-307 — O app se chama MaterialSelect, sem "AI"
+
+**Data:** 24/12/2026
+
+**Status:** decisão do autor.
+
+**Decisão.**
+
+1. Todo texto que alguém lê diz "MaterialSelect": telas, aba do navegador, app instalado, laudos, relatórios, cartões CAE, e-mails,
+   glossário, textos enviados à IA e guias do repositório.
+2. Não mudam os identificadores, porque trocar quebraria algo: o repositório `MaterialSelect-AI`, o app `materialselect-ai` no Fly, o
+   formato `materialselect-ai/estudo` dos estudos baixados e o `User-Agent` das buscas externas.
+3. Registros antigos (decisões, sessões, evidências do estudo de caso, material da banca) guardam o nome da época. Laudos já emitidos
+   também: a versão emitida não se altera.
+4. O cache da página sem conexão sobe para `msai-offline-v4`, para o app instalado trocar o nome nela.
+
+**Migração:** nenhuma.

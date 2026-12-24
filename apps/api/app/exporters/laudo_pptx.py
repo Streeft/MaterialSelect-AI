@@ -660,7 +660,7 @@ def render_laudo_pptx(document: LaudoDocument) -> bytes:
     presentation.slide_width = SLIDE_WIDTH
     presentation.slide_height = SLIDE_HEIGHT
     presentation.core_properties.title = xml_legal(f"Laudo de engenharia: {document.study_name}")
-    presentation.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect AI")
+    presentation.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect")
 
     _cover(presentation, document)
     _summary(presentation, document)

@@ -80,7 +80,7 @@ NO_ATTRIBUTION_LABEL = "sem atribuição registrada"
 
 def render(artifact: ArtifactOut, fmt: str, notebook_title: str) -> tuple[bytes, str]:
     """One ready artifact as the bytes of ``fmt`` and its media type."""
-    subtitle = f"Caderno “{notebook_title}”, Estúdio do MaterialSelect AI"
+    subtitle = f"Caderno “{notebook_title}”, Estúdio do MaterialSelect"
     if fmt == "svg":
         draw = infographic_svg if artifact.tool == "infographic" else mindmap_svg
         return draw(artifact, subtitle).encode("utf-8"), _MEDIA["svg"]
