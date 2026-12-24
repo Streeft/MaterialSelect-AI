@@ -41,6 +41,7 @@ from app.domain.filters import (
     apply_stage,
     composition_verdict,
     lacks_datum,
+    named_by,
 )
 from app.domain.ordinal import OrdinalScaleError, describe_scale, level_rank
 from app.domain.ranking import (
@@ -229,6 +230,8 @@ class SelectionService:
         #: the right thing ("Atributo" vs "Propriedade") and where a discrete
         #: attribute has to be refused.
         self._universe: str = "material"
+        #: Computed crystals the last `_records` set aside (D-309).
+        self._computed_left_out = 0
 
     # --- snapshot ---------------------------------------------------------
 
@@ -357,11 +360,30 @@ class SelectionService:
             return
         self._load()
 
-    def _records(self, universe: str) -> list[RecordSnapshot]:
-        """The catalogue the pipeline runs over, for the universe asked for."""
+    def _records(self, universe: str, stages: list[SelectionStageNode]) -> list[RecordSnapshot]:
+        """The catalogue the pipeline runs over, for the universe asked for.
+
+        D-309: the computed crystals stay out unless a stage names them, by class
+        or by id. The study therefore says what it read, and gives the same
+        answer when it is run again. ``_computed_left_out`` keeps how many.
+        """
+        self._computed_left_out = 0
         if universe == "process":
             return list(self._load_processes())
-        return list(self._load())
+        records = self._load()
+        crystals = self.repo.computed_crystal_ids()
+        if not crystals:
+            return list(records)
+        classes, ids = named_by(stages)
+        kept: list[RecordSnapshot] = [
+            record
+            for record in records
+            if record.id not in crystals
+            or record.id in ids
+            or not classes.isdisjoint(record.class_path)
+        ]
+        self._computed_left_out = len(records) - len(kept)
+        return kept
 
     @staticmethod
     def _to_snapshot(
@@ -1909,7 +1931,6 @@ class SelectionService:
         # A limit stage's constraints name attributes by slug, and which
         # catalogue holds them follows from the universe (P0-4).
         self._load_catalogue(request.universe)
-        snapshots = self._records(request.universe)
         stages = self._request_stages(
             request.combinator,
             request.constraints,
@@ -1917,6 +1938,7 @@ class SelectionService:
             request.stages,
             request.universe,
         )
+        snapshots = self._records(request.universe, stages)
         stage_outs, steps, candidate_snaps = self._apply_stages(snapshots, stages)
         return snapshots, stages, stage_outs, steps, candidate_snaps
 
@@ -1935,6 +1957,7 @@ class SelectionService:
             final_count=len(candidate_snaps),
             funnel=steps,
             stages=stage_outs,
+            computed_left_out=self._computed_left_out,
         )
 
     def filter(self, request: FilterRequest) -> FilterResultOut:
@@ -1951,6 +1974,7 @@ class SelectionService:
             steps=steps,
             candidates=candidates,
             stages=stage_outs,
+            computed_left_out=self._computed_left_out,
         )
 
     # --- performance index ------------------------------------------------
@@ -2032,7 +2056,8 @@ class SelectionService:
         )
 
     def evaluate_index(self, request: IndexRequest) -> IndexResultOut:
-        snapshots = self._load()
+        self._load_catalogue("material")
+        snapshots = self._records("material", [])
         return self._index_result(request.expression, request.goal, None, snapshots)
 
     # --- ranking ----------------------------------------------------------
@@ -2209,7 +2234,7 @@ class SelectionService:
         ranking: RankingIn | None,
         universe: str = "material",
     ) -> RunResultOut:
-        snapshots = self._records(universe)
+        snapshots = self._records(universe, stages)
         eliminated: list[EliminatedOut] = []
         stage_outs, steps, candidate_snaps = self._apply_stages(snapshots, stages, eliminated)
 
@@ -2268,6 +2293,7 @@ class SelectionService:
             winner=self._winner(candidates, ranking_out, index_out),
             eliminated=eliminated,
             includes_demo=self._includes_demo(universe, [c.record_id for c in candidates]),
+            computed_left_out=self._computed_left_out,
         )
 
     def _includes_demo(self, universe: str, record_ids: list[int]) -> bool:
@@ -2399,7 +2425,7 @@ class SelectionService:
 
         try:
             stages = self._request_stages("AND", [], None, request.stages or None, request.universe)
-            snapshots = self._records(request.universe)
+            snapshots = self._records(request.universe, stages)
             _, _, candidates = self._apply_stages(snapshots, stages)
             out.initial_count = len(snapshots)
             out.candidate_count = len(candidates)

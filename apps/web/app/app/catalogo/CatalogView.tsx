@@ -63,6 +63,7 @@ import {
 } from "./question";
 import { encodeIdList, parseIdList } from "@/lib/idList";
 import { useDebounced } from "@/lib/useDebounced";
+import { ComputedCrystalsNote } from "@/components/ComputedCrystalsNote";
 import { AISuggestPanel } from "@/components/ai/AISuggestPanel";
 import { FileCabinet } from "@/components/workshop/FileCabinet";
 import { useAmbience } from "@/lib/ambience";
@@ -498,6 +499,14 @@ function CatalogPageContent() {
           </div>
         }
       >
+        <ComputedCrystalsNote
+          leftOut={materials.data?.computed_left_out}
+          included={url.calculados === "sim"}
+          onInclude={(include) => {
+            setPreviewId(null);
+            setUrl({ calculados: include ? "sim" : "", pagina: 1 });
+          }}
+        />
         {materials.isLoading && <LoadingState label={t.loading} />}
         {materials.isError &&
           (queryError ? (

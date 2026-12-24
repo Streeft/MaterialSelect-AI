@@ -79,6 +79,10 @@ class PropertyMapRequest(BaseModel):
             "Restringe o mapa a estes processos (ex.: candidatos de uma seleção de processos)"
         ),
     )
+    include_computed: bool = Field(
+        default=False,
+        description="Inclui os cristais calculados por DFT, que sem classe ou ids ficam de fora",
+    )
     highlight_material_ids: list[int] = Field(default_factory=list)
     highlight_process_ids: list[int] = Field(default_factory=list)
     include_envelopes: bool = True
@@ -303,6 +307,9 @@ class PropertyMapOut(BaseModel):
     index: IndexOverlayOut | None = None
     considered_count: int = Field(description="Registros avaliados após o filtro de classe/ids")
     plotted_count: int
+    computed_left_out: int = Field(
+        default=0, description="Cristais calculados por DFT que ficaram de fora (D-309)"
+    )
     notes: list[str] = Field(default_factory=list)
     open_bounds: OpenBoundsOut | None = Field(
         default=None, description="Limites das laterais abertas da caixa de seleção (ADR 0004)"
@@ -340,6 +347,10 @@ class IndexLineRequest(BaseModel):
     scale: ScaleLiteral = "log"
     class_slugs: list[str] = Field(default_factory=list)
     material_ids: list[int] | None = None
+    include_computed: bool = Field(
+        default=False,
+        description="Inclui os cristais calculados por DFT, que sem classe ou ids ficam de fora",
+    )
     index: IndexIn
     level: float | None = Field(default=None, allow_inf_nan=False, description="Valor de M")
     through: MapPointIn | None = Field(

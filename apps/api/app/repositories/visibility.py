@@ -16,9 +16,15 @@ more than it may. Every default in this feature points the same way.
 
 from __future__ import annotations
 
-from sqlalchemy import ColumnElement, or_
+from sqlalchemy import ColumnElement, and_, func, or_, select
+from sqlalchemy.orm import Session
 
 from app.models.material import Material
+from app.models.material_class import MaterialClass
+
+#: Root class of the crystals computed by DFT (JARVIS, D-305), and of their
+#: subclasses: ``jarvis-dft-3d``, ``jarvis-dft-3d-cubico``…
+COMPUTED_CLASS_PREFIX = "jarvis-dft-"
 
 
 def visible_materials(viewer_id: int | None) -> ColumnElement[bool]:
@@ -34,6 +40,48 @@ def visible_materials(viewer_id: int | None) -> ColumnElement[bool]:
     if viewer_id is None:
         return shared
     return or_(shared, Material.owner_id == viewer_id)
+
+
+def computed_crystals() -> ColumnElement[bool]:
+    """Shared crystals whose every value came out of a simulation (D-309).
+
+    A reader's own record is never one of them, whatever class it was filed in:
+    this rule sets catalogue rows aside, and must not hide a person's work.
+    """
+    classes = select(MaterialClass.id).where(
+        MaterialClass.slug.startswith(COMPUTED_CLASS_PREFIX, autoescape=True)
+    )
+    return and_(Material.owner_id.is_(None), Material.class_id.in_(classes))
+
+
+def without_computed_crystals() -> ColumnElement[bool]:
+    """The catalogue a selection of engineering materials reads by default (D-309).
+
+    Thousands of ideal crystals would bury the alloys in a map or a ranking. They
+    are set aside from whole-catalogue readings, never from a reading that names
+    them: by class, by id, or by asking for them.
+    """
+    return or_(
+        Material.owner_id.is_not(None),
+        Material.class_id.not_in(
+            select(MaterialClass.id).where(
+                MaterialClass.slug.startswith(COMPUTED_CLASS_PREFIX, autoescape=True)
+            )
+        ),
+    )
+
+
+def is_computed_crystal(material: Material) -> bool:
+    """:func:`computed_crystals` over a loaded row, with its class."""
+    return material.owner_id is None and material.material_class.slug.startswith(
+        COMPUTED_CLASS_PREFIX
+    )
+
+
+def count_computed_crystals(db: Session) -> int:
+    """How many the default reading leaves out, so the screen can say it."""
+    stmt = select(func.count(Material.id)).where(Material.is_active.is_(True), computed_crystals())
+    return int(db.execute(stmt).scalar_one())
 
 
 # There is deliberately **no** second predicate for writing, and the reason is

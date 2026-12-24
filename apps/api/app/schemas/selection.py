@@ -406,6 +406,9 @@ class FilterResultOut(BaseModel):
     final_count: int
     steps: list[FunnelStepOut]
     candidates: list[CandidateOut]
+    computed_left_out: int = Field(
+        default=0, description="Cristais calculados por DFT que ficaram de fora (D-309)"
+    )
     # P0-1: same per-stage report `RunResultOut` carries. Filtering accepts a
     # pipeline, so it has to be able to describe one — reporting only the flat
     # funnel here would make the two endpoints disagree about the same request.
@@ -426,6 +429,9 @@ class FunnelPreviewOut(BaseModel):
     final_count: int
     funnel: list[FunnelStepOut]
     stages: list[StageResultOut] = Field(default_factory=list)
+    computed_left_out: int = Field(
+        default=0, description="Cristais calculados por DFT que ficaram de fora (D-309)"
+    )
 
 
 class IndexValueOut(BaseModel):
@@ -538,6 +544,9 @@ class RunResultOut(BaseModel):
     # D-265: a candidate, or a source its values cite, is demonstration data.
     # The screen shows the "Dado de demonstração" badge from this.
     includes_demo: bool = False
+    computed_left_out: int = Field(
+        default=0, description="Cristais calculados por DFT que ficaram de fora (D-309)"
+    )
 
 
 # --- Performance-index catalogue -------------------------------------------

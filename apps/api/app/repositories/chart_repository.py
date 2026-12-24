@@ -22,7 +22,7 @@ from app.models.performance_index import PerformanceIndex
 from app.models.process import Process, ProcessClass
 from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttributeValue
 from app.models.property_definition import PropertyDefinition
-from app.repositories.visibility import visible_materials
+from app.repositories.visibility import visible_materials, without_computed_crystals
 
 
 class ValueRow(NamedTuple):
@@ -66,8 +66,12 @@ class ChartRepository:
         class_slugs: list[str] | None = None,
         property_slugs: list[str] | None = None,
         with_values: bool = True,
+        include_computed: bool = False,
     ) -> list[Material]:
         """Return active materials with values, definitions, class and source.
+
+        Without ids or classes this reads the whole catalogue, and then the
+        computed crystals stay out unless ``include_computed`` (D-309).
 
         ``material_ids`` and ``class_slugs`` are optional narrowing filters;
         an empty ``class_slugs`` list means "every class" (not "no class"), so
@@ -123,6 +127,8 @@ class ChartRepository:
             stmt = stmt.where(Material.id.in_(material_ids))
         if class_slugs:
             stmt = stmt.where(MaterialClass.slug.in_(class_slugs))
+        elif material_ids is None and not include_computed:
+            stmt = stmt.where(without_computed_crystals())
         if property_slugs is not None and with_values:
             stmt = stmt.execution_options(populate_existing=True)
         return list(self.db.execute(stmt).scalars().unique().all())
@@ -207,6 +213,7 @@ class ChartRepository:
             .join(Material, Material.class_id == MaterialClass.id)
             .where(Material.is_active.is_(True))
             .where(visible_materials(self.viewer_id))
+            .where(without_computed_crystals())
             .distinct()
             .order_by(MaterialClass.slug)
         )
@@ -245,6 +252,7 @@ class ChartRepository:
             .join(Material, Material.id == MaterialPropertyValue.material_id)
             .where(Material.is_active.is_(True))
             .where(visible_materials(self.viewer_id))
+            .where(without_computed_crystals())
             .where(MaterialPropertyValue.is_missing.is_(False))
             .where(MaterialPropertyValue.normalized_value.is_not(None))
             .group_by(PropertyDefinition.slug)

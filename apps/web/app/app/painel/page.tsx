@@ -38,6 +38,7 @@ import {
 } from "@/lib/dashboardState";
 import { formatPercent } from "@/lib/format";
 import { CoverageSummary } from "@/components/dashboard/CoverageSummary";
+import { ComputedCrystalsNote } from "@/components/ComputedCrystalsNote";
 import { DashboardKpis } from "@/components/dashboard/DashboardKpis";
 import { QualityMixChart } from "@/components/dashboard/QualityMixChart";
 import { ClassCoverageChart } from "@/components/dashboard/ClassCoverageChart";
@@ -323,7 +324,10 @@ function CatalogueTab({
             id: "indicadores",
             name: d.blocks.indicadores,
             node: (
-              <DashboardKpis overview={data} composition={composition.data} processes={processes.data} />
+              <div className="flex flex-col gap-3">
+                <DashboardKpis overview={data} composition={composition.data} processes={processes.data} />
+                <ComputedCrystalsNote leftOut={data.computed_left_out} context="panel" />
+              </div>
             ),
           },
           {

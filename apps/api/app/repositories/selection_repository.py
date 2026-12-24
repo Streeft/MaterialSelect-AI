@@ -20,7 +20,7 @@ from app.models.process_attribute import (
 )
 from app.models.property_definition import PropertyDefinition
 from app.models.selection import SelectionRun, SelectionStudy
-from app.repositories.visibility import visible_materials
+from app.repositories.visibility import computed_crystals, visible_materials
 
 
 @dataclass(slots=True)
@@ -106,6 +106,11 @@ class SelectionRepository:
             if row is not None:
                 row.values[slug] = value
         return rows
+
+    def computed_crystal_ids(self) -> set[int]:
+        """Active crystals a study leaves out unless it names them (D-309)."""
+        stmt = select(Material.id).where(Material.is_active.is_(True), computed_crystals())
+        return set(self.db.execute(stmt).scalars())
 
     def composition_facts_by_material(
         self,

@@ -49,9 +49,9 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 - **"Calculado":** ✔ resolvido na D-302 (`DataQuality.CALCULADO`, declarado no
   `dataset.json`). **A coleta do JARVIS 3D (v11) e 2D (v8) está liberada.**
 - **Coleta:** ✔ feita em 24/12/2026 (D-305), pelos coletores de `app/catalog/collectors/`. Três pacotes prontos e
-  testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). **Falta importar em
-  produção**, pedido pelo autor em 24/12/2026. Entram ao lado da demonstração, sem o `excluir_demo` (D-308): snapshot do banco,
-  `catalogo_aberto_validar_jarvis`, `catalogo_aberto_importar_jarvis` e as duas ações da Wikidata.
+  testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). A Wikidata
+  ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). **Falta o JARVIS**, que espera o filtro da D-309 no ar e a palavra do
+  autor: snapshot do banco, `catalogo_aberto_validar_jarvis` e `catalogo_aberto_importar_jarvis`.
 - **Materials Project pela Wikidata:** 1712 declarações citam essa base e ficaram fora. Entram se ela for aprovada,
   num pacote declarado como calculado.
 - **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).

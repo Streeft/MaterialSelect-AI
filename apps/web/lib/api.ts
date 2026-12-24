@@ -331,6 +331,8 @@ export interface CatalogQuery {
   facetas?: boolean;
   /** D-298: each row brings density, modulus and yield, as an envelope shows them. */
   resumo?: boolean;
+  /** D-309: brings the crystals computed by DFT. */
+  calculados?: boolean;
 }
 
 /** The query string of a `CatalogQuery`; a plain string is the old `q` alone. */
@@ -349,6 +351,7 @@ export function catalogQueryString(query?: string | CatalogQuery): string {
   if (spec.offset) params.set("offset", String(spec.offset));
   if (spec.facetas) params.set("facetas", "true");
   if (spec.resumo) params.set("resumo", "true");
+  if (spec.calculados) params.set("calculados", "true");
   const out = params.toString();
   return out ? `?${out}` : "";
 }

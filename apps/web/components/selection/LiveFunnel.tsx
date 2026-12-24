@@ -3,6 +3,7 @@
 import type { FunnelPreview } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
 import { InfoTip, LoadingIndicator } from "@/components/ui";
+import { ComputedCrystalsNote } from "@/components/ComputedCrystalsNote";
 import { FunnelRow } from "./FunnelRow";
 
 const t = ptBR.selection;
@@ -24,7 +25,7 @@ export function LiveFunnel({
   pending,
   failed,
 }: {
-  result: Pick<FunnelPreview, "initial_count" | "final_count" | "funnel"> | undefined;
+  result: Pick<FunnelPreview, "initial_count" | "final_count" | "funnel" | "computed_left_out"> | undefined;
   pending: boolean;
   failed: boolean;
 }) {
@@ -74,6 +75,7 @@ export function LiveFunnel({
           {result.funnel.length === 0 ? (
             <p className="text-support text-ink-muted">{t.live.noLimits}</p>
           ) : null}
+          <ComputedCrystalsNote leftOut={result.computed_left_out} />
         </>
       )}
     </div>

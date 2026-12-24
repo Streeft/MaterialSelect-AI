@@ -62,6 +62,7 @@ from app.models.source import Source
 from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.material_repository import MaterialRepository, SearchFacts, ValueFacts
+from app.repositories.visibility import count_computed_crystals, is_computed_crystal
 from app.schemas.material import (
     AtomicCompositionOut,
     AtomicEntryOut,
@@ -404,9 +405,16 @@ class MaterialService:
         *,
         offset: int = 0,
         limit: int | None = None,
+        include_computed: bool = False,
     ) -> MaterialSearchOut:
         """``GET /materials``: the search's rows, a page of them when asked (D-217)."""
-        return self.search(search, com_referencia=com_referencia, offset=offset, limit=limit)
+        return self.search(
+            search,
+            com_referencia=com_referencia,
+            offset=offset,
+            limit=limit,
+            include_computed=include_computed,
+        )
 
     def search(
         self,
@@ -423,6 +431,7 @@ class MaterialService:
         limit: int | None = None,
         with_facets: bool = False,
         with_key_values: bool = False,
+        include_computed: bool = False,
     ) -> MaterialSearchOut:
         """The catalogue search (D-55), with the composition report when asked (D-105).
 
@@ -439,9 +448,16 @@ class MaterialService:
         400 with that text rather than the 500 an unhandled ValueError would
         give.
         """
+        # D-309: the computed crystals stay out of a reading of the whole
+        # catalogue. Choosing a class is naming what to read, so it decides alone.
+        include_computed = include_computed or bool(class_slug)
         try:
             materials, facts = self.repo.search_materials(
-                query, com_referencia=com_referencia, with_values=False
+                query,
+                com_referencia=com_referencia,
+                with_values=False,
+                include_computed=include_computed,
+                load_computed=with_facets,
             )
         except SearchQueryError as exc:
             raise ValidationError(str(exc)) from exc
@@ -452,6 +468,11 @@ class MaterialService:
         material_ids = [m.id for m in materials]
         value_facts = self.repo.value_facts(material_ids)
         rows = [self._listing_row(m, value_facts.get(m.id, ValueFacts())) for m in materials]
+        # A class count says what choosing that class opens, crystals included, so it
+        # is taken before they are set aside. Every other number is of the list.
+        every_row = rows
+        if not include_computed:
+            rows = [row for row in rows if not is_computed_crystal(row.ref)]
         ancestors = self._class_ancestors() if (class_slug or with_facets) else {}
         filters = ListingFilters(
             class_slugs=_subtree(class_slug, ancestors) if class_slug else None,
@@ -493,7 +514,7 @@ class MaterialService:
         if with_facets:
             counts = facet_counts(rows, filters, ancestors)
             facets = CatalogFacetsOut(
-                classe=counts.classe,
+                classe=facet_counts(every_row, filters, ancestors).classe,
                 subclasse=counts.subclasse,
                 qualidade=counts.qualidade,
                 demo=counts.demo,
@@ -505,6 +526,7 @@ class MaterialService:
             limit=limit,
             facets=facets,
             composition=_composition_report(facts),
+            computed_left_out=0 if include_computed else count_computed_crystals(self.repo.db),
         )
 
     @staticmethod

@@ -56,6 +56,7 @@ from app.models.process_attribute import ProcessAttributeDefinition, ProcessAttr
 from app.models.property_definition import PropertyDefinition
 from app.repositories.chart_repository import ChartRepository
 from app.repositories.demo_flag_repository import DemoFlagRepository
+from app.repositories.visibility import count_computed_crystals
 from app.schemas.charts import (
     MAX_INDEX_LEVELS,
     ClassEnvelopeOut,
@@ -208,6 +209,7 @@ class ChartService:
             material_ids=request.material_ids,
             class_slugs=request.class_slugs,
             property_slugs=self._map_value_slugs(request),
+            include_computed=request.include_computed,
         )
         variables = self._material_variables(materials)
 
@@ -314,6 +316,13 @@ class ChartService:
             index=overlay,
             considered_count=len(materials),
             plotted_count=len(points),
+            computed_left_out=(
+                0
+                if request.include_computed
+                or request.class_slugs
+                or request.material_ids is not None
+                else count_computed_crystals(self.repo.db)
+            ),
             notes=notes,
         )
 
@@ -897,6 +906,7 @@ class ChartService:
                 scale=request.scale,
                 class_slugs=request.class_slugs,
                 material_ids=request.material_ids,
+                include_computed=request.include_computed,
                 include_envelopes=False,
                 index=request.index,
             )

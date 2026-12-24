@@ -2576,6 +2576,18 @@ export const ptBR = {
     fromStudio: "Do Estúdio",
   },
 
+  // D-309: os cristais calculados por DFT ficam fora das leituras do catálogo inteiro.
+  computedCrystals: {
+    leftOut: (n: number) =>
+      n === 1
+        ? "1 cristal calculado por computador ficou de fora."
+        : `${n.toLocaleString("pt-BR")} cristais calculados por computador ficaram de fora.`,
+    included: "Os cristais calculados por computador estão incluídos.",
+    include: "Incluir cristais",
+    remove: "Tirar cristais",
+    howInStudy: "Para usá-los no estudo, escolha a classe JARVIS num estágio.",
+    howInPanel: "Para vê-los no painel, filtre pela classe JARVIS.",
+  },
   catalog: {
     // D-193: a subclass filter reached from the panel, shown as a chip.
     subclassFilter: (name: string) => `Subclasse: ${name}`,

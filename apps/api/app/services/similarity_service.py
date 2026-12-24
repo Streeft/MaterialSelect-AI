@@ -58,6 +58,11 @@ class SimilarityService:
         materials = self.repo.list_materials(property_slugs=basis)
         by_id = {m.id: m for m in materials}
         if material_id not in by_id:
+            # D-309: a computed crystal is left out of the default reading, and
+            # is compared with everything when it is the reference itself.
+            materials = self.repo.list_materials(property_slugs=basis, include_computed=True)
+            by_id = {m.id: m for m in materials}
+        if material_id not in by_id:
             # The same 404 a hidden record gets, for the same reason: a
             # different answer here would say whether it exists.
             raise NotFoundError(f"Material não encontrado: {material_id}")

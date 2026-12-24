@@ -16851,3 +16851,32 @@ no desenho do gráfico no navegador.
 Um estudo já salvo dá outro resultado se for rodado de novo. Para desfazer, só o snapshot do banco tirado antes.
 
 **Migração:** nenhuma.
+
+---
+
+## D-309 — Os cristais calculados ficam fora até alguém pedir
+
+**Data:** 24/12/2026
+
+**Status:** decidido pelo autor ("Sim, crie o filtro"). Substitui o item 4 e a consequência da D-308 para o JARVIS.
+
+**Contexto.** O JARVIS traz 2984 cristais perfeitos, calculados por DFT. O catálogo tem 779 materiais. Misturados, os cristais dominariam
+mapas, seleções e contagens, e ninguém escolhe um cristal perfeito para fazer uma peça.
+
+**Decisão.**
+
+1. Cristal calculado é o material compartilhado cuja classe começa com `jarvis-dft-`. A regra vive só em `app/repositories/visibility.py`.
+   Registro próprio nunca é escondido. Sem coluna nova.
+2. Ficam fora das leituras do catálogo inteiro: lista e busca, mapa e linha de índice, seleção e funil, parecidos, painel e as faixas que
+   a IA consulta. Na busca geral eles vêm por último.
+3. Entram quando alguém pede: pela classe JARVIS num filtro ou estágio, pelo id, ou pelo botão "Incluir cristais" no Catálogo e em Mapas.
+   Parecidos de um cristal compara com cristais.
+4. Nada fica escondido em silêncio. O servidor manda `computed_left_out` e a tela diz quantos ficaram de fora e como trazê-los. Com zero,
+   a frase não aparece.
+5. A contagem de cada classe no Catálogo diz o que o clique abre, então conta os cristais. O total da lista não.
+6. A exportação do catálogo continua completa.
+
+**Medido** num banco local com 3763 materiais: o mapa de densidade por cisalhamento volta de 1271 para 296 KB e de 1,13 para 0,27 s. A lista
+mostra 779 e avisa dos 2984.
+
+**Migração:** nenhuma.

@@ -325,6 +325,8 @@ export interface MaterialSearch {
   facets?: CatalogFacets | null;
   /** Present only when the query asked about composition. */
   composition: CompositionSearchReport | null;
+  /** D-309: cristais calculados por DFT que ficaram de fora. */
+  computed_left_out?: number;
 }
 
 /**
@@ -1382,6 +1384,8 @@ export interface RunResult {
    */
   eliminated?: EliminatedRecord[];
   /** D-265: a resposta usa dado de demonstração (material ou fonte); a tela mostra o selo. */
+  /** D-309: cristais calculados por DFT que ficaram de fora. */
+  computed_left_out?: number;
   includes_demo?: boolean;
 }
 
@@ -1421,6 +1425,8 @@ export interface FunnelPreview {
   final_count: number;
   funnel: FunnelStep[];
   stages: StageResult[];
+  /** D-309: cristais calculados por DFT que ficaram de fora. */
+  computed_left_out?: number;
 }
 
 /** What `POST /selection/funnel` accepts: the constraints of a run, nothing else. */
@@ -1639,6 +1645,8 @@ export interface PropertyMapRequest {
   y_index?: IndexIn | null;
   scale: ChartScale;
   envelope_shape?: "hull" | "ellipse";
+  /** D-309: traz os cristais calculados por DFT. */
+  include_computed?: boolean;
   class_slugs?: string[];
   material_ids?: number[] | null;
   process_ids?: number[] | null;
@@ -1744,6 +1752,8 @@ export interface PropertyMap {
   index: IndexOverlay | null;
   considered_count: number;
   plotted_count: number;
+  /** D-309: cristais calculados por DFT que ficaram de fora. */
+  computed_left_out?: number;
   notes: string[];
   /** Onde se desenham as laterais abertas da caixa de seleção, por escala (ADR 0004). */
   open_bounds?: OpenBounds | null;
@@ -1759,6 +1769,7 @@ export interface IndexLineRequest {
   scale?: ChartScale;
   class_slugs?: string[];
   material_ids?: number[] | null;
+  include_computed?: boolean;
   index: IndexIn;
   level?: number | null;
   /** A map point in the map's reading units (D-70). */
@@ -2320,6 +2331,8 @@ export interface QualitySlice {
 export interface DashboardOverview {
   materials: number;
   demo_materials: number;
+  /** D-309: cristais calculados por DFT que ficaram de fora. */
+  computed_left_out?: number;
   classes: number;
   properties: number;
   coverage: Coverage;

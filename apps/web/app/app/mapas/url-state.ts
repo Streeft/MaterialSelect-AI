@@ -22,6 +22,8 @@ export interface MapUrlState {
   scale: ChartScale;
   envelopeShape: "hull" | "ellipse";
   selectedClasses: string[];
+  /** D-309: only written when on, so older links and the clean URL stay as they are. */
+  includeComputed?: boolean;
   showEnvelopes: boolean;
   showIntervals: boolean;
   showLabels: boolean;
@@ -90,7 +92,12 @@ function sanitizeMapState(raw: Record<string, unknown>): Partial<MapUrlState> {
   if (Array.isArray(selectedClasses) && selectedClasses.every(isString)) {
     out.selectedClasses = selectedClasses;
   }
-  for (const key of ["showEnvelopes", "showIntervals", "showLabels"] as const) {
+  for (const key of [
+    "showEnvelopes",
+    "showIntervals",
+    "showLabels",
+    "includeComputed",
+  ] as const) {
     const value = own(key);
     if (isBool(value)) out[key] = value;
   }
@@ -130,6 +137,7 @@ export function applyMapState(
     scale: decoded.scale ?? defaults.scale,
     envelopeShape: decoded.envelopeShape ?? defaults.envelopeShape,
     selectedClasses: decoded.selectedClasses ?? defaults.selectedClasses,
+    ...(decoded.includeComputed ? { includeComputed: true } : {}),
     showEnvelopes: decoded.showEnvelopes ?? defaults.showEnvelopes,
     showIntervals: decoded.showIntervals ?? defaults.showIntervals,
     showLabels: decoded.showLabels ?? defaults.showLabels,

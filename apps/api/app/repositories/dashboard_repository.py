@@ -33,7 +33,7 @@ from app.models.property_definition import PropertyDefinition
 from app.models.saved_chart import SavedChart
 from app.models.selection import SelectionStudy
 from app.models.source import Source
-from app.repositories.visibility import visible_materials
+from app.repositories.visibility import visible_materials, without_computed_crystals
 
 # 1 for a row carrying a number, 0 for a row declaring absence — and the mirror
 # of it. Summing these is what lets one GROUP BY return both counts, instead of
@@ -115,6 +115,8 @@ class DashboardRepository:
         class_ids = self.filtered_class_ids()
         if class_ids is not None:
             conditions.append(Material.class_id.in_(class_ids or {-1}))
+        else:
+            conditions.append(without_computed_crystals())
         if self.filters.subclasses:
             # D-250: several subclasses are a union — any of them passes.
             conditions.append(Material.subclass.in_(self.filters.subclasses))
