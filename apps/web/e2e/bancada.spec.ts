@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./session";
 import { describeFound, runAxe } from "./axe";
+import { carryToTray } from "./tray";
 
 /**
  * D-259: the bench, in the real browser over the real API. Two materials go into the tray by the
@@ -21,7 +22,7 @@ async function fillTray(page: Page) {
   await page.getByRole("button", { name: /^Metais/ }).click();
   const drawer = page.getByRole("region", { name: "Gaveta de Metais" });
   for (const name of [STEEL, ALUMINIUM]) {
-    await drawer.getByRole("button", { name: `Levar ${name} para a bandeja` }).click();
+    await carryToTray(page, drawer.getByRole("button", { name: `Levar ${name} para a bandeja` }));
   }
   await expect(page.getByRole("button", { name: "Bandeja, 2 itens" }).first()).toBeVisible();
 }

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./session";
 import { describeFound, runAxe } from "./axe";
+import { carryToTray } from "./tray";
 
 /**
  * D-258: the tray, in the real browser over the real API. What a reader carries is kept in the
@@ -40,9 +41,9 @@ test.afterEach(async ({ page }) => {
 
 test("bandeja: levar pela gaveta, ver a contagem, recarregar, mover para Fixações e tirar com Desfazer", async ({ page }) => {
   await openDrawer(page);
-  await page.getByRole("button", { name: "Levar Aço Demo B para a bandeja" }).click();
+  await carryToTray(page, page.getByRole("button", { name: "Levar Aço Demo B para a bandeja" }));
   await expect(page.getByText("Aço Demo B foi para a bandeja.")).toBeVisible();
-  await page.getByRole("button", { name: "Levar Liga Alumínio Demo A para a bandeja" }).click();
+  await carryToTray(page, page.getByRole("button", { name: "Levar Liga Alumínio Demo A para a bandeja" }));
   await expect(page.getByRole("button", { name: "Bandeja, 2 itens" }).first()).toBeVisible();
   // The command now says where the thing is.
   await expect(page.getByRole("button", { name: "Aço Demo B: na bandeja" })).toHaveAttribute("aria-pressed", "true");
@@ -105,8 +106,8 @@ test("bandeja: arrastar um envelope até a zona de soltar", async ({ page }) => 
 
 test("bandeja: o material levado vai para a peça de um projeto, arrastando e pelo menu", async ({ page }) => {
   await openDrawer(page);
-  await page.getByRole("button", { name: "Levar Liga Alumínio Demo A para a bandeja" }).click();
-  await page.getByRole("button", { name: "Levar Aço Demo B para a bandeja" }).click();
+  await carryToTray(page, page.getByRole("button", { name: "Levar Liga Alumínio Demo A para a bandeja" }));
+  await carryToTray(page, page.getByRole("button", { name: "Levar Aço Demo B para a bandeja" }));
   await expect(page.getByRole("button", { name: "Bandeja, 2 itens" }).first()).toBeVisible();
 
   await page.goto("/app/projetos");
