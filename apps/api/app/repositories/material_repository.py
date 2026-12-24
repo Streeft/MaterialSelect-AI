@@ -47,7 +47,7 @@ from app.models.material_property_value import MaterialPropertyValue
 from app.models.property_definition import PropertyDefinition
 from app.models.source import Source
 from app.repositories.text_sql import folded
-from app.repositories.visibility import visible_materials
+from app.repositories.visibility import visible_materials, without_computed_crystals
 
 
 @dataclass
@@ -213,6 +213,8 @@ class MaterialRepository:
         com_referencia: bool = False,
         *,
         with_values: bool = True,
+        include_computed: bool = False,
+        load_computed: bool = False,
     ) -> tuple[list[Material], SearchFacts]:
         """Active materials matching a query (D-55, D-105), with what the search knows.
 
@@ -226,6 +228,9 @@ class MaterialRepository:
         ``with_values=False`` leaves ``property_values`` unloaded (D-231): the
         catalogue listing asks for :meth:`value_facts` and :meth:`sort_values`
         instead, and must not touch the collection (it would load per row).
+
+        ``load_computed=True`` brings the computed crystals (D-309) without making
+        them part of the answer: the caller counts them per class and drops them.
         """
         loaders = [
             joinedload(Material.material_class),
@@ -246,6 +251,8 @@ class MaterialRepository:
         )
         if com_referencia:
             stmt = stmt.where(has_reference_cond)
+        if not include_computed and not load_computed:
+            stmt = stmt.where(without_computed_crystals())
 
         facts = SearchFacts()
 
@@ -266,6 +273,8 @@ class MaterialRepository:
             )
             if com_referencia:
                 undetermined_query = undetermined_query.where(has_reference_cond)
+            if not include_computed:
+                undetermined_query = undetermined_query.where(without_computed_crystals())
             facts.undetermined = self.db.execute(undetermined_query).scalar_one()
 
         score_terms = [_term_score(term) for term in extract_positive_terms(parsed)]
@@ -519,6 +528,7 @@ class MaterialRepository:
             .where(MaterialPropertyValue.is_missing.is_(False))
             .where(Material.is_active.is_(True))
             .where(visible_materials(self.viewer_id))
+            .where(without_computed_crystals())
         )
         return list(self.db.execute(stmt).scalars().unique().all())
 

@@ -594,6 +594,33 @@ class SelectionStageNode:
     ids: IdSelection | None = None
 
 
+def named_by(stages: list[SelectionStageNode]) -> tuple[set[str], set[int]]:
+    """``(class slugs, record ids)`` the enabled stages ask for by name (D-309).
+
+    Only what a stage *keeps* counts: excluding a class does not ask for it.
+    """
+    classes: set[str] = set()
+    ids: set[int] = set()
+
+    def walk(group: ConstraintGroupNode) -> None:
+        for constraint in group.constraints:
+            if constraint.operator is Operator.IN_CLASS:
+                classes.update(constraint.class_slugs)
+        for child in group.children:
+            walk(child)
+
+    for stage in stages:
+        if not stage.enabled:
+            continue
+        if stage.root is not None:
+            walk(stage.root)
+        if stage.tree is not None:
+            classes.update(stage.tree.class_slugs)
+        if stage.ids is not None:
+            ids.update(stage.ids.record_ids)
+    return classes, ids
+
+
 def has_value(record: RecordSnapshot, slug: str | None) -> bool:
     """Return True if ``record`` holds *any* datum under ``slug``.
 

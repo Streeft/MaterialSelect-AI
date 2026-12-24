@@ -87,6 +87,8 @@ class OverviewOut(BaseModel):
         description="As propriedades menos preenchidas, da pior para a melhor"
     )
     filters: FiltersOut | None = Field(default=None, description="Filtros aplicados (D-193)")
+    #: Computed crystals the default reading set aside (D-309).
+    computed_left_out: int = 0
 
 
 class BoxOut(BaseModel):

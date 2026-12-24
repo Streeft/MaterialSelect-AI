@@ -26,6 +26,8 @@ export interface CatalogQuestionUrl {
   subclasse: string;
   qualidade: QualityFilter;
   demo: DemoFilter;
+  /** D-309: "sim" brings the computed crystals. */
+  calculados: "" | "sim";
   pagina: number;
   ordenar: string;
   direcao: "asc" | "desc";
@@ -45,6 +47,7 @@ export const CATALOG_QUESTION_URL: UrlSpec<CatalogQuestionUrl> = {
     defaultValue: "",
   },
   demo: { param: "demo", codec: enumCodec<DemoFilter>(["", "sim", "nao"]), defaultValue: "" },
+  calculados: { param: "calculados", codec: enumCodec<"" | "sim">(["", "sim"]), defaultValue: "" },
   pagina: { param: "pagina", codec: pageCodec, defaultValue: 1 },
   ordenar: { param: "ordenar", codec: textCodec, defaultValue: "relevancia" },
   direcao: { param: "direcao", codec: enumCodec(["asc", "desc"] as const), defaultValue: "asc" },
@@ -66,6 +69,7 @@ export function catalogQuestion(url: CatalogQuestionUrl, text: string): CatalogQ
     limit: CATALOG_PAGE_SIZE,
     offset: (url.pagina - 1) * CATALOG_PAGE_SIZE,
     facetas: true,
+    ...(url.calculados === "sim" ? { calculados: true } : {}),
   };
 }
 

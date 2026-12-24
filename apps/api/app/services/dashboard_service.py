@@ -54,6 +54,7 @@ from app.models.enums import BetterDirection, DataQuality
 from app.models.property_definition import PropertyDefinition
 from app.repositories.dashboard_repository import DashboardRepository
 from app.repositories.release_count_repository import ReleaseCountRepository
+from app.repositories.visibility import count_computed_crystals
 from app.schemas.dashboard import (
     ActivityOut,
     AIDayOut,
@@ -242,6 +243,9 @@ class DashboardService:
         return OverviewOut(
             materials=materials,
             demo_materials=demo_materials,
+            computed_left_out=(
+                0 if self.filters.class_slug else count_computed_crystals(self.repo.db)
+            ),
             classes=classes,
             properties=property_count,
             coverage=total,

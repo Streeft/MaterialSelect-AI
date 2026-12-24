@@ -1,5 +1,6 @@
 "use client";
 
+import { ComputedCrystalsNote } from "@/components/ComputedCrystalsNote";
 import { useState, type ReactNode } from "react";
 import type { Candidate, Contribution, RunResult } from "@/lib/types";
 import Link from "next/link";
@@ -447,6 +448,7 @@ export function ResultsView({
       {peek ? <CandidatePeek candidate={peek} onClose={() => setPeek(null)} /> : null}
       {/* D-265: the server says whether these candidates rest on demonstration data. */}
       <DemoDataBadge includesDemo={result.includes_demo} />
+      <ComputedCrystalsNote leftOut={result.computed_left_out} />
       {/* The answer first: who won, and why — or, honestly, that nobody did. */}
       <WinnerCard result={result} winner={winner} />
 

@@ -19,7 +19,7 @@ mudasse. Aqui a inclinação é **derivada da própria expressão**
 
 ```mermaid
 flowchart LR
-  A[Materiais ativos] --> B{Tem valor nos dois eixos?}
+  A[Materiais ativos, sem os cristais calculados: D-309] --> B{Tem valor nos dois eixos?}
   B -- não --> X[excluded + motivo]
   B -- sim --> C{Escala log e valor ≤ 0?}
   C -- sim --> X

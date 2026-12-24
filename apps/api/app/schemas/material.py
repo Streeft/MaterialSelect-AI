@@ -478,6 +478,8 @@ class MaterialSearchOut(BaseModel):
     facets: CatalogFacetsOut | None = None
     #: Present only when the query asked about composition.
     composition: CompositionSearchOut | None = None
+    #: Computed crystals the default reading set aside (D-309).
+    computed_left_out: int = 0
 
 
 class ChartPoint(BaseModel):

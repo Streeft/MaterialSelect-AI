@@ -26,14 +26,6 @@ class SearchService:
                 Candidate(
                     name,
                     class_name,
-                    SearchHit(kind="material", id=id_, name=name, class_name=class_name),
-                )
-                for id_, name, class_name in self.repo.materials()
-            ],
-            [
-                Candidate(
-                    name,
-                    class_name,
                     SearchHit(kind="process", id=id_, name=name, class_name=class_name, slug=slug),
                 )
                 for id_, name, class_name, slug in self.repo.processes()
@@ -47,7 +39,18 @@ class SearchService:
                 for id_, name in self.repo.studies()
             ],
         ]
-        items: list[SearchHit] = []
+        # D-309: thousands of crystal formulas would crowd the alloys out of the few
+        # lines there are, so they only take the ones the other materials left.
+        everyday: list[Candidate] = []
+        crystals: list[Candidate] = []
+        for id_, name, class_name, computed in self.repo.materials():
+            hit = SearchHit(kind="material", id=id_, name=name, class_name=class_name)
+            (crystals if computed else everyday).append(Candidate(name, class_name, hit))
+        materials = rank(query, everyday, limit)
+        if len(materials) < limit:
+            materials += rank(query, crystals, limit - len(materials))
+
+        items: list[SearchHit] = [c.ref for c in materials if isinstance(c.ref, SearchHit)]
         for candidates in groups:
             for candidate in rank(query, candidates, limit):
                 assert isinstance(candidate.ref, SearchHit)

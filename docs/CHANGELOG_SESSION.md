@@ -120,6 +120,16 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 268 — 24/12/26 — Filtro dos cristais calculados (D-309) e Wikidata em produção
+
+**O que mudou.** Os cristais do JARVIS ficam fora de listas, mapas, seleções e painel até alguém pedir. As telas dizem quantos ficaram de
+fora. A Wikidata foi importada em produção em 24/12/2026: 101 itens e 234 valores, com snapshot do banco antes. O JARVIS ainda não foi
+importado. Sem migração. Pede o Deploy da API.
+
+**Testes.** `test_computed_crystals.py` (20 casos) e `ComputedCrystalsNote.test.tsx` (3 casos). Conferido no navegador com o JARVIS num banco local.
+
+---
+
 ## Sessão 267 — 24/12/26 — Dados abertos ao lado da demonstração (D-308)
 
 **O que mudou.** O importador aceita os três pacotes da D-305 sem apagar o catálogo de demonstração, conferidos por hash. Quatro ações

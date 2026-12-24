@@ -37,6 +37,7 @@ import type {
   SelectionUniverse,
   SuggestAction,
 } from "@/lib/types";
+import { ComputedCrystalsNote } from "@/components/ComputedCrystalsNote";
 import { ptBR } from "@/lib/i18n";
 import { toMapBox } from "@/lib/mapBox";
 import { isVisibleAt, optionsAtLevel } from "@/lib/depth";
@@ -195,6 +196,8 @@ function MapsPageContent() {
     decodedState?.selectedClasses ?? [],
   );
   const [showEnvelopes, setShowEnvelopes] = useState(decodedState?.showEnvelopes ?? true);
+  // D-309: the computed crystals join the map only when asked.
+  const [includeComputed, setIncludeComputed] = useState(decodedState?.includeComputed ?? false);
   const [showIntervals, setShowIntervals] = useState(decodedState?.showIntervals ?? true);
   const [showLabels, setShowLabels] = useState(decodedState?.showLabels ?? false);
   const [indexMode, setIndexMode] = useState(decodedState?.indexMode ?? "none"); // "none" | slug | "custom"
@@ -414,6 +417,7 @@ function MapsPageContent() {
       scale,
       envelope_shape: envelopeShape,
       class_slugs: selectedClasses,
+      ...(includeComputed ? { include_computed: true } : {}),
       material_ids: universe === "material" && restrictedIds.length > 0 ? restrictedIds : null,
       process_ids: universe === "process" && restrictedIds.length > 0 ? restrictedIds : null,
       highlight_material_ids: universe === "material" ? highlightIds : [],
@@ -436,6 +440,7 @@ function MapsPageContent() {
       scale,
       envelopeShape,
       selectedClasses,
+      includeComputed,
       restrictedIds,
       highlightIds,
       activeIndex,
@@ -616,6 +621,7 @@ function MapsPageContent() {
       y: effectiveYProperty,
       scale,
       class_slugs: selectedClasses,
+      ...(includeComputed ? { include_computed: true } : {}),
       material_ids: restrictedIds.length > 0 ? restrictedIds : null,
       index: activeIndex,
       level: through ? null : live.line,
@@ -629,6 +635,7 @@ function MapsPageContent() {
     effectiveYProperty,
     scale,
     selectedClasses,
+    includeComputed,
     restrictedIds,
     live.line,
   ]);
@@ -781,6 +788,7 @@ function MapsPageContent() {
       scale,
       envelopeShape,
       selectedClasses,
+      ...(includeComputed ? { includeComputed: true } : {}),
       showEnvelopes,
       showIntervals,
       showLabels,
@@ -838,6 +846,7 @@ function MapsPageContent() {
       setDisplayScale(applied.scale);
     }
     if (applied.selectedClasses) setSelectedClasses(applied.selectedClasses);
+    setIncludeComputed(applied.includeComputed ?? false);
     if (applied.showEnvelopes !== undefined) setShowEnvelopes(applied.showEnvelopes);
     if (applied.showIntervals !== undefined) setShowIntervals(applied.showIntervals);
     if (applied.showLabels !== undefined) setShowLabels(applied.showLabels);
@@ -1107,6 +1116,13 @@ function MapsPageContent() {
                 reportExport
                 recordLabel={universe === "process" ? t.columnProcess : undefined}
               />
+              {universe === "material" ? (
+                <ComputedCrystalsNote
+                  leftOut={map.data.computed_left_out}
+                  included={includeComputed}
+                  onInclude={setIncludeComputed}
+                />
+              ) : null}
               {/* D-269: find a point by name; it is highlighted by the server. */}
               <MapSearch
                 points={map.data.points}

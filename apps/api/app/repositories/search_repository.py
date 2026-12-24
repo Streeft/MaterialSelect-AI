@@ -22,7 +22,7 @@ from app.models.material_class import MaterialClass
 from app.models.notebook import Notebook
 from app.models.process import Process, ProcessClass
 from app.models.selection import SelectionStudy
-from app.repositories.visibility import visible_materials
+from app.repositories.visibility import computed_crystals, visible_materials
 
 
 class SearchRepository:
@@ -31,14 +31,15 @@ class SearchRepository:
         self.viewer_id = viewer_id
         self.project_id = project_id
 
-    def materials(self) -> list[tuple[int, str, str]]:
+    def materials(self) -> list[tuple[int, str, str, bool]]:
+        """``(id, name, class, is a computed crystal)``: the crystals rank last (D-309)."""
         stmt = (
-            select(Material.id, Material.name, MaterialClass.name)
+            select(Material.id, Material.name, MaterialClass.name, computed_crystals())
             .join(MaterialClass, Material.class_id == MaterialClass.id)
             .where(Material.is_active.is_(True))
             .where(visible_materials(self.viewer_id))
         )
-        return [(row[0], row[1], row[2]) for row in self.db.execute(stmt).all()]
+        return [(row[0], row[1], row[2], bool(row[3])) for row in self.db.execute(stmt).all()]
 
     def processes(self) -> list[tuple[int, str, str, str]]:
         stmt = (

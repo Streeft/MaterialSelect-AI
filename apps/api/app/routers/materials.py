@@ -73,6 +73,9 @@ def list_materials(
         default=False,
         description="Filtra apenas materiais que possuem ao menos uma propriedade com referência bibliográfica (TM6).",
     ),
+    calculados: bool = Query(
+        default=False, description="Inclui os cristais calculados por DFT (D-309)"
+    ),
     limit: int | None = _PAGE_LIMIT,
     offset: int = _PAGE_OFFSET,
     db: Session = Depends(get_db),
@@ -85,7 +88,11 @@ def list_materials(
     many matched, so a caller can page without changing the body's shape.
     """
     result = MaterialService(db, user, unit_choices).list_materials(
-        search, com_referencia=com_referencia, offset=offset, limit=limit
+        search,
+        com_referencia=com_referencia,
+        offset=offset,
+        limit=limit,
+        include_computed=calculados,
     )
     response.headers["X-Total-Count"] = str(result.total)
     return result.items
@@ -120,6 +127,9 @@ def search_materials(
         description="relevancia, nome, classe ou o slug de uma propriedade (ausentes por último)",
     ),
     direcao: Literal["asc", "desc"] = Query(default="asc"),
+    calculados: bool = Query(
+        default=False, description="Inclui os cristais calculados por DFT (D-309)"
+    ),
     limit: int | None = _PAGE_LIMIT,
     offset: int = _PAGE_OFFSET,
     facetas: bool = Query(default=False, description="Inclui as contagens por filtro (D-217)"),
@@ -151,6 +161,7 @@ def search_materials(
         limit=limit,
         with_facets=facetas,
         with_key_values=resumo,
+        include_computed=calculados,
     )
 
 
