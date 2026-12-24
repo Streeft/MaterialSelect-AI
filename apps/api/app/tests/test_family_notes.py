@@ -23,9 +23,7 @@ from app.domain.family_notes import (
 )
 from app.domain.glossary import NUMBER_WITH_UNIT
 
-LICENSE = (
-    "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório."
-)
+LICENSE = "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório."
 
 
 def _note(**overrides: object) -> dict[str, object]:
