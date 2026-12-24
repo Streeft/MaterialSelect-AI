@@ -90,7 +90,6 @@ MAX_COLUMN_CHARS = 60
 _UNKNOWN = {"quantidade": "desconhecida", "dificuldade": "desconhecida"}
 
 INTERRUPTED = "A geração foi interrompida antes de terminar (o app reiniciou). Gere de novo."
-AI_FAILED = "A IA não conseguiu responder agora. Tente de novo em alguns minutos."
 UNEXPECTED = "Erro inesperado ao gerar. Tente de novo; se persistir, avise o professor."
 
 
@@ -310,7 +309,7 @@ class StudioService:
             logger.warning(
                 "Geração do Estúdio: IA indisponível (artefato %s): %s", artifact_id, exc
             )
-            self._fail(artifact, AI_FAILED)
+            self._fail(artifact, exc.reader)
         except ValidationError as exc:
             self._fail(artifact, str(exc))
         except Exception:  # noqa: BLE001 - a job has no caller to raise to

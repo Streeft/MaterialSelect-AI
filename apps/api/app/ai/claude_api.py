@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.ai.model_base import CallLimits, ModelProviderBase, parse_json_object
-from app.ai.provider import AIProvider, AIUnavailableError
+from app.ai.provider import AI_REFUSED, AIProvider, AIUnavailableError
 from app.config import Settings
 from app.config import settings as default_settings
 
@@ -121,7 +121,9 @@ class ClaudeAPIProvider(ModelProviderBase):
         # reading, and treating it as empty JSON would report the wrong problem.
         stop_reason = getattr(response, "stop_reason", None)
         if stop_reason == "refusal":
-            raise AIUnavailableError("O modelo se recusou a responder. Nada foi proposto.")
+            raise AIUnavailableError(
+                "O modelo se recusou a responder. Nada foi proposto.", reader=AI_REFUSED
+            )
         if stop_reason == "max_tokens":
             raise AIUnavailableError(
                 "A resposta do modelo foi truncada antes de fechar o JSON "

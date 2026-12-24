@@ -42,7 +42,7 @@ from typing import Any
 from app import __version__
 from app.ai.google_quota import is_google_host, quota_message
 from app.ai.model_base import CallLimits, ModelProviderBase, parse_json_object
-from app.ai.provider import AIProvider, AIUnavailableError
+from app.ai.provider import AI_REFUSED, AIProvider, AIUnavailableError
 from app.config import Settings
 from app.config import settings as default_settings
 from app.knowledge.embeddings import is_daily_quota, retry_after_of
@@ -462,13 +462,16 @@ def _answer_of(payload: dict) -> str:
         )
     if reason == "content_filter":
         raise AIUnavailableError(
-            "O filtro de conteúdo do provedor bloqueou a resposta. Nada foi proposto."
+            "O filtro de conteúdo do provedor bloqueou a resposta. Nada foi proposto.",
+            reader=AI_REFUSED,
         )
 
     message = first.get("message")
     content = message.get("content") if isinstance(message, dict) else None
     if isinstance(message, dict) and message.get("refusal"):
-        raise AIUnavailableError(f"O modelo recusou-se a responder: {message['refusal']}"[:300])
+        raise AIUnavailableError(
+            f"O modelo recusou-se a responder: {message['refusal']}"[:300], reader=AI_REFUSED
+        )
     if isinstance(content, list):
         # Some servers answer with content parts instead of a plain string.
         content = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
@@ -533,7 +536,7 @@ class QuotaExhaustedError(AIUnavailableError):
     """
 
     def __init__(self, message: str, *, retry_after: float | None, daily: bool) -> None:
-        super().__init__(message)
+        super().__init__(message, reader=message.removesuffix(" (429)"))
         self.retry_after = retry_after
         self.daily = daily
 

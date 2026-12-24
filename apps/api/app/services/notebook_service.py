@@ -918,7 +918,7 @@ class NotebookService:
     @staticmethod
     def _call(request: Callable[[], dict]) -> dict:
         """Run a provider call. ``AIUnavailableError`` propagates as it is: the
-        app turns it into a 503 carrying the provider's own message."""
+        app logs the provider's message and answers a 503 with the reader's (D-306)."""
         raw = request()
         if not isinstance(raw, dict):
             raise AIUnavailableError("O provedor de IA respondeu num formato inesperado.")

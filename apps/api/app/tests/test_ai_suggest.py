@@ -353,12 +353,14 @@ def test_nothing_valid_falls_back_to_the_rules(
 def test_a_provider_failure_degrades_to_local_rules(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    provider = _LyingProvider(error=AIUnavailableError("A cota gratuita do Google acabou."))
+    provider = _LyingProvider(
+        error=AIUnavailableError("429 em api.exemplo.test", reader="A cota gratuita acabou.")
+    )
     monkeypatch.setattr(ai_service, "get_provider", lambda *_a, **_k: provider)
     body = _ok(client, "catalogo", {})
     assert body["degraded"] is True
     assert body["suggestions"]
-    assert "cota gratuita" in body["notice"]
+    assert "cota gratuita" in body["notice"] and "exemplo.test" not in body["notice"]
 
 
 def test_an_unexpected_provider_crash_also_degrades(

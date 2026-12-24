@@ -916,6 +916,9 @@ depois de três novas tentativas. Um trecho que o servidor sempre recusa
 aparece como `::warning::` em toda execução e fica pendente, sem travar os
 outros; tirá-lo de vez é tirar o documento pela lista de remoção.
 
+**Desativado por decisão do autor (24/12/2026).** A ingestão consome demais a cota diária do
+Neon: não reativar nem rodar sem pedido dele. O texto abaixo fica como referência.
+
 **Só manual (D-203).** O `schedule` foi retirado de `conhecimento.yml`: a execução
 noturna fazia até ~1000 pedidos ao Gemini por dia contra o banco e puxava banda
 de Git LFS (1 GB/mês no plano grátis), e o Neon grátis antigo estourou a cota

@@ -846,8 +846,8 @@ código, o `mock`.
 | Rodar o plano de novo | `POST /ai/plan/run` | — (sem modelo) | — | — | — |
 | Agente de conversa | `POST /ai/agent/turn` | regras primeiro; modelo só se elas não respondem | — | — | — |
 | Explicar estudo / laudo | `POST /ai/explain`, relatórios | `explain` | JSON estrito | prosa determinística | 503 / laudo sem narrativa |
-| Chat do Caderno | `POST /notebooks/{id}/chat` | `answer` | JSON estrito + embeddings (orçamento 2 s) | trechos citados | 503 com a mensagem |
-| Guia do Caderno | `POST /notebooks/{id}/guia` | `digest` | JSON estrito | aberturas das fontes | 503 com a mensagem |
+| Chat do Caderno | `POST /notebooks/{id}/chat` | `answer` | JSON estrito + embeddings (orçamento 2 s) | trechos citados | 503 com a frase para quem lê (D-306) |
+| Guia do Caderno | `POST /notebooks/{id}/guia` | `digest` | JSON estrito | aberturas das fontes | 503 com a frase para quem lê (D-306) |
 | Estúdio | jobs do Estúdio | `studio` | JSON estrito (SVG por código; áudio/vídeo como roteiro) | montagem determinística | job com erro |
 | Busca na web dos Cadernos | fontes externas | — (grounding do Gemini, `WEB_SEARCH_*`) | `generateContent` com Google Search | desligada | mensagem em PT-BR |
 | Sugestões de 16 ferramentas | `POST /ai/suggest` | `suggest` (teto próprio) | JSON estrito | regras da ferramenta | regras locais, `degraded` |
@@ -1200,7 +1200,8 @@ alto, cada uma com a mensagem que diz qual botão girar.
 `/status` responde mesmo com a camada desligada (dizendo isso); as demais rotas
 retornam 400 — estar desligada é um estado de configuração, não uma falha.
 
-**Um provedor que não responde é 503, com a mensagem dele.** A distinção importa
+**Um provedor que não responde é 503, com uma frase para quem lê.** A mensagem do
+provedor vai só para o log ([D-306](DECISIONS.md)). A distinção importa
 e são dois erros diferentes: falhar ao *construir* o provedor (camada desligada,
 `AI_PROVIDER` desconhecido) é 400, traduzido em `AIService._provider`; falhar na
 *chamada* (chave rejeitada, modelo desconhecido, tempo esgotado) é 503, via o

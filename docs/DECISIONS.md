@@ -16778,3 +16778,25 @@ Seleção. Sem derivação possível, o material é indeterminado, com o motivo 
 Manual v971 (vol. I e II) e `ansys/pymaterials-manager` (MIT). Nenhum arquivo foi aberto num solver (TM5-e).
 
 **Migração:** nenhuma.
+
+---
+
+## D-306 — Falha da IA: uma frase para quem lê, o detalhe no log
+
+**Data:** 24/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Estende a D-247 do Estúdio ao resto do app.
+
+**Contexto.** Quando a IA falha, a mensagem do provedor cita o host, variáveis de ambiente e às vezes um pedaço da resposta. A
+D-247 tirou isso do Estúdio. O chat e o guia dos Cadernos, a explicação, a proposta, as sugestões, o assistente e o laudo ainda mostravam.
+
+**Decisão.**
+
+1. `AIUnavailableError` leva duas mensagens: `str(exc)`, para o log, e `exc.reader`, para a tela. Sem outra, vale "A IA não conseguiu
+   responder agora. Tente de novo em alguns minutos."
+2. Duas falhas têm frase própria, porque quem lê pode agir: cota gratuita esgotada, com o prazo, e pedido recusado pelo modelo. O
+   Estúdio também passa a dizê-las: antes mandava tentar em minutos mesmo com a cota do dia esgotada.
+3. O motivo técnico sai no `fly logs` e no diagnóstico de Aparência, "Testar a IA agora".
+4. A camada desligada ou mal configurada continua com a mensagem de configuração (400).
+
+**Migração:** nenhuma.

@@ -268,7 +268,8 @@ class TestWithoutTheModel:
         provider(AIUnavailableError("tempo esgotado"))
         body = _turn(client, text=VAGUE)
         assert body["answered_by"] == "rules"
-        assert "tempo esgotado" in body["notice"]
+        assert "regras do app" in body["notice"]
+        assert "tempo esgotado" not in body["notice"]
 
 
 class TestQuotaNotices:

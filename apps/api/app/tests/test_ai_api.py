@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.ai.mock import MockAIProvider
-from app.ai.provider import AIProvider, AIUnavailableError, ProblemContext
+from app.ai.provider import AI_FAILED, AIProvider, AIUnavailableError, ProblemContext
 from app.knowledge.retrieval import SearchResult
 from app.services import ai_service
 from app.services.ai_service import AIService
@@ -639,10 +639,14 @@ class TestProviderFailureIsNotA500:
     def _use_failing_provider(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(ai_service, "get_provider", lambda *_a, **_k: self._FailingProvider())
 
-    def test_explain_answers_503_with_the_provider_message(self, client: TestClient) -> None:
+    def test_explain_answers_503_and_logs_the_provider_message(
+        self, client: TestClient, caplog: pytest.LogCaptureFixture
+    ) -> None:
         # Criar o estudo não passa pela camada de IA, então o provedor quebrado
         # não atrapalha aqui — a falha tem de vir da chamada em `explain`.
         study_id = TestExplanation()._study_id(client)
         response = client.post("/api/ai/explain", json={"study_id": study_id})
         assert response.status_code == 503, response.text
-        assert response.json()["detail"] == self._FailingProvider.MESSAGE
+        # D-306: the reader gets a sentence; the host and the cause go to the log.
+        assert response.json()["detail"] == AI_FAILED
+        assert self._FailingProvider.MESSAGE in caplog.text

@@ -634,7 +634,7 @@ class TestDegradation:
         use_provider(_PlanProvider(error=AIUnavailableError("A resposta não veio em JSON válido.")))
         body = _plan(client, SKI)
         assert body["degraded"] is True
-        assert "regras locais" in body["notice"] and "JSON" in body["notice"]
+        assert "regras locais" in body["notice"] and "JSON" not in body["notice"]
         assert [c["name"] for c in body["components"]][0] == "Camada externa"
 
     def test_a_model_answer_without_components_degrades(
@@ -668,7 +668,7 @@ class TestDegradation:
         monkeypatch.setattr(ai_service, "get_provider", lambda *_a, **_k: provider)
         monkeypatch.setattr(ai_service.default_settings, "ai_daily_requests", 5)
         body = _plan(client, SKI)
-        assert body["degraded"] is True and "30s" in body["notice"]
+        assert body["degraded"] is True and "30s" not in body["notice"]
         assert provider.calls == 1 and _used(db_session, test_user) == 0
 
     def test_over_the_daily_quota_the_rules_answer_and_the_model_is_not_called(

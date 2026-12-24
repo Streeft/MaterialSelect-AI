@@ -120,6 +120,15 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 266 — 24/12/26 — Falha da IA com frase para quem lê (D-306)
+
+**O que mudou.** Quando a IA falha, nenhuma tela mostra mais a mensagem do provedor. Cota esgotada e pedido recusado têm frase
+própria. A checklist pós-deploy fechou. O workflow do Cérebro fica desativado, por decisão do autor. Sem migração. Pede o Deploy da API.
+
+**Testes.** Casos ajustados em `test_ai_api.py`, `test_ai_agent.py`, `test_ai_plan.py` e `test_ai_suggest.py`, e um novo em `test_ai_openai_compat.py`.
+
+---
+
 ## Sessão 265 — 24/12/26 — Dados abertos, CAE por temperatura, Workbench e % atômica (D-305)
 
 **O que mudou.** Coletores do JARVIS-DFT e da Wikidata, com três pacotes prontos para importar. Cartões por temperatura para Nastran e
