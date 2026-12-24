@@ -1,0 +1,148 @@
+$ MaterialSelect AI - cartao de material para Nastran OptiStruct por temperatura
+$ (MATT1, TABLEST, campo largo)
+$
+$ Cartao elastoplastico com uma tabela por temperatura para pre-processamento
+$ CAE. O modulo de Young e a curva plastica de cada temperatura saem das curvas
+$ cadastradas, convertidas por regra declarada no proprio arquivo. As demais
+$ propriedades sao pontos representativos de catalogo, independentes de
+$ temperatura. O arquivo nao interpola nem extrapola, e propriedade nao
+$ cadastrada foi omitida, nunca preenchida com zero nem com valor padrao.
+$ Confira cada valor e o sistema de unidades antes de usar o cartao num modelo.
+$
+$ Material: Liga Exemplo CAE-1 (id 901; classe Metais)
+$ Designacoes: sem designacao cadastrada
+$ Composicao quimica (% em massa): sem composicao cadastrada
+$ Composicao e designacoes sao informativas: nenhum campo do cartao as le.
+$ Sistema de unidades: SI mm-t-s (mm, t, s, N, MPa, K)
+$ Unidades base: comprimento mm, massa t (tonelada), tempo s, forca N, tensao
+$ MPa, temperatura K
+$ Valores convertidos da unidade canonica do catalogo pelo Pint.
+$
+$ Propriedades (valor completo; um campo de largura fixa pode arredondar):
+$ densidade [MAT1 RHO] = 7.85E-09 t*mm^-3; qualidade: ESTIMADO; fonte: Fonte de
+$ teste CAE; licenca: Licenca de teste CAE
+$ modulo de Young [MAT1 E]: um por temperatura, nas curvas abaixo
+$ coeficiente de Poisson [MAT1 NU] = 0.3 adimensional; qualidade: ESTIMADO;
+$ fonte: Fonte de teste CAE; licenca: Licenca de teste CAE
+$ coeficiente de expansao termica [MAT1 A] = 1.2E-05 K^-1; qualidade: ESTIMADO;
+$ fonte: Fonte de teste CAE; licenca: Licenca de teste CAE
+$ condutividade termica: cadastrado, mas fora deste cartao (pertence ao MAT4
+$ (formato nastran-thermal), nao exportado aqui)
+$ calor especifico: cadastrado, mas fora deste cartao (pertence ao MAT4 (formato
+$ nastran-thermal), nao exportado aqui)
+$ modulo de cisalhamento = 80769.2307692 MPa; qualidade: ESTIMADO; derivado: G =
+$ E/2(1+nu), solido isotropico, a partir do E e do nu representativos do
+$ catalogo (informativo: o material isotropico deste cartao e definido por E e
+$ nu, e o solver calcula G a partir deles)
+$ modulo volumetrico = 175000. MPa; qualidade: ESTIMADO; derivado: K =
+$ E/3(1-2nu), solido isotropico, a partir do E e do nu representativos do
+$ catalogo (informativo: o material isotropico deste cartao e definido por E e
+$ nu, e o solver calcula K a partir deles)
+$ temperatura de fusao: nao cadastrado
+$
+$ Familia de temperaturas (2): 293.15 K = 20. degC = 68. degF, 573.15 K = 300.
+$ degC = 572. degF.
+$ Temperatura no cartao em K. O campo de temperatura do seu modelo tem de usar a
+$ mesma unidade.
+$ Entre duas temperaturas quem interpola e o solver, nao este arquivo.
+$
+$ Curva plastica (D-119):
+$ Curva tensao-deformacao: curva id 41 "Tracao CAE-1 (engenharia)"; qualidade:
+$ ESTIMADO; fonte: Fonte de teste CAE; licenca: Licenca de teste CAE; citacao:
+$ Curva inventada para teste nao e ensaio.
+$ Serie exportada: posicao 0; condicoes declaradas: Tracao uniaxial, 20 C.
+$ Temperatura da serie: 293.15 K = 20. degC = 68. degF. A tabela abaixo vale
+$ nela.
+$ Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+$ Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva
+$ id 42 "Modulo de Young temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte
+$ de teste CAE; licenca: Licenca de teste CAE; citacao: Curva inventada para
+$ teste nao e ensaio.
+$ Modulo de Young representativo do catalogo (210000. MPa) NAO usado: o cartao
+$ usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+$ Conversao engenharia -> verdadeira: sigma_t = sigma*(1+eps), eps_t =
+$ ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+$ Pontos depois da tensao maxima de engenharia descartados: 1.
+$ Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+$ Pontos do trecho elastico antes do limite elastico descartados: 1.
+$ Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado
+$ antes da ancoragem: -2.3431E-06.
+$ Pontos depois do escoamento com eps_p < 0 descartados: 0.
+$ Tabela plastica (4 pontos; tensao verdadeira em MPa, deformacao plastica
+$ adimensional):
+$ ponto 2 da serie: eps_p = 0.; sigma_t = 250.3125 MPa
+$ ponto 3 da serie: eps_p = 0.00843533085317; sigma_t = 303. MPa
+$ ponto 4 da serie: eps_p = 0.0467951641694; sigma_t = 399. MPa
+$ ponto 5 da serie: eps_p = 0.110976685307; sigma_t = 470.4 MPa
+$
+$ Curva plastica (D-119):
+$ Curva tensao-deformacao: curva id 41 "Tracao CAE-1 (engenharia)"; qualidade:
+$ ESTIMADO; fonte: Fonte de teste CAE; licenca: Licenca de teste CAE; citacao:
+$ Curva inventada para teste nao e ensaio.
+$ Serie exportada: posicao 1; condicoes declaradas: Tracao uniaxial, 20 C.
+$ Temperatura da serie: 573.15 K = 300. degC = 572. degF. A tabela abaixo vale
+$ nela.
+$ Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+$ Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva
+$ id 42 "Modulo de Young temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte
+$ de teste CAE; licenca: Licenca de teste CAE; citacao: Curva inventada para
+$ teste nao e ensaio.
+$ Modulo de Young representativo do catalogo (210000. MPa) NAO usado: o cartao
+$ usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+$ Conversao engenharia -> verdadeira: sigma_t = sigma*(1+eps), eps_t =
+$ ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+$ Pontos depois da tensao maxima de engenharia descartados: 0.
+$ Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+$ Pontos do trecho elastico antes do limite elastico descartados: 1.
+$ Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado
+$ antes da ancoragem: -1.49967E-06.
+$ Pontos depois do escoamento com eps_p < 0 descartados: 0.
+$ Tabela plastica (3 pontos; tensao verdadeira em MPa, deformacao plastica
+$ adimensional):
+$ ponto 2 da serie: eps_p = 0.; sigma_t = 180.18 MPa
+$ ponto 3 da serie: eps_p = 0.0185559606295; sigma_t = 224.4 MPa
+$ ponto 4 da serie: eps_p = 0.0752810411361; sigma_t = 302.4 MPa
+$
+$ Escrito para o OptiStruct (Altair), que documenta TABLEST com TYPE=PLASTIC. A
+$ documentacao do Autodesk Nastran so admite TABLEST com TYPE=NLELAST e nao le
+$ este cartao. Noutro Nastran, confira o manual da sua versao.
+$ MID = 1 e tabelas 1 a 4: troque se os numeros ja estiverem em uso.
+$ MATT1: E vem da TABLEM1 4, que substitui o E do MAT1. G em branco: o solver o
+$ calcula de E e NU.
+$ TABLEM1 com FLAT = 1: fora das temperaturas da tabela vale o E da ponta, sem
+$ extrapolar.
+$ MATS1: TYPE=PLASTIC, YF=1 (von Mises), HR=1 (isotropico), TID = TABLEST 3.
+$ LIMIT1 = escoamento da temperatura mais baixa, porque o campo nao pode ficar
+$ em branco.
+$ TABLES1: tensao verdadeira x deformacao verdadeira TOTAL, uma por temperatura;
+$ origem, depois o escoamento, com inclinacao igual ao E da mesma temperatura.
+$ O solver so usa estas tabelas com uma temperatura de material no caso de carga
+$ (TEMPERATURE ou TEMP(MATERIAL)).
+$ TREF e GE em branco: parametros do modelo, nao do material (o solver assume
+$ 0,0).
+MAT1*                  1         200000.                             0.3
+*               7.85E-09         1.2E-05
+MATT1*                 1               4
+*
+TABLEM1*               4                                               1
+*
+*                 293.15         200000.          573.15         180000.
+*                   ENDT
+MATS1*                 1               3         PLASTIC
+*                      1               1        250.3125
+TABLEST*               3
+*
+*                 293.15               1          573.15               2
+*                   ENDT
+$ TABLES1 1: 293.15 K = 20. degC = 68. degF
+TABLES1*               1
+*
+*                     0.              0.    0.0012515625        250.3125
+*       0.00995033085317            303. 0.0487901641694            399.
+*         0.113328685307           470.4            ENDT
+$ TABLES1 2: 573.15 K = 300. degC = 572. degF
+TABLES1*               2
+*
+*                     0.              0.        0.001001          180.18
+*        0.0198026272962           224.4 0.0769610411361           302.4
+*                   ENDT

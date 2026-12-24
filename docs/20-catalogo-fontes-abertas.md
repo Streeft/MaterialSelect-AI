@@ -117,6 +117,19 @@ catalogo_oficial_validar (dry-run) ─► catalogo_oficial_importar (revisor hum
 | F4 — Bundle e dry-run | `build_canonical_bundle.py` + `catalogo_oficial_validar`; contagens batem com o manifest. |
 | F5 — Commit | `catalogo_oficial_importar` com o e-mail do revisor (ação do autor no Actions), depois do cutover do D-102. |
 
+## Coletores (D-305)
+
+Em `apps/api`, com a cópia bruta fora do Git:
+
+```powershell
+python -m app.catalog.collectors jarvis-3d fetch --folder ..\..\data\staging
+python -m app.catalog.collectors jarvis-3d build --folder ..\..\data\staging --output jarvis-3d.zip --accessed-on 2026-12-24
+python -m app.catalog.official_import --bundle jarvis-3d.zip --sem-banco
+```
+
+Vale o mesmo para `jarvis-2d` e `wikidata`. O `build` imprime o que entrou e o que ficou fora, por motivo. Uma fonte nova, ou outra
+versão, pede veredito em `fontes.md` antes. O recorte e as recusas estão na [D-305](DECISIONS.md).
+
 ## Ver também
 
 - [`catalogo/fontes.md`](catalogo/fontes.md) — vereditos, condição C0, a

@@ -162,6 +162,7 @@ describe("CaeExportDialog (D-104)", () => {
     ).map((o) => o.value);
     expect(formats).toEqual([
       "mapdl",
+      "workbench",
       "abaqus",
       "nastran",
       "lsdyna",
@@ -169,11 +170,15 @@ describe("CaeExportDialog (D-104)", () => {
       "nastran-thermal",
       "lsdyna-thermal",
       "mapdl-plastic",
+      "workbench-plastic",
       "abaqus-plastic",
       "nastran-plastic",
       "lsdyna-plastic",
       "mapdl-plastic-temp",
+      "workbench-plastic-temp",
       "abaqus-plastic-temp",
+      "nastran-plastic-temp",
+      "lsdyna-plastic-temp",
     ]);
     const systems = Array.from(
       (screen.getByLabelText(t.unitsLabel) as HTMLSelectElement).options,
@@ -264,6 +269,9 @@ const SPECS: CaeFormatSpec[] = [
   spec("lsdyna-plastic", [REQUIRED.density, REQUIRED.young, REQUIRED.poisson], true),
   spec("mapdl-plastic-temp", [REQUIRED.young, REQUIRED.poisson], true, 100, true),
   spec("abaqus-plastic-temp", [REQUIRED.young, REQUIRED.poisson], true, null, true),
+  spec("nastran-plastic-temp", [REQUIRED.young, REQUIRED.poisson], true, null, true),
+  spec("lsdyna-plastic-temp", [REQUIRED.density, REQUIRED.young, REQUIRED.poisson], true, null, true),
+  { ...spec("workbench", [REQUIRED.young, REQUIRED.poisson]), unit_system: "m-kg-s" },
 ];
 
 function summary(id: number, title: string, seriesCount: number, kind = "TENSAO_DEFORMACAO") {
@@ -420,6 +428,28 @@ describe("CaeExportDialog: elastoplastic formats (D-119, D-171)", () => {
     await user.selectOptions(await screen.findByLabelText(x.curve.label), "5");
     expect(screen.getByText(x.series.familySingle)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.download })).toBeDisabled();
+  });
+
+  it("fixes SI for the Workbench file and gives the choice back to the others (D-305)", async () => {
+    const user = userEvent.setup();
+    const { download } = open(loaders());
+    await user.selectOptions(screen.getByLabelText(t.unitsLabel), "mm-t-s");
+    await user.selectOptions(screen.getByLabelText(t.formatLabel), "workbench");
+    await screen.findByText(x.fixedUnits);
+    const units = screen.getByLabelText(t.unitsLabel) as HTMLSelectElement;
+    expect(units).toBeDisabled();
+    expect(units.value).toBe("m-kg-s");
+    await user.selectOptions(screen.getByLabelText(t.formatLabel), "mapdl");
+    expect(units).toBeEnabled();
+    expect(units.value).toBe("mm-t-s");
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("says which solver does not read the file before the download (D-305)", async () => {
+    const user = userEvent.setup();
+    open(loaders());
+    await user.selectOptions(screen.getByLabelText(t.formatLabel), "nastran-plastic-temp");
+    expect(await screen.findByText(/Autodesk Nastran não lê/)).toBeInTheDocument();
   });
 
   it("offers only stress-strain curves", async () => {

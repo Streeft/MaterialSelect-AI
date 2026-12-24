@@ -301,8 +301,11 @@ def validate_semantics(bundle: VerifiedBundle) -> dict[str, int]:
             "name",
             "category",
             "canonical_unit",
-            "physical_dimension",
         )
+        # Empty is an answer: the catalogue writes a dimensionless property (Poisson's
+        # ratio, hardness) with "". Only a dimension nobody declared is refused (D-305).
+        if record.get("physical_dimension") is None:
+            raise OfficialCatalogImportError("Campos obrigatórios ausentes: ['physical_dimension']")
         slug = str(record["slug"])
         if slug in property_slugs:
             raise OfficialCatalogImportError(f"slug de propriedade duplicado: {slug}")

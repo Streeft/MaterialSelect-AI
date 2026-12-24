@@ -416,6 +416,8 @@ class UndeterminedBreakdown(BaseModel):
     elemento_nao_declarado: int = 0
     declarado_ausente: int = 0
     resto_sem_numero: int = 0
+    #: Asked in ``at%`` over a composition that does not close (D-305).
+    atomico_nao_derivado: int = 0
 
 
 class CompositionConditionOut(BaseModel):

@@ -109,6 +109,42 @@ class TestComposition:
         assert response.status_code == 200
         assert [m["name"] for m in response.json()] == [STEEL]
 
+    def test_atomic_percent_reads_the_whole_composition(self, client, db_session: Session) -> None:
+        # D-305. The seeded steel has a balance, so its atomic percent does not exist:
+        # undetermined, with its own reason. A closed composition is compared.
+        source = db_session.execute(select(Source)).scalars().first()
+        metals = db_session.execute(
+            select(MaterialClass).where(MaterialClass.slug == "metais")
+        ).scalar_one()
+        material = Material(name="Liga fechada de teste", class_id=metals.id, is_active=True)
+        db_session.add(material)
+        db_session.flush()
+        for position, element in enumerate(("Cr", "Al")):
+            entry = build_composition_entry(element, value_nominal=50.0, unit="percent")
+            db_session.add(
+                MaterialCompositionEntry(
+                    material_id=material.id,
+                    element=element,
+                    position=position,
+                    value_nominal=entry.value_nominal,
+                    original_unit=entry.original_unit,
+                    normalized_nominal=entry.normalized_nominal,
+                    canonical_unit=entry.canonical_unit,
+                    source_id=source.id,
+                    data_quality="ESTIMADO",
+                )
+            )
+        db_session.commit()
+        # 50 % in mass is about 34 % of the atoms.
+        assert "Liga fechada de teste" in _names(_search(client, "comp:Cr>=40"))
+        body = _search(client, "comp:Cr>=40at%")
+        assert _names(body) == []
+        (condition,) = body["composition"]["conditions"]
+        assert condition["label"] == "Cr ≥ 40 % atômico"
+        assert condition["not_satisfied"] == 1
+        assert condition["undetermined_by_reason"]["atomico_nao_derivado"] == 2
+        assert _names(_search(client, "comp:Cr>=30at%")) == ["Liga fechada de teste"]
+
     def test_a_search_without_composition_reports_nothing_about_it(self, client) -> None:
         assert _search(client, "aço")["composition"] is None
         assert _search(client, "")["total"] == 5

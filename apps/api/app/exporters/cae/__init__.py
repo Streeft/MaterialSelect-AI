@@ -26,11 +26,14 @@ from app.exporters.cae import (
     abaqus,
     lsdyna,
     lsdyna_plastic,
+    lsdyna_temperature,
     lsdyna_thermal,
     mapdl,
     matml,
     nastran,
+    nastran_temperature,
     nastran_thermal,
+    workbench,
 )
 from app.exporters.cae.card import CaeCard
 from app.exporters.cae.quantities import CaeQuantity
@@ -52,8 +55,14 @@ class CaeFormat:
     plastic_max_points: int | None = None
     #: TM5-b1 (D-299): writes every series of the curve, one table per temperature.
     plastic_family: bool = False
+    #: D-305: the one unit system the file is written in; None lets the user choose.
+    #: Only for a format that declares its units, so the reader converts.
+    unit_system: str | None = None
+    #: What else the format does not admit, as a Portuguese clause; None when it does.
+    refuse: Callable[[CaeCard], str | None] | None = None
 
 
+_XML = "application/xml; charset=utf-8"
 _DECK = "text/plain; charset=utf-8"
 
 CAE_FORMATS: dict[str, CaeFormat] = {
@@ -72,7 +81,7 @@ CAE_FORMATS: dict[str, CaeFormat] = {
             "matml",
             matml.LABEL,
             "-matml.xml",
-            "application/xml; charset=utf-8",
+            _XML,
             matml.REQUIRED,
             matml.SUPPORTED,
             matml.render,
@@ -122,6 +131,16 @@ CAE_FORMATS: dict[str, CaeFormat] = {
             lsdyna_thermal.SUPPORTED,
             lsdyna_thermal.render,
         ),
+        CaeFormat(
+            "workbench",
+            workbench.LABEL,
+            "-workbench.xml",
+            _XML,
+            workbench.REQUIRED,
+            workbench.SUPPORTED,
+            workbench.render,
+            unit_system=workbench.SYSTEM,
+        ),
     )
 }
 
@@ -170,13 +189,23 @@ PLASTIC_FORMATS: dict[str, CaeFormat] = {
             lsdyna_plastic.render,
             plastic=True,
         ),
+        CaeFormat(
+            "workbench-plastic",
+            workbench.PLASTIC_LABEL,
+            "-workbench-plastico.xml",
+            _XML,
+            workbench.REQUIRED,
+            workbench.SUPPORTED,
+            workbench.render,
+            plastic=True,
+            unit_system=workbench.SYSTEM,
+        ),
     )
 }
 
-#: TM5-b1 (D-299): the two formats whose temperature column is a plain field of
-#: the same options the one-temperature card writes. Nastran needs a MATT1 with
-#: TABLEST and LS-DYNA another material model (``*MAT_106``); neither is offered
-#: until its card is written from the public description and checked.
+#: TM5-b1: every series of the curve in one card. In MAPDL and Abaqus (D-299) the
+#: temperature is a plain field of the one-temperature options; Nastran needs
+#: ``MATT1`` with ``TABLEST`` and LS-DYNA another material model, ``*MAT_106`` (D-305).
 FAMILY_FORMATS: dict[str, CaeFormat] = {
     f.key: f
     for f in (
@@ -202,6 +231,41 @@ FAMILY_FORMATS: dict[str, CaeFormat] = {
             abaqus.render,
             plastic=True,
             plastic_family=True,
+        ),
+        CaeFormat(
+            "nastran-plastic-temp",
+            nastran_temperature.LABEL,
+            "-nastran-plastico-temperaturas.bdf",
+            _DECK,
+            nastran_temperature.REQUIRED,
+            nastran_temperature.SUPPORTED,
+            nastran_temperature.render,
+            plastic=True,
+            plastic_family=True,
+        ),
+        CaeFormat(
+            "lsdyna-plastic-temp",
+            lsdyna_temperature.LABEL,
+            "-lsdyna-plastico-temperaturas.k",
+            _DECK,
+            lsdyna_temperature.REQUIRED,
+            lsdyna_temperature.SUPPORTED,
+            lsdyna_temperature.render,
+            plastic=True,
+            plastic_family=True,
+            refuse=lsdyna_temperature.refusal,
+        ),
+        CaeFormat(
+            "workbench-plastic-temp",
+            workbench.FAMILY_LABEL,
+            "-workbench-plastico-temperaturas.xml",
+            _XML,
+            workbench.REQUIRED,
+            workbench.SUPPORTED,
+            workbench.render,
+            plastic=True,
+            plastic_family=True,
+            unit_system=workbench.SYSTEM,
         ),
     )
 }
@@ -242,4 +306,7 @@ def refusal_reason(card: CaeCard, fmt: CaeFormat) -> str | None:
             f"Não é possível gerar o cartão {fmt.label} de “{card.name}”: nenhuma das "
             "propriedades que o formato carrega está cadastrada para este material."
         )
+    refused = fmt.refuse(card) if fmt.refuse is not None else None
+    if refused is not None:
+        return f"Não é possível gerar o cartão {fmt.label} de “{card.name}”: {refused}."
     return None

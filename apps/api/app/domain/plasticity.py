@@ -38,6 +38,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 
 #: A point is on the elastic line when ``|ε_p| <= YIELD_TOLERANCE · σ_t/E``:
 #: within 5 % of its own elastic strain. It absorbs the rounding of a published
@@ -225,3 +226,40 @@ def match_temperature(temperature: float, candidates: Sequence[ModulusPoint]) ->
             f"(curvas {curves}); a exportação não escolhe entre eles."
         )
     return hits[0]
+
+
+# --- several curves in one table (D-305) ---------------------------------------------
+
+#: (plastic strain, stress), ascending in strain.
+HardeningPoints = Sequence[tuple[float, float]]
+
+
+def common_end(curves: Sequence[HardeningPoints]) -> float:
+    """The largest plastic strain every curve reaches."""
+    return min(points[-1][0] for points in curves)
+
+
+def stress_at(points: HardeningPoints, strain: float) -> float:
+    """The stress on the straight line between two points of the curve, never beyond them."""
+    if not points[0][0] <= strain <= points[-1][0]:
+        raise PlasticityError("A deformação pedida está fora da curva.")
+    for (x0, y0), (x1, y1) in pairwise(points):
+        if x0 <= strain <= x1:
+            return y1 if strain == x1 else y0 + (y1 - y0) * (strain - x0) / (x1 - x0)
+    return points[0][1]
+
+
+def cut_at(points: HardeningPoints, end: float) -> list[tuple[float, float]]:
+    """The curve up to ``end``, closed there on its own line."""
+    kept = [point for point in points if point[0] < end]
+    return [*kept, (end, stress_at(points, end))]
+
+
+def curves_cross(first: HardeningPoints, second: HardeningPoints) -> bool:
+    """Do two curves over the same strains change places? Touching is not crossing."""
+    strains = sorted({x for x, _ in first} | {x for x, _ in second})
+    signs = {
+        (gap > 0) - (gap < 0)
+        for gap in (stress_at(first, x) - stress_at(second, x) for x in strains)
+    }
+    return {-1, 1} <= signs

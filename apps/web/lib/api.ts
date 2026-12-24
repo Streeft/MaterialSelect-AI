@@ -1766,6 +1766,15 @@ export function projectLaudoVersionUrl(assemblyId: number, version: number): str
   return `${API_URL}/api/exports/projetos/${assemblyId}/laudo/versoes/${version}.html`;
 }
 
+/** Word or PowerPoint of an issued version of a project, from what was frozen (D-305). */
+export function projectLaudoVersionFileUrl(
+  assemblyId: number,
+  version: number,
+  format: "docx" | "pptx",
+): string {
+  return `${API_URL}/api/exports/projetos/${assemblyId}/laudo/versoes/${version}.${format}`;
+}
+
 // --- Aparência na conta (D-249) --------------------------------------------------
 
 /** The four choices kept on the account (`GET/PUT /api/me/appearance`). */
@@ -1994,7 +2003,12 @@ export type CaeFormat =
   | "nastran-plastic"
   | "lsdyna-plastic"
   | "mapdl-plastic-temp"
-  | "abaqus-plastic-temp";
+  | "abaqus-plastic-temp"
+  | "nastran-plastic-temp"
+  | "lsdyna-plastic-temp"
+  | "workbench"
+  | "workbench-plastic"
+  | "workbench-plastic-temp";
 export type CaeUnitSystem = "m-kg-s" | "mm-t-s" | "in-lbf-s";
 
 /** One entry of `GET /api/exports/cae/formatos` (D-171). */
@@ -2008,6 +2022,8 @@ export interface CaeFormatSpec {
   plastic_max_points: number | null;
   /** Takes every series of the curve, one table per temperature (D-299): no `serie`. */
   plastic_family: boolean;
+  /** The one unit system the file is written in (D-305); absent, the person chooses. */
+  unit_system?: CaeUnitSystem | null;
 }
 
 /** The formats and what each requires, read from the server's own registry. */

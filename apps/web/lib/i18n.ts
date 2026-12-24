@@ -653,7 +653,7 @@ export const ptBR = {
       "Não foi possível carregar as propriedades ordinais. Recarregue a página para usar o nível mínimo aceito.",
     compositionCondition: "Condição de composição",
     compositionHint:
-      "Escreva como na busca: Cr>=12, C<=0,08, Ni:8-10 ou Fe. Em % em massa.",
+      "Escreva como na busca: Cr>=12, C<=0,08, Ni:8-10 ou Fe. Em % em massa, ou at% para atômico (Cr>=12at%).",
     sentenceComposition: (guarantee: boolean, condition: string) =>
       guarantee
         ? `Nenhuma corrida da faixa declarada atende ${condition} (garantia)`
@@ -1028,6 +1028,9 @@ export const ptBR = {
       "A distância não tem unidade e só se compara dentro desta busca. A escala vem da dispersão deste conjunto.",
     distance: "Distância",
     basisUsed: "Base usada",
+    openAsStudy: "Abrir como estudo",
+    openAsStudyHint: (count: number) =>
+      `Leva ${count} materiais para a Seleção, com o de referência.`,
     excludedTitle: "Fora desta comparação",
     excludedHint:
       "Falta valor em alguma propriedade da base. Ficam fora para não serem comparados por menos propriedades.",
@@ -2595,6 +2598,7 @@ export const ptBR = {
       { query: "comp:Cr>=12", meaning: "a faixa de cromo chega a 12 % em massa" },
       { query: "comp:C<=0,08", meaning: "a faixa de carbono alcança 0,08 % ou menos" },
       { query: "comp:Ni:8-10", meaning: "a faixa de níquel cruza 8–10 %" },
+      { query: "comp:Cr>=12at%", meaning: "o mesmo, em percentual atômico, derivado da massa" },
       { query: "comp:Fe", meaning: "a composição declara ferro (com teor ou como resto)" },
       { query: "NOT comp:Cr<12", meaning: "toda a faixa de cromo fica em 12 % ou mais" },
       { query: "comp:Cr>=12@laminado", meaning: "só a composição declarada para a condição “laminado”" },
@@ -2607,7 +2611,7 @@ export const ptBR = {
     // Copy of RULE_TEXT in app/domain/composition.py — the same sentence the
     // search response carries; i18n.test.ts keeps the two equal.
     searchHelpRule:
-      "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado chega a 12 %. Faixa só com máximo começa em 0 %. Faixa só com mínimo vai até 100 %. Para exigir a faixa toda, negue o contrário: NOT comp:Cr<12. Sem o dado, o material não passa, nem com NOT. Falta o dado sem composição cadastrada, com o elemento não declarado, ou declarado ausente ou como resto. O resto nunca é calculado. Com condição (comp:Cr>=12@laminado), vale só aquela condição. Sem '@', basta uma condição atender, e NOT exige todas.",
+      "Composição por alcance da faixa: uma faixa atende 'Cr ≥ 12 %' quando o máximo declarado chega a 12 %. Faixa só com máximo começa em 0 %. Faixa só com mínimo vai até 100 %. Para exigir a faixa toda, negue o contrário: NOT comp:Cr<12. Sem o dado, o material não passa, nem com NOT. Falta o dado sem composição cadastrada, com o elemento não declarado, ou declarado ausente ou como resto. O resto nunca é calculado. Com condição (comp:Cr>=12@laminado), vale só aquela condição. Sem '@', basta uma condição atender, e NOT exige todas. Com 'at%' no número (comp:Cr>=12at%), a conta é em percentual atômico, derivado da composição inteira. Ele só existe quando todos os teores têm número e fecham 100 %. Sem isso, o material fica de fora como sem dado.",
     searchHelpExample: "Consulta",
     searchHelpMeaning: "O que pergunta",
     searchError: "A busca não foi entendida",
@@ -2628,6 +2632,7 @@ export const ptBR = {
       elemento_nao_declarado: "elemento não declarado",
       declarado_ausente: "teor declarado ausente",
       resto_sem_numero: "declarado como resto, sem número",
+      atomico_nao_derivado: "percentual atômico não calculável com a composição cadastrada",
     },
     designationsLabel: "Designações",
     searchLabel: "Buscar materiais",

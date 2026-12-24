@@ -104,7 +104,7 @@ Oficina é a mesma narrativa com cenário; nenhum número muda de lugar de cálc
   solver calcula para o material. Premissa dita na tela: a peça tem a forma do caso e só a variável livre muda. Sem massa informada, ou sem a
   propriedade no material, é "Sem dado".
 - **Laudo do projeto (D-263):** o projeto e o ensaio como um documento (HTML para imprimir, XLSX, CSV, DOCX), pelo menu "Mais ações" e pela
-  seção do ensaio. Não calcula nada e não é guardado. A versão **emitida**, com código e assinatura, é a da D-304, em `/app/projetos/ID/laudo`. Abre direto nas tabelas, sem caixa de avisos (D-264).
+  seção do ensaio. Não calcula nada e não é guardado. A versão **emitida**, com código e assinatura, é a da D-304, em `/app/projetos/ID/laudo`, e também baixa em Word e PowerPoint (D-305). Abre direto nas tabelas, sem caixa de avisos (D-264).
 - **Tabelas de resultado leves (D-264):** Custo, Dimensionar e Baterias mostram a resposta e guardam o resto em "Detalhes", por linha.
 
 ## Onde está cada coisa (camada 1)

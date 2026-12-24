@@ -236,7 +236,21 @@ def _hero(doc, document: LaudoDocument, *, large: bool) -> None:
     cell = table.cell(0, 0)
     _cell_margins(cell, top=160, bottom=160, left=200, right=200)
     recommendation = document.recommendation
-    if recommendation is not None:
+    if document.trial is not None:
+        status = STATUS.get(document.trial.status, STATUS["na"])
+        _shade(cell, status.soft)
+        _borders(cell, left=(status.colour, 36))
+        _para(cell, "RESULTADO DO ENSAIO", size=8, bold=True, color=status.ink, after=2, first=True)
+        _para(
+            cell,
+            f"{status.glyph} {document.trial.verdict}",
+            size=22 if large else 17,
+            bold=True,
+            color=status.ink,
+            after=2,
+        )
+        _para(cell, document.trial.summary, size=10, color=token("ink-muted"), after=0)
+    elif recommendation is not None:
         _shade(cell, token("brand-50"))
         _borders(cell, left=(token("brand-700"), 36))
         _para(
@@ -514,7 +528,7 @@ def _cover(doc, document: LaudoDocument) -> None:
     white = token("surface-raised")
     _para(
         cell,
-        "LAUDO DE ENGENHARIA · SELEÇÃO DE MATERIAIS",
+        f"LAUDO DE ENGENHARIA · {document.subject.upper()}",
         size=9,
         bold=True,
         color=token("brand-200"),
@@ -591,7 +605,7 @@ def _summary(doc, document: LaudoDocument, number: int) -> None:
     _hero(doc, document, large=False)
     _cards(doc, document.key_figures[:5])
     if document.why:
-        _subheading(doc, "Por que este material")
+        _subheading(doc, document.why_title)
         for line in document.why:
             _para(doc, line, size=10, after=3, style="List Bullet")
     if document.lights:
@@ -673,9 +687,7 @@ def _annex(doc, document: LaudoDocument, number: int) -> None:
     _heading(doc, number, "Anexo técnico", page_break=True)
     _para(
         doc,
-        "As tabelas completas do estudo, para auditoria: o problema, os limites e o funil, os "
-        "candidatos, as contribuições, os excluídos por dado ausente, a sensibilidade e a "
-        "origem de cada valor.",
+        document.annex_intro,
         size=9.5,
         color=token("ink-muted"),
         after=6,
@@ -739,8 +751,9 @@ def render_laudo_docx(document: LaudoDocument) -> bytes:
         # Each tool with figures opens a page of its own, as in the printed laudo.
         rich = not section.unavailable and bool(section.figures)
         _section(doc, section, number, new_page=rich)
-    number += 1
-    _narrative(doc, document, number)
+    if document.trial is None:
+        number += 1
+        _narrative(doc, document, number)
     number += 1
     _signature(doc, document, number)
     number += 1

@@ -924,6 +924,10 @@ com a frase do servidor. Textos em `lib/i18n-cae.ts`.
 **D-299 (TM5-b1):** `mapdl-plastic-temp` e `abaqus-plastic-temp` levam **todas** as séries de temperatura da curva; `serie`
 não é aceita. Uma série que não converte recusa o cartão inteiro, com o nome dela.
 
+**D-305:** também `nastran-plastic-temp` (OptiStruct), `lsdyna-plastic-temp` (`*MAT_106`) e o XML do Workbench. Formato que declara as
+próprias unidades fixa `CaeFormat.unit_system`; o que o solver não admite além das exigências vai em `CaeFormat.refuse`. Em
+campo largo do Nastran, os pares de uma tabela começam **depois** da linha de continuação em branco.
+
 **D-119 (Sessão 74, TM5-b):** `abaqus-plastic`, `mapdl-plastic`,
 `nastran-plastic` e `lsdyna-plastic` exigem `curva` (e `serie` quando há mais
 de uma) — nunca escolhidas pela exportação. A curva declara `strain_measure`
@@ -1038,7 +1042,8 @@ atômica é **derivada** a cada leitura (`app/calculations/atomic_percent.py`, p
 atômicos IUPAC em `app/domain/atomic_weights.py`), nunca gravada, nunca
 estimada: resto, ausente, elemento fora da tabela ou soma que não fecha em 100 %
 pelos **mínimos** (tolerância 0,05 p.p.) viram ausência com motivo; faixa
-converte pelo alcance exato, sem ponto médio. Rotule sempre "derivada".
+converte pelo alcance exato, sem ponto médio. Rotule sempre "derivada". Na busca, `at%` depois do número compara esse valor
+(D-305); sem derivação, o material é indeterminado, nunca comparado com uma aproximação.
 
 ## Catálogo oficial e fontes abertas (D-102, D-103)
 

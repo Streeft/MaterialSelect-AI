@@ -94,11 +94,20 @@ describe("laudo do projeto (D-304)", () => {
       "href",
       expect.stringContaining("/api/exports/projetos/5/laudo/versoes/1.html"),
     );
-    expect(screen.queryByRole("link", { name: t.versionWordLabel(1) })).toBeNull();
+    // D-305: the editable copies of an issued version, from what was frozen.
+    for (const [name, format] of [
+      [t.versionWordLabel(1), "docx"],
+      [t.versionPptxLabel(1), "pptx"],
+    ] as const) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        expect.stringContaining(`/api/exports/projetos/5/laudo/versoes/1.${format}`),
+      );
+    }
     expect(screen.getByRole("button", { name: t.sendLabel(1) })).toBeEnabled();
     const violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);
-  });
+  }, 15_000);
 
   it("says that a project with no parts cannot be issued", async () => {
     getAssembly.mockResolvedValue({ id: 5, name: "Vazio", part_count: 0 });

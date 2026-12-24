@@ -4,7 +4,7 @@
  * collide with this one. The five elastic labels stay in `ptBR.cae.formats`.
  */
 export const caeText = {
-  menuHint: "Ansys MAPDL, Abaqus, Nastran, LS-DYNA (elástico, térmico ou elastoplástico) ou MatML",
+  menuHint: "Ansys MAPDL e Workbench, Abaqus, Nastran, LS-DYNA (elástico, térmico ou elastoplástico) ou MatML",
   formatGroups: {
     elastic: "Elástico",
     thermal: "Térmico",
@@ -20,7 +20,18 @@ export const caeText = {
     "lsdyna-plastic": "LS-DYNA elastoplástico (*MAT_PIECEWISE_LINEAR_PLASTICITY)",
     "mapdl-plastic-temp": "Ansys MAPDL por temperatura (TBTEMP, MISO)",
     "abaqus-plastic-temp": "Abaqus por temperatura (*PLASTIC)",
+    "nastran-plastic-temp": "Nastran OptiStruct por temperatura (MATT1, TABLEST)",
+    "lsdyna-plastic-temp": "LS-DYNA por temperatura (*MAT_106)",
+    workbench: "Ansys Workbench (Engineering Data, XML)",
+    "workbench-plastic": "Ansys Workbench elastoplástico (XML)",
+    "workbench-plastic-temp": "Ansys Workbench por temperatura (XML)",
   },
+  fixedUnits: "O arquivo sai sempre no SI e declara as unidades. O Workbench converte para as do projeto.",
+  formatNotes: {
+    "nastran-plastic-temp": "O Autodesk Nastran não lê este cartão. Ele foi escrito para o OptiStruct.",
+    "lsdyna-plastic-temp":
+      "O LS-DYNA exige curvas que terminem na mesma deformação. O app corta todas na mais curta e diz isso no arquivo.",
+  } as Partial<Record<string, string>>,
   requirements: {
     loading: "Lendo o que este formato exige…",
     error:

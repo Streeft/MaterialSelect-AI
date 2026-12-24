@@ -18,6 +18,7 @@ from app.domain.composition import (
     admitted_interval,
     build_composition_entry,
     evaluate,
+    evaluate_material,
     parse_condition,
     validate_composition,
 )
@@ -287,3 +288,62 @@ class TestDesignationRules:
     def test_an_unknown_system_lists_the_known_ones(self) -> None:
         with pytest.raises(DesignationError, match="As normas aceitas são UNS"):
             resolve_system("XYZ")
+
+
+def closed(nominal: float) -> EntryFacts:
+    """A constituent declared by one mass percent."""
+    return EntryFacts(False, False, None, None, nominal)
+
+
+class TestAtomicPercent:
+    """``at%`` in a search (D-305): the derived atomic percent, or no answer at all."""
+
+    #: Invented: half and half by mass.
+    BINARY = {
+        None: {
+            "Ti": closed(50.0),
+            "Al": closed(50.0),
+        }
+    }
+
+    @pytest.mark.parametrize(
+        "raw", ["Cr>=12at%", "cr>=12 at%", "Cr>=12at", "Cr>=12at.%", "Cr>=12AT%"]
+    )
+    def test_the_unit_after_the_number_makes_it_atomic(self, raw: str) -> None:
+        condition = parse_condition(raw)
+        assert (condition.atomic, condition.low) == (True, 12.0)
+        assert condition.label() == "Cr ≥ 12 % atômico"
+
+    def test_a_percent_sign_alone_stays_mass(self) -> None:
+        assert parse_condition("Cr>=12%") == parse_condition("Cr>=12")
+        assert not parse_condition("Cr>=12%").atomic
+
+    def test_a_range_takes_the_unit_at_its_end_and_refuses_a_mixture(self) -> None:
+        condition = parse_condition("Ni:8-10at%@laminado")
+        assert (condition.low, condition.high, condition.atomic) == (8.0, 10.0, True)
+        assert condition.condition_label == "laminado"
+        assert parse_condition("Ni:8at%-10at%") == parse_condition("Ni:8-10at%")
+        with pytest.raises(CompositionError, match="mistura"):
+            parse_condition("Ni:8at%-10%")
+
+    def test_the_number_compared_is_the_derived_one(self) -> None:
+        # Al is lighter than Ti: 50 % in mass is well above 60 % of the atoms.
+        assert evaluate_material(parse_condition("Al>=60at%"), self.BINARY).value is True
+        assert evaluate_material(parse_condition("Al>=60"), self.BINARY).value is False
+        assert evaluate_material(parse_condition("Ti>=60at%"), self.BINARY).value is False
+
+    def test_the_residue_of_the_division_does_not_fail_an_exact_threshold(self) -> None:
+        pure = {None: {"Cu": closed(100.0)}}
+        assert evaluate_material(parse_condition("Cu>=100at%"), pure).value is True
+
+    def test_a_balance_or_an_open_sum_is_undetermined_never_compared(self) -> None:
+        steel = {None: {"Cr": closed(18.0), "Fe": EntryFacts(True, False, None, None, None)}}
+        verdict = evaluate_material(parse_condition("Cr>=1at%"), steel)
+        assert verdict.value is None
+        assert verdict.reason is UndeterminedReason.ATOMICO_NAO_DERIVADO
+        # The same alloy answers in mass percent.
+        assert evaluate_material(parse_condition("Cr>=1"), steel).value is True
+
+    def test_an_element_not_declared_keeps_its_own_reason(self) -> None:
+        verdict = evaluate_material(parse_condition("Mo>=1at%"), self.BINARY)
+        assert verdict.reason is UndeterminedReason.ELEMENTO_NAO_DECLARADO

@@ -395,7 +395,7 @@ class MaterialRepository:
             compositions.setdefault(material_id, {})[label] = {}
         facts.without_composition = len(visible_ids - set(compositions))
 
-        rows = self.db.execute(
+        statement = (
             select(
                 MaterialCompositionEntry.material_id,
                 MaterialCompositionEntry.condition_label,
@@ -406,9 +406,16 @@ class MaterialRepository:
                 MaterialCompositionEntry.normalized_max,
                 MaterialCompositionEntry.normalized_nominal,
             )
-            .where(MaterialCompositionEntry.element.in_({c.element for c in conditions}))
             .where(MaterialCompositionEntry.material_id.in_(visible))
-        ).all()
+            .order_by(MaterialCompositionEntry.position, MaterialCompositionEntry.id)
+        )
+        # An atomic percent is derived from the whole composition (D-305); a mass
+        # percent needs only the elements asked for.
+        if not any(c.atomic for c in conditions):
+            statement = statement.where(
+                MaterialCompositionEntry.element.in_({c.element for c in conditions})
+            )
+        rows = self.db.execute(statement).all()
         for material_id, label, element, is_balance, is_missing, low, high, nominal in rows:
             compositions[material_id][label][element] = EntryFacts(
                 is_balance=is_balance,

@@ -11,6 +11,7 @@ and read the diff before committing it.
 
 from __future__ import annotations
 
+import html
 import math
 import os
 import re
@@ -87,7 +88,7 @@ def _without(*slugs: str) -> dict[str, CatalogueValue]:
 
 @pytest.mark.parametrize("fmt", sorted(CAE_FORMATS))
 def test_each_format_matches_its_golden_file(fmt: str) -> None:
-    card = build_card(_material(), UNIT_SYSTEMS["mm-t-s"])
+    card = build_card(_material(), UNIT_SYSTEMS[CAE_FORMATS[fmt].unit_system or "mm-t-s"])
     rendered = CAE_FORMATS[fmt].render(card)
     golden = GOLDEN_DIR / f"liga-exemplo-mm-t-s{CAE_FORMATS[fmt].suffix}"
     if os.environ.get("UPDATE_CAE_GOLDEN"):
@@ -177,6 +178,8 @@ def test_every_system_is_consistent(system: str) -> None:
 @pytest.mark.parametrize("fmt", sorted(CAE_FORMATS))
 @pytest.mark.parametrize("system", sorted(UNIT_SYSTEMS))
 def test_every_file_declares_its_unit_system(fmt: str, system: str) -> None:
+    if CAE_FORMATS[fmt].unit_system not in (None, system):
+        pytest.skip("formato de sistema fixo")
     card = build_card(_material(), UNIT_SYSTEMS[system])
     text = ascii_fold(CAE_FORMATS[fmt].render(card))
     assert ascii_fold(UNIT_SYSTEMS[system].label) in text
@@ -254,6 +257,7 @@ def test_a_range_exports_its_representative_point_and_says_so() -> None:
     assert young.value == pytest.approx(210000.0)
     assert (young.range_low, young.range_high) == pytest.approx((200000.0, 220000.0))
     for fmt in (f for f in CAE_FORMATS if f not in THERMAL):
+        card = build_card(_material(), UNIT_SYSTEMS[CAE_FORMATS[fmt].unit_system or "mm-t-s"])
         assert "ponto representativo da faixa" in _prose(CAE_FORMATS[fmt].render(card)), fmt
 
 
@@ -466,7 +470,7 @@ def _with_identity(composition=_COMP, designations=_DESIG) -> MaterialInput:
 def test_composition_and_designation_reach_every_format(fmt: str) -> None:
     card = build_card(_with_identity(), UNIT_SYSTEMS["m-kg-s"])
     raw = CAE_FORMATS[fmt].render(card)
-    text = _prose(raw)
+    text = _prose(html.unescape(raw))
     assert "UNS S99999" in text
     assert "Cr 16 a 18 %" in text
     # Decks fold to ASCII ("<="); MatML is UTF-8 and keeps the sign.

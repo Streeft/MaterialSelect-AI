@@ -120,6 +120,21 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 265 — 24/12/26 — Dados abertos, CAE por temperatura, Workbench e % atômica (D-305)
+
+**O que mudou.** Coletores do JARVIS-DFT e da Wikidata, com três pacotes prontos para importar. Cartões por temperatura para Nastran e
+LS-DYNA e o XML do Workbench. Busca com `at%`. Word e PowerPoint da versão emitida do laudo de projeto. Parecidos abre como
+estudo. Sem migração. Pede o Deploy da API.
+
+**Corrigido.** `TABLES1` do `nastran-plastic` começava os pares no campo errado. O importador recusava propriedade adimensional.
+
+**Conferido em produção.** Dos 15 itens da checklist pós-deploy, dois fecharam (Neon e sessões vencidas) e sete ganharam nota no TODO.
+O resto pede login, cota esgotada ou uma ingestão nova.
+
+**Testes.** `test_open_data_collectors.py` (novo) e casos novos nos testes de CAE, composição, busca e laudo.
+
+---
+
 ## Sessão 264 — 23/12/26 — Laudo do projeto emitido e versionado (D-304)
 
 **O que mudou.** O projeto com peças ganha a tela de laudo: pré-visualizar, emitir, ver versões, enviar e anexar o PDF

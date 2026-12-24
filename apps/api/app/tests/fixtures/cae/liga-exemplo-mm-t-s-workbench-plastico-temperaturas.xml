@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EngineeringData version="18.0.0.60" versiondate="29.08.2016 15:02:00">
+  <Notes>MaterialSelect AI - cartao de material para Ansys Workbench por temperatura (Engineering Data, XML)
+
+Cartão elastoplástico com uma tabela por temperatura para pré-processamento CAE. O módulo de Young e a curva plástica de cada temperatura saem das curvas cadastradas, convertidas por regra declarada no próprio arquivo. As demais propriedades são pontos representativos de catálogo, independentes de temperatura. O arquivo não interpola nem extrapola, e propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo.
+
+Material: Liga Exemplo CAE-1 (id 901; classe Metais)
+Designacoes: sem designação cadastrada
+Composicao quimica (% em massa): sem composição cadastrada
+Composicao e designacoes sao informativas: nenhum campo do cartao as le.
+Sistema de unidades: SI m-kg-s (m, kg, s, N, Pa, K)
+Unidades base: comprimento m, massa kg, tempo s, força N, tensão Pa, temperatura K
+Valores convertidos da unidade canonica do catalogo pelo Pint.
+
+Propriedades (valor completo; um campo de largura fixa pode arredondar):
+densidade [Density] = 7850. kg*m^-3; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+módulo de Young [Elasticity: Young's Modulus]: um por temperatura, nas curvas abaixo
+coeficiente de Poisson [Elasticity: Poisson's Ratio] = 0.3 adimensional; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+coeficiente de expansão térmica [Coefficient of Thermal Expansion (Secant)] = 1.2E-05 K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+condutividade térmica [Thermal Conductivity] = 50. W*m^-1*K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+calor específico [Specific Heat (Constant Pressure)] = 460. J*kg^-1*K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+módulo de cisalhamento = 80769230769.2 Pa; qualidade: ESTIMADO; derivado: G = E/2(1+nu), sólido isotrópico, a partir do E e do nu representativos do catálogo (informativo: o material isotropico deste cartao e definido por E e nu, e o solver calcula G a partir deles)
+módulo volumétrico = 175000000000. Pa; qualidade: ESTIMADO; derivado: K = E/3(1-2nu), sólido isotrópico, a partir do E e do nu representativos do catálogo (informativo: o material isotropico deste cartao e definido por E e nu, e o solver calcula K a partir deles)
+temperatura de fusão: não cadastrado
+
+Familia de temperaturas (2): 293.15 K = 20. degC = 68. degF, 573.15 K = 300. degC = 572. degF.
+Temperatura no arquivo em graus Celsius, unidade que ele declara.
+Entre duas temperaturas quem interpola e o solver, nao este arquivo.
+
+Curva plastica (D-119):
+Curva tensao-deformacao: curva id 41 "Tração CAE-1 (engenharia)"; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE; citacao: Curva inventada para teste — não é ensaio.
+Serie exportada: posicao 0; condicoes declaradas: Tração uniaxial, 20 °C.
+Temperatura da serie: 293.15 K = 20. degC = 68. degF. A tabela abaixo vale nela.
+Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva id 42 "Módulo de Young × temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE; citacao: Curva inventada para teste — não é ensaio.
+Modulo de Young representativo do catalogo (210000000000. Pa) NAO usado: o cartao usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+Conversao engenharia -&gt; verdadeira: sigma_t = sigma*(1+eps), eps_t = ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+Pontos depois da tensao maxima de engenharia descartados: 1.
+Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+Pontos do trecho elastico antes do limite elastico descartados: 1.
+Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado antes da ancoragem: -2.3431E-06.
+Pontos depois do escoamento com eps_p &lt; 0 descartados: 0.
+Tabela plastica (4 pontos; tensao verdadeira em Pa, deformacao plastica adimensional):
+  ponto 2 da serie: eps_p = 0.; sigma_t = 250312500. Pa
+  ponto 3 da serie: eps_p = 0.00843533085317; sigma_t = 303000000. Pa
+  ponto 4 da serie: eps_p = 0.0467951641694; sigma_t = 399000000. Pa
+  ponto 5 da serie: eps_p = 0.110976685307; sigma_t = 470400000. Pa
+
+Curva plastica (D-119):
+Curva tensao-deformacao: curva id 41 "Tração CAE-1 (engenharia)"; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE; citacao: Curva inventada para teste — não é ensaio.
+Serie exportada: posicao 1; condicoes declaradas: Tração uniaxial, 20 °C.
+Temperatura da serie: 573.15 K = 300. degC = 572. degF. A tabela abaixo vale nela.
+Medida declarada pela fonte: engenharia (tensao e deformacao nominais).
+Modulo de Young na temperatura da serie (ponto exato, sem interpolacao): curva id 42 "Módulo de Young × temperatura CAE-1"; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE; citacao: Curva inventada para teste — não é ensaio.
+Modulo de Young representativo do catalogo (210000000000. Pa) NAO usado: o cartao usa o E da temperatura da serie, o mesmo que separa a deformacao plastica.
+Conversao engenharia -&gt; verdadeira: sigma_t = sigma*(1+eps), eps_t = ln(1+eps), valida so ate a tensao maxima de engenharia (estriccao).
+Pontos depois da tensao maxima de engenharia descartados: 0.
+Deformacao plastica: eps_p = eps_t - sigma_t/E, com o E acima.
+Pontos do trecho elastico antes do limite elastico descartados: 1.
+Limite elastico (ponto 2 da serie) ancorado em eps_p = 0; eps_p calculado antes da ancoragem: -1.49967E-06.
+Pontos depois do escoamento com eps_p &lt; 0 descartados: 0.
+Tabela plastica (3 pontos; tensao verdadeira em Pa, deformacao plastica adimensional):
+  ponto 2 da serie: eps_p = 0.; sigma_t = 180180000. Pa
+  ponto 3 da serie: eps_p = 0.0185559606295; sigma_t = 224400000. Pa
+  ponto 4 da serie: eps_p = 0.0752810411361; sigma_t = 302400000. Pa
+
+Cada parametro declara a propria unidade: o Workbench converte para o sistema do projeto.
+Propriedade sem temperatura no arquivo e um valor unico de catalogo.
+A temperatura de referencia da expansao termica e parametro do modelo: defina no projeto.</Notes>
+  <Materials>
+    <MatML_Doc>
+      <Material>
+        <BulkDetails>
+          <Name>Liga Exemplo CAE-1</Name>
+          <PropertyData property="pr0">
+            <Data format="string">-</Data>
+            <ParameterValue parameter="pa0" format="float">
+              <Data>7850.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr1">
+            <Data format="string">-</Data>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <Qualifier name="Derive from">Young's Modulus and Poisson's Ratio</Qualifier>
+            <ParameterValue parameter="pa1" format="float">
+              <Data>200000000000.,180000000000.</Data>
+              <Qualifier name="Variable Type">Dependent,Dependent</Qualifier>
+            </ParameterValue>
+            <ParameterValue parameter="pa2" format="float">
+              <Data>0.3,0.3</Data>
+              <Qualifier name="Variable Type">Dependent,Dependent</Qualifier>
+            </ParameterValue>
+            <ParameterValue parameter="pa3" format="float">
+              <Data>20.,300.</Data>
+              <Qualifier name="Variable Type">Independent,Independent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr2">
+            <Data format="string">-</Data>
+            <Qualifier name="Definition">Secant</Qualifier>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <ParameterValue parameter="pa4" format="float">
+              <Data>1.2E-05</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr3">
+            <Data format="string">-</Data>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <ParameterValue parameter="pa5" format="float">
+              <Data>50.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr4">
+            <Data format="string">-</Data>
+            <Qualifier name="Definition">Constant Pressure</Qualifier>
+            <ParameterValue parameter="pa6" format="float">
+              <Data>460.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr5">
+            <Data format="string">-</Data>
+            <Qualifier name="Definition">Multilinear</Qualifier>
+            <ParameterValue parameter="pa7" format="float">
+              <Data>250312500.,303000000.,399000000.,470400000.,180180000.,224400000.,302400000.</Data>
+              <Qualifier name="Variable Type">Dependent,Dependent,Dependent,Dependent,Dependent,Dependent,Dependent</Qualifier>
+            </ParameterValue>
+            <ParameterValue parameter="pa8" format="float">
+              <Data>0.,0.00843533085317,0.0467951641694,0.110976685307,0.,0.0185559606295,0.0752810411361</Data>
+              <Qualifier name="Variable Type">Independent,Independent,Independent,Independent,Independent,Independent,Independent</Qualifier>
+            </ParameterValue>
+            <ParameterValue parameter="pa3" format="float">
+              <Data>20.,20.,20.,20.,300.,300.,300.</Data>
+              <Qualifier name="Variable Type">Independent,Independent,Independent,Independent,Independent,Independent,Independent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+        </BulkDetails>
+      </Material>
+      <Metadata>
+        <PropertyDetails id="pr0">
+          <Unitless />
+          <Name>Density</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr1">
+          <Unitless />
+          <Name>Elasticity</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr2">
+          <Unitless />
+          <Name>Coefficient of Thermal Expansion</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr3">
+          <Unitless />
+          <Name>Thermal Conductivity</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr4">
+          <Unitless />
+          <Name>Specific Heat</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr5">
+          <Unitless />
+          <Name>Isotropic Hardening</Name>
+        </PropertyDetails>
+        <ParameterDetails id="pa0">
+          <Units>
+            <Unit>
+              <Name>kg</Name>
+            </Unit>
+            <Unit power="-3">
+              <Name>m</Name>
+            </Unit>
+          </Units>
+          <Name>Density</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa1">
+          <Units>
+            <Unit>
+              <Name>Pa</Name>
+            </Unit>
+          </Units>
+          <Name>Young's Modulus</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa2">
+          <Unitless />
+          <Name>Poisson's Ratio</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa3">
+          <Units>
+            <Unit>
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Temperature</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa4">
+          <Units>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Coefficient of Thermal Expansion</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa5">
+          <Units>
+            <Unit>
+              <Name>W</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>m</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Thermal Conductivity</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa6">
+          <Units>
+            <Unit>
+              <Name>J</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>kg</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Specific Heat</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa7">
+          <Units>
+            <Unit>
+              <Name>Pa</Name>
+            </Unit>
+          </Units>
+          <Name>Stress</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa8">
+          <Units>
+            <Unit>
+              <Name>m</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>m</Name>
+            </Unit>
+          </Units>
+          <Name>Plastic Strain</Name>
+        </ParameterDetails>
+      </Metadata>
+    </MatML_Doc>
+  </Materials>
+</EngineeringData>

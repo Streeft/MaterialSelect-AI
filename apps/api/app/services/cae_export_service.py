@@ -141,6 +141,7 @@ class CaeExportService:
                 plastic_family=fmt.plastic_family,
                 required=[CaeRequirementOut(key=q.key, label=q.label) for q in fmt.required],
                 plastic_max_points=fmt.plastic_max_points,
+                unit_system=fmt.unit_system,
             )
             for fmt in ALL_FORMATS.values()
         ]
@@ -179,6 +180,10 @@ class CaeExportService:
                 f"Sistema de unidades CAE não suportado: '{system_key}'. "
                 f"Use {', '.join(UNIT_SYSTEMS)}."
             )
+        if fmt.unit_system is not None:
+            # D-305: the file declares its units and the reader converts; the system
+            # asked for is still validated above, and does not apply.
+            system = UNIT_SYSTEMS[fmt.unit_system]
         material = self.repo.get_material(material_id)
         if material is None:
             raise NotFoundError(f"Material não encontrado: {material_id}")
