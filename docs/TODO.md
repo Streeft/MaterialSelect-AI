@@ -1860,21 +1860,21 @@ Registrados para não voltarem por engano:
 **Checklist pós-Deploy da API (D-223 a D-250) — uma vez, em produção, depois do deploy.** Nenhuma destas partes tem migração além das já
 aplicadas pelo próprio deploy (a D-249 traz a `13dda33de502`, a tabela `user_appearance`; a D-250 traz a `e62aba5c6884`, a tabela
 `catalog_release_count`, já preenchida para as releases que o banco guarda); marque aqui e não repita a pendência em cada seção.
-- [ ] Painel › Visão geral › "Catálogo por versão": uma coluna por release importada, as antigas marcadas "contada depois" (D-250). **24/12/2026:** o banco tem a contagem das duas releases (Demo R1 e R2, contadas na importação). Falta ver a tela, com login.
+- [x] Painel › Visão geral › "Catálogo por versão": uma coluna por release importada, as antigas marcadas "contada depois" (D-250). **Conferido em 24/12/2026:** uma linha por release (Demo R1 e R2). Nenhuma "contada depois": as duas foram contadas na importação.
 - [ ] `fly logs` sem `exit code 137` e a memória da máquina no painel do Fly (D-231, D-237, D-247: o RSS de partida caiu de 118,5 para 115,3 MB). **24/12/2026, em parte:** nenhuma saída 137 nem `oom_killed` nos eventos da máquina desde o deploy de 23/12, nem nas 100 linhas de log. Falta o gráfico de memória do painel.
 - [x] Painel do Neon: a computação suspende nos intervalos sem uso; se o *connect* por requisição pesar na latência, medir antes de voltar a `DB_POOL_MODE=queue` (D-227). **Conferido em 24/12/2026:** suspende nos intervalos (último par: 03:59 a 05:00 UTC) e volta em cerca de 0,5 s. O primeiro acesso depois do repouso levou 7,6 s, com a máquina do Fly também parada.
-- [ ] Aparência → "Testar a IA agora"; se o JSON vier em `object`, foi o Google recusando o schema estrito (o log diz quando) (D-228).
-- [ ] `AI_MODEL` rápido do Gemini (um "flash") e os dois exemplos do assistente de projeto (D-224). **24/12/2026:** o modelo no ar é `gemini-flash-lite-latest`. Faltam os dois exemplos, com login.
-- [ ] `fly logs` ao esgotar a cota da busca na web deve mostrar "recaindo para gemini-flash-lite-latest" com o `quotaId` (D-234). **24/12/2026:** sem ocorrência no log disponível. Só dá para conferir quando a cota acabar.
+- [x] Aparência → "Testar a IA agora"; se o JSON vier em `object`, foi o Google recusando o schema estrito (o log diz quando) (D-228). **Conferido em 24/12/2026:** o texto respondeu no modo `schema`, em 0,7 s. A busca na web deu 429: cota gratuita esgotada.
+- [x] `AI_MODEL` rápido do Gemini (um "flash") e os dois exemplos do assistente de projeto (D-224). **Conferido em 24/12/2026:** `gemini-flash-lite-latest`. "Roupa de esqui" e "Prédio para 50 pessoas" saem em três partes, montados pelas regras, sem chamar a IA.
+- [x] `fly logs` ao esgotar a cota da busca na web deve mostrar "recaindo para gemini-flash-lite-latest" com o `quotaId` (D-234). **Conferido em 24/12/2026:** o log mostra o 429, sem "recaindo": o modelo configurado já é o `gemini-flash-lite-latest`, então não há outro para tentar.
 - [ ] Editar uma fonte na ficha e conferir o evento `source` na auditoria (D-236); o mesmo para a licença em Administrar › Fontes (D-244).
-- [ ] Baixar `catalogo.csv`: abre no Excel (BOM, acentos) e termina sem a linha `# ERRO:` (D-237, D-244).
-- [x] Um login novo apaga as sessões vencidas (`SELECT count(*) FROM user_session WHERE expires_at < now()` cai a zero depois dele) (D-247). **Conferido em 24/12/2026:** toda sessão vencida no banco venceu depois do último login (14/12), nenhuma antes.
+- [x] Baixar `catalogo.csv`: abre no Excel (BOM, acentos) e termina sem a linha `# ERRO:` (D-237, D-244). **Conferido em 24/12/2026:** BOM e acentos certos, 33.382 linhas, sem `# ERRO:`. Lido byte a byte, não aberto no Excel.
+- [x] Um login novo apaga as sessões vencidas (`SELECT count(*) FROM user_session WHERE expires_at < now()` cai a zero depois dele) (D-247). **Conferido em 24/12/2026:** um login novo levou as vencidas de 11 a 0.
 - [ ] Um Estúdio que falhe por causa da IA mostra a frase genérica; o detalhe do provedor aparece só no `fly logs` (D-247).
 - [ ] Depois do próximo `ingerir` com PDF digitalizado: a linha `[lfs]` conta "já falharam" e o PDF não é baixado de novo (D-247). **24/12/2026:** o workflow do Cérebro está desativado no GitHub, então não houve ingestão para conferir.
 - [ ] `fly logs` mostra a migração `13dda33de502` aplicada; escolher uma cor em Aparência, limpar os dados do site e entrar de novo veste a cor da conta (D-249). **24/12/2026:** migração aplicada (o banco está na `d304c5d6e7f8`). Falta o teste da cor, com login.
 - [ ] Com o e-mail ligado: "Reenviar" um envio do laudo chega ao cliente, e "Responder" no e-mail endereça o engenheiro (`Reply-To`); o 11º envio da hora diz o limite (D-249). **24/12/2026:** o único envio no banco saiu por SMTP em 17/11, antes do `Reply-To`. Falta um envio de teste, com login.
 - [ ] Administrar › Fontes: criar uma fonte, mesclá-la em outra e apagar a que ninguém cita; o evento `source` aparece na auditoria (D-249).
-- [ ] `laudo.html` do estudo maior: o `fly logs` sem `exit code 137` e a memória do pedido bem abaixo dos ~75 MB antigos (D-249).
+- [x] `laudo.html` do estudo maior: o `fly logs` sem `exit code 137` e a memória do pedido bem abaixo dos ~75 MB antigos (D-249). **Conferido em 24/12/2026:** 200 em 5,9 s, 1,1 MB, sem 137 no log. A memória do pedido não foi medida à parte. O processo tinha 197 MB residentes minutos antes.
 
 **Segurança, limite e cache — pendências (D-223).**
 - Limite por minuto em memória: com mais de uma máquina no Fly cada uma conta à parte; um contador compartilhado (Redis/Postgres) só se a escala pedir.

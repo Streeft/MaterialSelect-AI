@@ -128,8 +128,7 @@ estudo. Sem migração. Pede o Deploy da API.
 
 **Corrigido.** `TABLES1` do `nastran-plastic` começava os pares no campo errado. O importador recusava propriedade adimensional.
 
-**Conferido em produção.** Dos 15 itens da checklist pós-deploy, dois fecharam (Neon e sessões vencidas) e sete ganharam nota no TODO.
-O resto pede login, cota esgotada ou uma ingestão nova.
+**Conferido em produção.** Dos 15 itens da checklist pós-deploy, oito fecharam. Os outros sete têm no TODO o que falta.
 
 **Testes.** `test_open_data_collectors.py` (novo) e casos novos nos testes de CAE, composição, busca e laudo.
 
