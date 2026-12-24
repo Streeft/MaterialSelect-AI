@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.catalog.bundle import VerifiedBundle, verify_bundle
+from app.catalog.open_packages import is_open_package
 from app.catalog.promotion import (
     CURVE_TABLE,
     IncomingIdentities,
@@ -609,7 +610,21 @@ def _ref_exists(db: Session, dataset_id: int, table: str, external_id: str) -> b
 class OfficialCatalogImporter:
     """Map a verified canonical bundle into the shared reference catalogue."""
 
-    def __init__(self, db: Session, bundle: VerifiedBundle, reviewer_email: str) -> None:
+    def __init__(
+        self,
+        db: Session,
+        bundle: VerifiedBundle,
+        reviewer_email: str,
+        *,
+        keep_demo: bool = False,
+    ) -> None:
+        slug = str(bundle.manifest["dataset"]["slug"])
+        if keep_demo and not is_open_package(slug, bundle.manifest_sha256):
+            raise OfficialCatalogImportError(
+                f"O pacote {slug!r} não está na lista dos que convivem com o catálogo demo "
+                "(D-308). Sem isso, o import pede excluir_demo antes."
+            )
+        self.keep_demo = keep_demo
         self.db = db
         self.bundle = bundle
         self.reviewer_email = reviewer_email
@@ -1638,7 +1653,8 @@ class OfficialCatalogImporter:
             raise
 
     def _run(self) -> dict[str, Any]:
-        self._assert_demo_cleared()
+        if not self.keep_demo:
+            self._assert_demo_cleared()
         self._ensure_dataset_and_source()
         assert self.dataset is not None
 

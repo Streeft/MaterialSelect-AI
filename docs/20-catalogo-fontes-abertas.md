@@ -115,7 +115,7 @@ catalogo_oficial_validar (dry-run) ─► catalogo_oficial_importar (revisor hum
 | F2 — Coleta | Staging em `data/staging/` + `manifest.json`, só de fonte APROVADA. |
 | F3 — QA | Checagens de unidade e física; zero erro bloqueante. |
 | F4 — Bundle e dry-run | `build_canonical_bundle.py` + `catalogo_oficial_validar`; contagens batem com o manifest. |
-| F5 — Commit | `catalogo_oficial_importar` com o e-mail do revisor (ação do autor no Actions), depois do cutover do D-102. |
+| F5 — Commit | `catalogo_oficial_importar` com o e-mail do revisor (ação do autor no Actions), depois do cutover do D-102. Os pacotes da D-305 usam `catalogo_aberto_importar_*`, ao lado da demonstração (D-308). |
 
 ## Coletores (D-305)
 
