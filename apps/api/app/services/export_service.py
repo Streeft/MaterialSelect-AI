@@ -391,6 +391,9 @@ class ExportService:
         except (ValidationError, AIUnavailableError, QuotaExceededError) as exc:
             # Out of today's AI budget (D-179) the laudo still goes out, without
             # the narrative and with the reason in its note.
+            if isinstance(exc, AIUnavailableError):
+                logger.warning("Laudo: IA indisponível: %s", exc)
+                return None, None, f"Interpretação por IA não disponível: {exc.reader}"
             return None, None, f"Interpretação por IA não disponível: {exc}"
 
         paragraphs = [explanation.summary, *explanation.paragraphs]

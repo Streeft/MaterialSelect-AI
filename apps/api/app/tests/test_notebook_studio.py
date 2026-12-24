@@ -15,7 +15,7 @@ from docx import Document
 from openpyxl import load_workbook
 from sqlalchemy import select
 
-from app.ai.provider import AIProvider, AIUnavailableError
+from app.ai.provider import AI_FAILED, AIProvider, AIUnavailableError
 from app.ai.studio import CATALOG, build_tree, read_studio
 from app.config import settings
 from app.exporters import studio as studio_exporter
@@ -321,7 +321,7 @@ def test_the_provider_s_message_is_logged_not_written_on_the_artifact(client, mo
     with caplog.at_level("WARNING"):
         artifact = _generate(client, _notebook(client), tool="report")
     assert artifact["status"] == "falhou"
-    assert artifact["error"] == studio_service.AI_FAILED
+    assert artifact["error"] == AI_FAILED
     assert "api.exemplo.test" not in artifact["error"] and "429" not in artifact["error"]
     assert detail in caplog.text
 

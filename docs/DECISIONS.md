@@ -16729,3 +16729,94 @@ downgrade apaga os laudos de projeto, que sem as colunas passariam por laudos de
 
 **Fora desta decisão.** Word e PowerPoint da versão emitida de um projeto: a leitura do congelado (D-252) conhece só o
 documento do estudo. O Word do projeto de hoje segue na D-263.
+
+---
+
+## D-305 — Dados abertos coletados, CAE por temperatura e Workbench, busca em % atômica
+
+**Data:** 24/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Fecha o TM2-i, o TM5-b1, o TM5-c, o FL-a e o que a D-304
+deixou fora.
+
+**1. Coleta (D-103).** Dois coletores em `app/catalog/collectors/`: `fetch` guarda a cópia bruta, `build` escreve o pacote do
+D-102 só a partir dela. Nada toca o banco, e nenhum valor é escrito em código.
+
+- **JARVIS-DFT:** só os arquivos das versões aprovadas, conferidos por MD5, com a licença lida no DataCite. Do 3D entram os
+  cristais na casca convexa (`ehull` = 0) com módulos de Voigt positivos: 1881 de 93 902. Do 2D entram as 1103 camadas,
+  **sem densidade**, que ali conta o vácuo da célula. O pacote declara `CALCULADO` (D-302). A composição em massa sai da
+  fórmula. O módulo de Young não vem na fonte e não é calculado aqui.
+- **Wikidata:** só declaração com fonte nomeada. "Importado da Wikipédia" não é fonte. Fonte recusada barra a declaração, e
+  fonte com veredito pendente também: 1712 declarações citam o Materials Project (C0 pendente) e ficaram fora. Dois
+  números que discordam: nenhum entra. Faixa declarada entra como faixa, sem o ponto médio. Dois valores errados na origem estão
+  em `REJECTED`, com o motivo, e não são corrigidos.
+- Importar em produção é decisão do autor.
+- **Correção:** o importador recusava qualquer propriedade adimensional (dimensão física vazia), como o Poisson.
+
+**2. CAE por temperatura.**
+
+- **Nastran** (`nastran-plastic-temp`): `MATT1`, `TABLEM1` (E), `MATS1` e um `TABLES1` por temperatura num `TABLEST`. É dialeto
+  do OptiStruct: a Autodesk só admite `TABLEST` com `NLELAST`.
+- **LS-DYNA** (`lsdyna-plastic-temp`): `*MAT_106` com `*DEFINE_TABLE`. O manual exige que as curvas terminem na mesma
+  deformação e não se cruzem. Todas são cortadas na mais curta, na reta entre dois pontos cadastrados, e o arquivo conta
+  os pontos descartados. Curvas que se cruzam são recusadas.
+- **Correção:** em campo largo, a linha-mãe de `TABLES1` tem oito campos. O `nastran-plastic` (D-119) começava os pares no
+  sexto. Agora há uma linha de continuação em branco antes deles.
+
+**3. Workbench** (`workbench`, `workbench-plastic`, `workbench-plastic-temp`): XML do Engineering Data, sempre em SI, com a unidade
+de cada parâmetro declarada. `CaeFormat.unit_system` fixa o sistema, e o diálogo trava a escolha. Valor único sai sem
+temperatura: o número de preenchimento que o gravador da Ansys usa ali não é medida de ninguém.
+
+**4. Busca em % atômica.** `at%` depois do número (`comp:Cr>=12at%`) compara a % atômica derivada (D-117), na busca e no limite da
+Seleção. Sem derivação possível, o material é indeterminado, com o motivo `atomico_nao_derivado`.
+
+**5. Laudo do projeto.** `GET /api/exports/projetos/{id}/laudo/versoes/{n}.{docx,pptx}`, lido do HTML congelado como na D-252.
+
+**6. Parecidos como estudo.** O botão abre a Seleção com a lista fixa (D-281): a referência e os vizinhos.
+
+**Fontes dos formatos.** Altair OptiStruct (`MATT1`, `TABLEST`, `TABLEM1`, `MATS1`), Autodesk Nastran (`MATT1`), LSTC Keyword User's
+Manual v971 (vol. I e II) e `ansys/pymaterials-manager` (MIT). Nenhum arquivo foi aberto num solver (TM5-e).
+
+**Migração:** nenhuma.
+
+---
+
+## D-306 — Falha da IA: uma frase para quem lê, o detalhe no log
+
+**Data:** 24/12/2026
+
+**Status:** proposta do agente; passa a valer com o merge do autor. Estende a D-247 do Estúdio ao resto do app.
+
+**Contexto.** Quando a IA falha, a mensagem do provedor cita o host, variáveis de ambiente e às vezes um pedaço da resposta. A
+D-247 tirou isso do Estúdio. O chat e o guia dos Cadernos, a explicação, a proposta, as sugestões, o assistente e o laudo ainda mostravam.
+
+**Decisão.**
+
+1. `AIUnavailableError` leva duas mensagens: `str(exc)`, para o log, e `exc.reader`, para a tela. Sem outra, vale "A IA não conseguiu
+   responder agora. Tente de novo em alguns minutos."
+2. Duas falhas têm frase própria, porque quem lê pode agir: cota gratuita esgotada, com o prazo, e pedido recusado pelo modelo. O
+   Estúdio também passa a dizê-las: antes mandava tentar em minutos mesmo com a cota do dia esgotada.
+3. O motivo técnico sai no `fly logs` e no diagnóstico de Aparência, "Testar a IA agora".
+4. A camada desligada ou mal configurada continua com a mensagem de configuração (400).
+
+**Migração:** nenhuma.
+
+---
+
+## D-307 — O app se chama MaterialSelect, sem "AI"
+
+**Data:** 24/12/2026
+
+**Status:** decisão do autor.
+
+**Decisão.**
+
+1. Todo texto que alguém lê diz "MaterialSelect": telas, aba do navegador, app instalado, laudos, relatórios, cartões CAE, e-mails,
+   glossário, textos enviados à IA e guias do repositório.
+2. Não mudam os identificadores, porque trocar quebraria algo: o repositório `MaterialSelect-AI`, o app `materialselect-ai` no Fly, o
+   formato `materialselect-ai/estudo` dos estudos baixados e o `User-Agent` das buscas externas.
+3. Registros antigos (decisões, sessões, evidências do estudo de caso, material da banca) guardam o nome da época. Laudos já emitidos
+   também: a versão emitida não se altera.
+4. O cache da página sem conexão sobe para `msai-offline-v4`, para o app instalado trocar o nome nela.
+
+**Migração:** nenhuma.

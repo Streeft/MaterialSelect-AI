@@ -45,10 +45,11 @@ from app.domain.elements import Element, element_for
 CANONICAL_UNIT = "percent"
 
 #: The units a composition may be written in, as a source writes them, mapped to
-#: the Pint unit the conversion uses. The basis is **mass**; atomic percent is
-#: not accepted, because turning it into mass percent needs every other
-#: element's fraction and atomic mass — a calculation over the whole row, not a
-#: unit conversion (D-105, out of scope).
+#: the Pint unit the conversion uses. The basis is **mass**; a composition is
+#: never *stored* in atomic percent, because turning it into mass percent needs
+#: every other element's fraction and atomic mass — a calculation over the whole
+#: row, not a unit conversion. A *search* may ask in atomic percent (D-305): the
+#: number compared is then the derived one of ``calculations.atomic_percent``.
 UNIT_ALIASES: dict[str, str] = {
     "%": "percent",
     "percent": "percent",
@@ -312,7 +313,9 @@ class CompositionCondition:
     ``low``/``high`` hold the number(s) the reader typed, in mass percent:
     ``low`` for ``>=``/``>``/``=``, ``high`` for ``<=``/``<``, both for a range.
     ``condition_label`` is the material condition after ``@`` (TM2-c), or
-    ``None`` to read every condition the material has.
+    ``None`` to read every condition the material has. ``atomic`` says the
+    numbers are atomic percent (``at%``, D-305), compared with the atomic percent
+    derived from the whole composition.
     """
 
     element: str
@@ -320,6 +323,7 @@ class CompositionCondition:
     low: float | None = None
     high: float | None = None
     condition_label: str | None = None
+    atomic: bool = False
 
     def label(self) -> str:
         """The condition in words, as the response and the screen state it."""
@@ -330,10 +334,11 @@ class CompositionCondition:
 
     def _content_label(self) -> str:
         symbol = self.element
+        unit = "% atômico" if self.atomic else "%"
         if self.comparison is Comparison.CONTAINS:
             return f"contém {symbol}"
         if self.comparison is Comparison.BETWEEN:
-            return f"{symbol} entre {_pt(self.low)} e {_pt(self.high)} %"
+            return f"{symbol} entre {_pt(self.low)} e {_pt(self.high)} {unit}"
         sign = {
             Comparison.GE: "≥",
             Comparison.GT: ">",
@@ -342,7 +347,7 @@ class CompositionCondition:
             Comparison.EQ: "=",
         }[self.comparison]
         number = self.high if self.comparison in (Comparison.LE, Comparison.LT) else self.low
-        return f"{symbol} {sign} {_pt(number)} %"
+        return f"{symbol} {sign} {_pt(number)} {unit}"
 
 
 def _pt(value: float | None) -> str:
@@ -353,13 +358,16 @@ def _pt(value: float | None) -> str:
 
 
 _NUMBER = r"\d+(?:[.,]\d+)?"
+#: The unit after a number: ``%`` (mass, the default) or ``at%`` (atomic, D-305).
+_UNIT = r"\s*(?:%|at\.?%?)?"
 _CONDITION = re.compile(
     rf"""^(?P<element>[A-Za-z]{{1,3}})
         (?:
-            (?P<op>>=|<=|≥|≤|>|<|=)(?P<value>{_NUMBER})%?
-          | :(?P<low>{_NUMBER})%?\s*[-–]\s*(?P<high>{_NUMBER})%?
+            (?P<op>>=|<=|≥|≤|>|<|=)(?P<value>{_NUMBER})(?P<unit>{_UNIT})
+          | :(?P<low>{_NUMBER})(?P<low_unit>{_UNIT})\s*[-–]\s*
+             (?P<high>{_NUMBER})(?P<high_unit>{_UNIT})
         )?$""",
-    re.VERBOSE,
+    re.VERBOSE | re.IGNORECASE,
 )
 
 _OPERATORS = {
@@ -381,7 +389,8 @@ def parse_condition(text: str) -> CompositionCondition:
     """Parse what follows ``comp:`` — ``Cr``, ``Cr>=12``, ``C<=0,08``, ``Ni:8-10``.
 
     The number is mass percent; a trailing ``%`` is accepted and changes
-    nothing. A decimal comma is accepted, as everywhere a reader types a number
+    nothing. ``at%`` (or ``at``, ``at.%``) makes it atomic percent:
+    ``Cr>=12at%``, ``Ni:8-10at%`` (D-305). A decimal comma is accepted, as everywhere a reader types a number
     in this application (D-30). An optional ``@condição`` at the end narrows the
     question to the composition the source states for that condition (TM2-c):
     ``Cr>=12@laminado``; a label with spaces goes in quotes,
@@ -407,18 +416,22 @@ def _parse_content(raw: str, condition_label: str | None) -> CompositionConditio
         raise CompositionError(
             f"Não entendi a condição de composição '{raw}'. Use comp:Cr (contém), comp:Cr>=12, "
             "comp:C<=0,08 ou comp:Ni:8-10 (faixa), sem espaços. A condição do material vem no "
-            "fim, depois de '@' (comp:Cr>=12@laminado)."
+            "fim, depois de '@' (comp:Cr>=12@laminado). Para percentual atômico, escreva at% "
+            "depois do número (comp:Cr>=12at%)."
         )
     symbol = resolve_element(match.group("element")).symbol
     if match.group("op"):
         value = _number(match.group("value"))
+        atomic = _is_atomic(match.group("unit"))
         _check_percent(value)
         comparison = _OPERATORS[match.group("op")]
         if comparison in (Comparison.LE, Comparison.LT):
             return CompositionCondition(
-                symbol, comparison, high=value, condition_label=condition_label
+                symbol, comparison, high=value, condition_label=condition_label, atomic=atomic
             )
-        return CompositionCondition(symbol, comparison, low=value, condition_label=condition_label)
+        return CompositionCondition(
+            symbol, comparison, low=value, condition_label=condition_label, atomic=atomic
+        )
     if match.group("low"):
         low, high = _number(match.group("low")), _number(match.group("high"))
         _check_percent(low)
@@ -427,15 +440,30 @@ def _parse_content(raw: str, condition_label: str | None) -> CompositionConditio
             raise CompositionError(
                 f"Faixa invertida em '{raw}': o primeiro número tem de ser o menor."
             )
+        low_unit, high_unit = match.group("low_unit"), match.group("high_unit")
+        atomic = _is_atomic(high_unit)
+        if low_unit.strip() and _is_atomic(low_unit) != atomic:
+            raise CompositionError(
+                f"A faixa '{raw}' mistura percentual em massa e atômico. Use o mesmo nos dois."
+            )
         return CompositionCondition(
-            symbol, Comparison.BETWEEN, low=low, high=high, condition_label=condition_label
+            symbol,
+            Comparison.BETWEEN,
+            low=low,
+            high=high,
+            condition_label=condition_label,
+            atomic=atomic,
         )
     return CompositionCondition(symbol, Comparison.CONTAINS, condition_label=condition_label)
 
 
+def _is_atomic(unit: str | None) -> bool:
+    return (unit or "").strip() not in ("", "%")
+
+
 def _check_percent(value: float) -> None:
     if not 0.0 <= value <= 100.0:
-        raise CompositionError("Um teor em massa vai de 0 a 100 %.")
+        raise CompositionError("Um teor vai de 0 a 100 %.")
 
 
 class UndeterminedReason(str, enum.Enum):
@@ -447,6 +475,8 @@ class UndeterminedReason(str, enum.Enum):
     ELEMENTO_NAO_DECLARADO = "elemento_nao_declarado"
     DECLARADO_AUSENTE = "declarado_ausente"
     RESTO_SEM_NUMERO = "resto_sem_numero"
+    #: Asked in atomic percent, and the composition does not allow deriving it (D-305).
+    ATOMICO_NAO_DERIVADO = "atomico_nao_derivado"
 
 
 @dataclass(frozen=True)
@@ -528,7 +558,40 @@ def evaluate(
             return Verdict(True)
         return Verdict(None, UndeterminedReason.RESTO_SEM_NUMERO)
 
-    lo, hi = admitted_interval(entry)
+    return _reaches(condition, *admitted_interval(entry))
+
+
+def evaluate_atomic(condition: CompositionCondition, entries: Mapping[str, EntryFacts]) -> Verdict:
+    """The same reach rule over the element's **derived** atomic percent (D-305).
+
+    The atomic percent depends on every constituent, so it is derived from the
+    whole composition or not at all (``calculations.atomic_percent``): one
+    balance, one absent content or a sum that does not close leaves the material
+    *undetermined*, never compared with an approximation.
+    """
+    # Imported here: that module reads this one's ``EntryFacts``.
+    from app.calculations.atomic_percent import derive_atomic_percent
+
+    if condition.element not in entries:
+        return Verdict(None, UndeterminedReason.ELEMENTO_NAO_DECLARADO)
+    derived = derive_atomic_percent(list(entries.items()))
+    row = next((r for r in derived.rows if r.element == condition.element), None)
+    if row is None:
+        return Verdict(None, UndeterminedReason.ATOMICO_NAO_DERIVADO)
+    # The division leaves a residue (49.99999999999999): the reader's 50 must meet it.
+    return _reaches(condition, round(row.atomic_min, 9), round(row.atomic_max, 9))
+
+
+def _evaluate_entries(
+    condition: CompositionCondition, entries: Mapping[str, EntryFacts]
+) -> Verdict:
+    if condition.atomic:
+        return evaluate_atomic(condition, entries)
+    return evaluate(condition, entries.get(condition.element), has_composition=True)
+
+
+def _reaches(condition: CompositionCondition, lo: float, hi: float) -> Verdict:
+    """Does the interval ``[lo, hi]`` satisfy the condition, by reach?"""
     match condition.comparison:
         case Comparison.CONTAINS:
             return Verdict(hi > 0.0)
@@ -579,15 +642,13 @@ def evaluate_material(
         wanted = condition_key(condition.condition_label)
         for label, entries in composition.items():
             if condition_key(label) == wanted:
-                return evaluate(condition, entries.get(condition.element), has_composition=True)
+                return _evaluate_entries(condition, entries)
         return Verdict(None, UndeterminedReason.SEM_COMPOSICAO_NA_CONDICAO)
 
     undetermined: Verdict | None = None
     decided_false = False
     for label in sorted(composition, key=lambda c: (c is not None, condition_key(c) or "")):
-        verdict = evaluate(
-            condition, composition[label].get(condition.element), has_composition=True
-        )
+        verdict = _evaluate_entries(condition, composition[label])
         if verdict.value is True:
             return verdict
         if verdict.value is None and undetermined is None:
@@ -608,5 +669,7 @@ RULE_TEXT = (
     "nem com NOT. Falta o dado sem composição cadastrada, com o elemento não declarado, ou "
     "declarado ausente ou como resto. O resto nunca é calculado. Com condição "
     "(comp:Cr>=12@laminado), vale só aquela condição. Sem '@', basta uma condição atender, e "
-    "NOT exige todas."
+    "NOT exige todas. Com 'at%' no número (comp:Cr>=12at%), a conta é em percentual atômico, "
+    "derivado da composição inteira. Ele só existe quando todos os teores têm número e fecham "
+    "100 %. Sem isso, o material fica de fora como sem dado."
 )

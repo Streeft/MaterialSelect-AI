@@ -1,6 +1,6 @@
 # Arquitetura
 
-Documento canônico de arquitetura do MaterialSelect AI. Substitui e expande o
+Documento canônico de arquitetura do MaterialSelect. Substitui e expande o
 antigo `02-arquitetura.md`, que agora aponta para cá.
 
 ---

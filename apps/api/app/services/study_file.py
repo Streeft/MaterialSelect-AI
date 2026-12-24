@@ -146,7 +146,7 @@ def parse_study_file(body: bytes) -> StudyIn:
         raise ValidationError("O arquivo não é um estudo exportado: a raiz deve ser um objeto.")
     if raw.get("format") != STUDY_FILE_FORMAT:
         raise ValidationError(
-            "O arquivo não é um estudo do MaterialSelect AI "
+            "O arquivo não é um estudo do MaterialSelect "
             f"(campo format deveria ser «{STUDY_FILE_FORMAT}»)."
         )
     version = raw.get("version")

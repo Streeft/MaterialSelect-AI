@@ -350,7 +350,7 @@ def clip(text: str, limit: int) -> str:
 # --- the contract the model sees --------------------------------------------
 
 SUGGEST_RULES = """\
-Você sugere próximos passos na ferramenta «{label}» do MaterialSelect AI, um app \
+Você sugere próximos passos na ferramenta «{label}» do MaterialSelect, um app \
 de ensino de seleção de materiais. Escreva em português do Brasil, curto e direto.
 Regras:
 1. No máximo 3 sugestões; título de até 8 palavras; texto de até 2 frases.
@@ -459,7 +459,7 @@ def suggest_schema(context: SuggestContext) -> dict:
 
 
 # The diagnosis' probe: the smallest JSON answer that proves the path works.
-PROBE_SYSTEM = "Teste de conexão do MaterialSelect AI. Responda somente com o JSON pedido."
+PROBE_SYSTEM = "Teste de conexão do MaterialSelect. Responda somente com o JSON pedido."
 PROBE_USER = 'Devolva exatamente {"ok": true, "palavra": "material"}.'
 PROBE_SCHEMA = {
     "type": "object",

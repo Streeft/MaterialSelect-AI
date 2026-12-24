@@ -58,7 +58,7 @@ export function useTitleOverride(path: string): string | null {
   return override && override.path === path ? override.title : null;
 }
 
-/** "Mapas · MaterialSelect AI", or just the product name. */
+/** "Mapas · MaterialSelect", or just the product name. */
 export function formatDocumentTitle(title: string | null | undefined): string {
   return title ? `${title} · ${ptBR.appName}` : ptBR.appName;
 }

@@ -120,6 +120,29 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 266 — 24/12/26 — Falha da IA com frase para quem lê (D-306) e nome MaterialSelect (D-307)
+
+**O que mudou.** Quando a IA falha, nenhuma tela mostra mais a mensagem do provedor. Cota esgotada e pedido recusado têm frase
+própria. O app passa a se chamar "MaterialSelect", sem "AI", em telas, arquivos e e-mails. A checklist pós-deploy fechou. O workflow do Cérebro fica desativado, por decisão do autor. Sem migração. Pede o Deploy da API.
+
+**Testes.** Casos ajustados em `test_ai_api.py`, `test_ai_agent.py`, `test_ai_plan.py` e `test_ai_suggest.py`, e um novo em `test_ai_openai_compat.py`.
+
+---
+
+## Sessão 265 — 24/12/26 — Dados abertos, CAE por temperatura, Workbench e % atômica (D-305)
+
+**O que mudou.** Coletores do JARVIS-DFT e da Wikidata, com três pacotes prontos para importar. Cartões por temperatura para Nastran e
+LS-DYNA e o XML do Workbench. Busca com `at%`. Word e PowerPoint da versão emitida do laudo de projeto. Parecidos abre como
+estudo. Sem migração. Pede o Deploy da API.
+
+**Corrigido.** `TABLES1` do `nastran-plastic` começava os pares no campo errado. O importador recusava propriedade adimensional.
+
+**Conferido em produção.** Dos 15 itens da checklist pós-deploy, dez fecharam. Os outros cinco têm no TODO o que falta.
+
+**Testes.** `test_open_data_collectors.py` (novo) e casos novos nos testes de CAE, composição, busca e laudo.
+
+---
+
 ## Sessão 264 — 23/12/26 — Laudo do projeto emitido e versionado (D-304)
 
 **O que mudou.** O projeto com peças ganha a tela de laudo: pré-visualizar, emitir, ver versões, enviar e anexar o PDF

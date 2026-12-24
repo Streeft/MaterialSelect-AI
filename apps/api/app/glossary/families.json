@@ -21,7 +21,7 @@
       "União com metal pede cuidado com a diferença de dilatação térmica entre as partes."
     ],
     "reference": null,
-    "license": "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório.",
+    "license": "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório.",
     "review_status": "rascunho",
     "lang": "pt-BR"
   },
@@ -47,7 +47,7 @@
       "Inspeção, reparo e reciclagem são mais difíceis que nos metais, e o custo depende muito do processo."
     ],
     "reference": null,
-    "license": "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório.",
+    "license": "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório.",
     "review_status": "rascunho",
     "lang": "pt-BR"
   },
@@ -73,7 +73,7 @@
       "Um módulo único descreve só um trecho da curva. Em grande deformação, a análise pede modelo hiperelástico."
     ],
     "reference": null,
-    "license": "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório.",
+    "license": "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório.",
     "review_status": "rascunho",
     "lang": "pt-BR"
   },
@@ -99,7 +99,7 @@
       "A propriedade depende do estado, como tratamento térmico e encruamento. Confira se o valor cadastrado é do estado que será usado."
     ],
     "reference": null,
-    "license": "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório.",
+    "license": "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório.",
     "review_status": "rascunho",
     "lang": "pt-BR"
   },
@@ -125,7 +125,7 @@
       "O nome genérico cobre tipos comerciais muito diferentes. O valor cadastrado vale para o tipo de onde foi tirado."
     ],
     "reference": null,
-    "license": "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório.",
+    "license": "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório.",
     "review_status": "rascunho",
     "lang": "pt-BR"
   }

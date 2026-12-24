@@ -103,7 +103,9 @@ def _plastic(card: CaeCard) -> list[str]:
     for row in plastic.rows:
         fields += [_number(row.total_strain), _number(row.stress)]
     fields.append("ENDT".rjust(FIELD_WIDTH))
-    out.append("TABLES1*".ljust(8) + str(TABLE_ID).rjust(FIELD_WIDTH))
+    # The parent card has eight fields, two large-field lines; the pairs belong to the
+    # continuation, so the second line is there and blank (D-305).
+    out += ["TABLES1*".ljust(8) + str(TABLE_ID).rjust(FIELD_WIDTH), "*"]
     for start in range(0, len(fields), 4):
         out.append("*".ljust(8) + "".join(fields[start : start + 4]))
     return out

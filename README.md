@@ -1,4 +1,4 @@
-# MaterialSelect AI
+# MaterialSelect
 
 [![CI](https://github.com/Streeft/MaterialSelect-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Streeft/MaterialSelect-AI/actions/workflows/ci.yml)
 
@@ -177,7 +177,7 @@ números com que cada uma abre vêm do servidor (`GET /api/padroes`, D-216): a t
   licença da fonte e reversão por lote; "Baixar modelo CSV" dá um arquivo com
   os cabeçalhos que o mapeamento reconhece e uma linha de exemplo, recusada na
   validação.
-- **Catálogo oficial licenciado** — pipeline administrativo separado, com identidade externa/GRUID, SHA-256 por artefato, dry-run, proveniência de release e preservação lossless de valores que ainda não cabem no motor numérico. Os bytes licenciados ficam fora do Git; ver [`docs/18-catalogo-oficial-granta.md`](docs/18-catalogo-oficial-granta.md). Fontes abertas (Materials Project, Wikidata, JARVIS…) entram pelo mesmo pipeline, só com veredito APROVADA no portão de licença — [`docs/20-catalogo-fontes-abertas.md`](docs/20-catalogo-fontes-abertas.md) e [`docs/catalogo/fontes.md`](docs/catalogo/fontes.md); nenhuma está aprovada ainda.
+- **Catálogo oficial licenciado** — pipeline administrativo separado, com identidade externa/GRUID, SHA-256 por artefato, dry-run, proveniência de release e preservação lossless de valores que ainda não cabem no motor numérico. Os bytes licenciados ficam fora do Git; ver [`docs/18-catalogo-oficial-granta.md`](docs/18-catalogo-oficial-granta.md). Fontes abertas (Materials Project, Wikidata, JARVIS…) entram pelo mesmo pipeline, só com veredito APROVADA no portão de licença — [`docs/20-catalogo-fontes-abertas.md`](docs/20-catalogo-fontes-abertas.md) e [`docs/catalogo/fontes.md`](docs/catalogo/fontes.md); Wikidata e JARVIS-DFT estão aprovadas e têm coletor (`python -m app.catalog.collectors`, D-305).
 
 **Documentos** — CSV, XLSX e HTML imprimível do catálogo e de cada estudo; o
 **laudo de engenharia** de um estudo, em A4 para o cliente — capa, resumo executivo
@@ -185,7 +185,7 @@ com semáforo e gráficos, comparação, custo, impacto ambiental, fabricação 
 técnico, tudo desenhado no backend — que o engenheiro **emite** numa versão congelada
 com código de verificação e QR (D-241) e **envia ao cliente por e-mail**, com link só de leitura (com validade, revogável e com contagem de aberturas) e o laudo em anexo —
 o PDF que o engenheiro assinou, quando anexado (D-242 e D-243, SMTP configurável, `mock` por padrão); o laudo também sai em **Word e PowerPoint** editáveis (D-243); e o **cartão de material para CAE** de cada material
-(Ansys MAPDL, Abaqus, Nastran `MAT1`, LS-DYNA `*MAT_ELASTIC` e MatML 3.1, mais
+(Ansys MAPDL e Workbench, Abaqus, Nastran `MAT1`, LS-DYNA `*MAT_ELASTIC` e MatML 3.1, mais
 os cartões térmicos e os elastoplásticos com a curva e a série que o usuário
 escolhe), no sistema de unidades que o usuário escolhe, com propriedade não
 cadastrada omitida e nunca zerada ([`docs/10-relatorios.md`](docs/10-relatorios.md), D-104).

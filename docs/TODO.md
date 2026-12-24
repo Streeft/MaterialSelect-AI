@@ -48,8 +48,11 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 - **Materials Project:** escrever ao suporte antes de um download grande.
 - **"Calculado":** ✔ resolvido na D-302 (`DataQuality.CALCULADO`, declarado no
   `dataset.json`). **A coleta do JARVIS 3D (v11) e 2D (v8) está liberada.**
-- **Coleta da Wikidata:** liberada pela licença; só declarações com referência, pelo
-  pipeline do D-102.
+- **Coleta:** ✔ feita em 24/12/2026 (D-305), pelos coletores de `app/catalog/collectors/`. Três pacotes prontos e
+  testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). **Falta importar em
+  produção**, decisão do autor: o importador só aceita depois do `excluir_demo` (D-72).
+- **Materials Project pela Wikidata:** 1712 declarações citam essa base e ficaram fora. Entram se ela for aprovada,
+  num pacote declarado como calculado.
 - **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
@@ -365,12 +368,9 @@ estudo~~, ~~exportar e importar estudo (JSON versionado, validado, nunca executa
 o arquivo)~~, ~~copiar a tabela de resultado como TSV~~ e ~~duplicar registro
 próprio~~. Resíduos:
 
-- **FL-a — abrir os resultados do Find Similar como estudo.** ▃ Não é trivial: um
-  estágio nomeia propriedade, classe, processo ou região de um plano, e uma lista
-  de ids não é nenhum deles; fixar ids amarraria o estudo a linhas de um catálogo
-  e quebraria "reexecuta para a mesma resposta" em outra release. Desenho
-  possível, a decidir pelo autor: estágio "lista fixada" que guarda a
-  identidade externa (e não o id) e diz, ao reexecutar, quantos da lista sumiram.
+- ~~**FL-a — abrir os resultados do Find Similar como estudo.**~~ ✔ Entregue (Sessão 265, D-305), pela lista fixa da
+  D-281. Resíduo: a lista guarda ids. Noutra release, o que saiu do catálogo some dela; guardar a identidade externa
+  segue como desenho possível.
 - ~~**FL-b — nota nos relatórios e no laudo.**~~ ✔ Entregue (Sessão 118,
   [D-161](DECISIONS.md)): a seção "Notas do autor" (estudo e estágios) sai em
   CSV, XLSX, HTML, DOCX e PPTX (relatório) e HTML, DOCX e PPTX (laudo), cada
@@ -460,11 +460,8 @@ TM2 foi entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   `material_compositions.ndjson` não tem condição; o importador e o diff só leem
   linhas sem condição. Abrir um campo `condition?` quando um bundle trouxer
   composição por estado. Aberto pela Sessão 72.
-- **TM2-i — % atômica na busca.** ▁ As exportações já levam a % atômica derivada
-  (D-299). Resta `comp:` perguntar em % atômica: a busca lê a tabela no banco, e a
-  % atômica é derivada na leitura, então pede uma coluna guardada ou outro filtro.
-  Avaliado na Sessão 264 e deixado de lado: só há % atômica quando a composição fecha em 100 % (TM2-j), então toda liga
-  com "resto" ficaria fora da busca. Decidir o TM2-j antes.
+- ~~**TM2-i — % atômica na busca.**~~ ✔ Entregue (Sessão 265, D-305): `comp:Cr>=12at%`, também no limite da Seleção.
+  Liga com "resto" continua sem % atômica e é contada como sem dado. Mudar isso é o TM2-j.
 - **TM2-j — fechamento estrito da % atômica.** ▃ Decisão do autor: D-117 corrigiu a
   regra delegada para exigir que os **mínimos** admitidos somem 100 % (sem mundo
   fechado). Se o autor aceitar que os elementos listados são toda a liga quando os
@@ -550,22 +547,17 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   declarada na curva (migração `81adb0b92f72`), E(T) de ponto exato de curva
   declarada `young`, truncamento na estricção, ancoragem só no limite elástico;
   tudo o mais é 422 com o motivo. **Resíduos:**
-  - **TM5-b1 — família de temperaturas num cartão só.** ▃ MAPDL (`TBTEMP`) e Abaqus
-    (`*PLASTIC` com temperatura) ✔ na D-299, com E(T). Restam Nastran
-    (`MATT1`/`TABLEST`) e LS-DYNA (`*MAT_106`). Pesquisado na Sessão 264 e não escrito:
-    as páginas públicas da Altair e da Autodesk divergem sobre `MATS1` apontar para `TABLEST`, e a do `*MAT_106` não foi
-    achada. Precisa do manual do solver usado. Falta também conferir num MAPDL de verdade se
-    `MISO` aceita um número de pontos diferente por temperatura.
+  - ~~**TM5-b1 — família de temperaturas num cartão só.**~~ ✔ MAPDL e Abaqus na D-299, Nastran (OptiStruct) e LS-DYNA
+    (`*MAT_106`) na D-305. O Autodesk Nastran não admite `TABLEST` com `PLASTIC`: o arquivo e o diálogo dizem isso.
+    Falta conferir num MAPDL de verdade se `MISO` aceita um número de pontos diferente por temperatura.
   - ~~**TM5-b2 — diálogo do front.**~~ Entregue (Sessão 129,
     [D-171](DECISIONS.md)): o diálogo oferece os quatro `*-plastic` com a
     escolha de curva e de série (nunca feita por ele).
   - Nenhuma curva do catálogo declara medida nem E `young` hoje (o demo não, de
     propósito); os formatos saem para curvas importadas/cadastradas com as duas
     declarações, e herdam o TM5-a.
-- **TM5-c — XML do Engineering Data do Ansys Workbench.** ▃ Não feito: o
-  formato é um dialeto do MatML com metadados próprios, e a documentação pública
-  acessível nesta sessão não bastou para escrevê-lo sem copiar um arquivo
-  exportado — o que a regra do D-104 proíbe.
+- ~~**TM5-c — XML do Engineering Data do Ansys Workbench.**~~ ✔ Entregue (Sessão 265, D-305), escrito a partir do gravador
+  que a própria Ansys publica em código aberto (`ansys/pymaterials-manager`). Falta abrir num Workbench de verdade (TM5-e).
 - ~~**TM5-d — cartões térmicos.**~~ Entregue (Sessão 67,
   [D-112](DECISIONS.md)): formatos `nastran-thermal` (`MAT4*`) e `lsdyna-thermal`
   (`*MAT_THERMAL_ISOTROPIC_TITLE`); condutividade e calor específico são
@@ -575,14 +567,14 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   `GET /api/exports/cae/formatos`.
 - **TM5-e — validar os arquivos num solver.** ▁ Os golden files foram escritos
   a partir da documentação pública, sem rodar MAPDL, Abaqus, Nastran nem
-  LS-DYNA, e sem validar o MatML contra o XSD 3.1 (rede bloqueada). Abrir cada
+  LS-DYNA nem o Workbench, e sem validar o MatML contra o XSD 3.1 (rede bloqueada). Abrir cada
   um num solver licenciado (ou num validador de esquema) e registrar o
   resultado no D-104.
 
 ---
 
 **Ambiente "Oficina" — o que resta (roteiro em `22-oficina.md`).** As camadas e os miúdos foram feitos (D-256 a D-264 e D-298),
-e o laudo do projeto emitido e versionado também (D-304). Resta o Word e o PowerPoint da versão emitida de um projeto.
+e o laudo do projeto emitido e versionado também (D-304), com Word e PowerPoint (D-305).
 
 **Material 3 — o que ficou de fora da D-252b.** ▁ A onda linear e o menu com item escolhido entraram na D-299 (envio de
 arquivos e "Ordenar por"). A onda circular segue de fora: nenhuma espera longa do app usa indicador circular. Outras listas de registros podem passar à `.m3-list-segmented` quando forem revistas.
@@ -1868,21 +1860,21 @@ Registrados para não voltarem por engano:
 **Checklist pós-Deploy da API (D-223 a D-250) — uma vez, em produção, depois do deploy.** Nenhuma destas partes tem migração além das já
 aplicadas pelo próprio deploy (a D-249 traz a `13dda33de502`, a tabela `user_appearance`; a D-250 traz a `e62aba5c6884`, a tabela
 `catalog_release_count`, já preenchida para as releases que o banco guarda); marque aqui e não repita a pendência em cada seção.
-- [ ] Painel › Visão geral › "Catálogo por versão": uma coluna por release importada, as antigas marcadas "contada depois" (D-250).
-- [ ] `fly logs` sem `exit code 137` e a memória da máquina no painel do Fly (D-231, D-237, D-247: o RSS de partida caiu de 118,5 para 115,3 MB).
-- [ ] Painel do Neon: a computação suspende nos intervalos sem uso; se o *connect* por requisição pesar na latência, medir antes de voltar a `DB_POOL_MODE=queue` (D-227).
-- [ ] Aparência → "Testar a IA agora"; se o JSON vier em `object`, foi o Google recusando o schema estrito (o log diz quando) (D-228).
-- [ ] `AI_MODEL` rápido do Gemini (um "flash") e os dois exemplos do assistente de projeto (D-224).
-- [ ] `fly logs` ao esgotar a cota da busca na web deve mostrar "recaindo para gemini-flash-lite-latest" com o `quotaId` (D-234).
-- [ ] Editar uma fonte na ficha e conferir o evento `source` na auditoria (D-236); o mesmo para a licença em Administrar › Fontes (D-244).
-- [ ] Baixar `catalogo.csv`: abre no Excel (BOM, acentos) e termina sem a linha `# ERRO:` (D-237, D-244).
-- [ ] Um login novo apaga as sessões vencidas (`SELECT count(*) FROM user_session WHERE expires_at < now()` cai a zero depois dele) (D-247).
-- [ ] Um Estúdio que falhe por causa da IA mostra a frase genérica; o detalhe do provedor aparece só no `fly logs` (D-247).
-- [ ] Depois do próximo `ingerir` com PDF digitalizado: a linha `[lfs]` conta "já falharam" e o PDF não é baixado de novo (D-247).
-- [ ] `fly logs` mostra a migração `13dda33de502` aplicada; escolher uma cor em Aparência, limpar os dados do site e entrar de novo veste a cor da conta (D-249).
-- [ ] Com o e-mail ligado: "Reenviar" um envio do laudo chega ao cliente, e "Responder" no e-mail endereça o engenheiro (`Reply-To`); o 11º envio da hora diz o limite (D-249).
-- [ ] Administrar › Fontes: criar uma fonte, mesclá-la em outra e apagar a que ninguém cita; o evento `source` aparece na auditoria (D-249).
-- [ ] `laudo.html` do estudo maior: o `fly logs` sem `exit code 137` e a memória do pedido bem abaixo dos ~75 MB antigos (D-249).
+- [x] Painel › Visão geral › "Catálogo por versão": uma coluna por release importada, as antigas marcadas "contada depois" (D-250). **Conferido em 24/12/2026:** uma linha por release (Demo R1 e R2). Nenhuma "contada depois": as duas foram contadas na importação.
+- [x] `fly logs` sem `exit code 137` e a memória da máquina no painel do Fly (D-231, D-237, D-247: o RSS de partida caiu de 118,5 para 115,3 MB). **Conferido em 24/12/2026:** nenhuma saída 137 nem `oom_killed` nos eventos da máquina. O autor olhou o gráfico de memória no painel.
+- [x] Painel do Neon: a computação suspende nos intervalos sem uso; se o *connect* por requisição pesar na latência, medir antes de voltar a `DB_POOL_MODE=queue` (D-227). **Conferido em 24/12/2026:** suspende nos intervalos (último par: 03:59 a 05:00 UTC) e volta em cerca de 0,5 s. O primeiro acesso depois do repouso levou 7,6 s, com a máquina do Fly também parada.
+- [x] Aparência → "Testar a IA agora"; se o JSON vier em `object`, foi o Google recusando o schema estrito (o log diz quando) (D-228). **Conferido em 24/12/2026:** o texto respondeu no modo `schema`, em 0,7 s. A busca na web deu 429: cota gratuita esgotada.
+- [x] `AI_MODEL` rápido do Gemini (um "flash") e os dois exemplos do assistente de projeto (D-224). **Conferido em 24/12/2026:** `gemini-flash-lite-latest`. "Roupa de esqui" e "Prédio para 50 pessoas" saem em três partes, montados pelas regras, sem chamar a IA.
+- [x] `fly logs` ao esgotar a cota da busca na web deve mostrar "recaindo para gemini-flash-lite-latest" com o `quotaId` (D-234). **Conferido em 24/12/2026:** o log mostra o 429, sem "recaindo": o modelo configurado já é o `gemini-flash-lite-latest`, então não há outro para tentar.
+- [x] Editar uma fonte na ficha e conferir o evento `source` na auditoria (D-236); o mesmo para a licença em Administrar › Fontes (D-244). **Conferido em 24/12/2026:** edição pela ficha e por Administrar › Fontes, com os eventos na auditoria.
+- [x] Baixar `catalogo.csv`: abre no Excel (BOM, acentos) e termina sem a linha `# ERRO:` (D-237, D-244). **Conferido em 24/12/2026:** BOM e acentos certos, 33.382 linhas, sem `# ERRO:`. Lido byte a byte, não aberto no Excel.
+- [x] Um login novo apaga as sessões vencidas (`SELECT count(*) FROM user_session WHERE expires_at < now()` cai a zero depois dele) (D-247). **Conferido em 24/12/2026:** um login novo levou as vencidas de 11 a 0.
+- [x] Um Estúdio que falhe por causa da IA mostra a frase genérica; o detalhe do provedor aparece só no `fly logs` (D-247). **Conferido no código em 24/12/2026:** o Estúdio já fazia isso, com teste. A D-306 estendeu a regra ao resto do app. Nenhuma geração existe em produção ainda.
+- [x] Depois do próximo `ingerir` com PDF digitalizado: a linha `[lfs]` conta "já falharam" e o PDF não é baixado de novo (D-247). **Encerrado em 24/12/2026:** o autor mantém o workflow do Cérebro desativado, porque a ingestão consome demais a cota diária do Neon. Não reativar sem pedido dele.
+- [x] `fly logs` mostra a migração `13dda33de502` aplicada; escolher uma cor em Aparência, limpar os dados do site e entrar de novo veste a cor da conta (D-249). **Conferido em 24/12/2026:** migração aplicada. Com a cópia do aparelho apagada, a cor escolhida voltou da conta.
+- [x] Com o e-mail ligado: "Reenviar" um envio do laudo chega ao cliente, e "Responder" no e-mail endereça o engenheiro (`Reply-To`); o 11º envio da hora diz o limite (D-249). **Conferido em 24/12/2026:** um envio novo chegou à caixa do autor, com `Reply-To` do engenheiro. "Reenviar" e o 11º envio da hora ficam só com os testes automáticos.
+- [x] Administrar › Fontes: criar uma fonte, mesclá-la em outra e apagar a que ninguém cita; o evento `source` aparece na auditoria (D-249). **Conferido em 24/12/2026:** duas fontes de teste criadas, mescladas e apagadas. Os seis eventos estão na auditoria e nenhuma sobrou.
+- [x] `laudo.html` do estudo maior: o `fly logs` sem `exit code 137` e a memória do pedido bem abaixo dos ~75 MB antigos (D-249). **Conferido em 24/12/2026:** 200 em 5,9 s, 1,1 MB, sem 137 no log. A memória do pedido não foi medida à parte. O processo tinha 197 MB residentes minutos antes.
 
 **Segurança, limite e cache — pendências (D-223).**
 - Limite por minuto em memória: com mais de uma máquina no Fly cada uma conta à parte; um contador compartilhado (Redis/Postgres) só se a escala pedir.

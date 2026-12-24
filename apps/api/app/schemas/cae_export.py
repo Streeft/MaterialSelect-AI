@@ -22,3 +22,5 @@ class CaeFormatOut(BaseModel):
     plastic_max_points: int | None = None
     #: Takes every series of the curve, one table per temperature (D-299): no ``serie``.
     plastic_family: bool = False
+    #: The one unit system the file is written in (D-305); None lets the user choose.
+    unit_system: str | None = None

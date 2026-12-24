@@ -19,7 +19,7 @@ const ceramicas: FamilyNoteEntry = {
   when_to_use: ["Superfícies sujeitas a desgaste."],
   watch_out: ["Choque térmico."],
   reference: null,
-  license: "Texto autoral do projeto MaterialSelect AI.",
+  license: "Texto autoral do projeto MaterialSelect.",
   review_status: "rascunho",
   lang: "pt-BR",
 };

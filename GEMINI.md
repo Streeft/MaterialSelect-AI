@@ -1,4 +1,4 @@
-# GEMINI.md — MaterialSelect AI
+# GEMINI.md — MaterialSelect
 
 Lido pelo Gemini CLI, pelo Gemini Code Assist e pelo Google Antigravity. Este
 arquivo é só um ponteiro: as regras do projeto não estão aqui.

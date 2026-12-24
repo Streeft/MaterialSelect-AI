@@ -27,6 +27,7 @@ module costs nothing at boot.
 from __future__ import annotations
 
 import io
+from dataclasses import dataclass
 
 from app.exporters.emu import Inches, Pt
 from app.exporters.laudo import KeyFigure, LaudoDocument, LaudoSection, long_date
@@ -244,6 +245,54 @@ def _table(slide, left, top, width, header: list[str], rows: list[list[str]], *,
 # --- Slides ------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class _Lead:
+    """What the cover and the summary lead with: the material, or the project's trial."""
+
+    eyebrow: str
+    name: str
+    found: bool
+    cover_line: str
+    line: str
+    soft: str
+    colour: str
+    ink: str
+
+
+def _lead(document: LaudoDocument) -> _Lead:
+    if document.trial is not None:
+        status = STATUS.get(document.trial.status, STATUS["na"])
+        return _Lead(
+            eyebrow="RESULTADO DO ENSAIO",
+            name=f"{status.glyph} {document.trial.verdict}",
+            found=True,
+            cover_line=document.trial.summary,
+            line=document.trial.summary,
+            soft=status.soft,
+            colour=status.colour,
+            ink=status.ink,
+        )
+    recommendation = document.recommendation
+    standing = recommendation.standing if recommendation else ""
+    line = standing
+    if recommendation and recommendation.class_name:
+        line = f"{standing} · {recommendation.class_name}"
+    return _Lead(
+        eyebrow="MATERIAL RECOMENDADO",
+        name=(
+            recommendation.name
+            if recommendation
+            else document.no_recommendation or "Nenhum material recomendado."
+        ),
+        found=recommendation is not None,
+        cover_line=standing,
+        line=line,
+        soft=token("brand-50"),
+        colour=token("brand-700"),
+        ink=token("brand-900"),
+    )
+
+
 def _cover(presentation, document: LaudoDocument) -> None:
     slide = _new_slide(presentation)
     _box(slide, 0, 0, SLIDE_WIDTH, SLIDE_HEIGHT, token("brand-900"))
@@ -253,7 +302,7 @@ def _cover(presentation, document: LaudoDocument) -> None:
         Inches(0.9),
         _BODY_W,
         Inches(0.4),
-        "LAUDO DE ENGENHARIA · SELEÇÃO DE MATERIAIS",
+        f"LAUDO DE ENGENHARIA · {document.subject.upper()}",
         size=13,
         bold=True,
         color=token("brand-200"),
@@ -280,9 +329,9 @@ def _cover(presentation, document: LaudoDocument) -> None:
             size=16,
             color=token("brand-100"),
         )
-    recommendation = document.recommendation
-    _box(slide, MARGIN, Inches(4.1), Inches(7.6), Inches(1.5), token("brand-50"))
-    _box(slide, MARGIN, Inches(4.1), Inches(0.08), Inches(1.5), token("brand-700"))
+    lead = _lead(document)
+    _box(slide, MARGIN, Inches(4.1), Inches(7.6), Inches(1.5), lead.soft)
+    _box(slide, MARGIN, Inches(4.1), Inches(0.08), Inches(1.5), lead.colour)
     _text(
         slide,
         MARGIN + Inches(0.25),
@@ -290,18 +339,9 @@ def _cover(presentation, document: LaudoDocument) -> None:
         Inches(7.2),
         Inches(1.3),
         [
-            ("MATERIAL RECOMENDADO", 11, True, token("brand-700")),
-            (
-                (
-                    recommendation.name
-                    if recommendation
-                    else (document.no_recommendation or "Nenhum material recomendado.")
-                ),
-                28 if recommendation else 16,
-                True,
-                token("brand-900"),
-            ),
-            *([(recommendation.standing, 12, False, token("ink-muted"))] if recommendation else []),
+            (lead.eyebrow, 11, True, lead.colour),
+            (lead.name, 28 if lead.found else 16, True, lead.ink),
+            *([(lead.cover_line, 12, False, token("ink-muted"))] if lead.cover_line else []),
         ],
     )
     engineer = document.engineer
@@ -340,14 +380,9 @@ def _cover(presentation, document: LaudoDocument) -> None:
 
 def _summary(presentation, document: LaudoDocument) -> None:
     slide = _new_slide(presentation, "Resumo executivo")
-    recommendation = document.recommendation
-    _box(slide, MARGIN, _BODY_TOP + Inches(0.1), _BODY_W, Inches(0.95), token("brand-50"))
-    _box(slide, MARGIN, _BODY_TOP + Inches(0.1), Inches(0.08), Inches(0.95), token("brand-700"))
-    standing = ""
-    if recommendation:
-        standing = recommendation.standing
-        if recommendation.class_name:
-            standing = f"{standing} · {recommendation.class_name}"
+    lead = _lead(document)
+    _box(slide, MARGIN, _BODY_TOP + Inches(0.1), _BODY_W, Inches(0.95), lead.soft)
+    _box(slide, MARGIN, _BODY_TOP + Inches(0.1), Inches(0.08), Inches(0.95), lead.colour)
     _text(
         slide,
         MARGIN + Inches(0.2),
@@ -355,18 +390,9 @@ def _summary(presentation, document: LaudoDocument) -> None:
         _BODY_W - Inches(0.3),
         Inches(0.9),
         [
-            ("MATERIAL RECOMENDADO", 10, True, token("brand-700")),
-            (
-                (
-                    recommendation.name
-                    if recommendation
-                    else (document.no_recommendation or "Nenhum material recomendado.")
-                ),
-                22 if recommendation else 14,
-                True,
-                token("brand-900"),
-            ),
-            *([(standing, 11, False, token("ink-muted"))] if standing else []),
+            (lead.eyebrow, 10, True, lead.colour),
+            (lead.name, 22 if lead.found else 14, True, lead.ink),
+            *([(lead.line, 11, False, token("ink-muted"))] if lead.line else []),
         ],
     )
     _cards(slide, document.key_figures, _BODY_TOP + Inches(1.2))
@@ -379,7 +405,7 @@ def _summary(presentation, document: LaudoDocument) -> None:
             lower,
             half,
             _BODY_BOTTOM - lower,
-            [("Por que este material", 13, True, token("brand-900"))]
+            [(document.why_title, 13, True, token("brand-900"))]
             + [(line, 11, False, token("ink")) for line in document.why[:6]],
         )
     if document.lights:
@@ -591,9 +617,7 @@ def _annex(presentation, document: LaudoDocument) -> None:
         Inches(1.6),
         [
             (
-                "As tabelas do estudo, para auditoria: o problema, os limites e o funil, os "
-                "candidatos, as contribuições, os excluídos por dado ausente, a sensibilidade, "
-                "a composição e a origem de cada valor.",
+                document.annex_intro,
                 14,
                 False,
                 token("ink"),
@@ -636,7 +660,7 @@ def render_laudo_pptx(document: LaudoDocument) -> bytes:
     presentation.slide_width = SLIDE_WIDTH
     presentation.slide_height = SLIDE_HEIGHT
     presentation.core_properties.title = xml_legal(f"Laudo de engenharia: {document.study_name}")
-    presentation.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect AI")
+    presentation.core_properties.author = xml_legal(document.engineer.name or "MaterialSelect")
 
     _cover(presentation, document)
     _summary(presentation, document)
@@ -644,8 +668,9 @@ def render_laudo_pptx(document: LaudoDocument) -> bytes:
     for section in document.sections:
         number += 1
         _section_slides(presentation, section, number)
-    number += 1
-    _narrative(presentation, document, number)
+    if document.trial is None:
+        number += 1
+        _narrative(presentation, document, number)
     number += 1
     _signature(presentation, document, number)
     _annex(presentation, document)

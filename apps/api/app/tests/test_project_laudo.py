@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
 from alembic.config import Config
+from docx import Document
+from pptx import Presentation
 from sqlalchemy import select
 
 from alembic import command
 from app.config import settings
 from app.exporters.laudo import DRAFT_MARK, laudo_digest
+from app.exporters.laudo_frozen import document_from_issued
 from app.models.issued_report import IssuedReport
 from app.tests.test_assembly_report import table  # noqa: F401  (the fixture)
 
@@ -109,6 +113,54 @@ def test_refuses_without_signatory_or_parts_and_hides_other_people(
         assert client.get(f"{base}/versoes").status_code == 404
         assert client.get(f"{base}/versoes/1.html").status_code == 404
         assert client.post(f"{base}/emitir", json=SIGNATORY).status_code == 404
+
+
+def test_word_and_powerpoint_of_an_issued_version_lead_with_the_trial(
+    client, other_user, login_as, table  # noqa: F811
+):
+    trial = client.get(f"/api/assemblies/{table['id']}/trial").json()
+    base = _base(table["id"])
+    issued = client.post(f"{base}/emitir", json=SIGNATORY).json()
+    client.patch(f"/api/assemblies/{table['id']}", json={"name": "Outro nome"})
+
+    word = client.get(f"{base}/versoes/1.docx")
+    assert word.status_code == 200, word.text
+    body = Document(io.BytesIO(word.content))
+    cells = [c.text for t in body.tables for r in t.rows for c in r.cells]
+    text = "\n".join([*(p.text for p in body.paragraphs), *cells])
+    deck = client.get(f"{base}/versoes/1.pptx")
+    assert deck.status_code == 200, deck.text
+    slides = "\n".join(
+        shape.text_frame.text
+        for slide in Presentation(io.BytesIO(deck.content)).slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+    )
+    for content in (text, slides):
+        assert "RESULTADO DO ENSAIO" in content and trial["verdict_label"] in content
+        assert "PROJETO COM PEÇAS" in content and "O que falta" in content
+        assert issued["short_code"] in content
+        # The frozen name, and nothing that only a study has.
+        assert "Mesa <b>de</b> jantar" in content and "Outro nome" not in content
+        for absent in ("MATERIAL RECOMENDADO", "Interpretação técnica (IA)", "o funil"):
+            assert absent not in content
+    for part in trial["parts"]:
+        assert part["name"] in text
+
+    assert client.get(f"{base}/versoes/1.csv").status_code == 400
+    assert client.get(f"{base}/versoes/9.docx").status_code == 404
+    with login_as(other_user):
+        assert client.get(f"{base}/versoes/1.docx").status_code == 404
+
+
+def test_the_frozen_project_reads_back_the_trial_status(client, db_session, table):  # noqa: F811
+    trial = client.get(f"/api/assemblies/{table['id']}/trial").json()
+    issued = client.post(f"{_base(table['id'])}/emitir", json=SIGNATORY).json()
+    document = document_from_issued(db_session.get(IssuedReport, issued["id"]))
+    assert document.trial is not None
+    assert document.trial.verdict == trial["verdict_label"]
+    assert document.trial.status in ("ok", "warn", "fail", "na") and document.trial.summary
+    assert document.recommendation is None and document.no_recommendation is None
 
 
 def test_the_document_outlives_the_project(client, db_session, table):  # noqa: F811

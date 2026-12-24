@@ -147,6 +147,18 @@ class TrialHeadline:
     status: str
 
 
+#: What the technical annex holds, said the same way by the HTML, the Word and the deck.
+STUDY_ANNEX_INTRO = (
+    "As tabelas completas do estudo, para auditoria: o problema, os limites e o funil, os "
+    "candidatos, as contribuições, os excluídos por dado ausente, a sensibilidade e a origem "
+    "de cada valor."
+)
+PROJECT_ANNEX_INTRO = (
+    "As tabelas completas do projeto, para auditoria: as peças, os números de cada uma, a soma, "
+    "o ensaio e os casos de carga declarados."
+)
+
+
 @dataclass
 class LaudoDocument:
     #: The study's name, or the project's when ``trial`` is set.
@@ -183,6 +195,19 @@ class LaudoDocument:
     #: short code printed on that version. The editable copies then say which version and code
     #: they were copied from, instead of "dados de hoje".
     issued_code: str | None = None
+
+    @property
+    def subject(self) -> str:
+        """What the laudo is about, as the cover's band says it."""
+        return "projeto com peças" if self.trial else "seleção de materiais"
+
+    @property
+    def why_title(self) -> str:
+        return "O que falta" if self.trial else "Por que este material"
+
+    @property
+    def annex_intro(self) -> str:
+        return PROJECT_ANNEX_INTRO if self.trial else STUDY_ANNEX_INTRO
 
 
 @dataclass(frozen=True)
@@ -528,7 +553,7 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
         '<div class="sheet cover">'
         '<div class="cover-band">'
         f'<div class="eyebrow">Laudo de engenharia · '
-        f'{"projeto com peças" if doc.trial else "seleção de materiais"}</div>'
+        f"{_e(doc.subject)}</div>"
         f"<h1>Laudo de engenharia: {_e(doc.study_name)}</h1>"
         + (f'<p class="lead">{_e(doc.description)}</p>' if doc.description else "")
         + "</div>"
@@ -549,7 +574,7 @@ def _cover(doc: LaudoDocument, draft: bool) -> str:
         )
         + '<div class="cover-foot">'
         f"<div>{status}"
-        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect AI: cálculo '
+        f'<p class="caption" style="margin-top:2mm">Gerado por MaterialSelect: cálculo '
         "sem IA, com a origem de cada valor.</p></div>"
         f'<div class="seal">{SEAL_OPEN}{SEAL_CLOSE}</div>'
         "</div></div></div>"
@@ -624,7 +649,7 @@ def _summary(doc: LaudoDocument, number: int) -> str:
         )
     cards = "".join(_card(card) for card in doc.key_figures[:5])
     why = (
-        f'<h3>{"O que falta" if doc.trial else "Por que este material"}</h3><ul class="why">'
+        f'<h3>{_e(doc.why_title)}</h3><ul class="why">'
         + "".join(f"<li>{_e(line)}</li>" for line in doc.why)
         + "</ul>"
         if doc.why
@@ -756,17 +781,10 @@ def _annex(doc: LaudoDocument, first_number: int) -> str:
     return (
         '<div class="sheet page annex">'
         f'<h2><span class="num">{first_number}.</span>Anexo técnico</h2>'
-        + (
-            '<p class="annex-intro support">As tabelas completas do projeto, para auditoria: as '
-            "peças, os números de cada uma, a soma, o ensaio e os casos de carga declarados.</p>"
-            if doc.trial
-            else '<p class="annex-intro support">As tabelas completas do estudo, para auditoria: '
-            "o problema, os limites e o funil, os candidatos, as contribuições, os excluídos "
-            "por dado ausente, a sensibilidade e a origem de cada valor.</p>"
-        )
+        + (f'<p class="annex-intro support">{_e(doc.annex_intro)}</p>')
         + f'<div class="notices">{notices}</div>'
         f"{sheets}"
-        '<footer class="colophon">Gerado por MaterialSelect AI: seleção de materiais pela '
+        '<footer class="colophon">Gerado por MaterialSelect: seleção de materiais pela '
         "metodologia de Ashby, com cálculo sem IA e a origem de cada valor.</footer>"
         "</div>"
     )

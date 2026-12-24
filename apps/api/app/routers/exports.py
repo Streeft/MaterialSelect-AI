@@ -50,6 +50,7 @@ from app.exporters.laudo_pptx import render_laudo_pptx
 from app.exporters.pptx import to_pptx
 from app.exporters.report import Report
 from app.exporters.spreadsheet import to_csv, to_xlsx
+from app.models.issued_report import IssuedReport
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.cae_export import CaeFormatOut
@@ -274,6 +275,20 @@ def get_project_laudo_version(
     )
 
 
+@router.get("/projetos/{assembly_id}/laudo/versoes/{version}.{fmt}")
+def get_project_laudo_version_file(
+    assembly_id: int,
+    version: int,
+    fmt: str,
+    db: Session = Depends(get_db),
+    project: Project = Depends(get_current_project),
+    user: User = Depends(get_current_user),
+) -> Response:
+    """Word or PowerPoint of one issued version of a project (D-305), from the frozen HTML."""
+    report = ProjectLaudoService(db, project.id, user).version(assembly_id, version)
+    return _issued_copy(report, fmt)
+
+
 @router.get("/estudos/{study_id}/laudo.{fmt}")
 def export_study_laudo(
     study_id: int,
@@ -328,6 +343,21 @@ def export_study_laudo(
     with get_gate().slot():
         document = service.document(study_id, project.id, inputs)
         return _laudo_file(document, fmt, f"Laudo de engenharia — {document.study_name}")
+
+
+def _issued_copy(report: IssuedReport, fmt: str) -> Response:
+    """The editable copy of an issued version, read back from what was frozen (D-252)."""
+    if fmt not in ("docx", "pptx"):
+        raise ValidationError(
+            f"Formato não suportado para uma versão emitida: '{fmt}'. Use docx ou pptx."
+        )
+    # Rasterising the charts is the heavy part, as for the live study: one slot of the gate.
+    with get_gate().slot():
+        return _laudo_file(
+            document_from_issued(report),
+            fmt,
+            f"Laudo de engenharia — {report.study_name} — versão {report.version}",
+        )
 
 
 def _laudo_file(document: LaudoDocument, fmt: str, filename: str) -> Response:
@@ -410,18 +440,7 @@ def get_study_laudo_version_file(
     says "cópia editável da versão emitida N, código X". Still not the issued laudo (no seal,
     no QR): the document that is signed and verified is the PDF.
     """
-    if fmt not in ("docx", "pptx"):
-        raise ValidationError(
-            f"Formato não suportado para uma versão emitida: '{fmt}'. Use docx ou pptx."
-        )
-    service = LaudoService(db, user)
-    report = service.version(study_id, project.id, version)
-    # Rasterising the charts is the heavy part, as for the live study: one slot of the gate.
-    with get_gate().slot():
-        document = document_from_issued(report)
-        return _laudo_file(
-            document, fmt, f"Laudo de engenharia — {report.study_name} — versão {report.version}"
-        )
+    return _issued_copy(LaudoService(db, user).version(study_id, project.id, version), fmt)
 
 
 @router.post(

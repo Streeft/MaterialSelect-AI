@@ -295,7 +295,7 @@ A lista completa, com as receitas prontas de cada provedor, está em
 | `DATABASE_URL` | `sqlite:///./materialselect.db` | Banco. |
 | `CORS_ORIGINS` | `http://localhost:3000` | Origens permitidas. |
 | `ENVIRONMENT` | `development` | Rótulo livre de ambiente. |
-| `APP_NAME` | `MaterialSelect AI` | Nome exibido nos metadados da API. |
+| `APP_NAME` | `MaterialSelect` | Nome exibido nos metadados da API. |
 | `UPLOAD_DIR` | `var/uploads` | Onde o arquivo espera enquanto o job de importação está aberto. |
 | `MAX_UPLOAD_BYTES` | `5242880` (5 MiB) | Teto de um arquivo enviado. |
 | `MAX_IMPORT_ROWS` | `5000` | Teto de linhas por importação; limita o tempo de validação e commit. |

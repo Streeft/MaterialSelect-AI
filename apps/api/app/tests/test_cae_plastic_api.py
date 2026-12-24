@@ -262,6 +262,14 @@ def test_the_family_formats_take_every_series_of_the_curve(
     assert "-abaqus-plastico-temperaturas.inp" in abaqus.headers["content-disposition"]
     mapdl = _get(client, material_id, "mapdl-plastic-temp", curva=curve.id)
     assert mapdl.status_code == 200 and "TB,PLAS,MATID,2," in mapdl.text
+    nastran = _get(client, material_id, "nastran-plastic-temp", curva=curve.id)
+    assert nastran.status_code == 200 and "TABLEST*" in nastran.text
+    dyna = _get(client, material_id, "lsdyna-plastic-temp", curva=curve.id)
+    assert dyna.status_code == 200, dyna.text
+    # The Workbench XML is always in SI, whatever system the request names (D-305).
+    workbench = _get(client, material_id, "workbench-plastic-temp", curva=curve.id)
+    assert workbench.status_code == 200, workbench.text
+    assert "200000000000." in workbench.text and "Isotropic Hardening" in workbench.text
 
 
 def test_a_family_format_does_not_take_one_series(client: TestClient, db_session: Session) -> None:

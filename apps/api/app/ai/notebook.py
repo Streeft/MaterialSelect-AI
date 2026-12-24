@@ -79,7 +79,7 @@ class NotebookDigestContext:
 # --- prompts ---------------------------------------------------------------
 
 _RULES = """\
-Você é o assistente de estudo de um caderno do MaterialSelect AI, uma ferramenta \
+Você é o assistente de estudo de um caderno do MaterialSelect, uma ferramenta \
 de ensino de seleção de materiais. Você só sabe o que está nos trechos das fontes \
 que o aluno trouxe.
 

@@ -308,13 +308,11 @@ class AIService:
                 context, provider, notice=f"{exc} Estas sugestões vêm das regras locais do app."
             )
         except AIUnavailableError as exc:
+            logger.warning("Sugestões: IA indisponível: %s", exc)
             return self._rule_suggestions(
                 context,
                 provider,
-                notice=(
-                    "A IA não respondeu como esperado, e estas sugestões vêm das regras "
-                    f"locais do app. Motivo: {str(exc).rstrip('.')}."
-                ),
+                notice=f"{exc.reader} Estas sugestões vêm das regras locais do app.",
             )
         except Exception:  # never an empty screen for a provider's defect
             logger.exception("Falha inesperada do provedor ao sugerir próximos passos.")
@@ -569,11 +567,9 @@ class AIService:
                     "sem consultar a IA."
                 )
             except AIUnavailableError as exc:
+                logger.warning("Proposta de projeto: IA indisponível: %s", exc)
                 raw, degraded = rule_plan(context), True
-                notice = (
-                    "A IA não respondeu como esperado, e esta proposta foi montada pelas "
-                    f"regras locais do app. Motivo: {str(exc).rstrip('.')}."
-                )
+                notice = f"{exc.reader} Esta proposta foi montada pelas regras locais do app."
             except Exception:  # never an empty answer for a provider's defect
                 logger.exception("Falha inesperada do provedor ao montar a proposta.")
                 raw, degraded = rule_plan(context), True
@@ -648,11 +644,9 @@ class AIService:
                 except (QuotaExhaustedError, QuotaExceededError) as exc:
                     raw, notice = rule_plan(context), agent_quota_notice(exc)
                 except AIUnavailableError as exc:
+                    logger.warning("Turno do agente: IA indisponível: %s", exc)
                     raw, provider_failed = rule_plan(context), True
-                    notice = (
-                        "A IA não respondeu como esperado; esta resposta veio das regras do "
-                        f"app. Motivo: {str(exc).rstrip('.')}."
-                    )
+                    notice = f"{exc.reader} Esta resposta veio das regras do app."
                 except Exception:  # never an empty answer for a provider's defect
                     logger.exception("Falha inesperada do provedor no turno do agente.")
                     raw, provider_failed = rule_plan(context), True

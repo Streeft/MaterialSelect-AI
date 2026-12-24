@@ -21,8 +21,9 @@ import urllib.error
 import pytest
 
 from app.ai import factory
-from app.ai.openai_compat import OpenAICompatProvider, _strip_fence
+from app.ai.openai_compat import OpenAICompatProvider, QuotaExhaustedError, _strip_fence
 from app.ai.provider import (
+    AI_FAILED,
     AIUnavailableError,
     ClassFacts,
     IndexFacts,
@@ -766,3 +767,13 @@ class TestOverloadedServer:
         with pytest.raises(AIUnavailableError):
             _provider(server).answer(self._question())  # type: ignore[arg-type]
         assert server.calls == 1
+
+
+def test_the_reader_never_gets_the_provider_s_wording() -> None:
+    """D-306: ``str(exc)`` is the log's; ``reader`` is what a screen may print."""
+    generic = AIUnavailableError("Verifique AI_BASE_URL em api.exemplo.test")
+    assert generic.reader == AI_FAILED
+    quota = QuotaExhaustedError(
+        "A cota gratuita do Google acabou por hoje. (429)", retry_after=None, daily=True
+    )
+    assert quota.reader == "A cota gratuita do Google acabou por hoje."

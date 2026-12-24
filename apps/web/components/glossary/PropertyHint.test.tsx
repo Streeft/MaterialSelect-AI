@@ -16,7 +16,7 @@ const modulo: GlossaryEntry = {
   definition: "Inclinação do trecho linear da curva tensão-deformação.",
   how_measured: null,
   reference: null,
-  license: "Texto autoral do projeto MaterialSelect AI.",
+  license: "Texto autoral do projeto MaterialSelect.",
   review_status: "rascunho",
   lang: "pt-BR",
 };

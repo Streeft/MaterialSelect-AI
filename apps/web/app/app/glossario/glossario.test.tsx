@@ -22,7 +22,7 @@ const densidade: GlossaryEntry = {
   definition: "Razão entre massa e volume.",
   how_measured: null,
   reference: "Norma de exemplo",
-  license: "Texto autoral do projeto MaterialSelect AI.",
+  license: "Texto autoral do projeto MaterialSelect.",
   review_status: "rascunho",
   lang: "pt-BR",
 };

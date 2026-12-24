@@ -1,5 +1,5 @@
 *KEYWORD
-$ MaterialSelect AI - cartao de material para LS-DYNA
+$ MaterialSelect - cartao de material para LS-DYNA
 $ (*MAT_PIECEWISE_LINEAR_PLASTICITY)
 $
 $ Cartao elastoplastico de uma temperatura para pre-processamento CAE. O modulo

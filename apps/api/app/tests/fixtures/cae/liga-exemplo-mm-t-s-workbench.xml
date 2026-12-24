@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EngineeringData version="18.0.0.60" versiondate="29.08.2016 15:02:00">
+  <Notes>MaterialSelect - cartao de material para Ansys Workbench (Engineering Data, XML)
+
+Cartão de material para pré-processamento CAE. Os valores são pontos representativos de catálogo, independentes de temperatura, sem curvas de plasticidade, fadiga ou fluência. Propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo.
+
+Material: Liga Exemplo CAE-1 (id 901; classe Metais)
+Designacoes: sem designação cadastrada
+Composicao quimica (% em massa): sem composição cadastrada
+Composicao e designacoes sao informativas: nenhum campo do cartao as le.
+Sistema de unidades: SI m-kg-s (m, kg, s, N, Pa, K)
+Unidades base: comprimento m, massa kg, tempo s, força N, tensão Pa, temperatura K
+Valores convertidos da unidade canonica do catalogo pelo Pint.
+
+Propriedades (valor completo; um campo de largura fixa pode arredondar):
+densidade [Density] = 7850. kg*m^-3; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+módulo de Young [Elasticity: Young's Modulus] = 210000000000. Pa; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+  faixa cadastrada 200000000000. a 220000000000. Pa: exportado o ponto representativo da faixa
+coeficiente de Poisson [Elasticity: Poisson's Ratio] = 0.3 adimensional; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+coeficiente de expansão térmica [Coefficient of Thermal Expansion (Secant)] = 1.2E-05 K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+condutividade térmica [Thermal Conductivity] = 50. W*m^-1*K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+calor específico [Specific Heat (Constant Pressure)] = 460. J*kg^-1*K^-1; qualidade: ESTIMADO; fonte: Fonte de teste CAE; licenca: Licença de teste CAE
+módulo de cisalhamento = 80769230769.2 Pa; qualidade: ESTIMADO; derivado: G = E/2(1+nu), sólido isotrópico, a partir do E e do nu representativos do catálogo (informativo: o material isotropico deste cartao e definido por E e nu, e o solver calcula G a partir deles)
+módulo volumétrico = 175000000000. Pa; qualidade: ESTIMADO; derivado: K = E/3(1-2nu), sólido isotrópico, a partir do E e do nu representativos do catálogo (informativo: o material isotropico deste cartao e definido por E e nu, e o solver calcula K a partir deles)
+temperatura de fusão: não cadastrado
+
+Cada parametro declara a propria unidade: o Workbench converte para o sistema do projeto.
+Propriedade sem temperatura no arquivo e um valor unico de catalogo.
+A temperatura de referencia da expansao termica e parametro do modelo: defina no projeto.</Notes>
+  <Materials>
+    <MatML_Doc>
+      <Material>
+        <BulkDetails>
+          <Name>Liga Exemplo CAE-1</Name>
+          <PropertyData property="pr0">
+            <Data format="string">-</Data>
+            <ParameterValue parameter="pa0" format="float">
+              <Data>7850.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr1">
+            <Data format="string">-</Data>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <Qualifier name="Derive from">Young's Modulus and Poisson's Ratio</Qualifier>
+            <ParameterValue parameter="pa1" format="float">
+              <Data>210000000000.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+            <ParameterValue parameter="pa2" format="float">
+              <Data>0.3</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr2">
+            <Data format="string">-</Data>
+            <Qualifier name="Definition">Secant</Qualifier>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <ParameterValue parameter="pa3" format="float">
+              <Data>1.2E-05</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr3">
+            <Data format="string">-</Data>
+            <Qualifier name="Behavior">Isotropic</Qualifier>
+            <ParameterValue parameter="pa4" format="float">
+              <Data>50.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+          <PropertyData property="pr4">
+            <Data format="string">-</Data>
+            <Qualifier name="Definition">Constant Pressure</Qualifier>
+            <ParameterValue parameter="pa5" format="float">
+              <Data>460.</Data>
+              <Qualifier name="Variable Type">Dependent</Qualifier>
+            </ParameterValue>
+          </PropertyData>
+        </BulkDetails>
+      </Material>
+      <Metadata>
+        <PropertyDetails id="pr0">
+          <Unitless />
+          <Name>Density</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr1">
+          <Unitless />
+          <Name>Elasticity</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr2">
+          <Unitless />
+          <Name>Coefficient of Thermal Expansion</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr3">
+          <Unitless />
+          <Name>Thermal Conductivity</Name>
+        </PropertyDetails>
+        <PropertyDetails id="pr4">
+          <Unitless />
+          <Name>Specific Heat</Name>
+        </PropertyDetails>
+        <ParameterDetails id="pa0">
+          <Units>
+            <Unit>
+              <Name>kg</Name>
+            </Unit>
+            <Unit power="-3">
+              <Name>m</Name>
+            </Unit>
+          </Units>
+          <Name>Density</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa1">
+          <Units>
+            <Unit>
+              <Name>Pa</Name>
+            </Unit>
+          </Units>
+          <Name>Young's Modulus</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa2">
+          <Unitless />
+          <Name>Poisson's Ratio</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa3">
+          <Units>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Coefficient of Thermal Expansion</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa4">
+          <Units>
+            <Unit>
+              <Name>W</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>m</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Thermal Conductivity</Name>
+        </ParameterDetails>
+        <ParameterDetails id="pa5">
+          <Units>
+            <Unit>
+              <Name>J</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>kg</Name>
+            </Unit>
+            <Unit power="-1">
+              <Name>C</Name>
+            </Unit>
+          </Units>
+          <Name>Specific Heat</Name>
+        </ParameterDetails>
+      </Metadata>
+    </MatML_Doc>
+  </Materials>
+</EngineeringData>

@@ -40,7 +40,9 @@ from app.exporters.laudo import (
     LaudoSection,
     Recommendation,
     ScopeItem,
+    TrialHeadline,
     short_code,
+    trial_verdict,
 )
 from app.exporters.laudo_theme import STATUS
 from app.exporters.report import Sheet
@@ -53,6 +55,7 @@ UNREADABLE = (
 
 _FIGURE = re.compile(r"<figure>(<svg\b.*?</svg>)</figure>", re.DOTALL)
 _SVG_NS = "{http://www.w3.org/2000/svg}"
+_GLYPH_TO_STATUS = {status.glyph: key for key, status in STATUS.items()}
 _WORD_TO_STATUS = {status.word.lower(): key for key, status in STATUS.items()}
 _ANNEX_NUMBER = re.compile(r"^A\d+\.\s*")
 _NOT_EVALUATED = "Não avaliado."
@@ -297,6 +300,18 @@ def _narrative(root) -> tuple[list[str] | None, list[str] | None, str | None]:
     )
 
 
+def _trial(root, verdict: str | None, summary: str) -> TrialHeadline | None:
+    """What leads a project's laudo (D-304): the verdict, its sentence and its glyph's status."""
+    if verdict is None:
+        return None
+    mark = _first(root, "//section[@id='resumo']//div[" + _has_class("hero-mark") + "]")
+    return TrialHeadline(
+        verdict=verdict,
+        summary=summary,
+        status=_GLYPH_TO_STATUS.get(_text(mark).strip(), "na"),
+    )
+
+
 def document_from_issued(report: IssuedReport) -> LaudoDocument:
     """The frozen laudo of ``report`` as a document the Word and PowerPoint writers take.
 
@@ -331,14 +346,17 @@ def document_from_issued(report: IssuedReport) -> LaudoDocument:
         else ""
     )
     summary, class_name = _summary(root, figures, cover_standing)
-    name = summary.recommendation_name or cover_name or None
+    trial = _trial(root, trial_verdict(report.html or ""), cover_standing)
+    name = None if trial else summary.recommendation_name or cover_name or None
     recommendation = (
         Recommendation(name=name, class_name=class_name, standing=summary.standing)
         if name and summary.no_recommendation is None
         else None
     )
     no_recommendation = (
-        None if recommendation is not None else summary.no_recommendation or cover_standing or None
+        None
+        if trial is not None or recommendation is not None
+        else summary.no_recommendation or cover_standing or None
     )
     narrative, caveats, note = _narrative(root)
     notices, annex = _annex(root)
@@ -363,6 +381,7 @@ def document_from_issued(report: IssuedReport) -> LaudoDocument:
         ),
         recommendation=recommendation,
         no_recommendation=no_recommendation,
+        trial=trial,
         key_figures=(
             _cards(cover, ".//div[" + _has_class("cards") + "]/div[" + _has_class("card") + "]")
             if cover is not None

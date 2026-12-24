@@ -1,4 +1,4 @@
-// Shared API contract types for MaterialSelect AI.
+// Shared API contract types for MaterialSelect.
 //
 // Canonical (D-16/M4): apps/web imports this workspace package directly
 // (`@materialselect/shared-types`, transpiled via next.config.mjs) instead of
@@ -274,6 +274,8 @@ export interface UndeterminedBreakdown {
   elemento_nao_declarado: number;
   declarado_ausente: number;
   resto_sem_numero: number;
+  /** D-305: asked in `at%` over a composition that does not close at 100 %. */
+  atomico_nao_derivado?: number;
 }
 
 /** How one `comp:` condition came out over the whole visible catalogue. */

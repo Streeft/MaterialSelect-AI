@@ -3,7 +3,7 @@ import { ptBR } from "@/lib/i18n";
 
 /**
  * The web app manifest (D-142): what lets a phone or a desktop browser install
- * MaterialSelect AI as an app. `start_url` is the tool itself, not the public
+ * MaterialSelect as an app. `start_url` is the tool itself, not the public
  * landing page, because someone who installs it wants to resume work.
  *
  * `theme_color` is the brand blue (the home section's `--accent`); the toolbar

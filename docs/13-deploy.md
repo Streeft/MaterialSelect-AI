@@ -916,6 +916,9 @@ depois de três novas tentativas. Um trecho que o servidor sempre recusa
 aparece como `::warning::` em toda execução e fica pendente, sem travar os
 outros; tirá-lo de vez é tirar o documento pela lista de remoção.
 
+**Desativado por decisão do autor (24/12/2026).** A ingestão consome demais a cota diária do
+Neon: não reativar nem rodar sem pedido dele. O texto abaixo fica como referência.
+
 **Só manual (D-203).** O `schedule` foi retirado de `conhecimento.yml`: a execução
 noturna fazia até ~1000 pedidos ao Gemini por dia contra o banco e puxava banda
 de Git LFS (1 GB/mês no plano grátis), e o Neon grátis antigo estourou a cota
@@ -997,7 +1000,7 @@ seed. Sem nenhuma variável nova o e-mail fica no `mock`: o envio é só **simul
 | `SMTP_PASSWORD` | **Segredo.** A senha de app, a chave SMTP ou a chave de API do serviço. | — |
 | `SMTP_STARTTLS` | `true` (padrão) liga o TLS na 587. A 465 já é TLS e ignora. | `true` |
 | `EMAIL_FROM` | Endereço remetente, no domínio verificado no serviço. | `laudos@seudominio.com.br` |
-| `EMAIL_FROM_NAME` | Nome ao lado do endereço. Padrão `MaterialSelect AI`. | `Laudos MaterialSelect` |
+| `EMAIL_FROM_NAME` | Nome ao lado do endereço. Padrão `MaterialSelect`. | `Laudos MaterialSelect` |
 | `EMAIL_REPLY_TO` | Opcional: para onde vão as respostas quando o envio não leva o e-mail do engenheiro. Desde a D-249 cada envio leva, por padrão, o e-mail da **conta que envia** em `Reply-To`, e esse prevalece; a pessoa pode desmarcar no diálogo. | `engenharia@seudominio.com.br` |
 
 Opcionais, com padrão: `SMTP_TIMEOUT_SECONDS=10`, `RATE_LIMIT_EMAIL_PER_HOUR=10` (envios por conta e por
@@ -1171,7 +1174,7 @@ Depois, no navegador:
 |---|---|
 | `DNS_PROBE_FINISHED_NXDOMAIN` em `…fly.dev`, com o deploy verde e as máquinas saudáveis | O app não tem endereço público. Ver abaixo — é a falha mais desnorteante das listadas aqui. |
 | Volta para `/entrar?erro=…` depois de escolher a conta Google | Ver a tabela de códigos em "Login com Google" logo abaixo; o traceback está no `flyctl logs`. Uma API anterior ao D-198 mostrava "Internal Server Error" em texto puro no lugar disso: rode o **Deploy da API**. |
-| Página "Sem conexão" com a internet funcionando (app instalado, service worker antigo) | O `sw.js` anterior ao D-199 servia `/offline.html` em qualquer falha de navegação. A versão atual (`msai-offline-v3`) só a serve com `navigator.onLine === false`; online, o navegador mostra o erro real (DNS, servidor fora do ar). O worker novo assume no próximo carregamento; se o aparelho continuar preso, "Limpar dados do site" resolve. |
+| Página "Sem conexão" com a internet funcionando (app instalado, service worker antigo) | O `sw.js` anterior ao D-199 servia `/offline.html` em qualquer falha de navegação. A versão atual (`msai-offline-v4`) só a serve com `navigator.onLine === false`; online, o navegador mostra o erro real (DNS, servidor fora do ar). O worker novo assume no próximo carregamento; se o aparelho continuar preso, "Limpar dados do site" resolve. |
 | Login em laço, sem erro em log nenhum | `BACKEND_BASE_URL` apontando para o Fly em vez da Vercel (§2), ou `API_PROXY_TARGET` ausente. |
 | `ModuleNotFoundError: psycopg` | `DATABASE_URL` com `postgresql://` em vez de `postgresql+psycopg://`. |
 | Job "E2E (Playwright)" falha em "Instalar o Chromium do Playwright" com `Temporary failure resolving 'archive.ubuntu.com'` e `E: Unable to fetch some archives` | DNS transitório do runner, não do código. O passo de apt (`install-deps`) é melhor esforço: 2 tentativas e, se falhar, aviso e segue com as bibliotecas da imagem do runner; o download do navegador (CDN da Microsoft) é obrigatório, com 4 tentativas e cache (D-204). Se faltar biblioteca, os testes falham e mostram; plano B: contêiner `mcr.microsoft.com/playwright:v<versão>-noble`. Se ainda falhar, reexecute o job; não marque `continue-on-error` nem pule o E2E. |

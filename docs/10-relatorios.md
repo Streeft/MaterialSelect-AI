@@ -347,6 +347,7 @@ arquivo. A recusa 422 aparece com a frase do servidor.
 | `abaqus` | Abaqus `.inp`: `*MATERIAL`, `*ELASTIC`, `*DENSITY`, `*EXPANSION`, `*CONDUCTIVITY`, `*SPECIFIC HEAT` | E e ν |
 | `nastran` | Nastran `MAT1` em campo largo (E, NU, RHO, A) | E e ν |
 | `lsdyna` | LS-DYNA `*MAT_ELASTIC_TITLE` (RO, E, PR) | ρ, E e ν |
+| `workbench` | Ansys Workbench, XML do Engineering Data, sempre em SI (D-305) | E e ν |
 | `matml` | MatML 3.1 (XML) | ao menos uma propriedade |
 | `nastran-thermal` | Nastran `MAT4*` (D-112) | condutividade e calor específico |
 | `lsdyna-thermal` | LS-DYNA `*MAT_THERMAL_ISOTROPIC_TITLE` (D-112) | calor específico e condutividade |
@@ -354,6 +355,11 @@ arquivo. A recusa 422 aparece com a frase do servidor.
 | `abaqus-plastic` | Abaqus com `*ELASTIC` e `*PLASTIC` (D-119) | E, ν, `curva` (`serie`) |
 | `nastran-plastic` | Nastran `MAT1`, `MATS1` e `TABLES1` (D-119) | E, ν, `curva` (`serie`) |
 | `lsdyna-plastic` | LS-DYNA `*MAT_024` e `*DEFINE_CURVE` (D-119) | ρ, E, ν, `curva` (`serie`) |
+| `workbench-plastic` | Workbench com `Isotropic Hardening` multilinear (D-305) | E, ν, `curva` (`serie`) |
+| `mapdl-plastic-temp`, `abaqus-plastic-temp` | todas as temperaturas da curva (D-299) | E, ν, `curva` |
+| `nastran-plastic-temp` | `MATT1`, `TABLEM1` e `TABLEST`, dialeto do OptiStruct (D-305) | E, ν, `curva` |
+| `lsdyna-plastic-temp` | `*MAT_106` e `*DEFINE_TABLE`; curvas cortadas na mais curta, sem cruzamento (D-305) | ρ, E, ν, `curva` |
+| `workbench-plastic-temp` | Workbench, todas as temperaturas (D-305) | E, ν, `curva` |
 
 `unidades` é o **sistema consistente** do modelo, sem padrão: `m-kg-s` (Pa),
 `mm-t-s` (t/mm³, MPa) ou `in-lbf-s` (lbf·s²/in⁴, psi, °F). Não é a unidade de
@@ -500,6 +506,7 @@ faltando.
 | POST | `/api/exports/laudos/{id}/pdf?nome=` | anexa o PDF assinado a uma versão emitida: corpo = o PDF, até 10 MB, só pelos bytes `%PDF-` (D-243) |
 | GET | `/api/exports/laudos/{id}/pdf`, `…/pdf/versoes`, `…/pdf/{pdf_id}` | PDF atual, histórico de envios do PDF e um deles, só o dono (D-243) |
 | POST | `/api/exports/envios/{id}/revogar` | revoga o link de um envio; dali em diante responde 410 (D-243) |
+| GET | `/api/exports/projetos/{id}/laudo/versoes/{n}.{docx,pptx}` | o mesmo para a versão emitida de um projeto (D-305) |
 | GET | `/api/exports/estudos/{id}/laudo/versoes/{n}.{docx,pptx}` | Word e PowerPoint de uma versão emitida, lidos do HTML congelado: cópia editável, sem selo (D-252) |
 | POST | `/api/exports/envios/{id}/reenviar` | reenvia um envio com um clique: mesma mensagem e pessoas, link novo, mesmo limite de e-mails por hora (D-249) |
 | GET | `/api/exports/materiais/{id}.{html,csv,xlsx}?unidades=` | ficha técnica detalhada do material (D-125) |

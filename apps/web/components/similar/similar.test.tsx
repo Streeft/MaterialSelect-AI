@@ -288,6 +288,21 @@ describe("materiais semelhantes", () => {
     ).toBeInTheDocument();
   });
 
+  it("abre a referência e os vizinhos como um estudo, pela lista de ids", async () => {
+    const user = userEvent.setup();
+    render(wrap(<SimilarPanel material={material} />));
+
+    await user.click(
+      await screen.findByShadowRole("button", { name: t.search }),
+    );
+
+    const link = await screen.findByShadowRole("link", { name: t.openAsStudy });
+    const ids = [answer.reference_id, ...answer.neighbours.map((n) => n.record_id)];
+    expect(decodeURIComponent(link.getAttribute("href") ?? "")).toContain(
+      ids.join(","),
+    );
+  });
+
   it("nomeia quem ficou de fora e o que lhe faltava", async () => {
     // A lista mais curta *e* a razão de ser mais curta.
     const user = userEvent.setup();

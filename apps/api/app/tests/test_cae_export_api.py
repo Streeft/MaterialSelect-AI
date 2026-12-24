@@ -332,12 +332,17 @@ def test_the_formats_listing_reads_the_registry_the_refusal_reads(client: TestCl
         "lsdyna",
         "nastran-thermal",
         "lsdyna-thermal",
+        "workbench",
         "mapdl-plastic",
         "abaqus-plastic",
         "nastran-plastic",
         "lsdyna-plastic",
+        "workbench-plastic",
         "mapdl-plastic-temp",
         "abaqus-plastic-temp",
+        "nastran-plastic-temp",
+        "lsdyna-plastic-temp",
+        "workbench-plastic-temp",
     ]
     labels = {key: [q["label"] for q in f["required"]] for key, f in formats.items()}
     assert labels["mapdl"] == ["módulo de Young", "coeficiente de Poisson"]
@@ -350,8 +355,18 @@ def test_the_formats_listing_reads_the_registry_the_refusal_reads(client: TestCl
         "abaqus-plastic",
         "nastran-plastic",
         "lsdyna-plastic",
+        "workbench-plastic",
         "mapdl-plastic-temp",
         "abaqus-plastic-temp",
+        "nastran-plastic-temp",
+        "lsdyna-plastic-temp",
+        "workbench-plastic-temp",
+    }
+    # D-305: only the Workbench file fixes its unit system.
+    assert {key for key, f in formats.items() if f["unit_system"]} == {
+        "workbench",
+        "workbench-plastic",
+        "workbench-plastic-temp",
     }
     assert formats["mapdl-plastic"]["plastic_max_points"] is not None
     assert formats["abaqus-plastic"]["plastic_max_points"] is None

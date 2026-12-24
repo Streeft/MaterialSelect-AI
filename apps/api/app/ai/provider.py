@@ -22,9 +22,24 @@ from app.ai.suggest import SuggestContext
 from app.config import Settings
 from app.knowledge.retrieval import RetrievedChunk
 
+#: What the reader sees when a call to the provider fails (D-306).
+AI_FAILED = "A IA não conseguiu responder agora. Tente de novo em alguns minutos."
+
+#: The provider declined this text: asking again unchanged will not help.
+AI_REFUSED = "A IA se recusou a responder a este pedido. Reescreva o texto e tente de novo."
+
 
 class AIUnavailableError(RuntimeError):
-    """The layer is disabled, misconfigured, or the provider did not answer."""
+    """The layer is disabled, misconfigured, or the provider did not answer.
+
+    ``str(exc)`` is for the log: it can name the host, a setting or a slice of the
+    reply. ``reader`` is for the screen, and is generic unless the raiser has
+    something the reader can act on (a spent quota, a refusal).
+    """
+
+    def __init__(self, message: str, *, reader: str = AI_FAILED) -> None:
+        super().__init__(message)
+        self.reader = reader
 
 
 @dataclass(frozen=True)

@@ -37,13 +37,28 @@ const x = caeText;
 
 /** The formats by what the card carries, in the order the select lists them. */
 const GROUPS: { group: keyof typeof x.formatGroups; formats: CaeFormat[] }[] = [
-  { group: "elastic", formats: ["mapdl", "abaqus", "nastran", "lsdyna", "matml"] },
+  { group: "elastic", formats: ["mapdl", "workbench", "abaqus", "nastran", "lsdyna", "matml"] },
   { group: "thermal", formats: ["nastran-thermal", "lsdyna-thermal"] },
   {
     group: "plastic",
-    formats: ["mapdl-plastic", "abaqus-plastic", "nastran-plastic", "lsdyna-plastic"],
+    formats: [
+      "mapdl-plastic",
+      "workbench-plastic",
+      "abaqus-plastic",
+      "nastran-plastic",
+      "lsdyna-plastic",
+    ],
   },
-  { group: "family", formats: ["mapdl-plastic-temp", "abaqus-plastic-temp"] },
+  {
+    group: "family",
+    formats: [
+      "mapdl-plastic-temp",
+      "workbench-plastic-temp",
+      "abaqus-plastic-temp",
+      "nastran-plastic-temp",
+      "lsdyna-plastic-temp",
+    ],
+  },
 ];
 const FORMAT_LABELS: Record<CaeFormat, string> = { ...t.formats, ...x.formats };
 const SYSTEMS: CaeUnitSystem[] = ["m-kg-s", "mm-t-s", "in-lbf-s"];
@@ -111,6 +126,9 @@ export function CaeExportDialog({
   const plastic = spec ? spec.plastic : format.includes("-plastic");
   // D-299: takes every series of the curve, so there is no series to choose.
   const family = spec ? spec.plastic_family : format.endsWith("-plastic-temp");
+
+  // D-305: the Workbench file declares its units, so there is nothing to choose.
+  const fixedUnits = spec?.unit_system ?? null;
 
   const curves = useQuery({
     queryKey: ["cae-dialog-curves", materialId],
@@ -211,10 +229,14 @@ export function CaeExportDialog({
             </optgroup>
           ))}
         </Select>
+        {x.formatNotes[format] ? (
+          <p className="text-support text-ink-muted">{x.formatNotes[format]}</p>
+        ) : null}
         <Select
           label={t.unitsLabel}
-          hint={t.unitsHint}
-          value={units}
+          hint={fixedUnits ? x.fixedUnits : t.unitsHint}
+          value={fixedUnits ?? units}
+          disabled={Boolean(fixedUnits)}
           onChange={(event) => {
             setUnits(event.target.value as CaeUnitSystem);
             card.reset();

@@ -264,22 +264,17 @@ async def _handle_service_unavailable(_: Request, exc: ServiceUnavailableError) 
 
 @app.exception_handler(AIUnavailableError)
 async def _handle_ai_unavailable(_: Request, exc: AIUnavailableError) -> JSONResponse:
-    """Um provedor que não respondeu é 503 com a mensagem dele, nunca um 500.
+    """Um provedor que não respondeu é 503 com uma frase para quem lê, nunca um 500 (D-306).
 
-    `AIService._provider` já traduz a falha de *construção* para 400 — a camada
-    estar desligada é estado de configuração, não avaria. O que faltava era a
-    falha na *chamada*: chave rejeitada, modelo desconhecido, tempo esgotado.
-    Sem este tratador ela subia como RuntimeError e virava um 500 de texto puro,
-    que o frontend não consegue ler (ele lê `detail` do JSON) — o usuário via
-    "Falha na requisição /api/ai/interpret" e perdia justamente a mensagem que
-    diz o que corrigir. O provedor se dá ao trabalho de nomear o host e a causa;
-    jogar isso fora era o pior desfecho possível.
+    A mensagem do provedor nomeia o host, a variável de ambiente e às vezes um
+    pedaço da resposta: serve a quem opera o app e vai para o log. A tela recebe
+    ``exc.reader``. O motivo aparece em Aparência, "Testar a IA agora".
 
-    O `mock` nunca levanta isso numa chamada, e é por isso que o defeito
-    atravessou a suíte inteira sem aparecer. Aqui em vez de nas rotas porque
-    qualquer caminho que fale com um provedor precisa da mesma garantia.
+    `AIService._provider` traduz a falha de *construção* para 400: a camada
+    desligada é estado de configuração, não avaria.
     """
-    return _error_response(503, str(exc))
+    logger.warning("IA indisponível: %s", exc)
+    return _error_response(503, exc.reader)
 
 
 @app.exception_handler(IntegrityError)

@@ -47,15 +47,18 @@ def header_lines(
     format_label: str,
     fields: Mapping[str, str],
     outside: Mapping[str, str] | None = None,
+    temperature_note: str | None = None,
 ) -> list[str]:
     """Plain lines (not yet commented) describing the card.
 
     ``fields`` maps a quantity key to the field that carries it in this format;
     ``outside`` maps the keys this format cannot carry to the reason why.
+    ``temperature_note`` replaces the line on the temperature unit of a card by
+    temperature, for a file that declares its own (the Workbench XML, D-305).
     """
     outside = outside or {}
     lines = [
-        f"MaterialSelect AI - cartao de material para {format_label}",
+        f"MaterialSelect - cartao de material para {format_label}",
         "",
         *card.notices,
         "",
@@ -118,7 +121,7 @@ def header_lines(
                 f"({outside.get(quantity.key, 'o formato nao o carrega')})"
             )
     if card.plastic_family:
-        lines += family_lines(card)
+        lines += family_lines(card, temperature_note)
     elif card.plastic is not None:
         lines += plastic_lines(card)
     return lines
@@ -144,15 +147,16 @@ def _curve_provenance(curve: CurveProvenance) -> str:
     return "; ".join(parts)
 
 
-def family_lines(card: CaeCard) -> list[str]:
+def family_lines(card: CaeCard, temperature_note: str | None = None) -> list[str]:
     """The trail of a card with one hardening table per temperature (D-299)."""
     members = card.plastic_family
     temperatures = ", ".join(m.temperature_label for m in members)
     lines = [
         "",
         f"Familia de temperaturas ({len(members)}): {temperatures}.",
-        f"Temperatura no cartao em {members[0].temperature_unit}. O campo de temperatura do seu "
-        "modelo tem de usar a mesma unidade.",
+        temperature_note
+        or f"Temperatura no cartao em {members[0].temperature_unit}. O campo de temperatura do "
+        "seu modelo tem de usar a mesma unidade.",
         "Entre duas temperaturas quem interpola e o solver, nao este arquivo.",
     ]
     for member in members:

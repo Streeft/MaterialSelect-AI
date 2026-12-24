@@ -98,3 +98,6 @@ data/staging/
 tools/video-tutorial-banca/out/
 tools/video-tutorial-banca/tmp/
 tools/video-tutorial-banca/assets/
+
+# Raw snapshots and bundles of the open-data collectors (D-305): never versioned.
+data/staging/

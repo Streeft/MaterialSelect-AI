@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- MaterialSelect AI - cartão MatML. Leia as Notes de BulkDetails: avisos e proveniência. -->
+<!-- MaterialSelect - cartão MatML. Leia as Notes de BulkDetails: avisos e proveniência. -->
 <MatML_Doc>
   <Material>
     <BulkDetails>
@@ -39,7 +39,7 @@
         <Data format="float">175000.</Data>
         <Notes>Qualidade do dado: ESTIMADO. Derivado, não cadastrado: K = E/3(1-2nu), sólido isotrópico, a partir do E e do nu representativos do catálogo.</Notes>
       </PropertyData>
-      <Notes>Cartão de material para pré-processamento CAE. Os valores são pontos representativos de catálogo, independentes de temperatura, sem curvas de plasticidade, fadiga ou fluência. Propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo. Designações: sem designação cadastrada. Composição química (% em massa): sem composição cadastrada. Sistema de unidades: SI mm-t-s (mm, t, s, N, MPa, K). Material 901 exportado pelo MaterialSelect AI. Omitidas, nunca preenchidas com zero: temperatura de fusão: não cadastrado.</Notes>
+      <Notes>Cartão de material para pré-processamento CAE. Os valores são pontos representativos de catálogo, independentes de temperatura, sem curvas de plasticidade, fadiga ou fluência. Propriedade não cadastrada foi omitida, nunca preenchida com zero nem com valor padrão. Confira cada valor e o sistema de unidades antes de usar o cartão num modelo. Designações: sem designação cadastrada. Composição química (% em massa): sem composição cadastrada. Sistema de unidades: SI mm-t-s (mm, t, s, N, MPa, K). Material 901 exportado pelo MaterialSelect. Omitidas, nunca preenchidas com zero: temperatura de fusão: não cadastrado.</Notes>
     </BulkDetails>
   </Material>
   <Metadata>
@@ -47,7 +47,7 @@
       <Name>Fonte de teste CAE</Name>
     </DataSourceDetails>
     <DataSourceDetails id="ds2">
-      <Name>Derivado pelo MaterialSelect AI (relação isotrópica)</Name>
+      <Name>Derivado pelo MaterialSelect (relação isotrópica)</Name>
     </DataSourceDetails>
     <PropertyDetails id="pr-density">
       <Name>Density</Name>

@@ -20,9 +20,7 @@ from app.domain.glossary import (
     parse_entries,
 )
 
-LICENSE = (
-    "Texto autoral do projeto MaterialSelect AI, distribuído sob a licença MIT do repositório."
-)
+LICENSE = "Texto autoral do projeto MaterialSelect, distribuído sob a licença MIT do repositório."
 
 
 def _entry(**overrides: object) -> dict[str, object]:

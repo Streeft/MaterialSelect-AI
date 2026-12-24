@@ -1,5 +1,5 @@
 *KEYWORD
-$ MaterialSelect AI - cartao de material para LS-DYNA (*MAT_ELASTIC)
+$ MaterialSelect - cartao de material para LS-DYNA (*MAT_ELASTIC)
 $
 $ Cartao de material para pre-processamento CAE. Os valores sao pontos
 $ representativos de catalogo, independentes de temperatura, sem curvas de

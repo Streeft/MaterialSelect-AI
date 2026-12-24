@@ -10,6 +10,7 @@ import { ptBR } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
 import { optionsAtLevel } from "@/lib/depth";
 import { depthSelectorsText } from "@/lib/i18n-depth-selectors";
+import { listForSelection, selectionHrefForMaterials } from "@/lib/selectionList";
 import { useDepthLevel } from "@/components/DepthLevelPicker";
 import {
   WEIGHT_OPTIONS,
@@ -28,6 +29,7 @@ import {
   Alert,
   Badge,
   Button,
+  ButtonLink,
   Card,
   CardBody,
   Checkbox,
@@ -403,6 +405,10 @@ export function SimilarPanel({
                 <ToleranceSummary result={result} />
               )}
 
+              {result.neighbours.length > 0 && (
+                <OpenAsStudy result={result} />
+              )}
+
               {result.neighbours.length === 0 ? (
                 <EmptyState title={t.empty} description={t.excludedHint} />
               ) : (
@@ -529,6 +535,26 @@ export function SimilarPanel({
     <Section id="semelhantes" title={t.title} info={t.hint}>
       {body}
     </Section>
+  );
+}
+
+/**
+ * FL-a (D-305): the answer handed to the Selection as a list stage (D-232), with
+ * the reference first, so the study compares it against its neighbours. The
+ * study keeps the list, not the similarity question that produced it.
+ */
+function OpenAsStudy({ result }: { result: Similar }) {
+  const ids = listForSelection([
+    result.reference_id,
+    ...result.neighbours.map((neighbour) => neighbour.record_id),
+  ]).ids;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ButtonLink size="sm" variant="secondary" href={selectionHrefForMaterials(ids)}>
+        {t.openAsStudy}
+      </ButtonLink>
+      <span className="text-caption text-ink-muted">{t.openAsStudyHint(ids.length)}</span>
+    </div>
   );
 }
 

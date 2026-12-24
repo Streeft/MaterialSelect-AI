@@ -15,6 +15,7 @@ import {
   listLaudoVersions,
   listProjectLaudoVersions,
   projectLaudoPreviewUrl,
+  projectLaudoVersionFileUrl,
   projectLaudoVersionUrl,
   type IssuedLaudo,
   type LaudoInputs,
@@ -68,7 +69,8 @@ interface LaudoSubject {
   issue: (inputs: LaudoInputs) => Promise<IssuedLaudo>;
   previewUrl: (inputs: LaudoInputs) => string;
   versionUrl: (version: number) => string;
-  /** Word and PowerPoint, and the part's mass and batch, exist for a study only. */
+  versionFileUrl: (version: number, format: "docx" | "pptx") => string;
+  /** Word and PowerPoint of today's data, and the part's mass and batch, exist for a study only. */
   studyId: number | null;
 }
 
@@ -85,6 +87,7 @@ function studySubject(id: number): LaudoSubject {
     issue: (inputs) => issueLaudo(id, inputs),
     previewUrl: (inputs) => laudoPreviewUrl(id, inputs),
     versionUrl: (version) => laudoVersionUrl(id, version),
+    versionFileUrl: (version, format) => laudoVersionFileUrl(id, version, format),
     studyId: id,
   };
 }
@@ -107,6 +110,7 @@ function projectSubject(id: number): LaudoSubject {
     issue: (inputs) => issueProjectLaudo(id, inputs),
     previewUrl: (inputs) => projectLaudoPreviewUrl(id, inputs),
     versionUrl: (version) => projectLaudoVersionUrl(id, version),
+    versionFileUrl: (version, format) => projectLaudoVersionFileUrl(id, version, format),
     studyId: null,
   };
 }
@@ -420,7 +424,6 @@ function VersionsList({
   subject: LaudoSubject;
   versions: ReturnType<typeof useQuery<IssuedLaudo[]>>;
 }) {
-  const { studyId } = subject;
   const [sending, setSending] = useState<IssuedLaudo | null>(null);
   const [signing, setSigning] = useState<IssuedLaudo | null>(null);
   const [deliveries, setDeliveries] = useState<IssuedLaudo | null>(null);
@@ -495,28 +498,24 @@ function VersionsList({
                       >
                         {t.open}
                       </ButtonLink>
-                      {studyId !== null ? (
-                        <>
-                          <ButtonLink
-                            size="sm"
-                            href={laudoVersionFileUrl(studyId, version.version, "docx")}
-                            download
-                            title={t.versionWordHint}
-                            aria-label={t.versionWordLabel(version.version)}
-                          >
-                            {t.versionWord}
-                          </ButtonLink>
-                          <ButtonLink
-                            size="sm"
-                            href={laudoVersionFileUrl(studyId, version.version, "pptx")}
-                            download
-                            title={t.versionPptxHint}
-                            aria-label={t.versionPptxLabel(version.version)}
-                          >
-                            {t.versionPptx}
-                          </ButtonLink>
-                        </>
-                      ) : null}
+                      <ButtonLink
+                        size="sm"
+                        href={subject.versionFileUrl(version.version, "docx")}
+                        download
+                        title={t.versionWordHint}
+                        aria-label={t.versionWordLabel(version.version)}
+                      >
+                        {t.versionWord}
+                      </ButtonLink>
+                      <ButtonLink
+                        size="sm"
+                        href={subject.versionFileUrl(version.version, "pptx")}
+                        download
+                        title={t.versionPptxHint}
+                        aria-label={t.versionPptxLabel(version.version)}
+                      >
+                        {t.versionPptx}
+                      </ButtonLink>
                       <Button
                         size="sm"
                         aria-label={t.signedActionLabel(version.version)}
