@@ -1,5 +1,5 @@
-$ MaterialSelect - cartao de material para Nastran (MAT1, MATS1 e TABLES1,
-$ campo largo)
+$ MaterialSelect - cartao de material para Nastran (MAT1, MATS1 e TABLES1, campo
+$ largo)
 $
 $ Cartao elastoplastico de uma temperatura para pre-processamento CAE. O modulo
 $ de Young e a curva plastica valem na temperatura da serie exportada e saem da

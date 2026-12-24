@@ -1,5 +1,5 @@
-** MaterialSelect - cartao de material para Abaqus (.inp, *MATERIAL com
-** *ELASTIC e *PLASTIC)
+** MaterialSelect - cartao de material para Abaqus (.inp, *MATERIAL com *ELASTIC
+** e *PLASTIC)
 **
 ** Cartao elastoplastico de uma temperatura para pre-processamento CAE. O modulo
 ** de Young e a curva plastica valem na temperatura da serie exportada e saem da
