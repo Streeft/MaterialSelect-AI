@@ -674,6 +674,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 274 (D-313):** o nome lido pelo leitor de tela traz sempre o texto visível, como o axe-core 4.14 cobra.
 **Sessão 273 (D-312):** o menu mostra o nível das ferramentas acima do escolhido, e Catálogo e Processos ficaram mais enxutos.
 **Sessão 272:** `zod` 4, `katex` 0.19 e `@lhci/cli` 0.18 fecham os alertas de segurança. Sobra o `jsdom`, só nos testes.
 **Sessão 271 (D-311):** Materials Project, SRD 144, MIL-HDBK-5J e CC BY-SA aprovados como fontes, ainda sem coleta. Glossário e notas de família revisados. Arquivos CAE lidos por programas abertos, sem solver. Sem migração. Pede o Deploy da API.

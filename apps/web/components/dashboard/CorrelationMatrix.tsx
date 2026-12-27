@@ -233,23 +233,35 @@ export function CorrelationMatrix({
                             }
                       }
                     />
-                    {showNumbers && c.rho !== null ? (
-                      <text
-                        className="chart-tick"
-                        x={x + cell / 2}
-                        y={y + cell / 2}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        aria-hidden
-                        style={{ fill: Math.abs(c.rho) >= 0.6 ? "rgb(var(--ink-inverted))" : "rgb(var(--ink))" }}
-                      >
-                        {formatScore(c.rho, 1)}
-                      </text>
-                    ) : null}
                   </g>
                 );
               }),
             )}
+            {/* The rounded number is a copy of each cell's name, which carries ρ with its
+                sign and two decimals: it stays outside the links. */}
+            {showNumbers ? (
+              <g aria-hidden style={{ pointerEvents: "none" }}>
+                {props.map((py, ri) =>
+                  props.map((px, ci) => {
+                    const c = byPair.get(`${px.slug}|${py.slug}`);
+                    if (!c || c.rho === null) return null;
+                    return (
+                      <text
+                        key={`${c.x}|${c.y}`}
+                        className="chart-tick"
+                        x={gridX + ci * (cell + gap) + cell / 2}
+                        y={gridTop + ri * (cell + gap) + cell / 2}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        style={{ fill: Math.abs(c.rho) >= 0.6 ? "rgb(var(--ink-inverted))" : "rgb(var(--ink))" }}
+                      >
+                        {formatScore(c.rho, 1)}
+                      </text>
+                    );
+                  }),
+                )}
+              </g>
+            ) : null}
             {/* Scale: −1 [neg ramp] 0 [pos ramp] +1 · hatch "Sem ρ". */}
             <g aria-hidden>
               <text className="chart-tick" x={gridX} y={legendY} dominantBaseline="central">

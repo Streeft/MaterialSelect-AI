@@ -421,7 +421,7 @@ test("abrir o caderno pelo endereço na aba certa, citar no trecho, duplicar e a
     timeout: 20_000,
   });
   await log.getByRole("button", { name: "Trecho 1, de “Aula de aços”" }).last().click();
-  await page.getByRole("button", { name: "Abrir “Aula de aços” no trecho citado" }).click();
+  await page.getByRole("button", { name: "Abrir a fonte no trecho: “Aula de aços”" }).click();
   const reader = page.getByRole("dialog", { name: "Aula de aços" });
   await expect(reader.locator("mark")).toContainText("7850 kg/m³");
   // D-233: the server's position for the passage goes in the address (`?trecho=início-fim`) ...
@@ -445,7 +445,7 @@ test("abrir o caderno pelo endereço na aba certa, citar no trecho, duplicar e a
   await expect(copiedLog.getByText("Segundo as fontes", { exact: false })).toBeVisible({ timeout: 20_000 });
   // ... and its citation opens the copy's own source at the passage.
   await copiedLog.getByRole("button", { name: "Trecho 1, de “Aula de aços”" }).last().click();
-  await page.getByRole("button", { name: "Abrir “Aula de aços” no trecho citado" }).click();
+  await page.getByRole("button", { name: "Abrir a fonte no trecho: “Aula de aços”" }).click();
   await expect(page.getByRole("dialog", { name: "Aula de aços" }).locator("mark")).toContainText("7850 kg/m³");
   await page.keyboard.press("Escape");
 

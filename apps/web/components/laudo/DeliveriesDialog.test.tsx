@@ -106,7 +106,7 @@ describe("DeliveriesDialog (D-243)", () => {
     expect(within(items[2]!).getByText(t.linkStates.revogado!)).toBeInTheDocument();
     expect(within(items[2]!).getByText(/^Revogado em /)).toBeInTheDocument();
     // Only an active link can be revoked.
-    expect(screen.getAllByRole("button", { name: /^Revogar o link/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Revogar link/ })).toHaveLength(1);
     expect(screen.getByText(t.openedNote)).toBeInTheDocument();
     const violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);
@@ -137,14 +137,14 @@ describe("DeliveriesDialog (D-243)", () => {
     await waitFor(() => expect(revokeLaudoDelivery).toHaveBeenCalledWith(1));
     expect(await screen.findByText(t.revokedToast)).toBeInTheDocument();
     expect(await screen.findByText(t.linkStates.revogado!)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Revogar o link/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Revogar link/ })).not.toBeInTheDocument();
   });
 
   it("cancelling the confirmation revokes nothing", async () => {
     listLaudoDeliveries.mockResolvedValue([delivery()]);
     mount();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /^Revogar o link/ }));
+    await user.click(await screen.findByRole("button", { name: /^Revogar link/ }));
     const confirm = await screen.findByRole("dialog", { name: t.revokeTitle });
     await user.click(within(confirm).getByRole("button", { name: "Cancelar" }));
     expect(revokeLaudoDelivery).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe("DeliveriesDialog (D-243)", () => {
     revokeLaudoDelivery.mockRejectedValue(new ApiError("Envio não encontrado.", 404));
     mount();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /^Revogar o link/ }));
+    await user.click(await screen.findByRole("button", { name: /^Revogar link/ }));
     const confirm = await screen.findByRole("dialog", { name: t.revokeTitle });
     await user.click(within(confirm).getByRole("button", { name: t.revokeConfirm }));
     expect(await screen.findByText(t.revokeErrorTitle)).toBeInTheDocument();
@@ -272,7 +272,7 @@ describe("DeliveriesDialog (D-243)", () => {
       revokeLaudoDelivery.mockRejectedValue(new ApiError("Envio não encontrado.", 404));
       mount();
       const user = userEvent.setup();
-      await user.click(await screen.findByRole("button", { name: /^Cancelar o envio na fila/ }));
+      await user.click(await screen.findByRole("button", { name: /^Cancelar envio na fila/ }));
       expect(await screen.findByText(t.cancelQueuedErrorTitle)).toBeInTheDocument();
     });
 

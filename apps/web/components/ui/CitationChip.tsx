@@ -35,7 +35,7 @@ export function CitationChip({
   credit?: ReactNode;
   /** D-218: opens the source itself at this passage, from a button under it. */
   onOpenSource?: () => void;
-  /** Its accessible name: "Abrir “Apostila” no trecho citado". */
+  /** Its accessible name: "Abrir a fonte no trecho: “Apostila”". */
   openSourceLabel?: string;
   /** The passage itself. */
   children: ReactNode;

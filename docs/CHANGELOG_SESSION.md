@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 274 — 27/12/26 — O nome lido traz o texto da tela (D-313)
+
+**O que mudou.** O axe-core 4.14 passou a cobrar que o texto visível de um botão esteja no nome lido pelo leitor de tela. O E2E do PR 341
+falhou por isso. Conta, glossário, origem do valor, comparação, laudo, escalas e dois gráficos do Painel foram corrigidos. A regra ficou ligada.
+
+---
+
 ## Sessão 273 — 27/12/26 — O nível no menu, e telas mais enxutas (D-312)
 
 **O que mudou.** O menu avisa quais ferramentas estão acima do nível escolhido. A coluna "Dados" do Catálogo cabe em uma ou duas linhas, e a

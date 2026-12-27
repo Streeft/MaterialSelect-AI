@@ -168,8 +168,8 @@ describe("LaudoScreen (D-241)", () => {
     listLaudoVersions.mockResolvedValue([version(2), version(1)]);
     const { container } = mount();
     expect(await screen.findByText("ABCD-EF02-1234")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /para imprimir$/ })).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: /ao cliente por e-mail$/ })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: /^Abrir\/Imprimir a versão/ })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Enviar ao cliente a versão/ })).toHaveLength(2);
     await waitFor(() => expect(screen.getAllByText(t.noDeliveries)).toHaveLength(2));
     const violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);

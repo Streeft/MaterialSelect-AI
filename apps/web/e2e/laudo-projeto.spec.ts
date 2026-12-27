@@ -33,7 +33,7 @@ test("laudo do projeto: emite, abre a versão congelada e confere o código", as
 
   const [frozen] = await Promise.all([
     page.waitForEvent("popup"),
-    page.getByRole("link", { name: "Abrir a versão 1 para imprimir" }).click(),
+    page.getByRole("link", { name: "Abrir/Imprimir a versão 1" }).click(),
   ]);
   await frozen.waitForLoadState();
   await expect(frozen.getByText("Resultado do ensaio").first()).toBeVisible();

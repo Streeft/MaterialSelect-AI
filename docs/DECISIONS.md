@@ -16958,3 +16958,21 @@ Isso confere a leitura, não o cálculo. **Nenhum solver rodou.** Abrir num MAPD
 5. **Caixa de capacidade dos Processos mais baixa.** A explicação da regra foi para o "i" do título, como na D-272.
 
 **Migração:** nenhuma. Só o site muda.
+
+---
+
+## D-313 — O nome lido em voz alta traz o texto da tela
+
+**Data:** 27/12/2026
+
+**Status:** correção, exigida pelo axe-core 4.14 (WCAG 2.5.3).
+
+**Decisão.**
+
+1. **O texto visível aparece inteiro no nome.** Quem usa comando de voz diz o que lê. "Comparar" não pode se chamar "Acrescentar à comparação".
+2. **Um valor nunca é trocado por uma instrução.** O botão de origem escondia o número do leitor de tela. Agora ele lê o valor e depois
+   "Ver a origem deste valor" (`labelAfterTrigger` no `Popover`).
+3. **Num gráfico, o texto encurtado fica fora do link.** O link mantém o nome completo, e o desenho repete só um resumo.
+4. **A regra não é desligada.** O defeito se corrige no componente, como nas outras regras do axe (D-226).
+
+**Migração:** nenhuma. Só o site muda.

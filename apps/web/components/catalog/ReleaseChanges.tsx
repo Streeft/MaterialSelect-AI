@@ -664,7 +664,7 @@ function RecordList({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={t.openAria(name)}
+                    aria-label={isOpen ? t.selectedAria(name) : t.openAria(name)}
                     aria-expanded={isOpen}
                     aria-controls="release-detail"
                     onClick={() => onOpen(item)}

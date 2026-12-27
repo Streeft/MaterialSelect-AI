@@ -60,7 +60,7 @@ export const expressionText = {
   paletteError: "Não foi possível carregar as propriedades.",
   paletteEmpty: "O catálogo ainda não tem propriedades numéricas.",
   categoryCount: (label: string, n: number) => `${label} (${n})`,
-  insertCard: (name: string) => `Inserir ${name} na expressão`,
+  insertCard: "Inserir ",
   dragHint: "Arraste para a fita ou clique para inserir no cursor.",
   processCategory: "Atributos de processo",
   functionsGroup: "Funções",

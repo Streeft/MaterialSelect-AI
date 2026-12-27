@@ -66,7 +66,7 @@ export const laudoText = {
   colCode: "Código",
   colActions: "Ações",
   open: "Abrir/Imprimir",
-  openLabel: (version: number) => `Abrir a versão ${version} para imprimir`,
+  openLabel: (version: number) => `Abrir/Imprimir a versão ${version}`,
   versionLabel: (version: number) => `Versão ${version}`,
   linkLabel: "Laudo de engenharia",
   // --- Word e PowerPoint no visual novo (D-243) ---
@@ -90,7 +90,7 @@ export const laudoText = {
   // --- Envio ao cliente por e-mail (D-242) ---
   colDeliveries: "Envios",
   send: "Enviar ao cliente",
-  sendLabel: (version: number) => `Enviar a versão ${version} ao cliente por e-mail`,
+  sendLabel: (version: number) => `Enviar ao cliente a versão ${version}, por e-mail`,
   noDeliveries: "Nenhum envio",
   deliveriesSummary: (count: number, last: string, status: string) =>
     `${count === 1 ? "1 envio" : `${count} envios`} · último em ${last} (${status})`,
@@ -151,7 +151,7 @@ export const laudoText = {
   queuedToast: (count: number, next: string | null) =>
     `O serviço de e-mail não respondeu. O envio a ${count === 1 ? "1 endereço" : `${count} endereços`} ficou na fila${next ? ` e será tentado de novo em ${next}` : ""}.`,
   cancelQueued: "Cancelar envio",
-  cancelQueuedLabel: (who: string) => `Cancelar o envio na fila para ${who}`,
+  cancelQueuedLabel: (who: string) => `Cancelar envio na fila para ${who}`,
   cancelQueuedToast: "Envio cancelado. Nada será enviado.",
   cancelQueuedErrorTitle: "Não foi possível cancelar o envio",
   queueNote:
@@ -230,7 +230,7 @@ export const laudoText = {
   pdfAttached: "PDF assinado anexado",
   htmlAttached: "HTML anexado",
   revoke: "Revogar link",
-  revokeLabel: (who: string) => `Revogar o link do envio para ${who}`,
+  revokeLabel: (who: string) => `Revogar link do envio para ${who}`,
   revokeTitle: "Revogar este link?",
   revokeMessage:
     "O link deixa de abrir o laudo agora e não volta. Quem abrir vê o aviso de que ele foi cancelado. O e-mail já enviado e o anexo não mudam. Para o cliente ver de novo, envie outra vez.",

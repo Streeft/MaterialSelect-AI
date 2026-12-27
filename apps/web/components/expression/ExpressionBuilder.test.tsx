@@ -127,7 +127,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
   it("monta E^(1/2)/ρ só com cliques, sem nunca mostrar o nome interno", async () => {
     const user = userEvent.setup();
     const { grammar } = mount();
-    const young = await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    const young = await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
 
     await user.click(young);
     await user.click(screen.getByRole("button", { name: t.keys.power }));
@@ -155,7 +155,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
   it("a busca ignora acento e o Enter insere o primeiro cartão", async () => {
     const user = userEvent.setup();
     const { grammar } = mount();
-    await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
 
     await user.type(screen.getByLabelText(t.searchLabel), "modulo");
     expect(screen.getByText(t.results(1))).toBeInTheDocument();
@@ -170,7 +170,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
 
   it("arrastar um cartão até a fita insere a propriedade; arrastar uma peça a move", async () => {
     const { grammar } = mount("densidade");
-    const card = await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    const card = await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
     const tape = screen.getByTestId("expression-tape");
 
     const transfer = dataTransfer();
@@ -190,7 +190,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
   it("no teclado: a fita aceita operadores, setas, apagar e desfazer; letra abre a busca", async () => {
     const user = userEvent.setup();
     const { grammar } = mount("modulo_young");
-    await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
     const tape = screen.getByRole("group", { name: t.tapeLabel });
 
     tape.focus();
@@ -220,7 +220,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
     );
     const { grammar } = mount();
     await user.click(await screen.findByRole("button", { name: /^ln:/ }));
-    await user.click(screen.getByRole("button", { name: t.insertCard("Módulo de Young") }));
+    await user.click(screen.getByRole("button", { name: /^Inserir\s*Módulo de Young/ }));
     expect(grammar()).toBe("ln(modulo_young)");
 
     expect(await screen.findByText("ln() só aceita argumento adimensional")).toBeInTheDocument();
@@ -231,7 +231,7 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
   it("o modo Digitar mantém o texto e volta a virar cartões", async () => {
     const user = userEvent.setup();
     const { grammar } = mount("modulo_young / densidade");
-    await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
 
     await user.click(screen.getByRole("button", { name: t.modeType }));
     const field = screen.getByLabelText(t.typeLabel);
@@ -259,11 +259,11 @@ describe("ExpressionBuilder: calculadora visual (D-191)", () => {
 
   it("não tem violação de acessibilidade (axe), vazia e preenchida", async () => {
     const { container } = mount();
-    await screen.findByRole("button", { name: t.insertCard("Módulo de Young") });
+    await screen.findByRole("button", { name: /^Inserir\s*Módulo de Young/ });
     let violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);
 
-    fireEvent.click(screen.getByRole("button", { name: t.insertCard("Módulo de Young") }));
+    fireEvent.click(screen.getByRole("button", { name: /^Inserir\s*Módulo de Young/ }));
     await screen.findByText(t.valid);
     violations = await findA11yViolations(container);
     expect(violations, describeViolations(violations)).toEqual([]);

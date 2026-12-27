@@ -88,7 +88,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await expect(done).toBeVisible({ timeout: 45_000 });
   const code = ((await done.textContent()) ?? "").match(/[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}/)![0];
 
-  const open = page.getByRole("link", { name: "Abrir a versão 1 para imprimir" });
+  const open = page.getByRole("link", { name: "Abrir/Imprimir a versão 1" });
   await expect(open).toBeVisible();
   const [frozen] = await Promise.all([page.waitForEvent("popup"), open.click()]);
   await frozen.waitForLoadState();
@@ -98,7 +98,7 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await frozen.close();
 
   // D-242: send it to the client. The test server's e-mail provider is the mock.
-  await page.getByRole("button", { name: "Enviar a versão 1 ao cliente por e-mail" }).click();
+  await page.getByRole("button", { name: "Enviar ao cliente a versão 1, por e-mail" }).click();
   const send = page.getByRole("dialog", { name: "Enviar a versão 1 ao cliente" });
   await expect(send).toBeVisible();
   await expect(send.getByText("Envio por e-mail não configurado")).toBeVisible();
@@ -176,13 +176,13 @@ test("laudo: pré-visualiza com marca de rascunho, emite e abre a versão congel
   await expect(deliveries.getByText("HTML anexado")).toBeVisible();
   const deliveriesAxe = await runAxe(page);
   expect(deliveriesAxe, describeFound(deliveriesAxe)).toEqual([]);
-  await deliveries.getByRole("button", { name: /^Revogar o link do envio para cliente@empresa\.com\.br/ }).click();
+  await deliveries.getByRole("button", { name: /^Revogar link do envio para cliente@empresa\.com\.br/ }).click();
   const revoke = page.getByRole("dialog", { name: "Revogar este link?" });
   await expect(revoke).toBeVisible();
   await revoke.getByRole("button", { name: "Revogar link" }).click();
   await expect(page.getByText("Link revogado.", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(deliveries.getByText(/^Revogado em /)).toBeVisible();
-  await expect(deliveries.getByRole("button", { name: /^Revogar o link/ })).toHaveCount(0);
+  await expect(deliveries.getByRole("button", { name: /^Revogar link/ })).toHaveCount(0);
   // D-249: send it again with one click (no confirmation): a new send with a new link, in the
   // history beside the revoked one, which stays revoked.
   await deliveries

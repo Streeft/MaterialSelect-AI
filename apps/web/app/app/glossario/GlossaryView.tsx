@@ -246,7 +246,6 @@ function GlossaryPageContent() {
                           <button
                             type="button"
                             onClick={() => setHash(r.slug)}
-                            aria-label={t.openEntry(r.name)}
                             className="m3-state flex w-full flex-col gap-0.5 px-4 py-3 text-left sm:flex-row sm:items-baseline sm:gap-4"
                           >
                             <span className="text-body font-medium text-ink sm:w-64 sm:shrink-0">

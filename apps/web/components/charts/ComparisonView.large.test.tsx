@@ -232,7 +232,8 @@ describe("the dense figures keep the project's promises", () => {
     const { container } = render(<ComparisonView comparison={comparison} mode="table" />);
     expect(container.querySelectorAll("tbody tr").length).toBe(100);
     act(() => {
-      fireEvent.click(screen.getByShadowRole("button", { name: ptBR.compare.showAllRows }));
+      // By text: a query by role names every value button of the table first (D-313), and jsdom is slow at it.
+      fireEvent.click(screen.getByText(ptBR.compare.showAllRows));
     });
     expect(container.querySelectorAll("tbody tr").length).toBe(200);
   });

@@ -82,7 +82,8 @@ describe("PropertyGroupCard", () => {
 
     render(<PropertyGroupCard group={group} />);
     await user.click(
-      screen.getByRole("button", { name: ptBR.provenance.trigger }),
+      // The value is read first, then what the button does.
+      screen.getByRole("button", { name: new RegExp(`\\d.*${ptBR.provenance.trigger}$`) }),
     );
 
     // jsdom matches no media query, so the window counts as compact and the

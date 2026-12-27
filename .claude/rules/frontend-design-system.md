@@ -347,3 +347,5 @@ quebra o runtime de desenvolvimento com um erro que **não reproduz em
 no `webServer` do `playwright.config.ts` é load-bearing** — sem ele a build roda
 noutro bundler, com outro fatiamento de chunks ([D-51](docs/DECISIONS.md)).
 
+**Nome acessível contém o texto visível** ([D-313](docs/DECISIONS.md)): um `aria-label` num botão ou link com texto começa por esse texto, sem
+trocar as palavras. Se o gatilho mostra um valor, use `labelAfterTrigger` no `Popover`. Rótulo encurtado de gráfico fica fora do `<g role="link">`.
