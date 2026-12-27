@@ -674,6 +674,7 @@ Deploy da API.
 
 **Sessão 219 (D-262):** domínio oficial https://materialselect.com.br (DNS no Registro.br, segredos do Fly e cliente OAuth atualizados); o domínio antigo segue ativo por causa dos laudos. Só documentação.
 
+**Sessão 271 (D-311):** Materials Project, SRD 144, MIL-HDBK-5J e CC BY-SA aprovados como fontes, ainda sem coleta. Glossário e notas de família revisados. Arquivos CAE lidos por programas abertos, sem solver. Sem migração. Pede o Deploy da API.
 **Sessão 270 (D-310):** o app segue o jeito do Databricks: menu claro com "Novo" no topo, um só azul, Início com uma caixa e uma lista com abas, Catálogo com as famílias em árvore ao lado da tabela, e tabelas compactas. Sem migração. Pede o Deploy da API.
 **Sessão 269:** o JARVIS está em produção desde 26/12/2026: 1881 cristais 3D e 1103 cristais 2D, com 15301 valores e 7914 composições. O e-mail digitado em Administração do banco deixa de aparecer no log público do GitHub. Sem migração e sem Deploy da API.
 **Sessão 268 (D-309):** os cristais calculados do JARVIS ficam fora de listas, mapas, seleções e painel até alguém pedir. A Wikidata está em produção desde 24/12/2026 (101 itens, 234 valores). O JARVIS ainda não foi importado. Sem migração. Pede o Deploy da API.

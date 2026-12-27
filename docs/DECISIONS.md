@@ -16909,3 +16909,33 @@ dados ao lado da tabela. Marca, biblioteca de componentes e infraestrutura de da
 **Consequência.** O escopo `inicio` da arrumação guardada na conta deixa de ser lido. Nada é apagado.
 
 **Migração:** nenhuma. Os padrões da API mudam só no código, então pede o Deploy da API.
+
+---
+
+## D-311 — Fontes novas aprovadas, textos revisados e arquivos CAE conferidos
+
+**Data:** 26/12/2026
+
+**Status:** decidido pelo autor ("sim, entra", "entrar todas", "já testado").
+
+**Decisão.**
+
+1. **Fontes.** Materials Project, SRD 144 do NIST, MIL-HDBK-5J e conjuntos CC BY-SA ficam aprovados, cada um com as condições de
+   [`catalogo/fontes.md`](catalogo/fontes.md). Aprovar não importa nada: cada pacote ainda passa pela conferência e pela palavra do autor.
+2. **Textos.** Os verbetes do glossário e as notas de família passam a "Revisado pelo autor". Texto novo continua nascendo `rascunho`.
+3. **CC BY-SA não se mistura.** Fica em pacote próprio, porque a licença pede que a cópia adaptada saia com a mesma licença.
+
+**Arquivos de simulação (TM5-e).** Sem Ansys nesta máquina, os arquivos de referência foram lidos por programas abertos de terceiros:
+
+| Formato | Lido por | Resultado |
+|---|---|---|
+| Workbench XML (3 arquivos) | `ansys-materials-manager` 0.4.0, da Ansys | lidos, com os valores certos |
+| MAPDL (elástico e plástico) | cruzado com o MAPDL que a mesma biblioteca escreve a partir do Workbench | mesmos valores, em outra unidade; ela também usa pontos diferentes por temperatura no `MISO` |
+| LS-DYNA (4) | `ansys-dyna-core` 0.12.1, da Ansys | lidos, nenhuma linha desconhecida |
+| Nastran (4) | pyNastran 1.4.1 | 3 lidos; o de temperaturas para no `TABLEST`, que ele lê como número real e o manual define como inteiro |
+| MatML 3.1 | esquema oficial `matml31.xsd` (cópia do Internet Archive) | válido |
+| Abaqus (3) | nenhum leitor aberto usado | não conferido |
+
+Isso confere a leitura, não o cálculo. **Nenhum solver rodou.** Abrir num MAPDL e num Workbench de verdade continua pendente.
+
+**Migração:** nenhuma. Pede o Deploy da API, por causa dos textos.

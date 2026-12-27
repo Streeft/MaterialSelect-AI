@@ -75,13 +75,13 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
 
 | Fonte | Licença | URL da licença | Atribuição exigida | Redistribuição | Veredito | Data | Observações |
 |---|---|---|---|---|---|---|---|
-| Materials Project (dados pela API) | CC-BY-4.0 | <https://next-gen.materialsproject.org/about/terms> (texto também em <https://legacy.materialsproject.org/terms>) | Sim: Materials Project + Jain et al., *APL Materials* 1, 011002 (2013) — <https://next-gen.materialsproject.org/about/cite> | Permitida, inclusive comercial, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente: em 23/12/2026 o site recusou o acesso automático; o autor precisa abrir a página. Só pela API, nunca raspando o site; avisar o suporte antes de download grande; dado **calculado (DFT)**; MPContribs fora (termos próprios). §4.1 |
+| Materials Project (dados pela API) | CC-BY-4.0 | <https://next-gen.materialsproject.org/about/terms> (texto também em <https://legacy.materialsproject.org/terms>) | Sim: Materials Project + Jain et al., *APL Materials* 1, 011002 (2013) — <https://next-gen.materialsproject.org/about/cite> | Permitida, inclusive comercial, com atribuição | **APROVADA** pelo autor | 26/12/2026 | A coleta pela API espera a cópia da página de termos (C0, o site recusa acesso automático) e a chave do autor. Só pela API, nunca raspando o site; avisar o suporte antes de download grande; dado **calculado (DFT)**; MPContribs fora (termos próprios). §4.1 |
 | Wikidata (dados estruturados) | CC0-1.0 | <https://www.wikidata.org/wiki/Wikidata:Licensing> | Não exigida (registrar mesmo assim) | Permitida, sem restrição | **APROVADA** | 23/12/2026 | Aprovada pelo autor em 23/12/2026; página lida e arquivada no mesmo dia ([evidência](autorizacoes/evidencias/README.md)). Só declarações **com referência**; referência a base recusada não entra. §4.2 |
 | NIST Chemistry WebBook (SRD 69) | © U.S. Secretary of Commerce, "All rights reserved" (Standard Reference Data Act, 15 U.S.C. § 290e) | <https://webbook.nist.gov/chemistry/> · <https://www.nist.gov/open/license> | — | Não concedida | **RECUSADA** | 07/10/2026 | Exige permissão escrita do NIST. Acesso livre não é licença. §4.3 |
 | NIST SRD (em bloco) | Copyright pelo SRD Act, por base | <https://www.nist.gov/open/license> · <https://www.nist.gov/srd> | Por base | Não concedida em bloco | **RECUSADA** (em bloco) | 07/10/2026 | Cada SRD vira linha própria. Dado NIST **não-SRD** é outra coisa (§4.3). |
 | NIST — conjuntos não-SRD (`data.nist.gov`) | Obra de servidor federal (17 U.S.C. § 105); licença NIST para o exterior | <https://www.nist.gov/open/license> | Citar a obra | Permitida | **PENDENTE** (por conjunto) | 07/10/2026 | Aprovável conjunto a conjunto, em linha própria, com C0. §4.3 |
-| NIST Atomic Weights and Isotopic Compositions (SRD 144) | Ambígua: tem número de SRD, mas o catálogo do data.gov aponta para a licença geral do NIST | <https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses> | A confirmar | A confirmar | **PENDENTE** | 07/10/2026 | Escalada ao autor. Rota sem ambiguidade: massas atômicas pela Wikidata (CC0), com a CIAAW/IUPAC como referência. §4.3 |
-| MIL-HDBK-5J (31/01/2003) | "Distribution Statement A — approved for public release; distribution is unlimited" (lido por busca, não na cópia oficial) | <https://quicksearch.dla.mil/> (ASSIST) · <https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/> | Citar o documento | Aparentemente irrestrita | **PENDENTE** | 07/10/2026 | Cancelado pela Força Aérea dos EUA em 2006; substituído pelo MMPDS. Ver o que falta em §4.4. |
+| NIST Atomic Weights and Isotopic Compositions (SRD 144) | A página da base não traz aviso de direitos reservados; vale a licença geral do NIST | <https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses> · <https://www.nist.gov/open/license> | Citar o NIST e as publicações da página | Permitida, pela leitura e pela decisão do autor | **APROVADA** pelo autor | 26/12/2026 | Lida direto em 26/12/2026. Não coletada. §4.3 |
+| MIL-HDBK-5J (31/01/2003) | "Distribution Statement A — approved for public release; distribution is unlimited" (lido por busca, não na cópia oficial) | <https://quicksearch.dla.mil/> (ASSIST) · <https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/> | Citar o documento | Aparentemente irrestrita | **APROVADA** pelo autor | 26/12/2026 | Rótulo obrigatório: "documento cancelado em 2006; valores históricos". Falta arquivar a capa antes da transcrição. Cancelado pela Força Aérea dos EUA em 2006; substituído pelo MMPDS. Ver o que falta em §4.4. |
 | JARVIS-DFT 3D (figshare 6815699, **v11**) e 2D (figshare 6815705, **v8**) | CC-BY-4.0 nos dois itens | <https://doi.org/10.6084/m9.figshare.6815699.v11> · <https://doi.org/10.6084/m9.figshare.6815705.v8> | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA** | 23/12/2026 | Aprovada pelo autor em 23/12/2026, só para estes itens e versões; páginas lidas e arquivadas no mesmo dia ([evidência](autorizacoes/evidencias/README.md)). Coletor na D-305, marcado como calculado (D-302); dado **calculado (DFT)**. §4.5 |
 | JARVIS-DFT (NIST), outros itens e versões | CC-BY-4.0 nos itens do figshare; software sob 17 U.S.C. § 105 | <https://figshare.com/authors/Kamal_Choudhary/4445539> · <https://github.com/usnistgov/jarvis> (licença do **software**, lida diretamente em 07/10/2026) | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente **por item do figshare**; dado **calculado (DFT)**. §4.5 |
 | OPTIMADE (provedores individuais) | Não é fonte: é protocolo; cada provedor declara a sua (`license`, `available_licenses` em `/info`) | <https://www.optimade.org/> · <https://github.com/Materials-Consortia/providers> | Por provedor | Por provedor | **PENDENTE** (por provedor) | 07/10/2026 | Nenhum provedor aprovado em bloco. §4.6 |
@@ -131,20 +131,21 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
   copyright nos EUA; a página de licença do NIST concede, onde houver copyright
   no exterior, o direito de publicar, derivar e distribuir. Aprovável **por
   conjunto**, em linha nova.
-- **SRD 144** — as duas leituras dão vereditos opostos; resolveria uma
-  declaração na página da própria base ou resposta escrita do NIST. Para um
-  universo "Elementos", a rota sem ambiguidade é a Wikidata (CC0) com a
-  CIAAW/IUPAC como referência.
+- **SRD 144** — lida em 26/12/2026. O NIST pede que toda base protegida pelo SRD Act
+  mostre um aviso de copyright (<https://www.nist.gov/open/license>). A página da base não
+  mostra esse aviso, nem se chama de SRD. **O autor aprovou no mesmo dia.** Os pesos vêm
+  de Meija et al. e as composições de Berglund e Wieser: a citação leva os dois.
 
 ### 4.4 MIL-HDBK-5J
 
 Edição de 31/01/2003, "Distribution Statement A", cancelada em 2006 e
-substituída pelo MMPDS. Para aprovar faltam:
+substituída pelo MMPDS. **O autor aprovou em 26/12/2026**, com o rótulo do item 2. Antes de
+transcrever, faltam os itens 1 e 4:
 
 1. **Cópia oficial arquivada** — o PDF do ASSIST, com a capa do *Distribution
    Statement*, em `autorizacoes/evidencias/`.
-2. **Decisão do autor sobre documento cancelado** — os *allowables* (bases
-   A/B/S) têm significado estatístico de projeto; se entrar, o rótulo da fonte
+2. **Documento cancelado (decidido: entra)** — os *allowables* (bases
+   A/B/S) têm significado estatístico de projeto; o rótulo da fonte
    diz "documento cancelado em 2006; valores históricos".
 3. **Nunca MMPDS** — só a edição 5J (ver §5).
 4. **Transcrição manual de tabelas em PDF**, com dupla conferência no QA — não
@@ -181,7 +182,7 @@ Repositórios, não fontes: a licença é escolhida por quem deposita.
 | CC0, CC BY 4.0 | Aprovável, em linha própria com DOI, autores e C0. |
 | CC BY-NC (qualquer versão) | **Recusada** — o app tem portão de assinatura paga no código (D-46). |
 | CC BY-ND | **Recusada** — normalizar unidade é obra derivada. |
-| CC BY-SA | **Escalar ao autor**. |
+| CC BY-SA | **Aprovável** (autor, 26/12/2026), em linha própria e pacote próprio: a exportação desses valores leva a mesma licença e o crédito. |
 | Sem licença, ou "todos os direitos reservados" | **Recusada**. |
 
 Independente do rótulo: conjunto cuja descrição diz que os valores vieram de
@@ -291,15 +292,11 @@ O que se registra aqui, por ser fato documental:
 
 ## 7. Pendências para o autor decidir
 
-1. **C0 do Materials Project:** o autor abre a página, que recusa acesso
-   automático, e arquiva o PDF ([passos](autorizacoes/evidencias/README.md)). Wikidata e JARVIS-DFT 3D e 2D:
-   aprovados em 23/12/2026.
-2. **Materials Project:** escrever ao suporte do MP antes do download grande
-   (exigência dos termos).
-3. **"Calculado":** resolvido na D-302. A coleta do JARVIS e da Wikidata foi feita na D-305.
-4. **SRD 144:** aceitar a rota pela Wikidata ou pedir esclarecimento ao NIST.
-5. **MIL-HDBK-5J:** decidir se um documento cancelado em 2006 entra, e com
-   qual rótulo (§4.4).
-6. **CC BY-SA:** política para conjuntos com compartilhamento pela mesma
-   licença.
-7. **Granta:** arquivar em `autorizacoes/` o documento de autorização (§6).
+**Decidido pelo autor em 26/12/2026 (D-311):** Materials Project, SRD 144, MIL-HDBK-5J e conjuntos CC BY-SA entram.
+
+1. **Materials Project, pela API:** salvar o PDF dos termos ([passos](autorizacoes/evidencias/README.md)), escrever ao suporte
+   antes de um download grande e fornecer a chave da API como segredo.
+2. **Materials Project, pela Wikidata:** liberado. São 1712 declarações CC0, num pacote próprio marcado como calculado.
+3. **MIL-HDBK-5J:** arquivar a capa com o *Distribution Statement* e transcrever tabela por tabela, com dupla conferência.
+4. **CC BY-SA:** nenhum conjunto escolhido ainda.
+5. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).

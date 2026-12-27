@@ -51,9 +51,8 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 - **Coleta:** ✔ feita em 24/12/2026 (D-305), pelos coletores de `app/catalog/collectors/`. Três pacotes prontos e
   testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). A Wikidata
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
-- **Materials Project pela Wikidata:** 1712 declarações citam essa base e ficaram fora. Entram se ela for aprovada,
-  num pacote declarado como calculado.
-- **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).
+- **Materials Project pela Wikidata:** ✔ aprovado (D-311). Falta gerar o pacote das 1712 declarações, marcado como calculado.
+- **SRD 144, MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
 
@@ -95,8 +94,9 @@ quitados".
 ## Média prioridade
 
 **Medição de uso (D-279), lida em 22/12/2026: 412 eventos em 30 dias.** Amostra pequena: só Mapas e Seleção passam de 20 medidas.
-▁ **~~Mapas responde devagar ao toque~~ (INP de 276 ms no p75, 36 medidas): corrigido na D-300.** Falta confirmar em produção: rodar
-`resumo_uso` algumas semanas depois do deploy. Em aparelho muito lento (CPU 4×) a tela ainda passa de 200 ms. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
+▁ **~~Mapas responde devagar ao toque~~: resolvido na D-300 e confirmado em produção.** Lido em 26/12/2026: depois do deploy, as 9
+medidas de Mapas (23, 24 e 26/12) ficam em até 64 ms no p75 de cada dia, contra 276 ms antes. Amostra pequena. Em aparelho muito
+lento (CPU 4×) a tela ainda passa de 200 ms. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
 cada): poucas para concluir. ▁ LCP e CLS bons em todas as telas. ▁ Só um "i" aberto e nenhuma resposta à pergunta do fim da Seleção.
 Ler de novo com mais uso. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
@@ -308,8 +308,7 @@ autorais para os 15 slugs de `seed.PROPERTIES`, em `app/glossary/entries.json`
 ~~`GET /api/glossario` e `/{slug}` (404 escrito)~~, ~~dica "?" na ficha e na
 Seleção guiada e página `/app/glossario`~~. Resíduos:
 
-- **GL-a — revisão do autor.** ▁ Os 15 verbetes nascem `rascunho`; o autor revisa
-  o texto (e as normas citadas) e muda para `revisado` no próprio arquivo.
+- ~~**GL-a — revisão do autor.**~~ ✔ Os 63 verbetes estão revisados (D-311).
 - ~~**GL-b — dica no comparador e nos mapas.**~~ ✔ `PropertyHint` (só desenha
   quando há verbete; carregando, erro ou sem verbete não aparece nada, e a
   requisição ao glossário é uma por tela) no cabeçalho de propriedade da tabela
@@ -324,8 +323,7 @@ Seleção guiada e página `/app/glossario`~~. Resíduos:
   MIT, `rascunho`), `GET /api/familias/notas` e `/{slug}` (404 escrito),
   `FamilyNote` dobrada na ficha sob a classe e página `/app/glossario/familias`.
   Resíduos:
-  - **SN-a — revisão do autor.** ▁ As cinco notas nascem `rascunho`; o autor
-    revisa as afirmações técnicas e muda para `revisado` no arquivo.
+  - ~~**SN-a — revisão do autor.**~~ ✔ As cinco notas estão revisadas (D-311).
   - ~~**SN-b — nota na página da família.**~~ ✔ `/app/catalogo/{slug}` mostra a
     nota dobrada (mesmo `FamilyNote`, mesma consulta compartilhada) abaixo da prosa
     curta do P1-4; família sem nota lê "Sem nota para esta família".
@@ -565,11 +563,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   continua recusado até o bundle trazer os valores. Diálogo do front entregue na Sessão 129 ([D-171](DECISIONS.md)):
   os dois formatos térmicos estão na lista, com as exigências lidas de
   `GET /api/exports/cae/formatos`.
-- **TM5-e — validar os arquivos num solver.** ▁ Os golden files foram escritos
-  a partir da documentação pública, sem rodar MAPDL, Abaqus, Nastran nem
-  LS-DYNA nem o Workbench, e sem validar o MatML contra o XSD 3.1 (rede bloqueada). Abrir cada
-  um num solver licenciado (ou num validador de esquema) e registrar o
-  resultado no D-104.
+- **TM5-e — validar os arquivos num solver.** ▁ Workbench, LS-DYNA, Nastran e MatML já foram lidos por programas abertos
+  (tabela na [D-311](DECISIONS.md)). Falta abrir num MAPDL e num Workbench licenciados, e conferir o Abaqus.
 
 ---
 

@@ -164,7 +164,7 @@ def test_list_endpoint_returns_entries_in_slug_order(client) -> None:
     slugs = [e["slug"] for e in body]
     assert slugs == sorted(slugs)
     assert {"modulo_young", "densidade"} <= set(slugs)
-    assert all(e["review_status"] == "rascunho" for e in body)
+    assert all(e["review_status"] == "revisado" for e in body)
 
 
 def test_get_endpoint_returns_one_entry(client) -> None:

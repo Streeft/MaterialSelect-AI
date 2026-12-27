@@ -120,6 +120,18 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 271 — 26/12/26 — Fontes aprovadas, textos revisados e arquivos CAE conferidos (D-311)
+
+**O que mudou.** O autor aprovou Materials Project, SRD 144, MIL-HDBK-5J e conjuntos CC BY-SA. Os 63 verbetes do glossário e as cinco
+notas de família aparecem como revisados. Nada foi importado.
+
+**Simulação.** Os arquivos Workbench, LS-DYNA, Nastran e MatML foram lidos por programas abertos, dois deles da própria Ansys. Nenhum
+solver rodou.
+
+**Mapas.** A correção da D-300 aparece em produção: até 64 ms no p75 por dia, em 9 medidas.
+
+---
+
 ## Sessão 270 — 26/12/26 — O app no estilo de um espaço de dados (D-310)
 
 **O que mudou.** Menu claro com "Novo" no topo, um só azul, Início com uma caixa e uma lista com abas, e o Catálogo com as famílias em
