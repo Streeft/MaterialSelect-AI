@@ -2585,8 +2585,8 @@ export const ptBR = {
     included: "Os cristais calculados por computador estão incluídos.",
     include: "Incluir cristais",
     remove: "Tirar cristais",
-    howInStudy: "Para usá-los no estudo, escolha a classe JARVIS num estágio.",
-    howInPanel: "Para vê-los no painel, filtre pela classe JARVIS.",
+    howInStudy: "Para usá-los no estudo, escolha a classe JARVIS ou Materials Project num estágio.",
+    howInPanel: "Para vê-los no painel, filtre pela classe JARVIS ou Materials Project.",
   },
   catalog: {
     // D-193: a subclass filter reached from the panel, shown as a chip.
