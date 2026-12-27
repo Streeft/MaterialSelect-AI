@@ -75,7 +75,7 @@ export function DidacticFigure({ name, className }: { name: FigureName; classNam
     for (const video of videos) {
       // A refused or failed play leaves the still image, which is a full answer.
       if (playing && visible) void video.play()?.catch(() => {});
-      else video.pause();
+      else if (!video.paused) video.pause();
     }
   }, [playing, visible, theme]);
 

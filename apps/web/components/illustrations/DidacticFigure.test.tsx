@@ -20,6 +20,7 @@ beforeEach(() => {
   pause.mockClear();
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause);
+  vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(false);
   vi.stubGlobal(
     "IntersectionObserver",
     class {

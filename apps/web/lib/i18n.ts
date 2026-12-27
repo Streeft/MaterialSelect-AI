@@ -4040,7 +4040,7 @@ export const ptBR = {
     },
     captions: {
       metais: "Os arranjos mais comuns nos metais. A cor só marca a posição do átomo.",
-      ceramicas: "Estrutura do diamante: cada átomo se liga a quatro vizinhos.",
+      ceramicas: "Estrutura do diamante: cada átomo se liga a quatro vizinhos. A cor só marca a posição do átomo.",
       tracao: "Ensaio de tração de um metal dúctil: alonga, forma o pescoço e rompe.",
       sanduiche: "Duas faces em azul e o núcleo em laranja, aqui em colmeia.",
     },
