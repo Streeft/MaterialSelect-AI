@@ -1,4 +1,7 @@
-"""``python -m app.catalog.collectors {jarvis-3d,jarvis-2d,wikidata} {fetch,build}`` (D-305).
+"""``python -m app.catalog.collectors SOURCE {fetch,build}`` (D-305, D-314).
+
+``SOURCE``: ``jarvis-3d``, ``jarvis-2d``, ``wikidata`` (measured, never calculated) or
+``wikidata-mp`` (the Materials Project's DFT values that Wikidata carries).
 
 ``fetch`` needs the network and writes the snapshot in ``--folder``. ``build`` reads the
 snapshot, writes the bundle and prints what entered and what was left out. Neither touches
@@ -17,7 +20,7 @@ from app.catalog.collectors import jarvis, wikidata
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", choices=["jarvis-3d", "jarvis-2d", "wikidata"])
+    parser.add_argument("source", choices=["jarvis-3d", "jarvis-2d", "wikidata", "wikidata-mp"])
     parser.add_argument("step", choices=["fetch", "build"])
     parser.add_argument("--folder", required=True, type=Path, help="Pasta da cópia bruta")
     parser.add_argument("--output", type=Path, help="ZIP do pacote (só no build)")
@@ -37,7 +40,7 @@ def main() -> None:
     report = (
         jarvis.build(args.folder, args.output, item, day)
         if item
-        else wikidata.build(args.folder, args.output, day)
+        else wikidata.build(args.folder, args.output, day, args.source == "wikidata-mp")
     )
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
 

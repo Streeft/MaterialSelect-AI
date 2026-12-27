@@ -191,9 +191,9 @@ def test_no_source_a_copy_or_a_refused_base_stays_out(references: list[dict]) ->
 
 
 @pytest.mark.parametrize("doi", ["10.1063/1.4812323", "10.1038/SDATA.2015.9"])
-def test_the_materials_project_waits_for_its_verdict(doi: str) -> None:
+def test_the_materials_project_stays_out_of_the_measured_bundle(doi: str) -> None:
     rows, left_out = _young(_statement("+70", _reference("P356", doi)))
-    assert rows == [] and left_out["fonte_com_veredito_pendente"] == 1
+    assert rows == [] and left_out["vai_no_pacote_calculado"] == 1
     # Any other DOI names a source.
     (row,), _ = _young(_statement("+70", _reference("P356", "10.0000/inventado")))
     assert "DOI 10.0000/inventado" in row["notes"]
@@ -203,6 +203,109 @@ def test_a_calculated_statement_stays_out_of_a_bundle_not_declared_calculated() 
     method = {"P459": [{"datavalue": {"value": {"id": "Q13"}}}]}
     rows, left_out = _young(_statement("+70", BOOK, qualifiers=method))
     assert rows == [] and left_out["calculado_por_dft"] == 1
+
+
+DFT = {"P459": [{"datavalue": {"value": {"id": "Q13"}}}]}
+PROJECT = _reference("P356", "10.1063/1.4812323")
+
+
+def _item(k: str, system: str, space: str = "Q30", **claims: list[dict]) -> dict:
+    """An invented item with the whole elastic set of an invented crystal."""
+
+    def link(target: str) -> list[dict]:
+        return [{"mainsnak": {"datavalue": {"value": {"id": target}}}, "rank": "normal"}]
+
+    def value(number: str, unit: str) -> list[dict]:
+        return [_statement(number, PROJECT, unit=unit, qualifiers=DFT)]
+
+    return {
+        "labels": {"pt": {"value": "cristal"}},
+        "lastrevid": 5,
+        "claims": {
+            "P5668": value(k, "Q1"),
+            "P5673": value("+30", "Q1"),
+            "P5593": value("+0.25", "Q0"),
+            "P556": link(system),
+            "P690": link(space),
+            **claims,
+        },
+    }
+
+
+def _calculated_records(items: dict[str, dict], elements: list[str] | None = None):
+    labels = {
+        **LABELS,
+        "Q0": {"en": "1"},
+        "Q20": {"en": "tetragonal crystal system"},
+        "Q21": {"en": "cubic crystal system"},
+        "Q22": {"en": "face-centered cubic"},
+        "Q30": {"en": "space group P1"},
+        "Q31": {"en": "space group P2"},
+    }
+    snapshot = {"elements": elements or [], "labels": labels, "items": items}
+    files, left_out = wikidata.records(snapshot, calculated=True)
+    return [m["external_id"] for m in files["materials.ndjson"]], files, left_out
+
+
+def test_the_calculated_bundle_takes_only_dft_that_cites_the_project() -> None:
+    def rows(*references: dict, **extra: dict) -> tuple[list[dict], Counter]:
+        left_out: Counter = Counter()
+        claims = {"P5480": [_statement("+70", *references, **extra)]}
+        return wikidata.item_values("Q99", claims, LABELS, left_out, True), left_out
+
+    (row,), _ = rows(PROJECT, qualifiers=DFT)
+    assert row["value"] == 70.0 and "10.1063/1.4812323" in row["notes"]
+    assert "density functional theory" in row["measurement_condition"]
+    assert rows(BOOK, qualifiers=DFT)[0] == []
+    refused, left_out = rows(PROJECT)
+    assert refused == [] and left_out["metodo_nao_e_dft"] == 1
+
+
+def test_a_crystal_says_it_is_calculated_in_its_name_and_text() -> None:
+    ids, files, _ = _calculated_records({"Q99": _item("+50", "Q21")})
+    (material,) = files["materials.ndjson"]
+    assert ids == ["Q99"] and material["name"] == "Cristal (cálculo DFT)"
+    assert "Não é medida de ensaio" in material["description"]
+    assert material["class_external_id"] == "wikidata-mp-materiais"
+
+
+@pytest.mark.parametrize(
+    ("second", "reason"),
+    [
+        (_item("+50", "Q20"), "mesmo_numero_em_estruturas_diferentes"),
+        (_item("+50", "Q21", "Q31"), "mesmo_numero_em_estruturas_diferentes"),
+        (_item("+50", "Q21", P556=[]), "sem_estrutura_unica_declarada"),
+    ],
+)
+def test_one_number_in_two_structures_enters_in_neither(second: dict, reason: str) -> None:
+    ids, _, left_out = _calculated_records({"Q98": _item("+50", "Q21"), "Q99": second})
+    assert ids == [] and left_out[reason] == 2
+
+
+def test_two_items_of_one_crystal_become_one_and_the_element_is_kept() -> None:
+    items = {"Q98": _item("+50", "Q21"), "Q99": _item("+50", "Q22")}
+    assert _calculated_records(items)[0] == ["Q98"]
+    assert _calculated_records(items, elements=["Q99"])[0] == ["Q99"]
+
+
+def test_an_incomplete_elastic_set_or_a_rejected_item_stays_out() -> None:
+    items = {"Q98": _item("+50", "Q21", P5673=[]), "Q1096": _item("+60", "Q21")}
+    ids, _, left_out = _calculated_records(items)
+    assert ids == [] and left_out["conjunto_elastico_incompleto"] == 1
+    assert left_out["valor_implausivel_na_origem"] == 1
+
+
+def test_the_calculated_bundle_declares_it_and_passes_the_importers_checks(
+    tmp_path: Path,
+) -> None:
+    labels = {**LABELS, "Q0": {"en": "1"}, "Q21": {"en": "cubic crystal system"}}
+    snapshot = {"elements": [], "labels": labels, "items": {"Q99": _item("+50", "Q21")}}
+    (tmp_path / "wikidata.json").write_bytes(common.canonical_json(snapshot))
+    output = tmp_path / "mp.zip"
+    report = wikidata.build(tmp_path, output, "2026-12-27", calculated=True)
+    dataset = verify_bundle(output).manifest["dataset"]
+    assert dataset["data_quality"] == "CALCULADO" and "10.1063/1.4812323" in dataset["provenance"]
+    assert dataset["lineage"] == "wikidata-materials-project" == report["dataset"][:-11]
 
 
 def test_a_declared_range_enters_as_a_range_without_the_middle() -> None:

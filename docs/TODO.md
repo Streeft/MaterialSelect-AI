@@ -51,7 +51,7 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 - **Coleta:** ✔ feita em 24/12/2026 (D-305), pelos coletores de `app/catalog/collectors/`. Três pacotes prontos e
   testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). A Wikidata
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
-- **Materials Project pela Wikidata:** ✔ aprovado (D-311). Falta gerar o pacote das 1712 declarações, marcado como calculado.
+- **Materials Project pela Wikidata:** ✔ pacote pronto (D-314): 293 materiais e 1125 valores calculados. Falta o autor importar em produção.
 - **SRD 144, MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.

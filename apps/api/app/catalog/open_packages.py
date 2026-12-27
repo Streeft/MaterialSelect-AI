@@ -12,10 +12,14 @@ manifest carries the hash of every file, so one changed byte is another bundle.
 
 from __future__ import annotations
 
-#: ``dataset.slug`` → SHA-256 of ``manifest.json``, as collected on 2026-12-24 (D-305).
+#: ``dataset.slug`` → SHA-256 of ``manifest.json``, as collected on 2026-12-24 (D-305)
+#: and, for the Materials Project carried by Wikidata, on 2026-12-27 (D-314).
 OPEN_PACKAGES: dict[str, str] = {
     "jarvis-dft-3d-v11": "0e4f77e10fdd87eb700ca1390adfd35a5b594f88328c39c764bf42f055ebf049",
     "jarvis-dft-2d-v8": "607c861ff47606d2bb53e3b6fab4564dfa69a6fb36c009e6aa48c4582b2c2bc5",
+    "wikidata-materials-project-2026-12-27": (
+        "7aa58a3e5902d965f38736539980f01c5b9ad4639ec80faddd2451991b3e47a1"
+    ),
     "wikidata-2026-12-24": "3bfd71d02f11feb363cd2efd471b19e36429fd8123ab6f82fbc92974aed14e3a",
 }
 

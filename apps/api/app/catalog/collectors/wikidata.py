@@ -8,10 +8,19 @@ statement. These do not count, or bar the statement:
 * "imported from Wikipedia" and a Wikimedia page as the reference: a copy, not a source;
 * any reference to a base this project refused (:data:`REFUSED`): the statement stays out
   even if another reference is acceptable;
-* any reference to a base whose verdict is still conditional (:data:`PENDING`). Most of the
-  elastic data of Wikidata was copied from the Materials Project, which waits for the
-  author's own reading of its terms (condition C0). It is also DFT, and this bundle is not
-  declared as calculated: a statement whose method is DFT stays out for that reason too.
+* in the measured bundle, a statement that cites the Materials Project
+  (:data:`MATERIALS_PROJECT`) or whose method is DFT: this bundle is not declared as
+  calculated.
+
+Most of the elastic data of Wikidata was copied from the Materials Project, approved by the
+author in D-311. Those statements make a bundle of their own (``calculated=True``, D-314),
+declared ``CALCULADO``: every one of them must cite the project **and** name DFT as its
+method. The two bundles share no statement.
+
+Those statements were written by chemical formula, so different crystals of one formula got
+the same numbers: quartz, coesite and stishovite share one density. :func:`one_crystal`
+says what enters: the whole elastic set, one declared crystal system, and no number shared
+with an item of another structure.
 
 A declared range ("lower limit", "upper limit") enters as the range. The number in the
 middle of it is an average somebody made, so it is not written.
@@ -48,6 +57,10 @@ from app.catalog.collectors.common import (
 
 SPARQL = "https://query.wikidata.org/sparql"
 API = "https://www.wikidata.org/w/api.php"
+MATERIALS_PROJECT_CITATION = (
+    "Jain, A. et al., APL Materials 1, 011002 (2013), doi:10.1063/1.4812323. "
+    "de Jong, M. et al., Scientific Data 2, 150009 (2015), doi:10.1038/sdata.2015.9."
+)
 LICENCE = "CC0-1.0"
 LICENCE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 LANGUAGES = ("pt-br", "pt", "en")
@@ -131,9 +144,9 @@ REFUSED = re.compile(
     r"|nist\.gov/srd|srdata\.nist|nist standard reference data|granta|grantadesign|edupack",
     re.IGNORECASE,
 )
-#: Conditional verdict in ``docs/catalogo/fontes.md`` §4.1: the Materials Project, by name
-#: and by the DOIs of its two papers Wikidata cites.
-PENDING = re.compile(
+#: The Materials Project (``docs/catalogo/fontes.md`` §4.1), by name and by the DOIs of its
+#: two papers Wikidata cites. Calculated: it has a bundle of its own.
+MATERIALS_PROJECT = re.compile(
     r"materials ?project|10\.1063/1\.4812323|10\.1038/sdata\.2015\.9|charting the complete elastic",
     re.IGNORECASE,
 )
@@ -145,6 +158,18 @@ REJECTED = {
     # 147 S/m for americium, a metal: the same kind of slip.
     ("Q1872", "P2055"),
 }
+#: The same, for the calculated bundle, read against the approved JARVIS-DFT 3D file.
+REJECTED_CALCULATED = {
+    "Q1096": "estanho: declarado tetragonal, com o módulo do cristal cúbico",
+    "Q3758030": "gananita: declarada cúbica, com a densidade do cristal ortorrômbico",
+    "Q129485058": "vegrandisita: declarada ortorrômbica, com a densidade do cristal cúbico",
+    "Q26984814": "nataliyamalikita: declarada ortorrômbica, com a densidade do cristal cúbico",
+    "Q3853002": "mavlyanovita: densidade 11% abaixo da do mesmo cristal no JARVIS",
+    "Q3658298": "carbônia amorfa: um sólido amorfo não tem os números de um cristal",
+}
+_CRYSTAL_SYSTEM, _SPACE_GROUP, _FORMULA = "P556", "P690", "P274"
+_CUBIC = {"face-centered cubic", "body-centered cubic", "diamond cubic"}
+_ELASTIC = ("modulo_volumetrico", "modulo_cisalhamento", "coef_poisson")
 _WIKIMEDIA = re.compile(
     r"//(?:[a-z0-9-]+\.)*(?:wikipedia|wikimedia|wikidata|wiktionary|wikibooks)\.org", re.IGNORECASE
 )
@@ -219,7 +244,7 @@ def fetch(folder: Path) -> None:
     for prop in TRIGGERS:
         declared |= _items(f"?i p:{prop} ?s . ?s prov:wasDerivedFrom ?r")
     kept: dict[str, Any] = {}
-    wanted = {*PROPERTIES, "P246"}
+    wanted = {*PROPERTIES, "P246", _CRYSTAL_SYSTEM, _SPACE_GROUP, _FORMULA}
     for qid, entity in _entities(sorted(elements | declared), "labels|claims|info").items():
         kept[qid] = {
             "labels": entity.get("labels", {}),
@@ -240,9 +265,13 @@ def _label(labels: dict[str, str], languages: tuple[str, ...] = LANGUAGES) -> st
 
 
 def reference_text(
-    statement: dict[str, Any], labels: dict[str, dict[str, str]]
+    statement: dict[str, Any], labels: dict[str, dict[str, str]], calculated: bool = False
 ) -> tuple[str | None, str]:
-    """The references that name a source, in words, or None and the reason."""
+    """The references that name a source, in words, or None and the reason.
+
+    ``calculated`` asks for the Materials Project's statements; without it they stay out.
+    """
+    cites_project = False
     accepted: list[str] = []
     for reference in statement.get("references", []):
         parts: list[str] = []
@@ -262,11 +291,13 @@ def reference_text(
         text = ", ".join(dict.fromkeys(parts))
         if REFUSED.search(text):
             return None, "fonte_recusada"
-        if PENDING.search(text):
-            return None, "fonte_com_veredito_pendente"
+        if MATERIALS_PROJECT.search(text):
+            cites_project = True
         if text and not _WIKIMEDIA.search(text):
             accepted.append(text)
-    return "; ".join(accepted) or None, "sem_fonte_nomeada"
+    if cites_project != calculated:
+        return None, "fora_deste_pacote" if calculated else "vai_no_pacote_calculado"
+    return "; ".join(dict.fromkeys(accepted)) or None, "sem_fonte_nomeada"
 
 
 def _calculated(statement: dict[str, Any], labels: dict[str, dict[str, str]]) -> bool:
@@ -331,25 +362,33 @@ def _best(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def item_values(
-    qid: str, claims: dict[str, Any], labels: dict[str, dict[str, str]], left_out: Counter[str]
+    qid: str,
+    claims: dict[str, Any],
+    labels: dict[str, dict[str, str]],
+    left_out: Counter[str],
+    calculated: bool = False,
 ) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for prop, slug in PROPERTIES.items():
         canonical = property_definition(slug)["canonical_unit"]
         candidates: list[tuple[tuple[float, ...], dict[str, Any]]] = []
-        for statement in _best(claims.get(prop, [])):
+        statements = claims.get(prop, [])
+        if calculated:
+            # A measured statement ranked above the calculated one is another bundle's.
+            statements = [s for s in statements if reference_text(s, labels, True)[0]]
+        for statement in _best(statements):
             quantity = _quantity(statement["mainsnak"], labels)
             if quantity is None:
                 continue
             if (qid, prop) in REJECTED:
                 left_out["valor_implausivel_na_origem"] += 1
                 continue
-            reference, reason = reference_text(statement, labels)
+            reference, reason = reference_text(statement, labels, calculated)
             if reference is None:
                 left_out[reason] += 1
                 continue
-            if _calculated(statement, labels):
-                left_out["calculado_por_dft"] += 1
+            if _calculated(statement, labels) != calculated:
+                left_out["metodo_nao_e_dft" if calculated else "calculado_por_dft"] += 1
                 continue
             amount, name = quantity
             unit = UNITS.get(name)
@@ -394,14 +433,83 @@ def item_values(
     return out
 
 
-def records(snapshot: dict[str, Any]) -> tuple[dict[str, list[dict]], dict[str, int]]:
+def _declared(claims: dict[str, Any], prop: str, labels: dict[str, dict[str, str]]) -> set[str]:
+    """The item's own answer for ``prop``: English labels of items, or the text itself."""
+    found: set[str] = set()
+    for statement in _best(claims.get(prop, [])):
+        value = statement["mainsnak"].get("datavalue", {}).get("value")
+        if isinstance(value, dict) and "id" in value:
+            found.add(labels.get(value["id"], {}).get("en", value["id"]))
+        elif isinstance(value, str):
+            found.add(value)
+    return found
+
+
+def _systems(claims: dict[str, Any], labels: dict[str, dict[str, str]]) -> set[str]:
+    declared = _declared(claims, _CRYSTAL_SYSTEM, labels)
+    return {"cubic crystal system" if name in _CUBIC else name for name in declared}
+
+
+def one_crystal(
+    snapshot: dict[str, Any], rows: dict[str, list[dict]], left_out: Counter[str]
+) -> dict[str, list[dict]]:
+    """The items whose numbers belong to the crystal the item describes, one per crystal."""
+    labels, elements = snapshot["labels"], set(snapshot["elements"])
+    shared: dict[tuple[float, ...], list[str]] = {}
+    for qid, values in rows.items():
+        by_slug = {
+            row["property_slug"]: to_canonical(
+                row["value"],
+                row["original_unit"],
+                property_definition(row["property_slug"])["canonical_unit"],
+            )[0]
+            for row in values
+            if row["value_kind"] == "scalar"
+        }
+        if any(slug not in by_slug for slug in _ELASTIC):
+            left_out["conjunto_elastico_incompleto"] += 1
+            continue
+        shared.setdefault(tuple(float(f"{by_slug[s]:.6g}") for s in _ELASTIC), []).append(qid)
+    kept: dict[str, list[dict]] = {}
+    for group in shared.values():
+        claims = [snapshot["items"][qid]["claims"] for qid in group]
+        systems = [_systems(c, labels) for c in claims]
+        spaces = [s for c in claims if (s := _declared(c, _SPACE_GROUP, labels))]
+        if any(len(s) != 1 for s in systems):
+            left_out["sem_estrutura_unica_declarada"] += len(group)
+        elif any(s != systems[0] for s in systems) or any(s != spaces[0] for s in spaces):
+            left_out["mesmo_numero_em_estruturas_diferentes"] += len(group)
+        elif any(qid in REJECTED_CALCULATED for qid in group):
+            left_out["valor_implausivel_na_origem"] += len(group)
+        else:
+            chosen = min(group, key=lambda qid: (qid not in elements, int(qid[1:])))
+            left_out["outro_item_do_mesmo_cristal"] += len(group) - 1
+            kept[chosen] = rows[chosen]
+    return kept
+
+
+def records(
+    snapshot: dict[str, Any], calculated: bool = False
+) -> tuple[dict[str, list[dict]], dict[str, int]]:
     labels, elements = snapshot["labels"], set(snapshot["elements"])
     left_out: Counter[str] = Counter()
+    accepted = {
+        qid: item_values(qid, item["claims"], labels, left_out, calculated)
+        for qid, item in snapshot["items"].items()
+    }
+    if calculated:
+        accepted = one_crystal(
+            snapshot, {q: rows for q, rows in accepted.items() if rows}, left_out
+        )
+    root = "wikidata-mp" if calculated else "wikidata"
+    origin = "Materials Project, pela Wikidata" if calculated else "Wikidata"
     materials: list[dict] = []
     values: list[dict] = []
     for qid, item in sorted(snapshot["items"].items(), key=lambda pair: int(pair[0][1:])):
         name = _label({k: v["value"] for k, v in item["labels"].items()})
-        rows = item_values(qid, item["claims"], labels, left_out)
+        rows = accepted.get(qid, [])
+        if calculated and not rows:
+            continue
         # A compound left with only a density or a melting point is not a material here.
         engineering = any(row["property_slug"] in _ENGINEERING for row in rows)
         if name is None or not rows or not (qid in elements or engineering):
@@ -412,12 +520,13 @@ def records(snapshot: dict[str, Any]) -> tuple[dict[str, list[dict]], dict[str, 
             {
                 "external_table": "Wikidata",
                 "external_id": qid,
-                "name": name[:1].upper() + name[1:],
+                "name": name[:1].upper() + name[1:] + (" (cálculo DFT)" if calculated else ""),
                 "class_external_id": (
-                    "wikidata-elementos" if qid in elements else "wikidata-materiais"
+                    f"{root}-elementos" if qid in elements else f"{root}-materiais"
                 ),
-                "description": f"Item {qid} da Wikidata, revisão {item['lastrevid']}.",
-                "keywords": [qid],
+                "description": f"Item {qid} da Wikidata, revisão {item['lastrevid']}."
+                + (_calculated_text(item["claims"], labels) if calculated else ""),
+                "keywords": [qid, "DFT", "Materials Project"] if calculated else [qid],
                 "raw_sha256": sha256(canonical_json(item)),
             }
         )
@@ -425,8 +534,8 @@ def records(snapshot: dict[str, Any]) -> tuple[dict[str, list[dict]], dict[str, 
     classes = [
         {"external_id": slug, "slug": slug, "name": name}
         for slug, name in (
-            ("wikidata-elementos", "Elementos químicos (Wikidata)"),
-            ("wikidata-materiais", "Materiais (Wikidata)"),
+            (f"{root}-elementos", f"Elementos químicos ({origin})"),
+            (f"{root}-materiais", f"Materiais ({origin})"),
         )
     ]
     return {
@@ -439,9 +548,19 @@ def records(snapshot: dict[str, Any]) -> tuple[dict[str, list[dict]], dict[str, 
     }, dict(left_out)
 
 
-def build(folder: Path, output: Path, accessed_on: str) -> dict[str, Any]:
+def _calculated_text(claims: dict[str, Any], labels: dict[str, dict[str, str]]) -> str:
+    formula = ", ".join(sorted(_declared(claims, _FORMULA, labels)))
+    space = ", ".join(sorted(_declared(claims, _SPACE_GROUP, labels)))
+    return (
+        (f" Fórmula {formula}." if formula else "")
+        + (f" Grupo espacial {space.removeprefix('space group ')}." if space else "")
+        + " Calculado por DFT pelo Materials Project. Não é medida de ensaio."
+    )
+
+
+def build(folder: Path, output: Path, accessed_on: str, calculated: bool = False) -> dict[str, Any]:
     raw = (folder / "wikidata.json").read_bytes()
-    files, left_out = records(json.loads(raw))
+    files, left_out = records(json.loads(raw), calculated)
     dataset = {
         "slug": f"wikidata-{accessed_on}",
         "name": "Wikidata",
@@ -459,5 +578,18 @@ def build(folder: Path, output: Path, accessed_on: str) -> dict[str, Any]:
         "url": "https://www.wikidata.org/",
         "accessed_on": accessed_on,
     }
+    if calculated:
+        dataset |= {
+            "slug": f"wikidata-materials-project-{accessed_on}",
+            "name": "Materials Project, pela Wikidata",
+            "title": "Materials Project, pela Wikidata",
+            "lineage": "wikidata-materials-project",
+            "data_quality": "CALCULADO",
+            "authors": "Jain, A. et al.; de Jong, M. et al.",
+            "provenance": (
+                "Declarações CC0 da Wikidata que citam o Materials Project. Tudo é calculado "
+                f"por DFT, nada é medido. {MATERIALS_PROJECT_CITATION}"
+            ),
+        }
     counts = write_bundle(output, dataset, files)
     return {"dataset": dataset["slug"], "counts": counts, "left_out": left_out}
