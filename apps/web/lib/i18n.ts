@@ -4025,6 +4025,27 @@ export const ptBR = {
     identifier: "Identificador",
   },
 
+  // D-315: ilustrações 3D. Desenho, nunca resultado: sem valor, escala nem dimensão.
+  illustrations: {
+    notice: "Ilustração, fora de escala.",
+    play: "Ver animação",
+    pause: "Pausar animação",
+    clips: {
+      "cristal-ccc": "Cúbica de corpo centrado (CCC)",
+      "cristal-cfc": "Cúbica de faces centradas (CFC)",
+      "cristal-hc": "Hexagonal compacta (HC)",
+      "cristal-diamante": "Estrutura cristalina do diamante",
+      tracao: "Ensaio de tração de um metal dúctil",
+      sanduiche: "Painel sanduíche aberto em camadas",
+    },
+    captions: {
+      metais: "Os arranjos mais comuns nos metais. A cor só marca a posição do átomo.",
+      ceramicas: "Estrutura do diamante: cada átomo se liga a quatro vizinhos.",
+      tracao: "Ensaio de tração de um metal dúctil: alonga, forma o pescoço e rompe.",
+      sanduiche: "Duas faces em azul e o núcleo em laranja, aqui em colmeia.",
+    },
+  },
+
   // D-151: notas de família — o que a família é, por que se comporta assim, onde
   // se usa e o que conferir. Conceituais: nenhum valor de propriedade.
   familyNotes: {

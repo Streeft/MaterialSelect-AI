@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Disclosure } from "@/components/ui";
@@ -94,9 +94,10 @@ export function FamilyNote({
 /**
  * The note itself: summary, short paragraphs, the two lists in wells, and the
  * reference, license and review state written out. Shared by the sheet and the
- * glossary page so the two cannot drift.
+ * glossary page so the two cannot drift. `figure` is the illustration the
+ * glossary page adds beside the text it draws (D-315).
  */
-export function FamilyNoteContent({ note }: { note: FamilyNoteEntry }) {
+export function FamilyNoteContent({ note, figure }: { note: FamilyNoteEntry; figure?: ReactNode }) {
   const base = useId();
   const whenId = `${base}-when`;
   const watchId = `${base}-watch`;
@@ -108,6 +109,7 @@ export function FamilyNoteContent({ note }: { note: FamilyNoteEntry }) {
           {paragraph}
         </p>
       ))}
+      {figure}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="well flex flex-col gap-1.5">
           <p id={whenId} className="text-caption font-semibold text-ink-subtle">

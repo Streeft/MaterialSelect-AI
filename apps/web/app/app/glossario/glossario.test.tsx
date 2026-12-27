@@ -78,6 +78,21 @@ describe("página do glossário (D-130b)", () => {
     expect(await screen.findByShadowText(t.empty)).toBeInTheDocument();
   });
 
+  // D-315: only the two entries read off the tensile test carry its illustration.
+  it.each([
+    ["resistencia_tracao", 1],
+    ["alongamento", 1],
+    ["densidade", 0],
+  ])("verbete %s mostra %i ilustração do ensaio", async (slug, count) => {
+    api.glossary = () => Promise.resolve([{ ...densidade, slug }]);
+    api.properties = () => Promise.resolve([{ slug, name: "Verbete" }] as unknown as PropertyDefinition[]);
+    window.history.replaceState(null, "", "/app/glossario");
+    render(wrap(<GlossaryPage />));
+    await userEvent.click(await screen.findByShadowRole("button", { name: /^Verbete/ }));
+    const peek = screen.getByShadowRole("dialog", { name: "Verbete" });
+    expect(peek.querySelectorAll("video")).toHaveLength(count);
+  });
+
   // D-209: the glossary is a wiki — an index, and the entry opened beside it.
   it("abre o verbete ao lado com fonte, licença e revisão escritas, e escreve a ausência no índice", async () => {
     window.history.replaceState(null, "", "/app/glossario");
