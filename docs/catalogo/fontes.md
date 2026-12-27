@@ -296,7 +296,8 @@ O que se registra aqui, por ser fato documental:
 
 1. **Materials Project, pela API:** salvar o PDF dos termos ([passos](autorizacoes/evidencias/README.md)), escrever ao suporte
    antes de um download grande e fornecer a chave da API como segredo.
-2. **Materials Project, pela Wikidata:** liberado. São 1712 declarações CC0, num pacote próprio marcado como calculado.
+2. **Materials Project, pela Wikidata:** coletado em 27/12/2026 ([D-314](../DECISIONS.md)), num pacote próprio marcado como calculado.
+   Das 1712 declarações CC0 entraram 1125. O resto repetia o número de um cristal em outro, ou não tinha o conjunto completo.
 3. **MIL-HDBK-5J:** arquivar a capa com o *Distribution Statement* e transcrever tabela por tabela, com dupla conferência.
 4. **CC BY-SA:** nenhum conjunto escolhido ainda.
 5. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).

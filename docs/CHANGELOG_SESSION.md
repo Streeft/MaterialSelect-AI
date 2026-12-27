@@ -120,6 +120,12 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 275 — 27/12/26 — Materials Project pela Wikidata (D-314)
+
+- Coletor `wikidata-mp`: 293 materiais e 1125 valores, todos `CALCULADO`, testados num banco temporário ao lado do pacote medido.
+- A Wikidata repete o número de um cristal em outros da mesma fórmula. Esses ficaram fora.
+- O pacote está em `open_packages.py` pelo hash. **Nada foi importado em produção.**
+
 ## Sessão 274 — 27/12/26 — O nome lido traz o texto da tela (D-313)
 
 **O que mudou.** O axe-core 4.14 passou a cobrar que o texto visível de um botão esteja no nome lido pelo leitor de tela. O E2E do PR 341

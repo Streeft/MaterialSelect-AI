@@ -16976,3 +16976,35 @@ Isso confere a leitura, não o cálculo. **Nenhum solver rodou.** Abrir num MAPD
 4. **A regra não é desligada.** O defeito se corrige no componente, como nas outras regras do axe (D-226).
 
 **Migração:** nenhuma. Só o site muda.
+
+---
+
+## D-314 — O Materials Project que está na Wikidata, só quando o cristal é um só
+
+**Data:** 27/12/2026
+
+**Status:** proposta do agente, a partir da aprovação da fonte pelo autor (D-311). Passa a valer com o merge.
+
+**O que se achou.** As 1712 declarações da Wikidata que citam o Materials Project foram escritas pela fórmula química, sem olhar a
+estrutura. Quartzo, coesita e stishovita aparecem com a mesma densidade e os mesmos módulos, embora sejam cristais diferentes. Copiar tudo
+poria número de um cristal na ficha de outro.
+
+**Decisão.**
+
+1. **Pacote próprio, declarado `CALCULADO`.** `python -m app.catalog.collectors wikidata-mp`. A declaração precisa citar o Materials Project
+   e dizer que o método é DFT. O pacote medido da Wikidata não muda: sai com o mesmo hash.
+2. **Conjunto elástico completo.** Entram só itens com módulo volumétrico, módulo de cisalhamento e Poisson. A densidade entra junto, quando há.
+3. **Uma estrutura.** O item precisa declarar um único sistema cristalino. Se itens de estruturas diferentes trazem os mesmos números, nenhum
+   entra: a Wikidata não diz de qual cristal o número é.
+4. **Um material por cristal.** Itens repetidos do mesmo cristal ("platina" e "platina nativa") viram um só. O elemento tem preferência.
+5. **Recusas à mão, com motivo,** em `REJECTED_CALCULATED`: seis casos em que o número não é do cristal declarado, ou não fecha com ele.
+6. **O nome diz que é cálculo.** Todo material termina em "(cálculo DFT)", para não se confundir com o medido.
+
+**Resultado.** 293 materiais e 1125 valores, de 460 itens. Ficaram fora 75 por número repetido em estruturas diferentes, 34 repetidos do
+mesmo cristal, 27 com conjunto incompleto, 22 sem estrutura única e 9 recusados.
+
+**Conferência.** O Poisson fecha com os dois módulos em todos (desvio máximo de 0,0005). A densidade de 232 materiais fica a menos de 8% da
+de um cristal de mesma fórmula e estrutura no JARVIS-DFT 3D. Os demais não têm densidade declarada ou não têm par lá. Nenhum foi conferido no site do Materials Project,
+que recusa acesso automático.
+
+**Migração:** nenhuma. Importar em produção é decisão do autor.
