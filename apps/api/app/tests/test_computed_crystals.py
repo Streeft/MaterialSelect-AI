@@ -7,10 +7,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.catalog.collectors import jarvis, wikidata
 from app.models.material import Material
 from app.models.material_class import MaterialClass
 from app.models.material_property_value import MaterialPropertyValue
 from app.models.property_definition import PropertyDefinition
+from app.repositories.visibility import COMPUTED_CLASS_PREFIXES
 
 NAME = "Zz2O3 (R-3c, JVASP-1)"
 CHILD = "jarvis-dft-3d-trigonal"
@@ -61,6 +63,30 @@ def test_the_catalogue_brings_it_when_asked(
     out = client.get("/api/materials/busca", params=params).json()
     assert NAME in {i["name"] for i in out["items"]}
     assert out["computed_left_out"] == 0
+
+
+@pytest.mark.parametrize("slug", ["wikidata-mp-elementos", "wikidata-mp-materiais"])
+def test_the_materials_project_follows_the_same_rule(
+    client: TestClient, db_session: Session, crystal: Material, slug: str
+) -> None:
+    """D-314: a second calculated bundle, set aside and brought in like the first."""
+    crystal.material_class.slug = slug
+    db_session.commit()
+    out = client.get("/api/materials/busca").json()
+    assert NAME not in {i["name"] for i in out["items"]} and out["computed_left_out"] == 1
+    asked = client.get("/api/materials/busca", params={"calculados": "true"}).json()
+    assert NAME in {i["name"] for i in asked["items"]}
+
+
+def test_every_calculated_collector_writes_a_class_the_rule_knows() -> None:
+    """A new calculated bundle cannot reach the catalogue unnoticed by the filter."""
+    empty = {"elements": [], "labels": {}, "items": {}}
+    bundles = [jarvis.records([], item)[0] for item in jarvis.ITEMS.values()]
+    bundles.append(wikidata.records(empty, calculated=True)[0])
+    slugs = [row["slug"] for files in bundles for row in files["material_classes.ndjson"]]
+    assert len(slugs) == 4 and all(slug.startswith(COMPUTED_CLASS_PREFIXES) for slug in slugs)
+    measured = wikidata.records(empty)[0]["material_classes.ndjson"]
+    assert not any(row["slug"].startswith(COMPUTED_CLASS_PREFIXES) for row in measured)
 
 
 def test_the_class_count_says_what_choosing_it_opens(client: TestClient, crystal: Material) -> None:

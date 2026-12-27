@@ -124,7 +124,8 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 - Coletor `wikidata-mp`: 293 materiais e 1125 valores, todos `CALCULADO`, testados num banco temporário ao lado do pacote medido.
 - A Wikidata repete o número de um cristal em outros da mesma fórmula. Esses ficaram fora.
-- O pacote está em `open_packages.py` pelo hash. **Nada foi importado em produção.**
+- O pacote está em `open_packages.py` pelo hash. Importado em produção em 27/12/2026, com o banco copiado antes.
+- **Correção:** o filtro da D-309 só conhecia o JARVIS. Agora os cristais do Materials Project também ficam fora até alguém pedir.
 
 ## Sessão 274 — 27/12/26 — O nome lido traz o texto da tela (D-313)
 
