@@ -64,13 +64,10 @@ corrigida publicada**, e por isso eram acompanhamento, não tarefa (a do `plotly
 - ~~**`plotly.js` → `maplibre-gl` (2 críticos).**~~ Fechado na D-254: `plotly.js` **4.3.0** depende de `maplibre-gl 6.11.2`, fora da faixa vulnerável
   (`<= 6.4.0`); exige Node ≥ 22 (CI, `Dockerfile.web` e agora `engines` do `apps/web`). O Plotly segue à la carte (`lib/core` + `lib/scatter`) e o
   `maplibre-gl` continua em **nenhum** chunk de produção (conferido na build). Reavalie **se um traço de mapa for registrado**.
-- **Novo no `npm audit` de produção (D-254), sem correção compatível.** `zod` 3 (alta; a 4.6.7 é major e quebra o `@hookform/resolvers` 3; só
-  `lib/materialForm.ts` o usa, num formulário curto no navegador) e `katex` 0.16.47 (baixa; a 0.19 é major; o app roda com `trust: false`). Ficam
-  como acompanhamento: trocar quando se migrar o formulário. O `next` 16.4.6, `sharp` 0.35.5 e `source-map-js` 1.2.4 fecharam o crítico do Next e as altas.
-- **`@lhci/cli` (9 achados).** A 0.15.1 — a mais nova — ainda depende de
-  `tmp ^0.1.0`, `uuid ^8.3.1` e `inquirer ^6.3.1`, todos em faixa vulnerável.
-  Só roda no job de Lighthouse.
-- **`express`/`qs` (2 moderados).** Presos dentro do próprio `@lhci/cli`.
+- ~~**`zod`, `katex` e `@lhci/cli`.**~~ ✔ Fechados na Sessão 272: `zod` 4.6 com `@hookform/resolvers` 7, `katex` 0.19 e `@lhci/cli` 0.18. O
+  `npm audit` foi de 28 para 2 achados, e nenhum vai para produção.
+- **`jsdom` → `parse5` (2 altas, só nos testes).** A correção pede `jsdom` 27.1 ou mais novo. Dessa versão em diante, o nome acessível perde o
+  espaço antes de texto `sr-only`, e cerca de 20 testes falham. Trocar quando esses testes forem revistos.
 
 **Débito de lint aberto pelo S2 — quitado (P4).** ▁ Os seis pontos de
 `react-hooks/set-state-in-effect` foram corrigidos e a regra voltou a `error`,

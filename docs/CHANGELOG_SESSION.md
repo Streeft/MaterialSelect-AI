@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 272 — 27/12/26 — Alertas de segurança das bibliotecas
+
+**O que mudou.** `zod` 3 → 4, `@hookform/resolvers` 3 → 7, `katex` 0.16 → 0.19 e `@lhci/cli` 0.15 → 0.18. Os alertas do `npm audit` caem de 28
+para 2, os dois no `jsdom`, que só roda nos testes. A tela não muda.
+
+---
+
 ## Sessão 271 — 26/12/26 — Fontes aprovadas, textos revisados e arquivos CAE conferidos (D-311)
 
 **O que mudou.** O autor aprovou Materials Project, SRD 144, MIL-HDBK-5J e conjuntos CC BY-SA. Os 63 verbetes do glossário e as cinco
