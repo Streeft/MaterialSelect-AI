@@ -16,15 +16,22 @@ more than it may. Every default in this feature points the same way.
 
 from __future__ import annotations
 
-from sqlalchemy import ColumnElement, and_, func, or_, select
+from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.material import Material
 from app.models.material_class import MaterialClass
 
-#: Root class of the crystals computed by DFT (JARVIS, D-305), and of their
-#: subclasses: ``jarvis-dft-3d``, ``jarvis-dft-3d-cubico``…
-COMPUTED_CLASS_PREFIX = "jarvis-dft-"
+#: Classes of the crystals computed by DFT, and of their subclasses: JARVIS (D-305,
+#: ``jarvis-dft-3d``, ``jarvis-dft-3d-cubico``…) and the Materials Project carried by
+#: Wikidata (D-314, ``wikidata-mp-elementos``…). A new calculated bundle adds its own here.
+COMPUTED_CLASS_PREFIXES = ("jarvis-dft-", "wikidata-mp-")
+
+
+def _computed_classes() -> Select[tuple[int]]:
+    return select(MaterialClass.id).where(
+        or_(*(MaterialClass.slug.startswith(p, autoescape=True) for p in COMPUTED_CLASS_PREFIXES))
+    )
 
 
 def visible_materials(viewer_id: int | None) -> ColumnElement[bool]:
@@ -48,10 +55,7 @@ def computed_crystals() -> ColumnElement[bool]:
     A reader's own record is never one of them, whatever class it was filed in:
     this rule sets catalogue rows aside, and must not hide a person's work.
     """
-    classes = select(MaterialClass.id).where(
-        MaterialClass.slug.startswith(COMPUTED_CLASS_PREFIX, autoescape=True)
-    )
-    return and_(Material.owner_id.is_(None), Material.class_id.in_(classes))
+    return and_(Material.owner_id.is_(None), Material.class_id.in_(_computed_classes()))
 
 
 def without_computed_crystals() -> ColumnElement[bool]:
@@ -63,18 +67,14 @@ def without_computed_crystals() -> ColumnElement[bool]:
     """
     return or_(
         Material.owner_id.is_not(None),
-        Material.class_id.not_in(
-            select(MaterialClass.id).where(
-                MaterialClass.slug.startswith(COMPUTED_CLASS_PREFIX, autoescape=True)
-            )
-        ),
+        Material.class_id.not_in(_computed_classes()),
     )
 
 
 def is_computed_crystal(material: Material) -> bool:
     """:func:`computed_crystals` over a loaded row, with its class."""
     return material.owner_id is None and material.material_class.slug.startswith(
-        COMPUTED_CLASS_PREFIX
+        COMPUTED_CLASS_PREFIXES
     )
 
 

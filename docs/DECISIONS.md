@@ -16865,7 +16865,7 @@ mapas, seleções e contagens, e ninguém escolhe um cristal perfeito para fazer
 
 **Decisão.**
 
-1. Cristal calculado é o material compartilhado cuja classe começa com `jarvis-dft-`. A regra vive só em `app/repositories/visibility.py`.
+1. Cristal calculado é o material compartilhado cuja classe começa com `jarvis-dft-` ou `wikidata-mp-` (D-314). A regra vive só em `app/repositories/visibility.py`.
    Registro próprio nunca é escondido. Sem coluna nova.
 2. Ficam fora das leituras do catálogo inteiro: lista e busca, mapa e linha de índice, seleção e funil, parecidos, painel e as faixas que
    a IA consulta. Na busca geral eles vêm por último.
@@ -17002,6 +17002,10 @@ poria número de um cristal na ficha de outro.
 
 **Resultado.** 293 materiais e 1125 valores, de 460 itens. Ficaram fora 75 por número repetido em estruturas diferentes, 34 repetidos do
 mesmo cristal, 27 com conjunto incompleto, 22 sem estrutura única e 9 recusados.
+
+7. **Fora até alguém pedir,** como o JARVIS (D-309). As classes `wikidata-mp-` entram na regra de `visibility.py`. O PR 342 não trouxe
+   isso: por algumas horas de 27/12/2026 os cristais apareceram misturados no catálogo. Um teste agora cobra que todo coletor de
+   dado calculado use uma classe que a regra conhece.
 
 **Conferência.** O Poisson fecha com os dois módulos em todos (desvio máximo de 0,0005). A densidade de 232 materiais fica a menos de 8% da
 de um cristal de mesma fórmula e estrutura no JARVIS-DFT 3D. Os demais não têm densidade declarada ou não têm par lá. Nenhum foi conferido no site do Materials Project,
