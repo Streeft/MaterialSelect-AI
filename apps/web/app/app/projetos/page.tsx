@@ -34,7 +34,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.title} info={`${t.description} ${t.privateNote}`} />
+      <PageHeader eyebrow={false} title={t.title} info={`${t.description} ${t.privateNote}`} />
 
       <form
         className="flex flex-wrap items-end gap-3"

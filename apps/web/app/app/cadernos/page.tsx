@@ -176,7 +176,7 @@ export default function NotebooksPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <PageHeader eyebrow={false}
         group={ptBR.nav.groupStudy.toLowerCase()}
         title={t.title}
         info={`${t.description} ${t.privateNote}`}

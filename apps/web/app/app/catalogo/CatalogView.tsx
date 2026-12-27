@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -26,6 +25,7 @@ import { PaneScaffold } from "@/components/layout/PaneScaffold";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { BREAKPOINT_MIN } from "@/lib/design/breakpoints";
 import { CompositionReport } from "@/components/catalog/CompositionReport";
+import { FamilyTree } from "@/components/catalog/FamilyTree";
 import { SearchHelp } from "@/components/catalog/SearchHelp";
 import {
   Button,
@@ -212,7 +212,9 @@ function CatalogPageContent() {
   const shown = items ?? [];
   const previewItem = shown.find((m) => m.id === previewId) ?? null;
   const requestPreview = (id: number) => {
-    const width = listRef.current?.getBoundingClientRect().width ?? 0;
+    // The whole block, tree included: where the three do not fit, the tree gives its room to the sheet (D-310).
+    const block = listRef.current?.closest(".ds-browse") ?? listRef.current;
+    const width = block?.getBoundingClientRect().width ?? 0;
     if (width < BREAKPOINT_MIN.expanded) return false;
     setPreviewId(id);
     const name = shown.find((m) => m.id === id)?.name;
@@ -327,7 +329,7 @@ function CatalogPageContent() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <PageHeader
+      <PageHeader eyebrow={false}
         title={t.title}
         info={t.subtitle}
         secondaryActions={
@@ -385,11 +387,6 @@ function CatalogPageContent() {
         <SearchHelp onUse={(query) => setUrl({ busca: query, pagina: 1 })} />
       </div>
 
-      {/* P1-4: the way *into* the taxonomy, next to (not instead of) the filter
-          above. The two answer different questions — the chip narrows the list
-          on this screen, a family card leaves for that family's own page. The
-          count is the server's (D-217): the family and everything under it,
-          for the current text and the other chips. */}
       {ambience === "oficina" ? (
         // D-256: the same families, as the drawers of a cabinet. Same roots, same server counts.
         <Section id="familias" title={t.cabinet.title} info={t.cabinet.hint}>
@@ -404,31 +401,23 @@ function CatalogPageContent() {
             }}
           />
         </Section>
-      ) : (
-      <Section id="familias" title={ptBR.family.families} info={t.browseHint}>
-        <div className="flex flex-wrap gap-2">
-          {roots(classes.data ?? []).map((family) => (
-            <Link
-              key={family.slug}
-              href={`/app/catalogo/${family.slug}`}
-              className="min-w-0 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <Card className="pressable">
-                <CardBody className="flex flex-col gap-0.5 px-4 py-3">
-                  <span className="break-words font-medium text-ink">{family.name}</span>
-                  {facets ? (
-                    <span className="text-caption text-ink-muted">
-                      {ptBR.family.countMaterials(facets.classe[family.slug] ?? 0)}
-                    </span>
-                  ) : null}
-                </CardBody>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      </Section>
-      )}
+      ) : null}
 
+      <div className="ds-browse" data-preview={previewItem ? "" : undefined}>
+      <div className="ds-browse-grid">
+      {ambience === "oficina" ? null : (
+        <FamilyTree
+          classes={classes.data ?? []}
+          counts={facets?.classe ?? null}
+          subclassCounts={facets?.subclasse ?? null}
+          active={url.classe}
+          activeSubclass={url.subclasse}
+          onPick={(classe, subclasse) => {
+            setPreviewId(null);
+            setUrl({ classe, subclasse, pagina: 1 });
+          }}
+        />
+      )}
       <Section
         id="materiais"
         title={t.count(total)}
@@ -608,6 +597,8 @@ function CatalogPageContent() {
           </CardBody>
         </Card>
       </Section>
+      </div>
+      </div>
     </div>
   );
 }

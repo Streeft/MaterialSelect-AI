@@ -120,6 +120,18 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 270 — 26/12/26 — O app no estilo de um espaço de dados (D-310)
+
+**O que mudou.** Menu claro com "Novo" no topo, um só azul, Início com uma caixa e uma lista com abas, e o Catálogo com as famílias em
+árvore ao lado da tabela. As tabelas começam compactas.
+
+**Saiu.** Os blocos separados do Início e o "Personalizar" dele. O painel continua com o seu.
+
+**Atenção.** Quem já tinha salvado uma aparência na conta mantém a antiga. Para ver a nova, basta escolher menu Claro e cor Azul em
+Aparência.
+
+---
+
 ## Sessão 269 — 26/12/26 — JARVIS em produção e e-mail fora do log público
 
 **O que mudou.** O JARVIS foi importado em produção em 26/12/2026: 1881 cristais 3D (12101 valores) e 1103 cristais 2D (3200 valores).

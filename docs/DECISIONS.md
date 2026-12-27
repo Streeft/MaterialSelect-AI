@@ -16880,3 +16880,32 @@ mapas, seleções e contagens, e ninguém escolhe um cristal perfeito para fazer
 mostra 779 e avisa dos 2984.
 
 **Migração:** nenhuma.
+
+---
+
+## D-310 — O app no estilo de um espaço de dados
+
+**Data:** 26/12/2026
+
+**Status:** decidido pelo autor ("tornar o app mais parecido com o databricks"). Troca o padrão de cor da D-37, D-73 e D-181 e o
+Início da D-275.
+
+**Contexto.** O Databricks serve de referência de uso: menu fixo e claro, "Novo" no topo, um só azul, listas densas e a árvore de
+dados ao lado da tabela. Marca, biblioteca de componentes e infraestrutura de dados dele não entram.
+
+**Decisão.**
+
+1. **Um azul e menu claro por padrão.** Quem nunca escolheu vê os dois. Quem já escolheu mantém a escolha. "Cor por área" e menu escuro
+   continuam em Aparência.
+2. **"Novo" fica no topo do menu**, no computador e na gaveta do celular. No Início, o botão só aparece onde o menu fixo não existe.
+3. **O Início é uma caixa e uma lista.** A caixa alterna entre Perguntar e Buscar. A lista tem as abas Sugeridos, Recentes, Favoritos,
+   Estudos e Novidades, e cada linha diz por que está ali. Saem os blocos separados e o "Personalizar" do Início.
+4. **Catálogo em árvore.** As famílias ficam à esquerda da lista, com a contagem do servidor. Clicar filtra. O ramo escolhido abre as
+   subclasses e o link da página da família. Em bloco estreito, viram uma fileira que rola de lado. Com a ficha aberta ao lado e menos
+   de 1120 px, a árvore cede o lugar. No ambiente Oficina seguem as gavetas (D-256).
+5. **Tabela compacta por padrão.** Palavras-chave viram texto, não etiquetas.
+6. **Nas telas de lista, sem o rótulo acima do título.** O menu já diz onde a pessoa está.
+
+**Consequência.** O escopo `inicio` da arrumação guardada na conta deixa de ser lido. Nada é apagado.
+
+**Migração:** nenhuma. Os padrões da API mudam só no código, então pede o Deploy da API.

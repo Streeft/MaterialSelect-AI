@@ -26,9 +26,9 @@ let densityOverride: TableDensity | null = null;
 
 function read(): TableDensity {
   try {
-    return window.localStorage.getItem(KEY) === "compact" ? "compact" : "comfortable";
+    return window.localStorage.getItem(KEY) === "comfortable" ? "comfortable" : "compact";
   } catch {
-    return "comfortable";
+    return "compact";
   }
 }
 
@@ -58,5 +58,5 @@ function snapshot(): TableDensity {
 export function useTableDensity(): TableDensity {
   // The server always renders the default: the preference is only known in
   // the browser, and a mismatch there would be a hydration error.
-  return useSyncExternalStore(subscribe, snapshot, () => "comfortable");
+  return useSyncExternalStore(subscribe, snapshot, () => "compact");
 }

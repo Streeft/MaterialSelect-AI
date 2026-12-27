@@ -7,7 +7,7 @@ import { ButtonGroup, ButtonGroupItem } from "./Button";
 const t = ptBR.catalog;
 
 /**
- * The reader's table density (D-91): comfortable rows by default, compact for
+ * The reader's table density (D-91): compact rows by default since D-310, comfortable for
  * someone scanning a long catalogue or a wide comparison. One preference for
  * every table in the app — see `lib/density.ts` — so the toggle can sit beside
  * whichever table the reader is looking at.

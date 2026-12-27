@@ -337,7 +337,7 @@ export default function MyRecordsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <PageHeader title={t.title} info={t.subtitle} />
+      <PageHeader eyebrow={false} title={t.title} info={t.subtitle} />
 
       {/* D-230b: the server reads this person's own records, so the screen sends nothing;
           comparing opens the comparison screen and a route opens a sheet — both links. */}

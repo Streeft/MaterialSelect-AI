@@ -53,6 +53,19 @@ export function descendantSlugs(rootSlug: string, nodes: TaxonomyNode[]): Set<st
   return slugs;
 }
 
+/** The slugs from a root down to `slug`, both included; empty when the slug is not in `nodes`. */
+export function ancestorSlugs(slug: string, nodes: readonly TaxonomyNode[]): string[] {
+  const path: string[] = [];
+  let node = nodes.find((n) => n.slug === slug);
+  // `includes`: corrupt data can describe a cycle, and the walk must end.
+  while (node && !path.includes(node.slug)) {
+    path.unshift(node.slug);
+    const parent = node.parent_id;
+    node = parent === null ? undefined : nodes.find((n) => n.id === parent);
+  }
+  return path;
+}
+
 /** The taxonomy's roots, which is where a reader starts. */
 export function roots<T extends TaxonomyNode>(nodes: T[]): T[] {
   return nodes.filter((n) => n.parent_id === null);

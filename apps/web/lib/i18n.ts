@@ -2718,8 +2718,13 @@ export const ptBR = {
     allClasses: "Todas",
     // P1-4: navegar não é filtrar. O seletor estreita a lista desta tela; um
     // cartão de família leva para a página daquela família.
-    browseHint:
-      "Abra uma família para ver a página dela, com subclasses e materiais.",
+    browseHint: "Clique numa família para filtrar a lista. A seta abre o que há dentro dela.",
+    // D-310: as famílias em árvore ao lado da lista.
+    tree: {
+      all: "Todos os materiais",
+      openPage: "Abrir a página da família",
+      fold: (name: string) => `Subclasses de ${name}`,
+    },
     filterQuality: "Qualidade do dado",
     // Not \"sem lacunas\": the catalogue only knows about properties that were
     // recorded, so it can say a material has no gap *among the ones cadastradas*

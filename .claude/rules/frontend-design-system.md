@@ -166,7 +166,7 @@ ficou sem objeto. Três regras que não são questão de gosto:
 
 - **Dois painéis são `PaneScaffold`** ([D-182](docs/DECISIONS.md)): lista e detalhe ou painel de apoio, decididos pela largura do bloco
   (container query, limiares M3 de `lib/design/breakpoints.ts`), nunca por `matchMedia` no render. `useWindowClass` é só para comportamento.
-  Rumo do Expressive ([D-181](docs/DECISIONS.md)): barra escura fica, cor do app escolhível (qualidade e Okabe–Ito fixas), movimento expressivo.
+  Rumo do Expressive ([D-181](docs/DECISIONS.md)): o padrão é menu claro e um só azul desde a D-310 (escuro e cor por área em Aparência), cor do app escolhível (qualidade e Okabe–Ito fixas), movimento expressivo.
 
 - **Movimento é mola expressiva** ([D-183](docs/DECISIONS.md)): transição nova usa `--motion-spatial[-fast|-slow]` (posição, tamanho, forma)
   ou `--motion-effects[-fast]` (cor, opacidade), com o `-dur` correspondente; nunca curva solta. Botão dividido, menu do FAB e carregamento curto
@@ -179,7 +179,7 @@ ficou sem objeto. Três regras que não são questão de gosto:
   do servidor (nenhum número no cliente; `FunnelRow` é o mesmo dos resultados). Com objetivo, Executar é `SplitButton` com "Executar só os limites".
 
 - **Início começa escrevendo** ([D-195](docs/DECISIONS.md)): `HomeComposer` é o `primary` da tela e só leva texto à função do estudo
-  (`?funcao=`, `lib/selection/functionParam.ts`); nenhum número nasce ali. "Novo" é `FabMenu` no Início, não no trilho escuro.
+  (`?funcao=`, `lib/selection/functionParam.ts`); nenhum número nasce ali. "Novo" fica no topo do menu (`NewMenu rail`, D-310) e, abaixo de `lg`, no cabeçalho do Início.
 
 - **Aparência é escolha de quem usa** ([D-196](docs/DECISIONS.md)): `lib/appearance.ts` (aparelho, `localStorage`, e **na conta** desde a [D-249](docs/DECISIONS.md): `lib/appearanceSync.ts`, `GET/PUT /api/me/appearance`; tema e densidade seguem por aparelho). Cor do app só entre
   paletas de tela que já existem (`APP_COLOR_SECTION`), nunca cor nova; contraste médio/alto só aponta token para token; script que anima
@@ -309,10 +309,11 @@ ficou sem objeto. Três regras que não são questão de gosto:
   servidor recusar, volta como estava **e diz**; nunca desfaça calado. Lista que pode passar de 100 linhas usa
   `useRowChunks`/`ShowMoreRows` (linhas de verdade, sem janela rolante); a cópia sai do dado, não do que está desenhado.
   Lista paginada pelo servidor mantém a página anterior esmaecida com `aria-busy` enquanto a próxima chega.
-- **Início quieto e menu pelos destinos** ([D-275](docs/DECISIONS.md)): no Início, alça, olho e "voltar ao padrão" só
-  aparecem com "Personalizar" ligado (`LayoutBlocks customise`); em repouso, bloco vazio ou oculto não é desenhado. Bloco
-  novo do Início devolve `null` quando não tem o que mostrar, nunca um estado vazio grande. Não crie botão flutuante no
-  canto inferior direito: ele é da bolinha. No menu, os destinos vêm antes das listas pessoais e nenhum vai para submenu.
+- **Início em lista e menu pelos destinos** ([D-275](docs/DECISIONS.md), [D-310](docs/DECISIONS.md)): o Início é `HomeBox` (Perguntar ou
+  Buscar) e `HomeFeed` (abas). Coisa nova no Início é uma linha `FeedItem` com o motivo escrito, nunca um bloco novo. Não crie botão
+  flutuante no canto inferior direito: ele é da bolinha. No menu, os destinos vêm antes das listas pessoais e nenhum vai para submenu.
+- **Lista com árvore** ([D-310](docs/DECISIONS.md)): taxonomia ao lado de uma lista é `FamilyTree`, que filtra pelo mesmo endereço do chip e só
+  mostra contagem do servidor. Tabela começa compacta. Tela de lista usa `PageHeader eyebrow={false}`.
 - **Voz dos textos** ([D-274](docs/DECISIONS.md), guia em [`docs/23-guia-de-voz.md`](docs/23-guia-de-voz.md)): texto de tela
   é curto, fala com "você" e usa palavra comum; termo de engenharia fica, jargão de software sai ("servidor", "canônico",
   "determinístico"); sem travessão nem ponto e vírgula; botão é verbo e objeto. `lib/voz.test.ts` reprova o que dá para

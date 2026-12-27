@@ -1,7 +1,7 @@
 "use client";
 
 import { TakeManyToTrayButton } from "@/components/tray/AddToTray";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ORIGIN_ATTRIBUTE, markContainerOrigin } from "@/lib/containerTransition";
 import type { DataQualitySummary, MaterialListItem } from "@/lib/types";
@@ -13,7 +13,6 @@ import { listForSelection, selectionHrefForMaterials } from "@/lib/selectionList
 import { ariaSort, nextSort, sortRows, type SortState } from "@/lib/tableSort";
 import { formatNumber } from "@/lib/format";
 import {
-  Badge,
   Button,
   ButtonLink,
   Checkbox,
@@ -453,12 +452,16 @@ export function MaterialTable({
                 ) : null}
                 {compact || !show("keywords") ? null : (
                   <Td>
-                    <span className="flex flex-wrap gap-1">
+                    {/* D-310: words, not chips: eight pills made one row as tall as three. */}
+                    <span className="text-caption text-ink-muted">
                       {m.keywords.map((kw, i) => (
                         // Text plus position: a record may repeat a keyword (D-202).
-                        <Badge key={`${kw}:${i}`}>
-                          <HighlightText text={kw} query={searchQuery} />
-                        </Badge>
+                        <Fragment key={`${kw}:${i}`}>
+                          {i > 0 ? ", " : null}
+                          <span>
+                            <HighlightText text={kw} query={searchQuery} />
+                          </span>
+                        </Fragment>
                       ))}
                     </span>
                   </Td>

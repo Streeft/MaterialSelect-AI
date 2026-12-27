@@ -1618,6 +1618,54 @@ aside[data-surface="rail"] .msds-rail-icon { width: 16px; height: 16px; }
   .ds-feed-reason:empty { display: none; }
   .ds-feed-name { white-space: normal; }
 }
+/* D-310: the Catálogo's families, a tree beside the list; in a narrow block, one
+ * row that scrolls sideways above it. With a sheet open beside the list and no
+ * room for three columns, the tree steps aside until the sheet closes. */
+.ds-browse { container-type: inline-size; container-name: ds-browse; min-width: 0; }
+.ds-browse-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ds-tree { min-width: 0; }
+.ds-tree-title { display: flex; align-items: center; gap: 4px; min-height: 28px; padding-left: 4px; }
+/* `relative`: the link's sr-only text is absolute and would otherwise widen the page. */
+.ds-tree-list { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: thin; }
+.ds-tree-list > li { flex: none; }
+.ds-tree-list ul, .ds-tree-list .ds-tree-fold { display: none; }
+.ds-tree-row { display: flex; align-items: center; }
+.ds-tree-name {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; padding: 0 12px;
+  border: 1px solid rgb(var(--m3-outline-variant)); border-radius: 9999px;
+  color: rgb(var(--ink)); font-size: 13px; line-height: 18px; text-align: left;
+}
+.ds-tree-name:hover, .ds-tree-fold:is(button):hover { background: rgb(var(--m3-on-surface) / 0.06); }
+.ds-tree-name:focus-visible, .ds-tree-fold:focus-visible { outline: 2px solid rgb(var(--m3-primary)); outline-offset: -2px; }
+.ds-tree-name[aria-pressed="true"] {
+  border-color: transparent; font-weight: 600;
+  background: rgb(var(--m3-secondary-container)); color: rgb(var(--m3-on-secondary-container));
+}
+.ds-tree-count { font-size: 12px; font-weight: 400; color: rgb(var(--ink-muted)); font-variant-numeric: tabular-nums; }
+.ds-tree-name[aria-pressed="true"] .ds-tree-count { color: inherit; }
+.ds-tree-page {
+  display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 4px 12px;
+  font-size: 12px; line-height: 20px; color: rgb(var(--accent)); text-decoration: underline;
+}
+@container ds-browse (min-width: 900px) {
+  .ds-browse-grid:has(> .ds-tree) { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+  .ds-tree {
+    position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
+    padding-right: 8px; border-right: 1px solid rgb(var(--edge-subtle)); scrollbar-width: thin;
+  }
+  .ds-tree-list { display: block; padding: 0; overflow: visible; }
+  .ds-tree-list ul { display: block; }
+  .ds-tree-list .ds-tree-fold { display: grid; place-items: center; }
+  .ds-tree-row { padding-left: calc(var(--depth, 0) * 14px); }
+  .ds-tree-fold { flex: none; width: 22px; height: 28px; border-radius: var(--shape-extra-small); color: rgb(var(--ink-muted)); }
+  .ds-tree-name { flex: 1; min-height: 28px; padding: 4px 8px; border: 0; border-radius: var(--shape-extra-small); }
+  .ds-tree-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ds-tree-page { margin: 2px 0 4px calc(var(--depth, 0) * 14px + 30px); }
+}
+@container ds-browse (min-width: 900px) and (max-width: 1119px) {
+  .ds-browse[data-preview] .ds-browse-grid:has(> .ds-tree) { grid-template-columns: minmax(0, 1fr); }
+  .ds-browse[data-preview] .ds-tree { display: none; }
+}
 .ds-home-box {
   display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px;
   border: 1px solid rgb(var(--m3-outline)); border-radius: 16px; background: rgb(var(--surface-panel));
