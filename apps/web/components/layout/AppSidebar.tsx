@@ -28,6 +28,7 @@ import {
 } from "@/lib/navMemory";
 import { useTitleOverride } from "@/lib/pageTitle";
 import { NewMenu } from "@/components/home/NewMenu";
+import { ToolLevelTag } from "@/components/layout/ToolLevelTag";
 import { IconButton, SlidingIndicator, ThemeToggle, useSlidingIndicator } from "@/components/ui";
 import { useFocusTrap } from "@/components/ui/focusTrap";
 import {
@@ -251,6 +252,7 @@ function NavLink({
       <span className={cn("msds-rail-label", collapsed && "sr-only")}>
         {item.label}
       </span>
+      {collapsed ? null : <ToolLevelTag href={item.href} />}
     </Link>
   );
 }

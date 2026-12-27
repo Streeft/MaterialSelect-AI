@@ -41,6 +41,7 @@ import {
   EmptyState,
   ErrorState,
   FilterBar,
+  InfoTip,
   Input,
   ListSkeleton,
   Select,
@@ -316,9 +317,11 @@ function ProcessesPageContent() {
         />
         <fieldset className="flex min-w-0 flex-col gap-2 rounded-card border border-line p-3">
           <legend className="px-1 text-body font-medium text-ink">
-            {t.capabilityTitle}
+            <span className="inline-flex items-center gap-1">
+              {t.capabilityTitle}
+              <InfoTip label={t.capabilityTitle}>{t.capabilityHint}</InfoTip>
+            </span>
           </legend>
-          <p className="text-support text-ink-muted">{t.capabilityHint}</p>
           <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex min-w-0 items-end gap-2">
               <Input

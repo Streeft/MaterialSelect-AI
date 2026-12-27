@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 273 — 27/12/26 — O nível no menu, e telas mais enxutas (D-312)
+
+**O que mudou.** O menu avisa quais ferramentas estão acima do nível escolhido. A coluna "Dados" do Catálogo cabe em uma ou duas linhas, e a
+caixa de capacidade dos Processos ficou mais baixa. "Duplicar processo" (FL-e) não entrou: é um processo próprio inteiro, descrito no TODO.
+
+---
+
 ## Sessão 272 — 27/12/26 — Alertas de segurança das bibliotecas
 
 **O que mudou.** `zod` 3 → 4, `@hookform/resolvers` 3 → 7, `katex` 0.16 → 0.19 e `@lhci/cli` 0.15 → 0.18. Os alertas do `npm audit` caem de 28

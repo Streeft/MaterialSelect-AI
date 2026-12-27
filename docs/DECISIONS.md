@@ -16939,3 +16939,22 @@ dados ao lado da tabela. Marca, biblioteca de componentes e infraestrutura de da
 Isso confere a leitura, não o cálculo. **Nenhum solver rodou.** Abrir num MAPDL e num Workbench de verdade continua pendente.
 
 **Migração:** nenhuma. Pede o Deploy da API, por causa dos textos.
+
+---
+
+## D-312 — O nível no menu, e telas mais enxutas
+
+**Data:** 27/12/2026
+
+**Status:** pedido do autor (PD-b e detalhes visuais).
+
+**Decisão.**
+
+1. **O nível fica no aparelho, só para o menu.** Escolher um nível grava `msai.depth` no navegador. O menu escreve "Nível N" ao lado da
+   ferramenta que está acima dele. A ferramenta continua no menu e abre. Quem declara o nível de cada uma é o servidor (`TOOL_MIN_LEVEL`).
+2. **A tela continua mandada pela URL.** O nível guardado não muda ficha, mapa nem comparação: um link abre igual para todos (D-127).
+3. **Sem cookie.** A PD-b sugeria um cookie lido no servidor. A etiqueta aparece depois que a página carrega, e isso basta para um aviso.
+4. **Coluna "Dados" numa linha.** Cada marca fica junto da sua contagem, e as fontes seguem ao lado.
+5. **Caixa de capacidade dos Processos mais baixa.** A explicação da regra foi para o "i" do título, como na D-272.
+
+**Migração:** nenhuma. Só o site muda.

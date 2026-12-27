@@ -2765,6 +2765,9 @@ export const ptBR = {
   depth: {
     label: "Nível de profundidade",
     level: (n: number) => `Nível ${n}`,
+    // D-312: no menu, ao lado de uma ferramenta acima do nível escolhido. Ela continua ali e abre.
+    toolTag: (n: number) => `Nível ${n}`,
+    toolTagHint: (n: number) => `Costuma ser usada a partir do Nível ${n}. Você pode abrir assim mesmo.`,
     levelHint: {
       1: "Introdutório: as grandezas que se ensinam primeiro.",
       2: "Intermediário: acrescenta as grandezas de segunda leitura.",

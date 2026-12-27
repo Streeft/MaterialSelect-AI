@@ -14,6 +14,13 @@
  */
 export const DEPTH_PARAM = "nivel";
 
+/**
+ * D-312: o último nível escolhido neste aparelho. Só o menu o lê, para marcar as
+ * ferramentas acima dele. Nenhuma tela muda de nível por causa disto: quem manda
+ * na tela continua sendo a URL.
+ */
+export const DEPTH_MEMORY_KEY = "msai.depth";
+
 export type DepthLevel = 1 | 2 | 3;
 
 export const DEPTH_LEVELS: readonly DepthLevel[] = [1, 2, 3];

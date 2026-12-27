@@ -312,6 +312,8 @@ ficou sem objeto. Três regras que não são questão de gosto:
 - **Início em lista e menu pelos destinos** ([D-275](docs/DECISIONS.md), [D-310](docs/DECISIONS.md)): o Início é `HomeBox` (Perguntar ou
   Buscar) e `HomeFeed` (abas). Coisa nova no Início é uma linha `FeedItem` com o motivo escrito, nunca um bloco novo. Não crie botão
   flutuante no canto inferior direito: ele é da bolinha. No menu, os destinos vêm antes das listas pessoais e nenhum vai para submenu.
+- **Nível no menu** ([D-312](docs/DECISIONS.md)): `ToolLevelTag` é aviso, nunca portão. O nível guardado (`msai.depth`) só serve ao menu; a
+  tela lê a URL. Marca de qualidade fica ao lado da própria contagem (`QualityBar`).
 - **Lista com árvore** ([D-310](docs/DECISIONS.md)): taxonomia ao lado de uma lista é `FamilyTree`, que filtra pelo mesmo endereço do chip e só
   mostra contagem do servidor. Tabela começa compacta. Tela de lista usa `PageHeader eyebrow={false}`.
 - **Voz dos textos** ([D-274](docs/DECISIONS.md), guia em [`docs/23-guia-de-voz.md`](docs/23-guia-de-voz.md)): texto de tela

@@ -349,10 +349,7 @@ altera ranking"~~. Resíduos:
   base do Find Similar, sem tirar o que já está escolhido; cada tela escreve
   quantas grandezas o nível oferece. Resíduo: o seletor de nível só existe na
   ficha, no mapa, nos estágios e no comparador; o Find Similar usa o da ficha.
-- **PD-b — ferramentas pelo nível.** ▃ `TOOL_MIN_LEVEL` está declarado e não é
-  usado na barra lateral: o nível da URL não acompanha a navegação. Exige
-  decidir onde o nível mora entre telas (cookie lido no servidor, como o D-37
-  prevê para o estado da barra) antes de mostrar "a partir do Nível N".
+- ~~**PD-b — ferramentas pelo nível.**~~ ✔ Feito na D-312: o menu escreve "Nível N" ao lado da ferramenta acima do nível escolhido.
 - **PD-c — nível vindo do bundle oficial (C1).** ▃ O bundle do D-102 deve
   estender `PROPERTY_MIN_LEVEL` pela mesma chave (slug), com a origem do nível
   declarada; hoje o mapa é só o do código.
@@ -380,8 +377,9 @@ próprio~~. Resíduos:
   a tabela de estágios do funil, as colunas calculadas do comparador e a
   composição e as designações da ficha têm o botão. Nenhuma tabela de
   resultado ou de ficha fica sem ele.
-- **FL-e — duplicar processo.** ▁ Não existe: processo não tem dono (D-62). Só
-  muda se um dia houver "processo próprio".
+- **FL-e — duplicar processo.** ▁ Pedido pelo autor em 26/12/2026. É um
+  "processo próprio" inteiro, porque hoje nenhum processo nasce nem se edita no app. Pede dono na tabela (com migração), formulário,
+  apagar e um filtro de dono em cerca de 25 consultas, para ninguém ver o processo de outra pessoa (D-62).
 - **FL-f — duplicar a partir do catálogo compartilhado.** ▁ Continua sendo o
   "Criar cópia própria" (D-116), que pré-preenche o formulário; a rota nova só
   copia registro que já é do leitor.
