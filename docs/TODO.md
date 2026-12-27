@@ -51,9 +51,8 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
 - **Coleta:** ✔ feita em 24/12/2026 (D-305), pelos coletores de `app/catalog/collectors/`. Três pacotes prontos e
   testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). A Wikidata
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
-- **Materials Project pela Wikidata:** 1712 declarações citam essa base e ficaram fora. Entram se ela for aprovada,
-  num pacote declarado como calculado.
-- **SRD 144, MIL-HDBK-5J, CC BY-SA:** decisões de política (§4.3, §4.4, §4.7).
+- **Materials Project pela Wikidata:** ✔ aprovado (D-311). Falta gerar o pacote das 1712 declarações, marcado como calculado.
+- **SRD 144, MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
 
@@ -65,13 +64,10 @@ corrigida publicada**, e por isso eram acompanhamento, não tarefa (a do `plotly
 - ~~**`plotly.js` → `maplibre-gl` (2 críticos).**~~ Fechado na D-254: `plotly.js` **4.3.0** depende de `maplibre-gl 6.11.2`, fora da faixa vulnerável
   (`<= 6.4.0`); exige Node ≥ 22 (CI, `Dockerfile.web` e agora `engines` do `apps/web`). O Plotly segue à la carte (`lib/core` + `lib/scatter`) e o
   `maplibre-gl` continua em **nenhum** chunk de produção (conferido na build). Reavalie **se um traço de mapa for registrado**.
-- **Novo no `npm audit` de produção (D-254), sem correção compatível.** `zod` 3 (alta; a 4.6.7 é major e quebra o `@hookform/resolvers` 3; só
-  `lib/materialForm.ts` o usa, num formulário curto no navegador) e `katex` 0.16.47 (baixa; a 0.19 é major; o app roda com `trust: false`). Ficam
-  como acompanhamento: trocar quando se migrar o formulário. O `next` 16.4.6, `sharp` 0.35.5 e `source-map-js` 1.2.4 fecharam o crítico do Next e as altas.
-- **`@lhci/cli` (9 achados).** A 0.15.1 — a mais nova — ainda depende de
-  `tmp ^0.1.0`, `uuid ^8.3.1` e `inquirer ^6.3.1`, todos em faixa vulnerável.
-  Só roda no job de Lighthouse.
-- **`express`/`qs` (2 moderados).** Presos dentro do próprio `@lhci/cli`.
+- ~~**`zod`, `katex` e `@lhci/cli`.**~~ ✔ Fechados na Sessão 272: `zod` 4.6 com `@hookform/resolvers` 7, `katex` 0.19 e `@lhci/cli` 0.18. O
+  `npm audit` foi de 28 para 2 achados, e nenhum vai para produção.
+- **`jsdom` → `parse5` (2 altas, só nos testes).** A correção pede `jsdom` 27.1 ou mais novo. Dessa versão em diante, o nome acessível perde o
+  espaço antes de texto `sr-only`, e cerca de 20 testes falham. Trocar quando esses testes forem revistos.
 
 **Débito de lint aberto pelo S2 — quitado (P4).** ▁ Os seis pontos de
 `react-hooks/set-state-in-effect` foram corrigidos e a regra voltou a `error`,
@@ -95,8 +91,9 @@ quitados".
 ## Média prioridade
 
 **Medição de uso (D-279), lida em 22/12/2026: 412 eventos em 30 dias.** Amostra pequena: só Mapas e Seleção passam de 20 medidas.
-▁ **~~Mapas responde devagar ao toque~~ (INP de 276 ms no p75, 36 medidas): corrigido na D-300.** Falta confirmar em produção: rodar
-`resumo_uso` algumas semanas depois do deploy. Em aparelho muito lento (CPU 4×) a tela ainda passa de 200 ms. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
+▁ **~~Mapas responde devagar ao toque~~: resolvido na D-300 e confirmado em produção.** Lido em 26/12/2026: depois do deploy, as 9
+medidas de Mapas (23, 24 e 26/12) ficam em até 64 ms no p75 de cada dia, contra 276 ms antes. Amostra pequena. Em aparelho muito
+lento (CPU 4×) a tela ainda passa de 200 ms. ▁ Primeira resposta do servidor lenta em `/entrar` (1,96 s no p75, 7 medidas), Seleção e Sintetizar (2 medidas
 cada): poucas para concluir. ▁ LCP e CLS bons em todas as telas. ▁ Só um "i" aberto e nenhuma resposta à pergunta do fim da Seleção.
 Ler de novo com mais uso. `limpar_uso_vencido` quando o prazo de 180 dias pesar.
 
@@ -308,8 +305,7 @@ autorais para os 15 slugs de `seed.PROPERTIES`, em `app/glossary/entries.json`
 ~~`GET /api/glossario` e `/{slug}` (404 escrito)~~, ~~dica "?" na ficha e na
 Seleção guiada e página `/app/glossario`~~. Resíduos:
 
-- **GL-a — revisão do autor.** ▁ Os 15 verbetes nascem `rascunho`; o autor revisa
-  o texto (e as normas citadas) e muda para `revisado` no próprio arquivo.
+- ~~**GL-a — revisão do autor.**~~ ✔ Os 63 verbetes estão revisados (D-311).
 - ~~**GL-b — dica no comparador e nos mapas.**~~ ✔ `PropertyHint` (só desenha
   quando há verbete; carregando, erro ou sem verbete não aparece nada, e a
   requisição ao glossário é uma por tela) no cabeçalho de propriedade da tabela
@@ -324,8 +320,7 @@ Seleção guiada e página `/app/glossario`~~. Resíduos:
   MIT, `rascunho`), `GET /api/familias/notas` e `/{slug}` (404 escrito),
   `FamilyNote` dobrada na ficha sob a classe e página `/app/glossario/familias`.
   Resíduos:
-  - **SN-a — revisão do autor.** ▁ As cinco notas nascem `rascunho`; o autor
-    revisa as afirmações técnicas e muda para `revisado` no arquivo.
+  - ~~**SN-a — revisão do autor.**~~ ✔ As cinco notas estão revisadas (D-311).
   - ~~**SN-b — nota na página da família.**~~ ✔ `/app/catalogo/{slug}` mostra a
     nota dobrada (mesmo `FamilyNote`, mesma consulta compartilhada) abaixo da prosa
     curta do P1-4; família sem nota lê "Sem nota para esta família".
@@ -354,10 +349,7 @@ altera ranking"~~. Resíduos:
   base do Find Similar, sem tirar o que já está escolhido; cada tela escreve
   quantas grandezas o nível oferece. Resíduo: o seletor de nível só existe na
   ficha, no mapa, nos estágios e no comparador; o Find Similar usa o da ficha.
-- **PD-b — ferramentas pelo nível.** ▃ `TOOL_MIN_LEVEL` está declarado e não é
-  usado na barra lateral: o nível da URL não acompanha a navegação. Exige
-  decidir onde o nível mora entre telas (cookie lido no servidor, como o D-37
-  prevê para o estado da barra) antes de mostrar "a partir do Nível N".
+- ~~**PD-b — ferramentas pelo nível.**~~ ✔ Feito na D-312: o menu escreve "Nível N" ao lado da ferramenta acima do nível escolhido.
 - **PD-c — nível vindo do bundle oficial (C1).** ▃ O bundle do D-102 deve
   estender `PROPERTY_MIN_LEVEL` pela mesma chave (slug), com a origem do nível
   declarada; hoje o mapa é só o do código.
@@ -385,8 +377,9 @@ próprio~~. Resíduos:
   a tabela de estágios do funil, as colunas calculadas do comparador e a
   composição e as designações da ficha têm o botão. Nenhuma tabela de
   resultado ou de ficha fica sem ele.
-- **FL-e — duplicar processo.** ▁ Não existe: processo não tem dono (D-62). Só
-  muda se um dia houver "processo próprio".
+- **FL-e — duplicar processo.** ▁ Pedido pelo autor em 26/12/2026. É um
+  "processo próprio" inteiro, porque hoje nenhum processo nasce nem se edita no app. Pede dono na tabela (com migração), formulário,
+  apagar e um filtro de dono em cerca de 25 consultas, para ninguém ver o processo de outra pessoa (D-62).
 - **FL-f — duplicar a partir do catálogo compartilhado.** ▁ Continua sendo o
   "Criar cópia própria" (D-116), que pré-preenche o formulário; a rota nova só
   copia registro que já é do leitor.
@@ -565,11 +558,8 @@ entregue (ver "Débitos já quitados"); ficou de fora, de propósito:
   continua recusado até o bundle trazer os valores. Diálogo do front entregue na Sessão 129 ([D-171](DECISIONS.md)):
   os dois formatos térmicos estão na lista, com as exigências lidas de
   `GET /api/exports/cae/formatos`.
-- **TM5-e — validar os arquivos num solver.** ▁ Os golden files foram escritos
-  a partir da documentação pública, sem rodar MAPDL, Abaqus, Nastran nem
-  LS-DYNA nem o Workbench, e sem validar o MatML contra o XSD 3.1 (rede bloqueada). Abrir cada
-  um num solver licenciado (ou num validador de esquema) e registrar o
-  resultado no D-104.
+- **TM5-e — validar os arquivos num solver.** ▁ Workbench, LS-DYNA, Nastran e MatML já foram lidos por programas abertos
+  (tabela na [D-311](DECISIONS.md)). Falta abrir num MAPDL e num Workbench licenciados, e conferir o Abaqus.
 
 ---
 

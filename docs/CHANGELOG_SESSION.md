@@ -120,6 +120,39 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 274 — 27/12/26 — O nome lido traz o texto da tela (D-313)
+
+**O que mudou.** O axe-core 4.14 passou a cobrar que o texto visível de um botão esteja no nome lido pelo leitor de tela. O E2E do PR 341
+falhou por isso. Conta, glossário, origem do valor, comparação, laudo, escalas e dois gráficos do Painel foram corrigidos. A regra ficou ligada.
+
+---
+
+## Sessão 273 — 27/12/26 — O nível no menu, e telas mais enxutas (D-312)
+
+**O que mudou.** O menu avisa quais ferramentas estão acima do nível escolhido. A coluna "Dados" do Catálogo cabe em uma ou duas linhas, e a
+caixa de capacidade dos Processos ficou mais baixa. "Duplicar processo" (FL-e) não entrou: é um processo próprio inteiro, descrito no TODO.
+
+---
+
+## Sessão 272 — 27/12/26 — Alertas de segurança das bibliotecas
+
+**O que mudou.** `zod` 3 → 4, `@hookform/resolvers` 3 → 7, `katex` 0.16 → 0.19 e `@lhci/cli` 0.15 → 0.18. Os alertas do `npm audit` caem de 28
+para 2, os dois no `jsdom`, que só roda nos testes. A tela não muda.
+
+---
+
+## Sessão 271 — 26/12/26 — Fontes aprovadas, textos revisados e arquivos CAE conferidos (D-311)
+
+**O que mudou.** O autor aprovou Materials Project, SRD 144, MIL-HDBK-5J e conjuntos CC BY-SA. Os 63 verbetes do glossário e as cinco
+notas de família aparecem como revisados. Nada foi importado.
+
+**Simulação.** Os arquivos Workbench, LS-DYNA, Nastran e MatML foram lidos por programas abertos, dois deles da própria Ansys. Nenhum
+solver rodou.
+
+**Mapas.** A correção da D-300 aparece em produção: até 64 ms no p75 por dia, em 9 medidas.
+
+---
+
 ## Sessão 270 — 26/12/26 — O app no estilo de um espaço de dados (D-310)
 
 **O que mudou.** Menu claro com "Novo" no topo, um só azul, Início com uma caixa e uma lista com abas, e o Catálogo com as famílias em

@@ -82,7 +82,7 @@ describe("página do glossário (D-130b)", () => {
   it("abre o verbete ao lado com fonte, licença e revisão escritas, e escreve a ausência no índice", async () => {
     window.history.replaceState(null, "", "/app/glossario");
     render(wrap(<GlossaryPage />));
-    const open = await screen.findByShadowRole("button", { name: t.openEntry("Densidade") });
+    const open = await screen.findByShadowRole("button", { name: /^Densidade/ });
     expect(screen.getByShadowText(densidade.summary)).toBeInTheDocument();
     // The property without an entry is in the index, its absence written.
     expect(screen.getByShadowText(t.missing)).toBeInTheDocument();
@@ -111,20 +111,20 @@ describe("página do glossário (D-130b)", () => {
   it("filtra por nome, sem acento, e pelo estado, e escreve quando nada corresponde", async () => {
     window.history.replaceState(null, "", "/app/glossario");
     render(wrap(<GlossaryPage />));
-    await screen.findByShadowRole("button", { name: t.openEntry("Densidade") });
+    await screen.findByShadowRole("button", { name: /^Densidade/ });
     const box = screen.getByShadowRole("searchbox", { name: t.filter });
     await userEvent.type(box, "agua");
     // O filtro espera uma pausa na digitação (D-219) — e o texto já está no endereço.
     await waitFor(() =>
-      expect(screen.queryByShadowRole("button", { name: t.openEntry("Densidade") })).not.toBeInTheDocument(),
+      expect(screen.queryByShadowRole("button", { name: /^Densidade/ })).not.toBeInTheDocument(),
     );
     expect(window.location.search).toContain("busca=agua");
-    expect(screen.getByShadowRole("button", { name: t.openEntry("Durabilidade em água doce") })).toBeInTheDocument();
+    expect(screen.getByShadowRole("button", { name: /^Durabilidade em água doce/ })).toBeInTheDocument();
     await userEvent.clear(box);
 
     await userEvent.click(screen.getByShadowRole("button", { name: /^Estado: / }));
     await userEvent.click(await screen.findByShadowRole("button", { name: t.stateMissing }));
-    expect(screen.queryByShadowRole("button", { name: t.openEntry("Densidade") })).not.toBeInTheDocument();
+    expect(screen.queryByShadowRole("button", { name: /^Densidade/ })).not.toBeInTheDocument();
 
     await userEvent.type(box, "zzz");
     expect(await screen.findByShadowText(t.noMatch("zzz"))).toBeInTheDocument();
@@ -152,9 +152,9 @@ describe("página do glossário (D-130b)", () => {
   it("lê o estado do filtro do endereço", async () => {
     window.history.replaceState(null, "", "/app/glossario?estado=ausente");
     render(wrap(<GlossaryPage />));
-    await screen.findByShadowRole("button", { name: t.openEntry("Durabilidade em água doce") });
+    await screen.findByShadowRole("button", { name: /^Durabilidade em água doce/ });
     // "ausente" vem do endereço: Densidade tem verbete, então fica de fora.
-    expect(screen.queryByShadowRole("button", { name: t.openEntry("Densidade") })).not.toBeInTheDocument();
+    expect(screen.queryByShadowRole("button", { name: /^Densidade/ })).not.toBeInTheDocument();
     window.history.replaceState(null, "", "/app/glossario");
   });
 });
@@ -185,7 +185,7 @@ describe("glossário — Sugestão da IA (D-229)", () => {
     };
     suggest.fn.mockResolvedValue(answer);
     render(wrap(<GlossaryPage />));
-    await screen.findByShadowRole("button", { name: t.openEntry("Densidade") });
+    await screen.findByShadowRole("button", { name: /^Densidade/ });
     expect(suggest.fn).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: suggestText.button }));
     await userEvent.click(await screen.findByRole("button", { name: "Buscar durabilidade" }));

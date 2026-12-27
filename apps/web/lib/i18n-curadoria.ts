@@ -185,7 +185,7 @@ export const curadoriaText = {
     empty: "Nenhuma propriedade ordinal cadastrada.",
     scaleColumn: "Escala (do pior ao melhor)",
     action: "Editar escala",
-    actionFor: (name: string) => `Editar a escala de ${name}`,
+    actionFor: (name: string) => `Editar escala de ${name}`,
     dialogTitle: (name: string) => `Escala de “${name}”`,
     dialogDescription:
       "O pior nível vem primeiro. Um nível em uso só muda dentro dos limites abaixo.",

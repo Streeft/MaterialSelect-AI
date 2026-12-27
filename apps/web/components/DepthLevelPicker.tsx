@@ -2,8 +2,10 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ptBR } from "@/lib/i18n";
+import { writeLocalString } from "@/lib/localStore";
 import {
   DEPTH_LEVELS,
+  DEPTH_MEMORY_KEY,
   DEPTH_PARAM,
   hrefWithDepth,
   parseDepthLevel,
@@ -40,6 +42,7 @@ export function DepthLevelPicker({
   const level = parseDepthLevel(search.get(DEPTH_PARAM));
 
   function choose(next: DepthLevel) {
+    writeLocalString(DEPTH_MEMORY_KEY, String(next));
     const query = hrefWithDepth(search.toString(), next);
     router.replace(query === "?" ? pathname : `${pathname}${query}`, { scroll: false });
   }

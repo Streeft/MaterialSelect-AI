@@ -41,6 +41,7 @@ const MARGIN = 8;
 export function Popover({
   trigger,
   label,
+  labelAfterTrigger = false,
   title,
   align = "start",
   className,
@@ -52,6 +53,11 @@ export function Popover({
   trigger: ReactNode;
   /** Accessible name for the trigger — it is usually an icon or a bare value. */
   label: string;
+  /**
+   * The trigger shows a value: read the value first, then `label`. Without this
+   * the label replaces the value, and a screen reader never says the number.
+   */
+  labelAfterTrigger?: boolean;
   /** D-197: the bottom sheet's heading on a phone; the trigger's `label` when absent. */
   title?: string;
   align?: "start" | "end";
@@ -243,11 +249,12 @@ export function Popover({
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={label}
+        aria-label={labelAfterTrigger ? undefined : label}
         onClick={() => setOpen((v) => !v)}
         className={triggerClassName ?? "inline-flex items-center gap-1 rounded text-left transition hover:text-brand"}
       >
         {trigger}
+        {labelAfterTrigger ? <span className="sr-only">{`. ${label}`}</span> : null}
       </button>
       {panel}
       {sheetPanel}

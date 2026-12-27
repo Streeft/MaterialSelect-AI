@@ -224,6 +224,7 @@ export function ProvenancePopover({
   return (
     <Popover
       label={ptBR.provenance.trigger}
+      labelAfterTrigger
       title={title}
       align={align}
       className={className}

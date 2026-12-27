@@ -218,8 +218,8 @@ def test_shipped_notes_are_drafts_in_ptbr_with_license() -> None:
     for note in load_notes().values():
         assert note.lang == "pt-BR"
         assert note.license == LICENSE
-        # D-151: nada sai como revisado sem edição do autor.
-        assert note.review_status == "rascunho"
+        # D-311: o autor revisou as notas em 26/12/2026; nota nova volta a nascer rascunho.
+        assert note.review_status == "revisado"
 
 
 def test_file_loads_without_database(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -257,7 +257,7 @@ def test_list_endpoint_returns_notes_in_slug_order(client) -> None:
     slugs = [n["slug"] for n in body]
     assert slugs == sorted(slugs)
     assert {"metais", "elastomeros"} <= set(slugs)
-    assert all(n["review_status"] == "rascunho" for n in body)
+    assert all(n["review_status"] == "revisado" for n in body)
     assert all(set(n) == FIELDS for n in body)
 
 

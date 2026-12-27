@@ -16,7 +16,8 @@ test("projeto com peças: criar, dar material e massa, ver a soma e a recusa do 
   const name = `Mesa de jantar ${Date.now()}`;
   await page.getByRole("textbox", { name: "Nome do novo projeto" }).fill(name);
   await page.getByRole("button", { name: "Criar projeto" }).click();
-  await expect(page).toHaveURL(/\/app\/projetos\/\d+$/);
+  // The project page compiles on the first visit.
+  await expect(page).toHaveURL(/\/app\/projetos\/\d+$/, { timeout: 45_000 });
   await expect(page.getByText("Nenhuma peça ainda", { exact: false })).toBeVisible();
 
   // First part: the top, in the demo aluminium, 10 kg.
@@ -144,7 +145,7 @@ test("projeto com peças: arrastar muda a ordem, e o projeto vai inteiro ao Eco"
   await mass.blur();
   await expect(seat.getByText("630 MJ")).toBeVisible();
   await page.getByRole("link", { name: "Levar o projeto ao Eco" }).click();
-  await expect(page).toHaveURL(/\/app\/eco\?componentes=/);
+  await expect(page).toHaveURL(/\/app\/eco\?componentes=/, { timeout: 45_000 });
   // The Eco screen compiles on the first visit; the part is a row of its form.
   await expect(page.getByRole("spinbutton", { name: /Massa/ }).first()).toHaveValue("3", { timeout: 45_000 });
   await expect(page.locator("main input[value='Assento']")).toHaveCount(1);

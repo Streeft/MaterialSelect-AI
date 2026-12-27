@@ -28,6 +28,7 @@ import {
 } from "@/lib/navMemory";
 import { useTitleOverride } from "@/lib/pageTitle";
 import { NewMenu } from "@/components/home/NewMenu";
+import { ToolLevelTag } from "@/components/layout/ToolLevelTag";
 import { IconButton, SlidingIndicator, ThemeToggle, useSlidingIndicator } from "@/components/ui";
 import { useFocusTrap } from "@/components/ui/focusTrap";
 import {
@@ -251,6 +252,7 @@ function NavLink({
       <span className={cn("msds-rail-label", collapsed && "sr-only")}>
         {item.label}
       </span>
+      {collapsed ? null : <ToolLevelTag href={item.href} />}
     </Link>
   );
 }
@@ -636,7 +638,6 @@ function UserFooter({ collapsed = false }: { collapsed?: boolean }) {
       {/* D-236b: the name opens Conta — profile, access, today's AI use. */}
       <Link
         href="/app/conta"
-        aria-label={`${ptBR.account.open}: ${user.name}`}
         className={cn(
           "m3-state flex min-w-0 items-center gap-2 rounded-control px-1 py-0.5 text-rail-ink-muted",
           collapsed && "flex-col",
@@ -661,11 +662,11 @@ function UserFooter({ collapsed = false }: { collapsed?: boolean }) {
             {user.name.charAt(0).toUpperCase()}
           </span>
         )}
-        {!collapsed && (
-          <span className="truncate text-caption font-medium text-rail-ink-muted">
-            {user.name}
-          </span>
-        )}
+        {/* The name read aloud is the name on screen, with what the link opens before it. */}
+        <span className="sr-only">{`${ptBR.account.open}: `}</span>
+        <span className={collapsed ? "sr-only" : "truncate text-caption font-medium text-rail-ink-muted"}>
+          {user.name}
+        </span>
       </Link>
       <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
         {/* D-196: Aparência, a link with the icon button's look. */}

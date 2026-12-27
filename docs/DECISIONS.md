@@ -16909,3 +16909,70 @@ dados ao lado da tabela. Marca, biblioteca de componentes e infraestrutura de da
 **Consequência.** O escopo `inicio` da arrumação guardada na conta deixa de ser lido. Nada é apagado.
 
 **Migração:** nenhuma. Os padrões da API mudam só no código, então pede o Deploy da API.
+
+---
+
+## D-311 — Fontes novas aprovadas, textos revisados e arquivos CAE conferidos
+
+**Data:** 26/12/2026
+
+**Status:** decidido pelo autor ("sim, entra", "entrar todas", "já testado").
+
+**Decisão.**
+
+1. **Fontes.** Materials Project, SRD 144 do NIST, MIL-HDBK-5J e conjuntos CC BY-SA ficam aprovados, cada um com as condições de
+   [`catalogo/fontes.md`](catalogo/fontes.md). Aprovar não importa nada: cada pacote ainda passa pela conferência e pela palavra do autor.
+2. **Textos.** Os verbetes do glossário e as notas de família passam a "Revisado pelo autor". Texto novo continua nascendo `rascunho`.
+3. **CC BY-SA não se mistura.** Fica em pacote próprio, porque a licença pede que a cópia adaptada saia com a mesma licença.
+
+**Arquivos de simulação (TM5-e).** Sem Ansys nesta máquina, os arquivos de referência foram lidos por programas abertos de terceiros:
+
+| Formato | Lido por | Resultado |
+|---|---|---|
+| Workbench XML (3 arquivos) | `ansys-materials-manager` 0.4.0, da Ansys | lidos, com os valores certos |
+| MAPDL (elástico e plástico) | cruzado com o MAPDL que a mesma biblioteca escreve a partir do Workbench | mesmos valores, em outra unidade; ela também usa pontos diferentes por temperatura no `MISO` |
+| LS-DYNA (4) | `ansys-dyna-core` 0.12.1, da Ansys | lidos, nenhuma linha desconhecida |
+| Nastran (4) | pyNastran 1.4.1 | 3 lidos; o de temperaturas para no `TABLEST`, que ele lê como número real e o manual define como inteiro |
+| MatML 3.1 | esquema oficial `matml31.xsd` (cópia do Internet Archive) | válido |
+| Abaqus (3) | nenhum leitor aberto usado | não conferido |
+
+Isso confere a leitura, não o cálculo. **Nenhum solver rodou.** Abrir num MAPDL e num Workbench de verdade continua pendente.
+
+**Migração:** nenhuma. Pede o Deploy da API, por causa dos textos.
+
+---
+
+## D-312 — O nível no menu, e telas mais enxutas
+
+**Data:** 27/12/2026
+
+**Status:** pedido do autor (PD-b e detalhes visuais).
+
+**Decisão.**
+
+1. **O nível fica no aparelho, só para o menu.** Escolher um nível grava `msai.depth` no navegador. O menu escreve "Nível N" ao lado da
+   ferramenta que está acima dele. A ferramenta continua no menu e abre. Quem declara o nível de cada uma é o servidor (`TOOL_MIN_LEVEL`).
+2. **A tela continua mandada pela URL.** O nível guardado não muda ficha, mapa nem comparação: um link abre igual para todos (D-127).
+3. **Sem cookie.** A PD-b sugeria um cookie lido no servidor. A etiqueta aparece depois que a página carrega, e isso basta para um aviso.
+4. **Coluna "Dados" numa linha.** Cada marca fica junto da sua contagem, e as fontes seguem ao lado.
+5. **Caixa de capacidade dos Processos mais baixa.** A explicação da regra foi para o "i" do título, como na D-272.
+
+**Migração:** nenhuma. Só o site muda.
+
+---
+
+## D-313 — O nome lido em voz alta traz o texto da tela
+
+**Data:** 27/12/2026
+
+**Status:** correção, exigida pelo axe-core 4.14 (WCAG 2.5.3).
+
+**Decisão.**
+
+1. **O texto visível aparece inteiro no nome.** Quem usa comando de voz diz o que lê. "Comparar" não pode se chamar "Acrescentar à comparação".
+2. **Um valor nunca é trocado por uma instrução.** O botão de origem escondia o número do leitor de tela. Agora ele lê o valor e depois
+   "Ver a origem deste valor" (`labelAfterTrigger` no `Popover`).
+3. **Num gráfico, o texto encurtado fica fora do link.** O link mantém o nome completo, e o desenho repete só um resumo.
+4. **A regra não é desligada.** O defeito se corrige no componente, como nas outras regras do axe (D-226).
+
+**Migração:** nenhuma. Só o site muda.

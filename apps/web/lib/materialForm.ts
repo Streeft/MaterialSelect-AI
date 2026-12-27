@@ -31,16 +31,16 @@ export const valueSchema = z
   .superRefine((v, ctx) => {
     if (v.kind === "scalar") {
       if (v.value.trim() === "")
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: REQUIRED });
+        ctx.addIssue({ code: "custom", path: ["value"], message: REQUIRED });
       if (v.unit.trim() === "")
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["unit"], message: REQUIRED });
+        ctx.addIssue({ code: "custom", path: ["unit"], message: REQUIRED });
     } else if (v.kind === "interval") {
       if (v.value_min.trim() === "")
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value_min"], message: REQUIRED });
+        ctx.addIssue({ code: "custom", path: ["value_min"], message: REQUIRED });
       if (v.value_max.trim() === "")
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value_max"], message: REQUIRED });
+        ctx.addIssue({ code: "custom", path: ["value_max"], message: REQUIRED });
       if (v.unit.trim() === "")
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["unit"], message: REQUIRED });
+        ctx.addIssue({ code: "custom", path: ["unit"], message: REQUIRED });
     }
   });
 

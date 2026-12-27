@@ -946,12 +946,13 @@ function PropertyCard({
         e.dataTransfer.setData("text/plain", variable.name);
         e.dataTransfer.effectAllowed = "copy";
       }}
-      aria-label={t.insertCard(variable.name)}
       title={t.dragHint}
       className="pressable m3-state flex w-full cursor-grab items-center gap-2 rounded-control border border-edge-control bg-panel px-2 py-1.5 text-left active:cursor-grabbing"
       data-variable={variable.variable}
     >
-      <span className="flex h-8 min-w-8 items-center justify-center rounded bg-brand-50 px-1 text-brand-800">
+      {/* D-313: "Inserir", the name and the unit are read; the symbol repeats the name. */}
+      <span className="sr-only">{t.insertCard}</span>
+      <span aria-hidden className="flex h-8 min-w-8 items-center justify-center rounded bg-brand-50 px-1 text-brand-800">
         <MathTex latex={variable.symbol_latex} label="" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

@@ -138,7 +138,6 @@ export function CompositionTreemap({ data }: { data: DashboardComposition }) {
               const w = Math.max(0, (c.x1 - c.x0) * scale - GAP);
               const h = Math.max(0, (c.y1 - c.y0) * scale - GAP);
               const isActive = active?.key === c.key;
-              const fits = w > 64 && h > 34;
               return (
                 <g
                   key={c.key}
@@ -175,19 +174,30 @@ export function CompositionTreemap({ data }: { data: DashboardComposition }) {
                       strokeWidth: 2,
                     }}
                   />
-                  {fits ? (
-                    <>
-                      <text className="chart-label" x={x + 6} y={y + 15} aria-hidden>
-                        {truncate(label(c), Math.floor((w - 10) / 6.6))}
-                      </text>
-                      <text className="chart-value" x={x + 6} y={y + 29} aria-hidden>
-                        {c.count.toLocaleString("pt-BR")}
-                      </text>
-                    </>
-                  ) : null}
                 </g>
               );
             })}
+            {/* The drawn words are a shortened copy of each link's name, so they stay
+                outside the links: the name read aloud is the complete one. */}
+            <g aria-hidden style={{ pointerEvents: "none" }}>
+              {leaves.map((c) => {
+                const x = c.x0 * scale + GAP / 2;
+                const y = c.y0 * scale + GAP / 2;
+                const w = (c.x1 - c.x0) * scale - GAP;
+                const h = (c.y1 - c.y0) * scale - GAP;
+                if (w <= 64 || h <= 34) return null;
+                return (
+                  <g key={c.key}>
+                    <text className="chart-label" x={x + 6} y={y + 15}>
+                      {truncate(label(c), Math.floor((w - 10) / 6.6))}
+                    </text>
+                    <text className="chart-value" x={x + 6} y={y + 29}>
+                      {c.count.toLocaleString("pt-BR")}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
           </svg>
         ) : (
           <div style={{ height: 280 }} />

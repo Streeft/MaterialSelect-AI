@@ -855,6 +855,11 @@ export function listFamilyNotes(): Promise<FamilyNoteEntry[]> {
   return request<FamilyNoteEntry[]>(`/api/familias/notas`);
 }
 
+/** D-127: the level each property and tool declares. Only the menu reads it (D-312). */
+export function getDepthProfiles(): Promise<{ tool_min_level: Record<string, number> }> {
+  return request(`/api/properties/niveis`, REVALIDATE);
+}
+
 export function listProperties(): Promise<PropertyDefinition[]> {
   return request<PropertyDefinition[]>(`/api/properties`, REVALIDATE);
 }

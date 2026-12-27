@@ -86,12 +86,12 @@ test("bancada: destacar no mapa pelo botão e arrastando", async ({ page }) => {
 test("bancada: os materiais entram na comparação", async ({ page }) => {
   const strip = await open(page, "/app/comparar");
   const bar = page.locator("#controles");
-  await strip.getByRole("button", { name: `Acrescentar ${STEEL} à comparação` }).click();
+  await strip.getByRole("button", { name: `Comparar ${STEEL} com os outros` }).click();
   await expect(bar.getByText(STEEL).first()).toBeVisible();
   await strip.getByRole("listitem").filter({ hasText: ALUMINIUM }).dragTo(bar);
   await expect(bar.getByText(ALUMINIUM).first()).toBeVisible();
   // What is already there says so, and stays reachable by the keyboard.
-  const again = strip.getByRole("button", { name: `Acrescentar ${STEEL} à comparação` });
+  const again = strip.getByRole("button", { name: `Comparar ${STEEL} com os outros` });
   await expect(again).toHaveAttribute("aria-disabled", "true");
   await expect(again).toHaveAttribute("title", "Já está na comparação.");
   const found = await runAxe(page);

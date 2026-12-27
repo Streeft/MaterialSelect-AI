@@ -64,22 +64,20 @@ export function QualityBar({
     return <span className="text-2xs italic text-ink-subtle">{t.noValues}</span>;
   }
   return (
-    <div className="flex flex-col gap-1">
-      <span className="flex flex-wrap items-center gap-1" aria-label={t.qualityBreakdown}>
-        {present.map((p) => (
-          <DataQualityBadge
-            key={p.state}
-            state={p.state}
-            className="tabular-nums"
-            showLabel={false}
-          />
-        ))}
-        <span className="ml-0.5 text-2xs text-ink-subtle">
-          {present.map((p) => `${p.of(quality)} ${ptBR.quality[p.state].toLowerCase()}`).join(" · ")}
+    // D-312: each mark sits by its own count, and the sources follow on the same
+    // line. The marks used to take a line of their own above the words.
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+      {present.map((p) => (
+        <span
+          key={p.state}
+          className="inline-flex items-center gap-1 whitespace-nowrap text-2xs tabular-nums text-ink-subtle"
+        >
+          <DataQualityBadge state={p.state} showLabel={false} />
+          {p.of(quality)} {ptBR.quality[p.state].toLowerCase()}
         </span>
-      </span>
+      ))}
       {typeof referenceCount === "number" && (
-        <span className="text-2xs text-ink-muted">
+        <span className="whitespace-nowrap text-2xs text-ink-muted">
           {referenceCount > 0 ? t.referenceCount(referenceCount) : t.noReferences}
         </span>
       )}

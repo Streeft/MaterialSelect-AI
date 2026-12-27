@@ -48,7 +48,7 @@ export const compareViewText = {
     // D-221: classic pairs, found in the catalogue by name — never invented.
     classics: "Pares clássicos",
     classicsHint: "Buscados no catálogo pelo nome. Só aparece o par que existe nele.",
-    comparePair: (a: string, b: string) => `Comparar ${a} com ${b}`,
+    comparePair: (label: string, a: string, b: string) => `${label}: comparar ${a} com ${b}`,
     // D-250: o atalho "último estudo executado" lê a última execução guardada
     // no histórico (D-245) — nada é executado de novo, os postos são os dela.
     lastStudy: "Do seu último estudo executado",

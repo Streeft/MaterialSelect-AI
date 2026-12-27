@@ -161,7 +161,7 @@ describe("comparador: pares clássicos como ponto de partida (D-221)", () => {
   it("oferece o par que o catálogo tem, e um clique compara os dois", async () => {
     mount();
     const pair = await screen.findByRole("button", {
-      name: compareViewText.empty.comparePair("Aço 1020", "Alumínio 6061"),
+      name: compareViewText.empty.comparePair("Aço × Alumínio", "Aço 1020", "Alumínio 6061"),
     });
     expect(pair).toHaveTextContent("Aço × Alumínio");
     // A pair the catalogue cannot answer is not offered.

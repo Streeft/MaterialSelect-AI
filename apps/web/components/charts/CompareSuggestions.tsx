@@ -213,7 +213,7 @@ export function CompareSuggestions({
                     size="sm"
                     variant="secondary"
                     className="max-w-full break-words"
-                    aria-label={t.comparePair(pair.names[0], pair.names[1])}
+                    aria-label={t.comparePair(`${pair.labels[0]} × ${pair.labels[1]}`, pair.names[0], pair.names[1])}
                     title={`${pair.names[0]} × ${pair.names[1]}`}
                     onClick={() => onAdd([...pair.ids])}
                   >

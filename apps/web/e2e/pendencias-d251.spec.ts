@@ -128,7 +128,7 @@ test("admin: a escala de uma propriedade ordinal abre no editor, com o que depen
     await expect(page.getByText("Nenhuma propriedade ordinal cadastrada.")).toBeVisible();
     return;
   }
-  await page.getByRole("button", { name: `Editar a escala de ${scales[0]!.name}` }).click();
+  await page.getByRole("button", { name: `Editar escala de ${scales[0]!.name}` }).click();
   const dialog = page.getByRole("dialog", { name: `Escala de “${scales[0]!.name}”` });
   await expect(dialog).toBeVisible();
   // Nothing changed, nothing to save; the order and the levels are the server's.
