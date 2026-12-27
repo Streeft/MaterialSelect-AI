@@ -120,6 +120,12 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 276 — 27/12/26 — Ilustrações 3D (D-315)
+
+- Cristais em Metais e Cerâmicas, ensaio de tração em dois verbetes e painel aberto no Sintetizar, todos com "Ilustração, fora de escala".
+- `DidacticFigure`: vídeo do tema, só enquanto está na tela, com botão de pausar e imagem parada para movimento reduzido.
+- Roteiros do Blender em `scripts/ilustracoes-3d/`.
+
 ## Sessão 275 — 27/12/26 — Materials Project pela Wikidata (D-314)
 
 - Coletor `wikidata-mp`: 293 materiais e 1125 valores, todos `CALCULADO`, testados num banco temporário ao lado do pacote medido.

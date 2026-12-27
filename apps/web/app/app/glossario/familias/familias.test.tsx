@@ -77,6 +77,19 @@ describe("página de famílias do glossário (D-151)", () => {
     expect(await screen.findByShadowText(t.empty)).toBeInTheDocument();
   });
 
+  // D-315: the crystals are drawn where the text speaks of them; diamond is not a metal's.
+  it("ilustra Metais com três estruturas e Cerâmicas com a do diamante", async () => {
+    const clips = ptBR.illustrations.clips;
+    api.notes = () => Promise.resolve([ceramicas, { ...ceramicas, slug: "metais" }]);
+    api.classes = () => Promise.resolve([...classes, klass("metais", "Metais")]);
+    render(wrap(<FamilyNotesPage />));
+    expect(await screen.findByShadowText(clips["cristal-ccc"])).toBeInTheDocument();
+    expect(screen.getByShadowText(clips["cristal-cfc"])).toBeInTheDocument();
+    expect(screen.getByShadowText(clips["cristal-hc"])).toBeInTheDocument();
+    expect(screen.getByShadowText(new RegExp(ptBR.illustrations.captions.ceramicas))).toBeInTheDocument();
+    expect(document.querySelectorAll("video")).toHaveLength(4);
+  });
+
   it("mostra a nota com licença e revisão escritas, e a família sem nota escrita", async () => {
     render(wrap(<FamilyNotesPage />));
     expect(await screen.findByShadowRole("heading", { name: /Cerâmicas/ })).toBeInTheDocument();

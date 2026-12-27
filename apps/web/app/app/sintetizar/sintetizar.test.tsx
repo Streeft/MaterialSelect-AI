@@ -435,11 +435,14 @@ describe("Painel sanduíche", () => {
     const user = userEvent.setup();
     await open();
 
+    // D-315: the panel's illustration appears with the panel, and only then.
+    expect(document.querySelector("video")).toBeNull();
     await chooseKind(t.kindPanel);
 
     expect(
       await screen.findByShadowLabelText(new RegExp(t.faceThicknessLabel)),
     ).toBeInTheDocument();
+    expect(document.querySelectorAll("video")).toHaveLength(1);
     expect(
       screen.queryByShadowLabelText(/Fração volumétrica/),
     ).not.toBeInTheDocument();

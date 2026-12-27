@@ -27,6 +27,7 @@ import {
   previewSynthesis,
 } from "@/lib/api";
 import { TrayStrip } from "@/components/tray/TrayStrip";
+import { DidacticFigure } from "@/components/illustrations/DidacticFigure";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { ptBR } from "@/lib/i18n";
 import { formatNumber, prettyUnit } from "@/lib/format";
@@ -562,6 +563,7 @@ export default function SintetizarPage() {
             })}
           </div>
         </fieldset>
+        {kind === "painel" ? <DidacticFigure name="sanduiche" className="mt-4" /> : null}
       </StepCard>
 
       <ParamsResultLayout>

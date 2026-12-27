@@ -11,6 +11,7 @@ import { ptBR } from "@/lib/i18n";
 import type { FamilyNoteEntry } from "@/lib/types";
 import { FamilyNoteContent } from "@/components/glossary/FamilyNote";
 import { GlossaryNav } from "@/components/glossary/GlossaryNav";
+import { DidacticFigure } from "@/components/illustrations/DidacticFigure";
 import {
   Badge,
   Card,
@@ -132,7 +133,12 @@ function NoteCard({ row }: { row: Row }) {
           )}
         </div>
         {row.note ? (
-          <FamilyNoteContent note={row.note} />
+          <FamilyNoteContent
+            note={row.note}
+            figure={
+              row.slug === "metais" || row.slug === "ceramicas" ? <DidacticFigure name={row.slug} /> : null
+            }
+          />
         ) : (
           <p className="text-body text-ink-muted">
             <strong className="font-medium">{t.missing}.</strong> {t.missingHint}

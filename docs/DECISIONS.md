@@ -17012,3 +17012,28 @@ de um cristal de mesma fórmula e estrutura no JARVIS-DFT 3D. Os demais não tê
 que recusa acesso automático.
 
 **Migração:** nenhuma. Importar em produção é decisão do autor.
+
+---
+
+## D-315 — Ilustrações 3D onde o texto fala delas
+
+**Data:** 27/12/2026
+
+**Status:** pedido do autor.
+
+**Decisão.**
+
+1. **Três lugares.** Estruturas cristalinas no Glossário de famílias, ensaio de tração nos verbetes Resistência à tração e Alongamento, e
+   o painel aberto em camadas no Sintetizar, só com a opção Painel sanduíche.
+2. **O diamante fica em Cerâmicas.** Não é estrutura de metal. Metais mostra CCC, CFC e HC, com o nome escrito em cada uma.
+3. **É desenho, nunca resultado.** Nenhum vídeo traz valor, escala ou dimensão. A legenda diz "Ilustração, fora de escala", em texto da
+   página. Nos cristais, diz também que a cor só marca a posição do átomo.
+4. **Um componente só,** `DidacticFigure`. O vídeo carrega e toca quando a figura entra na tela, na versão do tema em uso. O botão
+   "Pausar animação" está sempre lá, porque o laço passa de 5 segundos (WCAG 2.2.2).
+5. **Com movimento reduzido, fica a imagem parada,** pela escolha em Aparência ou pela do sistema. O vídeo não é baixado até a pessoa pedir.
+6. **Vídeo pronto, sem 3D no navegador.** Uma biblioteca 3D pesaria em toda visita e daria trabalho ao celular. Cada arquivo tem menos de
+   1 MB, em WebM e MP4, e o teste cobra que exista e fique abaixo de 2 MB.
+
+**Como refazer.** Os roteiros do Blender estão em `scripts/ilustracoes-3d/`.
+
+**Migração:** nenhuma. Só o site muda.

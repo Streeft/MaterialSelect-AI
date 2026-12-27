@@ -16,6 +16,7 @@ import { useDebounced } from "@/lib/useDebounced";
 import type { GlossaryEntry } from "@/lib/types";
 import { AISuggestPanel } from "@/components/ai/AISuggestPanel";
 import { GlossaryNav } from "@/components/glossary/GlossaryNav";
+import { DidacticFigure } from "@/components/illustrations/DidacticFigure";
 import {
   Badge,
   ButtonLink,
@@ -30,6 +31,9 @@ import {
 } from "@/components/ui";
 
 const t = ptBR.glossary;
+
+/** The entries whose definition is read off the tensile test (D-315). */
+const TENSILE_ENTRIES = new Set(["resistencia_tracao", "alongamento"]);
 
 type Row = { slug: string; name: string; entry: GlossaryEntry | null };
 type State = "revisado" | "rascunho" | "ausente";
@@ -294,6 +298,7 @@ function EntryDetail({ row }: { row: Row }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-body text-ink">{entry.summary}</p>
+      {TENSILE_ENTRIES.has(row.slug) ? <DidacticFigure name="tracao" className="mx-auto" /> : null}
       <PropertyList
         dense
         items={[
