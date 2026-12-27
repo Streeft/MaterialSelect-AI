@@ -35,7 +35,7 @@ describe("MaterialList", () => {
 });
 
 describe("DensityToggle (D-91)", () => {
-  it("switches every table to compact rows, and back", async () => {
+  it("starts compact, and switches every table to roomy rows and back", async () => {
     const user = userEvent.setup();
     const { container, getByRole } = render(
       <>
@@ -44,16 +44,17 @@ describe("DensityToggle (D-91)", () => {
       </>,
     );
     const region = () => container.querySelector('[role="region"]');
-    expect(region()).toHaveAttribute("data-density", "comfortable");
-
-    await user.click(getByRole("button", { name: ptBR.catalog.densityCompact }));
+    // D-310: compact is where everyone starts.
     expect(region()).toHaveAttribute("data-density", "compact");
-    expect(getByRole("button", { name: ptBR.catalog.densityCompact })).toHaveAttribute(
+
+    await user.click(getByRole("button", { name: ptBR.catalog.densityComfortable }));
+    expect(region()).toHaveAttribute("data-density", "comfortable");
+    expect(getByRole("button", { name: ptBR.catalog.densityComfortable })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
-    await user.click(getByRole("button", { name: ptBR.catalog.densityComfortable }));
-    expect(region()).toHaveAttribute("data-density", "comfortable");
+    await user.click(getByRole("button", { name: ptBR.catalog.densityCompact }));
+    expect(region()).toHaveAttribute("data-density", "compact");
   });
 });

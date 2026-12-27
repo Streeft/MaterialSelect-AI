@@ -2718,8 +2718,13 @@ export const ptBR = {
     allClasses: "Todas",
     // P1-4: navegar não é filtrar. O seletor estreita a lista desta tela; um
     // cartão de família leva para a página daquela família.
-    browseHint:
-      "Abra uma família para ver a página dela, com subclasses e materiais.",
+    browseHint: "Clique numa família para filtrar a lista. A seta abre o que há dentro dela.",
+    // D-310: as famílias em árvore ao lado da lista.
+    tree: {
+      all: "Todos os materiais",
+      openPage: "Abrir a página da família",
+      fold: (name: string) => `Subclasses de ${name}`,
+    },
     filterQuality: "Qualidade do dado",
     // Not \"sem lacunas\": the catalogue only knows about properties that were
     // recorded, so it can say a material has no gap *among the ones cadastradas*
@@ -4181,10 +4186,10 @@ export const ptBR = {
     densityTitle: "Densidade das tabelas",
     densityHint: "Vale para todas as tabelas. Você ainda pode trocar em cada uma.",
     density: { comfortable: "Confortável", compact: "Compacta" },
-    // D-236b: the rail is dark by default; light only in the light theme.
+    // D-310: the rail is light by default; the dark theme always has it dark.
     railTitle: "Barra lateral",
-    railHint: "Escura é o padrão. Clara só vale no tema claro.",
-    rail: { dark: "Escura", light: "Clara" },
+    railHint: "Clara é o padrão. No tema escuro ela é sempre escura.",
+    rail: { light: "Clara", dark: "Escura" },
     // D-256: the ambience is a costume. It never changes a number, a colour role or a name.
     ambienceTitle: "Ambiente",
     ambienceHint:
@@ -4201,20 +4206,12 @@ export const ptBR = {
     fixedChart: "Paleta dos gráficos (Okabe–Ito)",
   },
   home: {
-    // D-221: the maps pinned from Mapas, on this device.
-    pinnedTitle: "Mapas fixados",
-    pinnedHint: "Mapas que você fixou neste aparelho.",
     // D-132: a home que devolve o leitor ao que ele estava fazendo.
     greeting: (name: string) => `Olá, ${name}.`,
-    recentTitle: "Vistos recentemente",
-    recentHint: "O que você abriu por último.",
     recentEmpty: "Nada visto ainda.",
     recentEmptyHint: "Os materiais e processos que você abrir aparecem aqui.",
     recentError: "Não foi possível carregar o que você viu recentemente.",
     lead: "Conte o que você quer projetar. O app sugere materiais do catálogo e mostra de onde veio cada limite.",
-    lead2:
-      "Nenhuma propriedade é inventada. Todo número veio de um valor cadastrado ou de " +
-      "um cálculo sem IA, e você pode ver a origem de cada um.",
     methodTitle: "O método, em quatro passos",
     methodDisclosure: "Como funciona: o método em quatro passos",
     methodHint:
@@ -4251,6 +4248,49 @@ export const ptBR = {
         "Eixo que resista à fadiga",
       ],
     },
+    // D-310: a caixa do Início tem dois modos.
+    modes: { label: "O que fazer na caixa", ask: "Perguntar", search: "Buscar" },
+    search: {
+      label: "Buscar no app",
+      placeholder: "Material, processo, caderno ou estudo",
+      submit: "Ver no catálogo",
+      hint: "Os resultados aparecem enquanto você digita.",
+      searching: "Buscando…",
+      results: "Resultados da busca",
+      error: "Não foi possível buscar agora.",
+    },
+    // D-310: uma lista com abas no lugar das estantes empilhadas.
+    feed: {
+      label: "Seu trabalho e o catálogo",
+      tabs: {
+        sugeridos: "Sugeridos",
+        recentes: "Recentes",
+        favoritos: "Favoritos",
+        estudos: "Estudos",
+        novidades: "Novidades",
+      },
+      kinds: {
+        draft: "Rascunho",
+        map: "Mapa",
+        notebook: "Caderno",
+        study: "Estudo",
+        tool: "Ferramenta",
+        release: "Versão",
+      },
+      lastMap: "O último mapa que você abriu.",
+      lastNotebook: (n: number) => `Seu caderno mais recente, com ${n} ${n === 1 ? "fonte" : "fontes"}.`,
+      lastStudy: "Seu estudo salvo mais recente.",
+      pinnedMap: "Mapa que você fixou.",
+      openedOn: (when: string) => `Você abriu em ${when}.`,
+      starredOn: (when: string) => `Você favoritou em ${when}.`,
+      allRecords: "Ver tudo em Meus registros",
+      favoritesEmpty: "Nenhum favorito ainda.",
+      favoritesEmptyHint: "Clique na estrela de uma ficha para guardar aqui.",
+      favoritesError: "Não foi possível carregar seus favoritos.",
+      newsEmpty: "Nenhuma novidade ainda.",
+      newsEmptyHint: "Cada nova versão do catálogo aparece aqui.",
+      newsError: "Não foi possível carregar as novidades.",
+    },
     // D-195: o menu "Novo" (FAB do M3 Expressive).
     newMenu: {
       label: "Novo",
@@ -4259,56 +4299,22 @@ export const ptBR = {
       notebook: "Caderno",
       notebookError: "Não foi possível criar o caderno. Tente de novo.",
     },
-    savedTitle: "Retomar um estudo",
-    savedHint:
-      "Abra um estudo salvo e continue.",
     savedEmpty: "Nenhum estudo salvo ainda.",
     savedEmptyHint:
       "Salve um na tela de Seleção, no botão “Salvar estudo”.",
     savedError: "Não foi possível carregar os estudos salvos.",
-    resume: "Retomar",
     // Counted nouns, both forms. Lowercasing another label to reuse it breaks
     // the moment a label starts with an acronym.
     constraintOne: "limite",
     constraintMany: "limites",
     criterionOne: "critério",
     criterionMany: "critérios",
-    // D-232b (F6): the Início as movable blocks, arranged in the account.
-    blocks: {
-      label: "Blocos do Início",
-      hint: "Arraste pela alça ⋮⋮ ou use Alt + seta para mudar a ordem. O olho oculta um bloco. A arrumação fica salva na sua conta.",
-      reset: "Voltar à arrumação padrão",
-      customise: "Personalizar",
-      customiseDone: "Concluir",
-      empty: (name: string) => `${name}: nada por enquanto.`,
-      names: {
-        guia: "Primeiros passos",
-        retomar: "Continue de onde parou",
-        recentes: "Vistos recentemente",
-        estudos: "Retomar um estudo",
-        atalhos: "O que você quer fazer?",
-        novidades: "Novidades do catálogo",
-        mapas: "Mapas fixados",
-      },
-    },
-    importHint: "Planilha CSV ou XLSX, conferida linha por linha.",
     // D-222: o que o início devolve a quem volta, sem endpoint novo — o rascunho
     // da seleção vive neste navegador, o mapa vem das páginas vistas, o caderno
     // da lista que já existe.
-    resumeTitle: "Continue de onde parou",
-    resumeHint: "O que ficou aberto neste aparelho e na sua conta.",
-    resumeDraft: "Seleção em rascunho",
     resumeDraftFallback: "Estudo sem nome",
     resumeDraftSaved: (when: string) => `Salvo neste aparelho em ${when}.`,
-    resumeDraftOpen: "Retomar a seleção",
-    resumeMap: "Último mapa",
-    resumeMapHint: "O mapa de Ashby que você abriu por último.",
-    resumeMapOpen: "Abrir o mapa",
-    resumeNotebook: "Caderno recente",
-    resumeNotebookSources: (n: number) => `${n} ${n === 1 ? "fonte" : "fontes"}`,
-    resumeNotebookOpen: "Abrir o caderno",
     // Atalhos: o que se faz, não onde fica. “Ou explore os dados” continua abaixo.
-    tasksTitle: "O que você quer fazer?",
     tasks: [
       { href: "/app/selecao", label: "Escolher um material", hint: "Da função da peça aos limites e ao ranking." },
       { href: "/app/comparar", label: "Comparar candidatos", hint: "Tabela, barras, radar e mapa de calor sobre valores normalizados." },
@@ -4331,12 +4337,9 @@ export const ptBR = {
     ],
     guideProgress: (done: number, total: number) => `${done} de ${total} passos feitos`,
     // Novidades: só o que a tabela de releases já diz; nada é inferido.
-    newsTitle: "Novidades do catálogo",
-    newsHint: "A versão mais recente do catálogo oficial.",
     newsRelease: (name: string, release: string | null) => (release ? `${name}, versão ${release}` : name),
     newsCount: (n: number) => `${n} ${n === 1 ? "material" : "materiais"}`,
     newsWhen: (when: string) => `Importada em ${when}.`,
-    newsOpen: "Ver as mudanças entre versões",
   },
 
   auth: {

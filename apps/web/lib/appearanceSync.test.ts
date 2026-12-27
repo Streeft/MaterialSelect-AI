@@ -83,11 +83,11 @@ describe("appearance on the account (D-249)", () => {
   it("offers a choice made before the account kept one, once", async () => {
     setAppearance({ color: "verde", motion: "reduced" });
     const put = vi.fn().mockResolvedValue({});
-    const get = vi.fn().mockResolvedValue(account({ saved: false, color: "route", contrast: "standard", motion: "standard", rail: "dark" }));
+    const get = vi.fn().mockResolvedValue(account({ saved: false, color: "azul", contrast: "standard", motion: "standard", rail: "light" }));
     stop = startAppearanceSync({ get, put, debounceMs: 10 });
     await settle();
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith({ color: "verde", contrast: "standard", motion: "reduced", rail: "dark", ambience: "engenharia" });
+    expect(put).toHaveBeenCalledWith({ color: "verde", contrast: "standard", motion: "reduced", rail: "light", ambience: "engenharia" });
     // This device keeps what it chose: the account's empty defaults did not overwrite it.
     expect(readAppearance().color).toBe("verde");
     expect(syncState()).toBe("saved");
@@ -115,7 +115,7 @@ describe("appearance on the account (D-249)", () => {
     expect(put).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(2);
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith({ color: "rosa", contrast: "high", motion: "standard", rail: "dark", ambience: "engenharia" });
+    expect(put).toHaveBeenCalledWith({ color: "rosa", contrast: "high", motion: "standard", rail: "light", ambience: "engenharia" });
     await settle();
     expect(syncState()).toBe("saved");
   });
@@ -186,7 +186,7 @@ describe("appearance on the account (D-249)", () => {
 
   it("an unknown value from the account falls back to the default, like a stored one", () => {
     adoptAppearance({ color: "magenta", contrast: "extreme", motion: "reduced", rail: "dark" });
-    expect(readAppearance()).toEqual({ ...DEFAULT_APPEARANCE, motion: "reduced" });
+    expect(readAppearance()).toEqual({ ...DEFAULT_APPEARANCE, motion: "reduced", rail: "dark" });
   });
 
   it("stopping the sync stops the writes", async () => {

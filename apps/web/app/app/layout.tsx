@@ -66,9 +66,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               The dialog is a portal, so it opens from there too. */}
           <div className="sticky top-0 z-20 hidden border-b border-line-divider bg-page/90 px-4 py-2 backdrop-blur sm:px-6 lg:top-0 lg:block lg:px-8">
             <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3">
-              <GlobalSearchButton />
+              <div className="flex min-w-0 flex-1 justify-center">
+                <GlobalSearchButton />
+              </div>
               {/* D-258: what the reader is carrying, one click away on every screen. */}
-              <span className="ml-auto">
+              <span>
                 <TrayButton />
               </span>
             </div>

@@ -33,14 +33,15 @@ describe("aparência guardada (D-196)", () => {
       color: "violeta",
       contrast: "standard",
       motion: "reduced",
-      rail: "dark",
+      rail: "light",
     });
-    // D-236b: the light rail is read back; anything else is the dark default.
-    expect(parseAppearance('{"rail":"light"}').rail).toBe("light");
-    expect(parseAppearance('{"rail":"azul"}').rail).toBe("dark");
+    // D-310: one blue and the light rail are the defaults; the old look is still a choice.
+    expect(DEFAULT_APPEARANCE).toMatchObject({ color: "azul", rail: "light" });
+    expect(parseAppearance('{"color":"route","rail":"dark"}')).toMatchObject({ color: "route", rail: "dark" });
+    expect(parseAppearance('{"rail":"azul"}').rail).toBe("light");
   });
 
-  it("escolhe a paleta: a da tela por padrão, a escolhida em todas as telas", () => {
+  it("escolhe a paleta: a da tela em 'uma cor por tela', a escolhida em todas", () => {
     expect(paletteSection("route", "mapas")).toBe("mapas");
     expect(paletteSection("violeta", "mapas")).toBe("selecao");
   });
@@ -88,6 +89,16 @@ describe("aparência guardada (D-196)", () => {
     window.localStorage.setItem(APPEARANCE_STORAGE_KEY, "{");
     expect(() => new Function(APPEARANCE_BOOTSTRAP_SCRIPT)()).not.toThrow();
     expect(root.dataset.contrast).toBeUndefined();
+    // The defaults still hold.
+    expect(root.dataset.rail).toBe("light");
+    expect(root.dataset.section).toBe("processos");
+  });
+
+  it("o script respeita quem escolheu a barra escura e uma cor por tela", () => {
+    window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ color: "route", rail: "dark" }));
+    new Function(APPEARANCE_BOOTSTRAP_SCRIPT)();
+    expect(root.dataset.rail).toBeUndefined();
+    expect(root.dataset.section).toBeUndefined();
   });
 });
 

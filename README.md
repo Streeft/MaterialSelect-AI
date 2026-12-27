@@ -53,7 +53,8 @@ cada uma, os números medidos e as limitações (incluindo o que é demonstrativ
   ordem por nome, classe ou valor de uma propriedade (sem valor por último), colunas escolhidas e tudo isso no endereço;
   `GET /api/materials/busca` aceita `limit`/`offset`/`facetas` e `GET /api/materials` aceita `limit`/`offset` e responde
   `X-Total-Count` (sem `limit`, ambos devolvem tudo, como antes). A tabela permite marcar linhas para **Comparar selecionados**. A página inicial cumprimenta pelo nome e
-  mostra **Vistos recentemente**, os últimos materiais e processos abertos.
+  traz uma caixa para perguntar ou buscar e uma lista com abas: Sugeridos, Recentes, Favoritos, Estudos e Novidades. No catálogo, as
+  famílias ficam em árvore ao lado da tabela.
 - **Mapas** — mapas de Ashby com escala log, envelopes por classe e linhas de
   índice cuja inclinação é derivada da própria expressão (`E/ρ` → 1,
   `E^(1/2)/ρ` → 2). Um eixo pode ser uma propriedade ou um índice.

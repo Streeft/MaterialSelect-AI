@@ -8,6 +8,7 @@ import { render } from "@testing-library/react";
 import { screen, within } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SnackbarProvider } from "@/components/ui/Snackbar";
 import { AppSidebar, GROUPS, visibleGroups } from "./AppSidebar";
 import { ptBR } from "@/lib/i18n";
 import type { CurrentUser } from "@/lib/types";
@@ -61,7 +62,9 @@ function renderSidebar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <AppSidebar />
+      <SnackbarProvider>
+        <AppSidebar />
+      </SnackbarProvider>
     </QueryClientProvider>,
   );
 }

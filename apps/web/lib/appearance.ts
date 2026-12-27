@@ -20,7 +20,7 @@
 export type AppColor = "route" | "azul" | "verde-azulado" | "verde" | "violeta" | "rosa" | "terracota";
 export type ContrastLevel = "standard" | "medium" | "high";
 export type MotionPreference = "standard" | "reduced";
-/** D-236b: the rail is dark by default (D-37, D-181); "light" is an option, in the light theme only. */
+/** D-310: the rail is light by default (it was dark, D-37); in the dark theme it is always dark. */
 export type RailPreference = "dark" | "light";
 
 export interface Appearance {
@@ -30,7 +30,7 @@ export interface Appearance {
   rail: RailPreference;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { color: "route", contrast: "standard", motion: "standard", rail: "dark" };
+export const DEFAULT_APPEARANCE: Appearance = { color: "azul", contrast: "standard", motion: "standard", rail: "light" };
 
 /**
  * The palette each colour wears: the `[data-section]` whose block already holds
@@ -50,7 +50,7 @@ export const APP_COLOR_SECTION: Record<Exclude<AppColor, "route">, string> = {
 export const APP_COLORS = ["route", ...Object.keys(APP_COLOR_SECTION)] as AppColor[];
 const CONTRASTS: ContrastLevel[] = ["standard", "medium", "high"];
 const MOTIONS: MotionPreference[] = ["standard", "reduced"];
-const RAILS: RailPreference[] = ["dark", "light"];
+const RAILS: RailPreference[] = ["light", "dark"];
 
 export const APPEARANCE_STORAGE_KEY = "msai.appearance";
 
@@ -74,7 +74,7 @@ export function parseAppearance(raw: string | null): Appearance {
   }
 }
 
-/** The palette to wear: the route's own, unless the reader chose one for the whole app. */
+/** The palette to wear: one blue for the whole app (D-310), unless the reader chose another or one per route. */
 export function paletteSection(color: AppColor, routeSection: string): string {
   return color === "route" ? routeSection : APP_COLOR_SECTION[color];
 }
@@ -83,13 +83,15 @@ export function paletteSection(color: AppColor, routeSection: string): string {
  * Runs before first paint, inlined in the document head next to the theme's.
  * Same reason, same shape: a contrast or a colour applied after paint is a
  * flash. "standard" leaves the attribute off, so the CSS can still follow the
- * system's "increase contrast" and "reduce motion" (see globals.css).
+ * system's "increase contrast" and "reduce motion" (see globals.css). The
+ * defaults of D-310 (one blue, light rail) are written before storage is read,
+ * so they hold when it is blocked or damaged.
  */
-export const APPEARANCE_BOOTSTRAP_SCRIPT = `!function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(
-  APPEARANCE_STORAGE_KEY,
-)})||"{}"),r=document.documentElement,s=${JSON.stringify(
+export const APPEARANCE_BOOTSTRAP_SCRIPT = `!function(){var r=document.documentElement,s=${JSON.stringify(
   APP_COLOR_SECTION,
-)};if(a.contrast==="medium"||a.contrast==="high")r.dataset.contrast=a.contrast;if(a.motion==="reduced")r.dataset.motion="reduced";if(a.rail==="light")r.dataset.rail="light";if(s[a.color])r.dataset.section=s[a.color]}catch(e){}}()`;
+)};r.dataset.rail="light";r.dataset.section=s.azul;try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(
+  APPEARANCE_STORAGE_KEY,
+)})||"{}");if(a.contrast==="medium"||a.contrast==="high")r.dataset.contrast=a.contrast;if(a.motion==="reduced")r.dataset.motion="reduced";if(a.rail==="dark")delete r.dataset.rail;if(a.color==="route")delete r.dataset.section;else if(s[a.color])r.dataset.section=s[a.color]}catch(e){}}()`;
 
 /** Writes the contrast and motion attributes; the colour goes through `SectionTheme`. */
 export function applyAppearanceToDocument(appearance: Appearance, root: HTMLElement): void {

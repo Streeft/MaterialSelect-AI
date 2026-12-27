@@ -74,7 +74,7 @@ interface Entry {
   run?: () => unknown;
 }
 
-function hrefFor(hit: QuickSearchHit): string {
+export function searchHitHref(hit: QuickSearchHit): string {
   switch (hit.kind) {
     case "material":
       return `/app/materiais/${hit.id}`;
@@ -159,7 +159,7 @@ export function GlobalSearchButton({ className }: { className?: string }) {
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K /"
         className={cn(
-          "msds-btn msds-btn-secondary msds-btn-md w-full max-w-xl justify-start gap-2 !rounded-full text-ink-muted",
+          "msds-btn msds-btn-secondary msds-btn-md w-full max-w-xl justify-start gap-2 !rounded-control text-ink-muted",
           className,
         )}
       >
@@ -323,7 +323,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           group: KIND_GROUP[hit.kind],
           label: hit.name,
           hint: hit.class_name ?? undefined,
-          href: hrefFor(hit),
+          href: searchHitHref(hit),
         }))
       : [];
     // Records first when the reader typed: a name is usually what they are after.

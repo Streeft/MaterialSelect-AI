@@ -39,6 +39,29 @@ test("início: guia de primeiros passos dispensável e atalhos de tarefa", async
   await page.getByRole("button", { name: "Dispensar o guia" }).click();
   await expect(page.getByRole("heading", { name: "Primeiros passos" })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "O que você quer fazer?" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Sugeridos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Primeiros passos" })).toHaveCount(0);
+});
+
+test("início: uma caixa com dois modos e uma lista com abas (D-310)", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByRole("tab", { name: "Sugeridos" })).toBeVisible({ timeout: 45_000 });
+  for (const name of ["Recentes", "Favoritos", "Estudos", "Novidades"]) {
+    await page.getByRole("tab", { name }).click();
+    await expect(page.getByRole("tabpanel", { name })).toBeVisible();
+  }
+
+  await page.getByRole("group", { name: "O que fazer na caixa" }).getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("searchbox", { name: "Buscar no app" }).fill("aço");
+  await expect(page.getByRole("list", { name: "Resultados da busca" }).getByRole("link").first()).toBeVisible();
+  await page.getByRole("searchbox", { name: "Buscar no app" }).press("Enter");
+  await expect(page).toHaveURL(/\/app\/catalogo\?busca=a%C3%A7o/);
+});
+
+test("menu: Novo abre de qualquer tela o que se pode criar (D-310)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/app/catalogo");
+  await page.locator("#navegacao-lateral").getByRole("button", { name: "Novo" }).click();
+  await page.getByRole("menuitem", { name: "Material próprio" }).click();
+  await expect(page).toHaveURL(/\/app\/materiais\/novo/);
 });

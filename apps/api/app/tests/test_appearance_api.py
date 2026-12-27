@@ -13,8 +13,8 @@ from sqlalchemy import select
 
 from app.models.user_appearance import UserAppearance
 
-DEFAULTS = {"color": "route", "contrast": "standard", "motion": "standard", "rail": "dark"}
-CHOSEN = {"color": "verde-azulado", "contrast": "high", "motion": "reduced", "rail": "light"}
+DEFAULTS = {"color": "azul", "contrast": "standard", "motion": "standard", "rail": "light"}
+CHOSEN = {"color": "verde-azulado", "contrast": "high", "motion": "reduced", "rail": "dark"}
 
 
 def test_a_new_account_reads_the_defaults_and_says_nothing_was_saved(client):
@@ -44,12 +44,12 @@ def test_a_second_put_replaces_the_row_instead_of_adding_one(client, db_session)
 
 def test_a_field_left_out_goes_back_to_its_default_the_write_is_whole(client):
     client.put("/api/me/appearance", json=CHOSEN)
-    reply = client.put("/api/me/appearance", json={"color": "azul"}).json()
-    assert reply["color"] == "azul"
+    reply = client.put("/api/me/appearance", json={"color": "rosa"}).json()
+    assert reply["color"] == "rosa"
     assert (reply["contrast"], reply["motion"], reply["rail"]) == (
         "standard",
         "standard",
-        "dark",
+        "light",
     )
 
 

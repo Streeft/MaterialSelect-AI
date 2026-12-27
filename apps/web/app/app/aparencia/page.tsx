@@ -183,7 +183,7 @@ export default function AppearancePage() {
 
       <Setting title={t.railTitle} hint={t.railHint}>
         <ButtonGroup label={t.railTitle}>
-          {(["dark", "light"] as RailPreference[]).map((rail) => (
+          {(["light", "dark"] as RailPreference[]).map((rail) => (
             <ButtonGroupItem
               key={rail}
               label={t.rail[rail]}

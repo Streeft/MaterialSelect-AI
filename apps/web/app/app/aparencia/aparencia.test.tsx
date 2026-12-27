@@ -51,7 +51,8 @@ describe("Aparência (D-196)", () => {
   it("one colour for the whole app replaces the route's palette, and back", async () => {
     const user = userEvent.setup();
     renderPage();
-    expect(root.dataset.section).toBe("mapas");
+    // D-310: one blue on every screen is the default.
+    expect(root.dataset.section).toBe("processos");
 
     await user.click(screen.getByRole("radio", { name: t.colors.violeta }));
     expect(screen.getByRole("radio", { name: t.colors.violeta })).toHaveAttribute("aria-checked", "true");
@@ -65,15 +66,16 @@ describe("Aparência (D-196)", () => {
   it("is one tab stop, and the arrows move the choice", async () => {
     const user = userEvent.setup();
     renderPage();
-    const route = screen.getByRole("radio", { name: t.colors.route });
-    expect(route).toHaveAttribute("tabindex", "0");
-    expect(screen.getByRole("radio", { name: t.colors.azul })).toHaveAttribute("tabindex", "-1");
-    route.focus();
+    const radio = (color: keyof typeof t.colors) => screen.getByRole("radio", { name: t.colors[color] });
+    expect(radio("azul")).toHaveAttribute("tabindex", "0");
+    expect(radio("route")).toHaveAttribute("tabindex", "-1");
+    radio("azul").focus();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("radio", { name: t.colors.azul })).toHaveFocus();
-    expect(screen.getByRole("radio", { name: t.colors.azul })).toHaveAttribute("aria-checked", "true");
-    await user.keyboard("{ArrowLeft}{ArrowLeft}");
-    expect(screen.getByRole("radio", { name: t.colors.terracota })).toHaveFocus();
+    expect(radio("verde-azulado")).toHaveFocus();
+    expect(radio("verde-azulado")).toHaveAttribute("aria-checked", "true");
+    // The ends meet: back past the first is the last.
+    await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    expect(radio("terracota")).toHaveFocus();
   });
 
   it("contrast and motion write the attributes the CSS reads", async () => {
@@ -89,14 +91,14 @@ describe("Aparência (D-196)", () => {
     expect(root.dataset.contrast).toBeUndefined();
   });
 
-  it("offers the light rail, and back to the dark default (D-236b)", async () => {
+  it("offers the dark rail, and back to the light default (D-310)", async () => {
     const user = userEvent.setup();
     renderPage();
     const rail = screen.getByRole("group", { name: t.railTitle });
-    await user.click(within(rail).getByRole("button", { name: t.rail.light }));
-    expect(root.dataset.rail).toBe("light");
     await user.click(within(rail).getByRole("button", { name: t.rail.dark }));
     expect(root.dataset.rail).toBeUndefined();
+    await user.click(within(rail).getByRole("button", { name: t.rail.light }));
+    expect(root.dataset.rail).toBe("light");
   });
 
   it("sets the table density for every table", async () => {
@@ -134,14 +136,14 @@ describe("Aparência (D-196)", () => {
     });
 
     it("sends a change to the account and says so, without asking for a Save button", async () => {
-      account.get.mockResolvedValue({ color: "route", contrast: "standard", motion: "standard", rail: "dark", saved: false });
+      account.get.mockResolvedValue({ color: "azul", contrast: "standard", motion: "standard", rail: "light", saved: false });
       account.put.mockResolvedValue({});
       const user = userEvent.setup();
       renderSynced();
       expect(await screen.findByText(t.syncIdle)).toBeInTheDocument();
       const rail = screen.getByRole("group", { name: t.railTitle });
-      await user.click(within(rail).getByRole("button", { name: t.rail.light }));
-      await waitFor(() => expect(account.put).toHaveBeenCalledWith({ color: "route", contrast: "standard", motion: "standard", rail: "light", ambience: "engenharia" }));
+      await user.click(within(rail).getByRole("button", { name: t.rail.dark }));
+      await waitFor(() => expect(account.put).toHaveBeenCalledWith({ color: "azul", contrast: "standard", motion: "standard", rail: "dark", ambience: "engenharia" }));
       expect(await screen.findByText(t.syncSaved)).toBeInTheDocument();
     });
 
