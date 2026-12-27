@@ -73,6 +73,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # O repositório é público, e o log mostra o `env:` de cada passo. Lê o
+      # e-mail do arquivo do evento, e não por `env:`, para mascarar antes de
+      # ele aparecer. A lista de conceder/revogar é mascarada um a um.
+      - name: Esconder o e-mail no log
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+              typed = (json.load(event).get("inputs") or {}).get("email") or ""
+          for value in {typed.strip(), *re.split(r"[\s,;]+", typed)} - {""}:
+              print("::add-mask::" + value)
+          PY
+
       - name: Preparar Python
         uses: actions/setup-python@v7
         with:

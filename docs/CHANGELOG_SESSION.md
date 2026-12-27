@@ -120,6 +120,21 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 269 — 26/12/26 — JARVIS em produção e e-mail fora do log público
+
+**O que mudou.** O JARVIS foi importado em produção em 26/12/2026: 1881 cristais 3D (12101 valores) e 1103 cristais 2D (3200 valores).
+A demonstração (678 materiais) e a Wikidata (101) não mudaram. Os cristais seguem o filtro da D-309.
+
+**Cópia do banco.** O plano do Neon só guarda um snapshot manual, e ele já era o de antes da Wikidata. A cópia de antes do JARVIS é o
+branch `antes-import-jarvis-2026-12-26` do Neon.
+
+**Tempo.** A importação levou 83 minutos, porque grava linha a linha. Cada pacote é uma transação só.
+
+**Log público.** O repositório é público, e o log mostrava o e-mail digitado em Administração do banco. O passo "Esconder o e-mail no log"
+agora mascara o campo antes de ele aparecer. Os logs antigos não mudam.
+
+---
+
 ## Sessão 268 — 24/12/26 — Filtro dos cristais calculados (D-309) e Wikidata em produção
 
 **O que mudou.** Os cristais do JARVIS ficam fora de listas, mapas, seleções e painel até alguém pedir. As telas dizem quantos ficaram de
