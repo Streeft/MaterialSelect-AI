@@ -20,10 +20,10 @@ class AppearanceIn(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    color: AppColor = "route"
+    color: AppColor = "azul"
     contrast: ContrastLevel = "standard"
     motion: MotionPreference = "standard"
-    rail: RailPreference = "dark"
+    rail: RailPreference = "light"
     #: D-298. ``None`` is "this client did not say" (one that predates the field, or an account
     #: whose row does): the write then leaves the stored ambience alone, and the device keeps its own.
     ambience: Ambience | None = None

@@ -1501,15 +1501,15 @@
   transform: none;
 }
 
-/* D-236b: "Barra lateral clara", chosen in Aparência. Only in the light theme —
- * in the dark theme the rail is already the page's own dark surface — and only
- * inside the frame (`[data-surface="rail"]`), so the landing, which also wears
- * `bg-rail`, stays dark. One step deeper than the page (`--well`), like Notion's
- * sidebar. Measured on 233 228 219: ink 13.8:1, muted 6.3:1, subtle 4.8:1,
- * eyebrow 5.5:1 (11 px, ≥ 4.5:1). `--rail-edge` turns black because it is
- * only ever used as a translucent veil or hairline. */
+/* The light rail, the default since D-310 (an option since D-236b). Only in the
+ * light theme: in the dark theme the rail is already the page's own dark surface.
+ * Only inside the frame (`[data-surface="rail"]`), so the landing, which also
+ * wears `bg-rail`, stays dark. A cool grey one step under the white page.
+ * Measured on 245 247 250: ink 16.2:1, muted 7.4:1, subtle 5.6:1, eyebrow
+ * 6.4:1. `--rail-edge` turns black because it is only ever used as a
+ * translucent veil or hairline. */
 :root[data-rail="light"]:not([data-theme="dark"]) [data-surface="rail"] {
-  --rail: 233 228 219;
+  --rail: 245 247 250;
   --rail-ink: 23 26 33;
   --rail-ink-muted: 74 81 98;
   --rail-ink-subtle: 92 99 114;
@@ -1565,6 +1565,70 @@ aside[data-surface="rail"] .msds-rail-item {
   padding-top: 4px;
   padding-bottom: 4px;
 }
+/* D-310: a quieter rail. 13 px labels and 16 px glyphs, and the group names in
+ * sentence case: seven words in spaced capitals were the loudest thing on it. */
+aside[data-surface="rail"] .msds-rail-label { font-size: 13px; line-height: 20px; }
+aside[data-surface="rail"] nav ul { gap: 0; }
+aside[data-surface="rail"] .msds-rail-eyebrow { min-height: 28px; margin-bottom: 0; }
+aside[data-surface="rail"] .msds-rail-icon { width: 16px; height: 16px; }
+[data-surface="rail"] .msds-rail-eyebrow { font-size: 12px; letter-spacing: 0; text-transform: none; }
+[data-surface="rail"] .msds-icon-btn { background: transparent; box-shadow: none; }
+/* "Novo": the tonal button above every destination. */
+.ds-new-btn.msds-btn {
+  justify-content: flex-start; border-color: transparent; border-radius: var(--radius-control);
+  background: rgb(var(--m3-secondary-container)); color: rgb(var(--m3-on-secondary-container));
+}
+.ds-new-btn.msds-btn .msds-btn-label { flex: 1; text-align: left; }
+.ds-new-btn.chart-icon-btn {
+  background: rgb(var(--m3-secondary-container)); color: rgb(var(--m3-on-secondary-container));
+}
+
+/* D-310: the Início's lists. One line per item, a hairline between, no cards. */
+.ds-pill-tabs.msds-tablist { gap: 6px; border-bottom: 0; padding: 2px; }
+.ds-pill-tabs > .m3-ind { display: none; }
+.ds-pill-tabs .msds-tab {
+  margin: 0; padding: 5px 12px; border: 1px solid rgb(var(--m3-outline-variant)); border-radius: 9999px;
+  color: rgb(var(--ink));
+}
+.ds-pill-tabs .msds-tab::after { display: none; }
+.ds-pill-tabs .msds-tab:hover { background: rgb(var(--m3-on-surface) / 0.06); }
+.ds-pill-tabs .msds-tab[data-active="true"] {
+  border-color: transparent;
+  background: rgb(var(--m3-secondary-container)); color: rgb(var(--m3-on-secondary-container));
+}
+.ds-feed { border-top: 1px solid rgb(var(--edge-subtle)); }
+.ds-feed > li { border-bottom: 1px solid rgb(var(--edge-subtle)); }
+.ds-feed-row {
+  display: grid; grid-template-columns: 20px minmax(0, 5fr) minmax(0, 6fr) 88px; align-items: center;
+  column-gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: var(--shape-extra-small);
+  color: rgb(var(--ink)); font-size: 13px; line-height: 18px;
+}
+.ds-feed-row:hover { background: rgb(var(--m3-on-surface) / 0.05); }
+.ds-feed-row:focus-visible { outline: 2px solid rgb(var(--m3-primary)); outline-offset: -2px; }
+.ds-feed-icon { width: 18px; height: 18px; color: rgb(var(--ink-muted)); }
+.ds-feed-main { display: grid; min-width: 0; }
+.ds-feed-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.ds-feed-row:hover .ds-feed-name { color: rgb(var(--accent)); text-decoration: underline; }
+.ds-feed-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: rgb(var(--ink-muted)); }
+.ds-feed-reason { color: rgb(var(--ink-muted)); }
+.ds-feed-kind { text-align: right; color: rgb(var(--ink-muted)); }
+@media (max-width: 639px) {
+  .ds-feed-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .ds-feed-reason { grid-row: 2; grid-column: 2 / -1; font-size: 12px; line-height: 16px; }
+  .ds-feed-reason:empty { display: none; }
+  .ds-feed-name { white-space: normal; }
+}
+.ds-home-box {
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px;
+  border: 1px solid rgb(var(--m3-outline)); border-radius: 16px; background: rgb(var(--surface-panel));
+}
+.ds-home-box:focus-within { outline: 2px solid rgb(var(--m3-primary)); outline-offset: 0; border-color: rgb(var(--m3-primary)); }
+.ds-home-search-input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: rgb(var(--ink)); font: 400 16px/1.5 var(--font-sans);
+}
+.ds-home-search-input:focus { outline: none; }
+.ds-home-search-input::placeholder { color: rgb(var(--ink-muted)); }
+
 /* The drawer keeps taller rows for the thumb, but not the 38 px of before:
  * 18 of those are 684 px, more than a 667 px phone has. */
 div[data-surface="rail"] .msds-rail-item {
@@ -2299,9 +2363,9 @@ div[data-surface="rail"] .msds-rail-item {
  * box reads as something to type into; the suggestions are M3 assist chips. */
 .m3-composer-input {
   width: 100%; min-height: 96px; resize: none; padding: 18px 22px;
-  border: 1px solid rgb(var(--m3-outline)); border-radius: 28px;
-  background: rgb(var(--m3-surface-container-high)); color: rgb(var(--m3-on-surface));
-  font: 400 17px/1.5 var(--font-sans);
+  border: 1px solid rgb(var(--m3-outline)); border-radius: 16px;
+  background: rgb(var(--surface-panel)); color: rgb(var(--m3-on-surface));
+  font: 400 16px/1.5 var(--font-sans);
   transition: border-color var(--motion-effects-dur) var(--motion-effects);
 }
 .m3-composer-input::placeholder { color: rgb(var(--m3-on-surface-variant)); }

@@ -3,6 +3,7 @@ import { act, render, within } from "@testing-library/react";
 import { screen } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SnackbarProvider } from "@/components/ui/Snackbar";
 import { AppSidebar } from "./AppSidebar";
 import { DocumentTitle } from "./DocumentTitle";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
@@ -57,7 +58,11 @@ vi.mock("@/lib/api", () => ({
 
 function renderWithClient(node: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <SnackbarProvider>{node}</SnackbarProvider>
+    </QueryClientProvider>,
+  );
 }
 
 /** The desktop rail: the drawer is not rendered until opened. */

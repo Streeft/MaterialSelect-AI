@@ -36,13 +36,13 @@ class UserAppearance(Base):
         ForeignKey("user.id", ondelete="CASCADE"), primary_key=True
     )
     #: ``route`` or one of the app colours (``AppColor``).
-    color: Mapped[str] = mapped_column(String(16), nullable=False, default="route")
+    color: Mapped[str] = mapped_column(String(16), nullable=False, default="azul")
     #: ``standard`` | ``medium`` | ``high``.
     contrast: Mapped[str] = mapped_column(String(16), nullable=False, default="standard")
     #: ``standard`` | ``reduced``.
     motion: Mapped[str] = mapped_column(String(16), nullable=False, default="standard")
     #: ``dark`` | ``light``.
-    rail: Mapped[str] = mapped_column(String(16), nullable=False, default="dark")
+    rail: Mapped[str] = mapped_column(String(16), nullable=False, default="light")
     #: ``engenharia`` | ``oficina`` (D-298); ``NULL`` when the account never said.
     ambience: Mapped[str | None] = mapped_column(String(16), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(

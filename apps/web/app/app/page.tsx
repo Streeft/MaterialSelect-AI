@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ptBR } from "@/lib/i18n";
 import { Disclosure, InfoTip } from "@/components/ui";
 import { Greeting } from "@/components/home/Greeting";
-import { HomeComposer } from "@/components/home/HomeComposer";
+import { FirstUseGuide } from "@/components/home/FirstUseGuide";
+import { HomeBox } from "@/components/home/HomeBox";
+import { HomeFeed } from "@/components/home/HomeFeed";
 import { NewMenu } from "@/components/home/NewMenu";
-import { HomeBlocks } from "@/components/home/HomeBlocks";
 
 const t = ptBR.home;
 
@@ -24,16 +25,16 @@ const STEPS = [
 
 export default function HomePage() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       {/* D-86: one thing to do first, said once. D-195: it is a box to write in,
           the way a Google app starts, and the study opens with it filled in. */}
-      <section aria-labelledby="home-title" className="m3-home-hero max-w-3xl space-y-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Greeting />
+      <section aria-labelledby="home-title" className="mx-auto w-full max-w-3xl space-y-4 lg:pt-6">
+        <div className="flex flex-col items-center gap-1 text-center">
+          {/* D-310: on a wide screen "Novo" is the first thing in the menu. */}
+          <div className="self-end lg:hidden">
             <NewMenu />
           </div>
-          <p className="font-mono text-2xs uppercase tracking-eyebrow text-brand-700">{ptBR.appName}</p>
+          <Greeting />
           <div className="flex items-center gap-1">
             <h1 id="home-title" className="text-display text-ink">
               {t.composer.title}
@@ -41,10 +42,12 @@ export default function HomePage() {
             <InfoTip label={t.composer.title}>{t.lead}</InfoTip>
           </div>
         </div>
-        <HomeComposer />
+        <HomeBox />
       </section>
 
-      <HomeBlocks />
+      <HomeFeed />
+
+      <FirstUseGuide />
 
       {/* The method, one click away rather than the first thing on the page:
           each step is still a door into the wizard at that step. */}

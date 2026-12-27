@@ -5,6 +5,7 @@ import { render } from "@testing-library/react";
 import { screen } from "shadow-dom-testing-library";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SnackbarProvider } from "@/components/ui/Snackbar";
 import { AppSidebar } from "./AppSidebar";
 import { BottomNav } from "./BottomNav";
 import { ptBR } from "@/lib/i18n";
@@ -57,7 +58,11 @@ const globalsCss = readFileSync(resolve(__dirname, "../../app/globals.css"), "ut
 
 function renderWithClient(node: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <SnackbarProvider>{node}</SnackbarProvider>
+    </QueryClientProvider>,
+  );
 }
 
 beforeEach(() => {

@@ -27,6 +27,7 @@ import {
   type NavEntry,
 } from "@/lib/navMemory";
 import { useTitleOverride } from "@/lib/pageTitle";
+import { NewMenu } from "@/components/home/NewMenu";
 import { IconButton, SlidingIndicator, ThemeToggle, useSlidingIndicator } from "@/components/ui";
 import { useFocusTrap } from "@/components/ui/focusTrap";
 import {
@@ -774,12 +775,13 @@ export function AppSidebar() {
         id="navegacao-lateral"
         data-surface="rail"
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col gap-2 bg-rail px-3 py-3 transition-[width] ease-emphasized duration-slow lg:flex",
-          collapsed ? "w-[68px]" : "w-64",
+          "sticky top-0 hidden h-screen shrink-0 flex-col gap-2 border-r border-rail-edge/10 bg-rail px-3 py-3 transition-[width] ease-emphasized duration-slow lg:flex",
+          collapsed ? "w-[68px]" : "w-56",
         )}
       >
         <div className={cn("flex flex-col gap-2", collapsed && "items-center")}>
           <BrandLink pathname={pathname} collapsed={collapsed} />
+          <NewMenu rail collapsed={collapsed} />
         </div>
 
         <nav
@@ -872,6 +874,7 @@ export function AppSidebar() {
                 onClick={() => setOpen(false)}
               />
             </div>
+            <NewMenu rail />
             {/* D-202: the list scrolls inside the panel, not the panel itself, so the
                 brand, the close button and the footer stay in place and the last
                 group ("Administrar") is reachable on a short phone. */}
