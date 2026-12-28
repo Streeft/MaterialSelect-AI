@@ -95,6 +95,28 @@ class ProcessRepository:
         )
         return self.db.execute(stmt).scalars().unique().one_or_none()
 
+    def active_process_link(self, process_id: int) -> tuple[str, str] | None:
+        """``(name, slug)`` of a process still in the catalogue, or nothing."""
+        stmt = select(Process.name, Process.slug).where(
+            Process.id == process_id, Process.is_active.is_(True)
+        )
+        row = self.db.execute(stmt).first()
+        return (row[0], row[1]) if row else None
+
+    def active_materials_of(self, process_id: int) -> list[tuple[int, str]]:
+        """``(id, name)`` of the active materials linked to one process.
+
+        Asked only for the reader's own process (D-320), whose links were written
+        by them, so every material here is one they could read.
+        """
+        stmt = (
+            select(Material.id, Material.name)
+            .join(MaterialProcess, MaterialProcess.material_id == Material.id)
+            .where(MaterialProcess.process_id == process_id, Material.is_active.is_(True))
+            .order_by(Material.name)
+        )
+        return [(row[0], row[1]) for row in self.db.execute(stmt).all()]
+
     def material_counts_by_process(self) -> dict[int, int]:
         """How many active materials each process applies to — one statement, not
         one per process.

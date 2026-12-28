@@ -125,6 +125,7 @@ import type {
   ProcessClass,
   ProcessClassDetail,
   ProcessDetail,
+  ProcessIn,
   ProcessMatrix,
   OrdinalProperty,
   OrdinalScale,
@@ -823,6 +824,34 @@ export function listProcessAttributes(): Promise<ProcessAttribute[]> {
 /** One process with its attributes and their provenance — the datasheet (P1-4). */
 export function getProcess(slug: string): Promise<ProcessDetail> {
   return request<ProcessDetail>(`/api/processes/${encodeURIComponent(slug)}`);
+}
+
+/** Create a process of the reader's own (D-320). */
+export function createProcess(payload: ProcessIn): Promise<ProcessDetail> {
+  return request<ProcessDetail>(`/api/processes`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Replace one of the reader's own processes (D-320). */
+export function updateProcess(slug: string, payload: ProcessIn): Promise<ProcessDetail> {
+  return request<ProcessDetail>(`/api/processes/${encodeURIComponent(slug)}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Copy any process the reader can open into an editable one of their own (D-320). */
+export function duplicateProcess(slug: string): Promise<ProcessDetail> {
+  return request<ProcessDetail>(`/api/processes/${encodeURIComponent(slug)}/duplicar`, {
+    method: "POST",
+  });
+}
+
+/** Withdraw one of the reader's own processes (D-320). */
+export function deleteProcess(slug: string): Promise<void> {
+  return request<void>(`/api/processes/${encodeURIComponent(slug)}`, { method: "DELETE" });
 }
 
 /** One process family as a record: prose, breadcrumb, subfolders, processes (P1-4). */

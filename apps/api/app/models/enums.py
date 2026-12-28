@@ -150,6 +150,7 @@ class AuditEntityType(str, enum.Enum):
     """
 
     MATERIAL = "material"
+    PROCESS = "process"
     MATERIAL_CLASS = "material_class"
     PROPERTY_DEFINITION = "property_definition"
     PERFORMANCE_INDEX = "performance_index"

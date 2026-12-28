@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNotebook } from "@/lib/api";
 import { ptBR } from "@/lib/i18n";
+import { processoText } from "@/lib/i18n-processo";
 import { MenuButton, MenuItem } from "@/components/ui";
 import { IconPlus } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -46,6 +47,7 @@ export function NewMenu({ rail = false, collapsed = false }: { rail?: boolean; c
     >
       <MenuItem onSelect={() => router.push("/app/selecao")}>{t.study}</MenuItem>
       <MenuItem onSelect={() => router.push("/app/materiais/novo")}>{t.material}</MenuItem>
+      <MenuItem onSelect={() => router.push("/app/processos/novo")}>{processoText.create}</MenuItem>
       <MenuItem onSelect={() => notebook.mutate()}>{t.notebook}</MenuItem>
     </MenuButton>
   );

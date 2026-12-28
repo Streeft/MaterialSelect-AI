@@ -23,7 +23,7 @@ def _a_process(db_session: Session) -> Process:
 
 def test_the_space_starts_empty_and_says_so_in_three_lists(client) -> None:
     body = client.get("/api/my-records").json()
-    assert body == {"favorites": [], "recents": [], "own_records": []}
+    assert body == {"favorites": [], "recents": [], "own_records": [], "own_processes": []}
 
 
 def test_starring_a_material_puts_it_in_the_favourites(client, db_session: Session) -> None:

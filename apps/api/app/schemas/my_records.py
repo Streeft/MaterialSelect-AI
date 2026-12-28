@@ -45,3 +45,6 @@ class MyRecordsOut(BaseModel):
     own_records: list[MaterialListItem] = Field(
         default=[], description="Os materiais que este usuário cadastrou para si"
     )
+    own_processes: list[ProcessOut] = Field(
+        default=[], description="Os processos que este usuário criou ou duplicou (D-320)"
+    )

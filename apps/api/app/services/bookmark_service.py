@@ -82,6 +82,13 @@ class BookmarkService:
                 key=lambda item: item.id,
                 reverse=True,
             ),
+            own_processes=[
+                ProcessService.process_to_out(p, counts.get(p.id, 0))
+                for p in sorted(
+                    self.process_repo.list_active_processes(), key=lambda p: p.id, reverse=True
+                )
+                if p.owner_id == self.user.id
+            ],
         )
 
     # --- write ------------------------------------------------------------

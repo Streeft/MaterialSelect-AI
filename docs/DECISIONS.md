@@ -17139,3 +17139,36 @@ adormecendo por conta própria e acorda em cerca de meio segundo.
 **A conferir depois do deploy:** o tempo do primeiro acesso após a ociosidade. Para desfazer, `"stop"` no `fly.toml` e novo deploy.
 
 **Migração:** nenhuma. Pede o workflow **Deploy da API**.
+
+---
+
+## D-320 — Processo próprio
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor em 26/12/2026 (FL-e do TODO).
+
+**Contexto.** Um material próprio existe desde a D-62. Um processo, não: nenhum nascia nem se editava no app. Quem precisava de um
+processo do seu laboratório ficava sem ele na seleção, na matriz e nos mapas.
+
+**Decisão.**
+
+1. **O processo ganha dono.** `process.owner_id` vazio é o catálogo comum; preenchido, só o dono vê. `copied_from_id` diz de qual foi copiado.
+2. **O filtro de dono é um só, na sessão do banco.** `app/repositories/process_visibility.py` acrescenta a condição a todo SELECT que
+   toca `Process`: entidade, coluna, junção, subconsulta e relação. O processo é lido em cerca de 25 consultas, e uma esquecida
+   mostraria o registro de outra pessoa. Sessão que não diz quem lê só enxerga o catálogo comum.
+3. **Comando de operador vê tudo, e diz isso.** A limpeza de demonstração e o importador usam `every_process_owner`. A cópia de um
+   processo de demonstração também é demonstração e sai na limpeza.
+4. **Duplicar vale para qualquer processo visível**, inclusive o do catálogo comum. No material não vale (D-122), porque lá existe
+   o "Criar cópia própria". A cópia leva valores, unidades, fontes, qualidade e materiais, sem recalcular nada.
+5. **Editar e excluir só no próprio.** O do catálogo é recusado com o motivo. O de outra pessoa responde 404, igual ao que não existe.
+6. **O formato do valor é o do atributo**, nunca escolhido por quem digita. A conversão é de `units.py`. Em branco não entra;
+   "Dado ausente" é uma marca, nunca zero.
+7. **Tudo fica na auditoria**, e só o dono lê os eventos do seu processo.
+
+**Alternativas.** Um filtro escrito em cada consulta, como no material. Fica descartado aqui: são muitas, e o erro seria silencioso.
+
+**Limites.** Excluir tira o processo de circulação (`is_active`), sem apagar a linha. O endereço de um processo próprio não muda
+quando o nome muda.
+
+**Migração:** `d320a1b2c3d4`, aditiva. A volta apaga os processos próprios, porque sem dono eles virariam de todos. Pede o workflow **Deploy da API**.

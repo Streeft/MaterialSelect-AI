@@ -3,14 +3,13 @@
 Requires login but not project scoping — the process catalogue is shared
 reference data, exactly like the material taxonomy (see ``app.dependencies``).
 
-Read-only: nothing here writes. The demo universe comes from the seed, and a
-hand-editable process catalogue is its own piece of work, with the audit trail
-the material catalogue has.
+The shared catalogue is read-only here. What is written is the caller's **own**
+process (D-320): created from scratch or duplicated, visible to them alone.
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
@@ -21,9 +20,11 @@ from app.schemas.process import (
     ProcessClassDetailOut,
     ProcessClassOut,
     ProcessDetailOut,
+    ProcessIn,
     ProcessMatrixOut,
     ProcessOut,
 )
+from app.services.process_record_service import ProcessRecordService
 from app.services.process_service import ProcessService
 
 router = APIRouter(prefix="/processes", tags=["processes"])
@@ -94,3 +95,44 @@ def get_process(
 ) -> ProcessDetailOut:
     """One process with its attributes and their provenance — the process datasheet."""
     return ProcessService(db).get_process(slug)
+
+
+# --- the caller's own processes (D-320) ------------------------------------
+
+
+@router.post("", response_model=ProcessDetailOut, status_code=status.HTTP_201_CREATED)
+def create_process(
+    payload: ProcessIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> ProcessDetailOut:
+    """Create a process of the caller's own."""
+    return ProcessRecordService(db, user).create(payload)
+
+
+@router.post(
+    "/{slug}/duplicar", response_model=ProcessDetailOut, status_code=status.HTTP_201_CREATED
+)
+def duplicate_process(
+    slug: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> ProcessDetailOut:
+    """Copy any process the caller can read into an editable one of their own."""
+    return ProcessRecordService(db, user).duplicate(slug)
+
+
+@router.put("/{slug}", response_model=ProcessDetailOut)
+def update_process(
+    slug: str,
+    payload: ProcessIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> ProcessDetailOut:
+    """Replace one of the caller's own processes."""
+    return ProcessRecordService(db, user).update(slug, payload)
+
+
+@router.delete("/{slug}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_process(
+    slug: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> Response:
+    """Withdraw one of the caller's own processes."""
+    ProcessRecordService(db, user).withdraw(slug)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

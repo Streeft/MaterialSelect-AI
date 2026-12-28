@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.models.enums import BetterDirection, DataQuality, ProcessAttributeKind
 
@@ -38,6 +38,8 @@ class ProcessOut(BaseModel):
     class_slug: str
     description: str | None = None
     is_demo: bool = True
+    #: D-320: the reader's own record — the only kind the app edits.
+    is_own_record: bool = False
     material_count: int = 0
 
 
@@ -155,6 +157,20 @@ class ProcessAttributeValueOut(BaseModel):
     is_missing: bool = False
 
 
+class ProcessLinkOut(BaseModel):
+    """A process named just enough to link to it."""
+
+    name: str
+    slug: str
+
+
+class ProcessMaterialOut(BaseModel):
+    """A material named just enough to link to it."""
+
+    id: int
+    name: str
+
+
 class ProcessDetailOut(ProcessOut):
     """A process with its attributes — the process datasheet (P0-4).
 
@@ -164,6 +180,45 @@ class ProcessDetailOut(ProcessOut):
     """
 
     attributes: list[ProcessAttributeValueOut] = []
+    #: The process this one was duplicated from, while the reader can still open it.
+    copied_from: ProcessLinkOut | None = None
+    #: The materials it applies to, by name. Only for an own record, which is the
+    #: one whose links are edited; the shared catalogue sends the count.
+    materials: list[ProcessMaterialOut] = []
+
+
+class ProcessAttributeValueIn(BaseModel):
+    """One value typed into the form of an own process (D-320).
+
+    The shape read is the attribute's own ``kind``: ``value`` for a scalar,
+    ``value_min``/``value_max`` for an envelope, ``labels`` for a discrete one.
+    ``is_missing`` records a declared absence, never a zero.
+    """
+
+    attribute_slug: str
+    is_missing: bool = False
+    value: float | None = Field(default=None, allow_inf_nan=False)
+    value_min: float | None = Field(default=None, allow_inf_nan=False)
+    value_max: float | None = Field(default=None, allow_inf_nan=False)
+    value_typical: float | None = Field(default=None, allow_inf_nan=False)
+    unit: str | None = Field(default=None, max_length=60)
+    labels: list[str] = []
+    uncertainty: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    measurement_condition: str | None = Field(default=None, max_length=200)
+    notes: str | None = Field(default=None, max_length=500)
+    source_label: str | None = Field(default=None, max_length=160)
+    data_quality: DataQuality = DataQuality.ESTIMADO
+
+
+class ProcessIn(BaseModel):
+    """The whole form of an own process, for creating and for replacing."""
+
+    name: str = Field(min_length=1, max_length=200)
+    class_id: int
+    description: str | None = Field(default=None, max_length=1000)
+    values: list[ProcessAttributeValueIn] = Field(default=[], max_length=100)
+    #: Left out on an edit, the links stay as they are.
+    material_ids: list[int] | None = Field(default=None, max_length=5000)
 
 
 class ProcessMatrixColumnOut(BaseModel):

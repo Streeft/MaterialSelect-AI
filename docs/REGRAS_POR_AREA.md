@@ -206,6 +206,11 @@ usa os dois; uma legenda gerada no servidor usa `friendly_label`. KaTeX roda com
 
 ## Processos (D-57, D-59, D-192, D-219, D-254)
 
+**D-320: processo próprio.** `process.owner_id` vazio é o catálogo comum. O filtro de dono é um só,
+em `app/repositories/process_visibility.py`, e vale para todo SELECT da sessão: não escreva outro numa
+consulta. Sessão nova que lê processo em nome de alguém chama `bind_process_viewer`; sem isso, só vê o
+catálogo comum. Comando de operador que precisa de todos usa `every_process_owner`.
+
 **D-219: matriz e filtros por capacidade são do backend.** `GET /api/processes/matrix`
 devolve a junção material × processo por **família raiz de material** e aplica
 massa, espessura (a faixa do processo **alcança** o valor, regra do envelope) e
