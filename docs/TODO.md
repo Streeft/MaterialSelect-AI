@@ -327,7 +327,7 @@ Seleção guiada e página `/app/glossario`~~. Resíduos:
     curta do P1-4; família sem nota lê "Sem nota para esta família".
   - **SN-c — famílias do bundle oficial.** ▃ Classes que o D-102 trouxer aparecem
     como "Sem nota para esta família"; o canário de cobertura só cobre `seed.CLASSES`.
-- Imagem de família continua pendente (exige imagem com licença própria).
+- ~~Imagem de família~~ ✔ desenho próprio das cinco famílias (D-323).
 
 **Gráfico de Ragone das baterias (lacuna do EduPack; [D-145](DECISIONS.md), Sessão 100).** ✔
 Entregue: ~~`GET /api/baterias/ragone` (pontos do catálogo, eixos log, linhas de iso-tempo E = P·t e

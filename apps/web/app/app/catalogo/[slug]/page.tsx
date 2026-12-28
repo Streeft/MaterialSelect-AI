@@ -13,6 +13,7 @@ import { FamilyProseCard } from "@/components/browse/FamilyProse";
 import { FileCabinet } from "@/components/workshop/FileCabinet";
 import { useAmbience } from "@/lib/ambience";
 import { FamilyNote } from "@/components/glossary/FamilyNote";
+import { FamilyDrawing } from "@/components/illustrations/FamilyDrawing";
 import {
   Breadcrumb,
   ButtonLink,
@@ -165,6 +166,9 @@ function MaterialFamilyContent() {
         {data.description ? (
           <p className="max-w-prose text-body text-ink">{data.description}</p>
         ) : null}
+
+        {/* D-323: a subfamily is built like the family it belongs to. */}
+        <FamilyDrawing slug={data.ancestors[0]?.slug ?? data.slug} />
 
         {/* D-151: the conceptual note for this class, folded, as on the
             material sheet; the same query the sheet and the glossary use. */}

@@ -17233,3 +17233,26 @@ abrir o app. Duas mudanças da mesma lista ao mesmo tempo, em dois aparelhos: va
 seguem no aparelho.
 
 **Migração:** `d322a1b2c3d4`, aditiva. Pede o workflow **Deploy da API**.
+
+---
+
+## D-323 — Um desenho por família de materiais
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências (era o resíduo "imagem de família" da D-151).
+
+**Contexto.** Faltava imagem de família porque ela exigia licença própria.
+
+**Decisão.**
+
+1. **O projeto desenha as suas.** `apps/web/scripts/family_drawings.py` gera a geometria dos cinco desenhos (metais, cerâmicas,
+   polímeros, elastômeros e compósitos) e a grava em `lib/familyDrawings.ts`. É obra original, sob a licença MIT do repositório.
+2. **O desenho mostra a estrutura por dentro**, que é o que explica a família: grãos, poros e trinca, cadeias, ligações, fibras.
+   Não é foto de peça, porque uma peça sugere um material e um uso.
+3. **Não mede nada.** Sem valor, sem escala, e a legenda diz "Desenho fora de escala". A geometria não vem de dado de material.
+4. **Usa as cores do tema**, claro ou escuro, e tem descrição para quem usa leitor de tela.
+5. **Onde aparece:** na página da família, à vista, e na nota da família no glossário. Uma subfamília mostra o desenho da família de
+   topo. Família sem desenho não mostra nada.
+
+**Migração:** nenhuma. Só a web muda.
