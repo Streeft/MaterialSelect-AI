@@ -17086,3 +17086,34 @@ em `next dev`.
 **Não era defeito:** o registro do `sw.js` falha só no navegador embutido do Claude. Num Chromium comum ele instala e fica ativo.
 
 **Migração:** nenhuma. Só o site muda.
+
+---
+
+## D-319 — A máquina ociosa da API é suspensa, não desligada
+
+**Data:** 28/12/2026
+
+**Status:** aprovado pelo autor. Revê só o modo de parada da D-284: a máquina ociosa continua sem custo de CPU e memória.
+
+**Contexto.** Quem chegava depois de um tempo sem uso ficava 7 a 9 segundos em "Verificando sessão…". Pelos registros de 28/12
+(UTC), a máquina foi chamada às 05:44:32 e ligou em 0,6 s, mas o banco só foi procurado às 05:44:41 e acordou em 0,5 s. Os cerca de
+8 s do meio são o Python carregando a API numa CPU compartilhada. Às 05:01 foram 7 s. Com a máquina ligada, a resposta leva de
+0,15 a 0,45 s.
+
+**Decisão.**
+
+1. **`auto_stop_machines = "suspend"`.** O Fly guarda a memória da máquina e ela volta de onde parou, em algumas centenas de
+   milissegundos, segundo a documentação deles. A cobrança é a mesma da máquina desligada: só armazenamento.
+2. **Tolerância de 30 s no login.** O relógio pode voltar alguns segundos atrasado até o NTP corrigir. Sem margem, o token que o
+   Google acabou de emitir é recusado como "usado cedo demais". Token vencido, ou emitido muito à frente, segue recusado.
+
+**O que já estava pronto.** `NullPool` (D-227) não guarda conexão entre requisições, então nenhuma volta quebrada da suspensão.
+
+**Limites.** Há partida completa depois de cada deploy, de manutenção do Fly ou se a cópia da memória se perder. O Neon segue
+adormecendo por conta própria e acorda em cerca de meio segundo.
+
+**Alternativas.** Manter a máquina sempre ligada traz de volta o custo que a D-284 cortou.
+
+**A conferir depois do deploy:** o tempo do primeiro acesso após a ociosidade. Para desfazer, `"stop"` no `fly.toml` e novo deploy.
+
+**Migração:** nenhuma. Pede o workflow **Deploy da API**.

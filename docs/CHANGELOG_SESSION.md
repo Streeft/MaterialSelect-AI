@@ -120,6 +120,12 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 280 — 28/12/26 — A API volta mais rápido (D-319)
+
+- A máquina ociosa passa a ser suspensa em vez de desligada. O custo é o mesmo, e a API volta já carregada.
+- O login aceita até 30 s de diferença de relógio, que a volta da suspensão pode causar.
+- Pede o Deploy da API. O tempo do primeiro acesso será medido depois dele.
+
 ## Sessão 278 — 28/12/26 — Tema perdido na abertura (D-317)
 
 - Em 6% das aberturas a página pública era remontada sem o tema escolhido. Os scripts de aparência saíram do `<head>`: 0 erros em 152.

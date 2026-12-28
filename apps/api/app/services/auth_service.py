@@ -139,9 +139,18 @@ class _HttpxTransportRequest(GoogleAuthRequest):
         raise AssertionError("unreachable")  # pragma: no cover
 
 
+# D-319: a Fly machine back from "suspend" may run a few seconds behind until NTP
+# corrects its clock. Without this margin, google-auth refuses the token Google has
+# just issued as "used too early", and the login fails.
+CLOCK_SKEW_SECONDS = 30
+
+
 def _default_verify_id_token(id_token_jwt: str, client_id: str) -> dict[str, Any]:
     return google_id_token.verify_oauth2_token(
-        id_token_jwt, _HttpxTransportRequest(), audience=client_id
+        id_token_jwt,
+        _HttpxTransportRequest(),
+        audience=client_id,
+        clock_skew_in_seconds=CLOCK_SKEW_SECONDS,
     )
 
 
