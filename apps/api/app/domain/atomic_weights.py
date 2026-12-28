@@ -10,8 +10,8 @@ change with the catalogue and nobody curates it per material.
 "Standard atomic weights of the elements 2021 (IUPAC Technical Report)",
 *Pure Appl. Chem.* 94 (2022) 573–600, Table 2 (five significant figures; Li,
 B, S, Cl, Ar, Zn, Sr, Mo, Pb and a few others carry fewer, as published).
-Transcribed by hand; a reviewer should compare it against that table — the
-test ``test_atomic_weights`` pins a handful of values against the same table.
+Transcribed by hand. ``test_atomic_weights`` compares every element with NIST's own
+copy of the weights (SRD 144, the 2013 values and their margins; D-316).
 
 Elements with no standard atomic weight — no stable isotope and no
 characteristic terrestrial isotopic composition (Tc, Pm, Po, At, Rn, Fr, Ra,

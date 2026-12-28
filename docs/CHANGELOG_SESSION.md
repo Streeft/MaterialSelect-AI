@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 277 — 28/12/26 — SRD 144 conferido, sem importação (D-316)
+
+- A fonte só tem peso atômico e isótopos: nenhum material novo a importar.
+- `test_atomic_weights.py` compara a tabela da IUPAC do app com a do NIST: 84 elementos, nenhuma divergência.
+
 ## Sessão 276 — 27/12/26 — Ilustrações 3D (D-315)
 
 - Cristais em Metais e Cerâmicas, ensaio de tração em dois verbetes e painel aberto no Sintetizar, todos com "Ilustração, fora de escala".
