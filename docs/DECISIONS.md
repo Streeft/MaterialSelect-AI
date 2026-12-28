@@ -17037,3 +17037,24 @@ que recusa acesso automático.
 **Como refazer.** Os roteiros do Blender estão em `scripts/ilustracoes-3d/`.
 
 **Migração:** nenhuma. Só o site muda.
+
+---
+
+## D-316 — SRD 144 do NIST: conferido, sem importação
+
+**Data:** 28/12/2026
+
+**Status:** decidido pelo autor.
+
+**Contexto.** A D-311 aprovou a fonte antes de alguém ler o conteúdo. Ela traz peso atômico e isótopos dos 118 elementos, e nenhuma
+propriedade que sirva para escolher um material.
+
+**Decisão.**
+
+1. **Nada entra no catálogo.** Os pesos atômicos já estão em `app/domain/atomic_weights.py`, na edição de 2021 da IUPAC. O NIST publica a de
+   2013. Os isótopos não ajudam a selecionar material.
+2. **A fonte vira conferência.** A tabela do app foi digitada à mão. O teste `test_atomic_weights.py` compara os 84 elementos com peso
+   padrão no NIST, dentro da margem dele e do arredondamento da nossa. Os outros 34 estão ausentes nas duas.
+3. **Resultado:** nenhuma divergência.
+
+**Migração:** nenhuma. Não pede o Deploy da API.

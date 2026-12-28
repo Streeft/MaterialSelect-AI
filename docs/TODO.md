@@ -52,7 +52,8 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
   testados num banco temporário: JARVIS 3D (1881 cristais), JARVIS 2D (1103) e Wikidata (101 itens). A Wikidata
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
 - **Materials Project pela Wikidata:** ✔ em produção desde 27/12/2026 (D-314): 293 materiais e 1125 valores calculados.
-- **SRD 144, MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
+- **SRD 144:** ✔ conferido, sem importação (D-316). Só tem peso atômico e isótopos, e o app já tem os pesos, em edição mais nova.
+- **MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
 
