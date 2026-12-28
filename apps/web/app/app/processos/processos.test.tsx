@@ -249,7 +249,7 @@ vi.mock("@/lib/api", () => ({
   },
   listProcesses: () => Promise.resolve([fundicao, solda]),
   listProcessClasses: () => Promise.resolve(classes),
-  getProcess: () => Promise.resolve(detail),
+  getProcess: (slug: string) => Promise.resolve({ ...detail, slug }),
   getProcessClass: () => Promise.resolve(familyDetail),
   // P1-4: a ficha traz a estrela e anota a visita, então toda tela de registro
   // passa por estas quatro. O espaço vazio é o estado honesto aqui — o teste é
@@ -455,6 +455,35 @@ describe("a ficha do processo", () => {
     expect(within(trail).queryByShadowRole("link", { name: "Fundição" })).not.toBeInTheDocument();
     expect(within(trail).getByText("Fundição")).toHaveAttribute("aria-current", "page");
   });
+
+  // D-318: the animation is drawn only where it shows that very process.
+  it.each([
+    ["fundicao-areia", "fundicao"],
+    ["forjamento", "forjamento"],
+    ["forjamento-matriz-fechada", "forjamento"],
+    ["moldagem-injecao", "injecao"],
+    ["torneamento", "torneamento"],
+    ["usinagem-convencional", "torneamento"],
+  ] as const)("%s traz a ilustração %s", async (slug, figure) => {
+    route.pathname = `/app/processos/${slug}`;
+    route.slug = slug;
+    render(wrap(<ProcessDetailPage />));
+
+    expect(await screen.findByLabelText(ptBR.illustrations.clips[figure])).toBeInTheDocument();
+    expect(screen.getByRole("figure")).toHaveTextContent(ptBR.illustrations.notice);
+  });
+
+  it.each(["fundicao-sob-pressao", "forjamento-matriz-aberta", "moldagem-injecao-pos"])(
+    "%s fica sem ilustração, porque o desenho seria de outro processo",
+    async (slug) => {
+      route.pathname = `/app/processos/${slug}`;
+      route.slug = slug;
+      render(wrap(<ProcessDetailPage />));
+
+      await screen.findByText("Faixa de massa");
+      expect(screen.queryByRole("figure")).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe("a ficha da família de processo", () => {

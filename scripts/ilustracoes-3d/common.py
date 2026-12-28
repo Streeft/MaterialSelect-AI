@@ -174,7 +174,7 @@ def box(center, size, mat, bevel=0.02, parent=None):
 
 def render(scene, out_dir, frame):
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, f"{frame:04d}.png")
+    path = os.path.abspath(os.path.join(out_dir, f"{frame:04d}.png"))
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("FRAME", path, flush=True)

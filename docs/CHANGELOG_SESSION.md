@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 279 — 28/12/26 — Quatro processos em 3D (D-318)
+
+- Animações de fundição em areia, forjamento em matriz fechada, injeção e torneamento, nas fichas dos processos que elas mostram.
+- Mesmo `DidacticFigure` da D-315, sem componente novo. Roteiros em `scripts/ilustracoes-3d/`.
+
 ## Sessão 278 — 28/12/26 — Tema perdido na abertura (D-317)
 
 - Em 6% das aberturas a página pública era remontada sem o tema escolhido. Os scripts de aparência saíram do `<head>`: 0 erros em 152.

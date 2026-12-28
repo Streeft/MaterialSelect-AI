@@ -16,6 +16,10 @@ const CLIPS = {
   "cristal-diamante": { width: 720, height: 720 },
   tracao: { width: 1020, height: 1350 },
   sanduiche: { width: 1440, height: 1080 },
+  fundicao: { width: 960, height: 720 },
+  forjamento: { width: 960, height: 720 },
+  injecao: { width: 960, height: 540 },
+  torneamento: { width: 960, height: 720 },
 } as const;
 
 type ClipName = keyof typeof CLIPS;
@@ -26,6 +30,10 @@ const FIGURES = {
   ceramicas: { clips: ["cristal-diamante"], size: "max-w-60" },
   tracao: { clips: ["tracao"], size: "max-w-60" },
   sanduiche: { clips: ["sanduiche"], size: "max-w-sm" },
+  fundicao: { clips: ["fundicao"], size: "max-w-md" },
+  forjamento: { clips: ["forjamento"], size: "max-w-md" },
+  injecao: { clips: ["injecao"], size: "max-w-md" },
+  torneamento: { clips: ["torneamento"], size: "max-w-md" },
 } as const satisfies Record<string, { clips: readonly ClipName[]; size: string }>;
 
 export type FigureName = keyof typeof FIGURES;
