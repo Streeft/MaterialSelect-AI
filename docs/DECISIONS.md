@@ -17172,3 +17172,24 @@ processo do seu laboratório ficava sem ele na seleção, na matriz e nos mapas.
 quando o nome muda.
 
 **Migração:** `d320a1b2c3d4`, aditiva. A volta apaga os processos próprios, porque sem dono eles virariam de todos. Pede o workflow **Deploy da API**.
+
+---
+
+## D-321 — Mais quatro processos em 3D
+
+**Data:** 28/12/2026
+
+**Status:** pedido do autor. Estende a D-318.
+
+**Decisão.**
+
+1. **Quatro animações novas:** extrusão, laminação, solda MIG e fabricação por filamento fundido (FDM), cada uma na ficha do seu processo.
+2. **Só onde o desenho é aquele processo.** A extrusão mostrada é a de um perfil de metal, e a legenda diz isso, porque o processo do
+   catálogo também vale para polímeros. Extrusão de filme, por impacto e de cerâmica, as outras soldas e os outros processos aditivos
+   ficam sem figura.
+3. **Valem as regras da D-315 e da D-318:** nenhum valor, escala ou dimensão, legenda "Ilustração, fora de escala" e botão de pausar.
+   O brilho do metal quente é só um sinal visual, não uma temperatura.
+
+**Como refazer.** `processes_more.py` e `encode_processes.py`, em `scripts/ilustracoes-3d/`.
+
+**Migração:** nenhuma. Não pede o Deploy da API.

@@ -20,6 +20,10 @@ const CLIPS = {
   forjamento: { width: 960, height: 720 },
   injecao: { width: 960, height: 540 },
   torneamento: { width: 960, height: 720 },
+  extrusao: { width: 960, height: 720 },
+  laminacao: { width: 960, height: 720 },
+  solda: { width: 960, height: 720 },
+  filamento: { width: 960, height: 720 },
 } as const;
 
 type ClipName = keyof typeof CLIPS;
@@ -34,6 +38,10 @@ const FIGURES = {
   forjamento: { clips: ["forjamento"], size: "max-w-md" },
   injecao: { clips: ["injecao"], size: "max-w-md" },
   torneamento: { clips: ["torneamento"], size: "max-w-md" },
+  extrusao: { clips: ["extrusao"], size: "max-w-md" },
+  laminacao: { clips: ["laminacao"], size: "max-w-md" },
+  solda: { clips: ["solda"], size: "max-w-md" },
+  filamento: { clips: ["filamento"], size: "max-w-md" },
 } as const satisfies Record<string, { clips: readonly ClipName[]; size: string }>;
 
 export type FigureName = keyof typeof FIGURES;
