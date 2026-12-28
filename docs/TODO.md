@@ -67,8 +67,7 @@ corrigida publicada**, e por isso eram acompanhamento, não tarefa (a do `plotly
   `maplibre-gl` continua em **nenhum** chunk de produção (conferido na build). Reavalie **se um traço de mapa for registrado**.
 - ~~**`zod`, `katex` e `@lhci/cli`.**~~ ✔ Fechados na Sessão 272: `zod` 4.6 com `@hookform/resolvers` 7, `katex` 0.19 e `@lhci/cli` 0.18. O
   `npm audit` foi de 28 para 2 achados, e nenhum vai para produção.
-- **`jsdom` → `parse5` (2 altas, só nos testes).** A correção pede `jsdom` 27.1 ou mais novo. Dessa versão em diante, o nome acessível perde o
-  espaço antes de texto `sr-only`, e cerca de 20 testes falham. Trocar quando esses testes forem revistos.
+- ~~**`jsdom` → `parse5`.**~~ ✔ `jsdom` 29 (D-324). O `npm audit` está em zero achados.
 
 **Débito de lint aberto pelo S2 — quitado (P4).** ▁ Os seis pontos de
 `react-hooks/set-state-in-effect` foram corrigidos e a regra voltou a `error`,

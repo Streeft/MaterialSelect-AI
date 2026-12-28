@@ -11,6 +11,17 @@ afterEach(() => {
 });
 
 /**
+ * `sr-only` text is `position: absolute` in the browser, so it is a box of its own and the
+ * accessible name keeps a space before it ("Massa kg", never "Massakg"). Tests load no
+ * Tailwind, and since jsdom 27.1 a bare `<span>` computes as inline, so say it here (D-324).
+ */
+if (typeof document !== "undefined") {
+  const style = document.createElement("style");
+  style.textContent = ".sr-only { position: absolute; display: block; }";
+  document.head.append(style);
+}
+
+/**
  * jsdom ships no media-query engine, so `window.matchMedia` is simply absent
  * and anything that asks the OS about the colour scheme throws on mount.
  *

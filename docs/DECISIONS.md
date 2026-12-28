@@ -17256,3 +17256,22 @@ seguem no aparelho.
    topo. Família sem desenho não mostra nada.
 
 **Migração:** nenhuma. Só a web muda.
+
+---
+
+## D-324 — `jsdom` 29, e os testes leem o texto escondido como o navegador
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** O `npm audit` tinha 2 alertas altos em `jsdom` → `parse5`, só nos testes. A correção esbarrava em 17 testes: do `jsdom`
+27.1 em diante, o nome acessível perdia o espaço antes de um texto `sr-only` ("Massakg").
+
+**Decisão.** `jsdom` 29, e uma regra de estilo no `vitest.setup.ts` com o que o Tailwind faz no navegador: `.sr-only` é posicionado à
+parte, logo é uma caixa própria e o espaço fica. Os testes não carregam o Tailwind, e é por isso que o espaço sumia. Nenhum nome
+esperado mudou. Um teste de figura passou a aceitar `url("#id")`, a forma com aspas que o `jsdom` novo escreve.
+
+A versão 31 já existe, mas exige um Node 22 mais recente que o mínimo daqui. O audit fica em **zero achados**.
+
+**Migração:** nenhuma. Nada muda no site.

@@ -684,6 +684,8 @@ Deploy da API.
 
 **Sessão 284 (D-323):** desenho próprio das cinco famílias de materiais, na página da família e no glossário.
 
+**Sessão 285 (D-324):** `jsdom` 29 nos testes; `npm audit` com zero achados.
+
 **Sessão 279 (D-318):** animações 3D nas fichas de fundição em areia, forjamento, injeção e torneamento.
 
 **Sessão 278 (D-317):** os scripts de aparência saíram do `<head>`. A página não perde mais o tema na abertura.
