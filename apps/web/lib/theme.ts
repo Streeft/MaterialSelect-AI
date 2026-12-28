@@ -14,7 +14,7 @@ export const THEME_STORAGE_KEY = "materialselect:theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /**
- * Runs before first paint, inlined in the document head.
+ * Runs before first paint, inlined at the top of the body (D-317).
  *
  * It has to be blocking and it has to be duplicated logic: React has not
  * hydrated yet, and a theme applied after paint is a white flash for every dark

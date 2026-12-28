@@ -26,7 +26,7 @@ export function parseAmbience(raw: string | null): Ambience {
   return raw === "oficina" ? "oficina" : "engenharia";
 }
 
-/** Runs before first paint, inlined in the head next to the theme's script. */
+/** Runs before first paint, inlined at the top of the body next to the theme's script. */
 export const AMBIENCE_BOOTSTRAP_SCRIPT = `!function(){try{if(localStorage.getItem(${JSON.stringify(
   AMBIENCE_STORAGE_KEY,
 )})==="oficina")document.documentElement.dataset.ambience="oficina"}catch(e){}}()`;

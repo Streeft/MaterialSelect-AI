@@ -120,6 +120,12 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 278 — 28/12/26 — Tema perdido na abertura (D-317)
+
+- Em 6% das aberturas a página pública era remontada sem o tema escolhido. Os scripts de aparência saíram do `<head>`: 0 erros em 152.
+- "Entrar com Google" não busca mais a rota da API como se fosse uma tela.
+- O erro do `sw.js` era do navegador embutido, não do site.
+
 ## Sessão 277 — 28/12/26 — SRD 144 conferido, sem importação (D-316)
 
 - A fonte só tem peso atômico e isótopos: nenhum material novo a importar.
