@@ -17,6 +17,8 @@ export const ROUTES: ReadonlyArray<readonly [string, string]> = [
   ["comparar", "/app/comparar"],
   ["painel", "/app/painel"],
   ["processos", "/app/processos"],
+  // D-320: the form of an own process.
+  ["processo-novo", "/app/processos/novo"],
   ["cadernos", "/app/cadernos"],
   // D-257: projects with parts.
   ["projetos", "/app/projetos"],

@@ -378,9 +378,8 @@ próprio~~. Resíduos:
   a tabela de estágios do funil, as colunas calculadas do comparador e a
   composição e as designações da ficha têm o botão. Nenhuma tabela de
   resultado ou de ficha fica sem ele.
-- **FL-e — duplicar processo.** ▁ Pedido pelo autor em 26/12/2026. É um
-  "processo próprio" inteiro, porque hoje nenhum processo nasce nem se edita no app. Pede dono na tabela (com migração), formulário,
-  apagar e um filtro de dono em cerca de 25 consultas, para ninguém ver o processo de outra pessoa (D-62).
+- ~~**FL-e — duplicar processo.**~~ ✔ Entregue ([D-320](DECISIONS.md), Sessão 281): criar, duplicar, editar e excluir
+  um processo próprio, com um filtro de dono único na sessão do banco.
 - **FL-f — duplicar a partir do catálogo compartilhado.** ▁ Continua sendo o
   "Criar cópia própria" (D-116), que pré-preenche o formulário; a rota nova só
   copia registro que já é do leitor.

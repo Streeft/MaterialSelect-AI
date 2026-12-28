@@ -66,6 +66,7 @@ from app.models.transport_mode import TransportMode
 from app.models.user import User
 from app.repositories.curve_repository import curve_rows
 from app.repositories.material_repository import MaterialRepository
+from app.repositories.process_visibility import every_process_owner
 from app.services.catalog_release_service import CatalogReleaseService
 
 KNOWN_FILES = {
@@ -1647,7 +1648,9 @@ class OfficialCatalogImporter:
         the previous release of the lineage stays exactly as it was.
         """
         try:
-            return self._run()
+            # D-320: a slug or a leftover demo row counts whoever owns it.
+            with every_process_owner(self.db):
+                return self._run()
         except BaseException:
             self.db.rollback()
             raise

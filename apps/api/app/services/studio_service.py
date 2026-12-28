@@ -62,6 +62,7 @@ from app.notebooks import infographic, mindmap
 from app.notebooks.retrieval import search, spread
 from app.notebooks.studio_content import cell_text, check, finalise, item_count, retry_note
 from app.repositories.notebook_repository import NotebookRepository
+from app.repositories.process_visibility import bind_process_viewer
 from app.schemas.notebook import (
     ArtifactOut,
     ArtifactSummaryOut,
@@ -570,6 +571,8 @@ def _created_day(artifact: StudioArtifact) -> date:
 def run_job(factory: Callable[[], Session], user_id: int, artifact_id: int) -> None:
     """The background task: its own session, its own user lookup."""
     with factory() as db:
+        # D-320: this session reads for the notebook's owner, as the request did.
+        bind_process_viewer(db, user_id)
         user = db.get(User, user_id)
         if user is not None:
             StudioService(db, user).run(artifact_id)

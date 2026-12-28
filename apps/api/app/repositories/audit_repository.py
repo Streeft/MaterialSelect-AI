@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models.audit import AuditEvent
 from app.models.enums import AuditEntityType
 from app.models.material import Material
+from app.models.process import Process
 
 #: Entity types that belong to one project: their rows carry a ``project_id``
 #: snapshot and are listed only to that project (the catalogue types are shared).
@@ -53,6 +54,9 @@ class AuditRepository:
         others_records = select(Material.id).where(
             Material.owner_id.is_not(None), Material.owner_id != viewer_id
         )
+        # D-320: a process is told apart by what this reader *may* see, because the
+        # visibility filter already hides a stranger's row from this very query.
+        visible_processes = select(Process.id)
         stmt = select(AuditEvent).where(
             AuditEvent.entity_type.not_in(PROJECT_SCOPED_TYPES)
             | (AuditEvent.project_id == project_id),
@@ -60,6 +64,8 @@ class AuditRepository:
                 (AuditEvent.entity_type == AuditEntityType.MATERIAL)
                 & AuditEvent.entity_id.in_(others_records)
             ),
+            (AuditEvent.entity_type != AuditEntityType.PROCESS)
+            | AuditEvent.entity_id.in_(visible_processes),
         )
         if entity_type is not None:
             stmt = stmt.where(AuditEvent.entity_type == entity_type)

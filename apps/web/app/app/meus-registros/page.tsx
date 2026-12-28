@@ -13,12 +13,14 @@ import {
   classOptions,
   filterBookmarks,
   filterOwn,
+  filterOwnProcesses,
   type RecordKind,
 } from "@/lib/myRecordsFilter";
 import { RECORD_ORDERS, orderRecords } from "@/lib/listOrder";
 import { useUrlState } from "@/lib/urlState";
 import { useUndoableDelete } from "@/lib/useUndoableDelete";
 import { ptBR } from "@/lib/i18n";
+import { processoText } from "@/lib/i18n-processo";
 import { curadoriaText } from "@/lib/i18n-curadoria";
 import { classVisual } from "@/lib/design/palette";
 import { MY_RECORDS_KEY } from "@/components/my-records/FavoriteButton";
@@ -74,7 +76,7 @@ function BookmarkRow({
   const klass = bookmarkClass(bookmark);
   if (!href || !name) return null;
 
-  const isOwn = bookmark.material?.is_own_record ?? false;
+  const isOwn = (bookmark.material ?? bookmark.process)?.is_own_record ?? false;
 
   return (
     // A row, not a card: the list already lives in a card (D-80).
@@ -231,8 +233,17 @@ export default function MyRecordsPage() {
         klass: m.class_name,
       }))
     : [];
+  const ownProcesses = data
+    ? orderRecords(filterOwnProcesses(data.own_processes ?? [], filters), filters.ordem, (p) => ({
+        name: p.name,
+        klass: p.class_name,
+      }))
+    : [];
   const classes = data
-    ? classOptions([...data.favorites, ...data.recents], data.own_records)
+    ? classOptions([...data.favorites, ...data.recents], [
+        ...data.own_records,
+        ...(data.own_processes ?? []),
+      ])
     : [];
   const showFavorites = filters.visao === "todos" || filters.visao === "favoritos";
   const showRecents = filters.visao === "todos" || filters.visao === "recentes";
@@ -541,6 +552,33 @@ export default function MyRecordsPage() {
               />
             )}
           </Section>
+          ) : null}
+
+          {showOwn ? (
+            <Section title={processoText.ownTitle} info={processoText.ownInfo}>
+              {ownProcesses.length > 0 ? (
+                <BookmarkList
+                  bookmarks={ownProcesses.map((process) => ({
+                    universe: "process",
+                    at: "",
+                    material: null,
+                    process,
+                  }))}
+                  emptyTitle={processoText.ownEmpty}
+                />
+              ) : (
+                <EmptyState
+                  title={filtering ? t.noMatch : processoText.ownEmpty}
+                  action={
+                    filtering ? undefined : (
+                      <ButtonLink href="/app/processos/novo" size="sm" variant="secondary">
+                        {processoText.create}
+                      </ButtonLink>
+                    )
+                  }
+                />
+              )}
+            </Section>
           ) : null}
         </>
       )}

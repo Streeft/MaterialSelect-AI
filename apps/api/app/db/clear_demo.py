@@ -60,6 +60,7 @@ from app.models.process import MaterialProcess, Process
 from app.models.process_attribute import ProcessAttributeValue
 from app.models.source import Source
 from app.models.transport_mode import TransportMode
+from app.repositories.process_visibility import every_process_owner
 
 
 def clear_demo_equivalences(db: Session) -> int:
@@ -278,7 +279,9 @@ def clear_demo_materials(db: Session) -> int:
 
 def clear_demo_processes(db: Session) -> int:
     """Delete every demo process and children without touching real processes."""
-    demo_ids = list(db.execute(select(Process.id).where(Process.is_demo.is_(True))).scalars())
+    # D-320: a person's copy of a demo process is demo data too, whoever owns it.
+    with every_process_owner(db):
+        demo_ids = list(db.execute(select(Process.id).where(Process.is_demo.is_(True))).scalars())
     if not demo_ids:
         return 0
 

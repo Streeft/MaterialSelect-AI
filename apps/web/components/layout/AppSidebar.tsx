@@ -16,6 +16,7 @@ import { bookmarkHref, bookmarkName } from "@/components/my-records/bookmark";
 import { useCurrentUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { ptBR } from "@/lib/i18n";
+import { processoText } from "@/lib/i18n-processo";
 import {
   SHOWN_RECENTS,
   isPinned,
@@ -175,6 +176,7 @@ const EXTRA_TITLES: Record<string, string> = {
   "/app/aparencia": ptBR.appearance.title,
   "/app/conta": ptBR.account.title,
   "/app/materiais/novo": ptBR.actions.new,
+  "/app/processos/novo": processoText.createTitle,
 };
 
 /**

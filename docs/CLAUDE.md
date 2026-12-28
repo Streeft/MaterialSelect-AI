@@ -248,7 +248,8 @@ cd apps\web; npm run typecheck; npm run lint; npm run test; npm run build
 (`apps/web/e2e/`) — importar → selecionar → visualizar → exportar, contra API e
 banco próprios (`apps/api/scripts/e2e_server.py`), em portas isoladas das de
 desenvolvimento (8811/3011). É check obrigatório de CI (`E2E (Playwright)` em
-`ci.yml`); rode localmente antes do PR para não descobrir uma falha só lá.
+`ci.yml`), que roda em três partes simultâneas (`--shard`), cada uma com servidor
+próprio; rode localmente antes do PR para não descobrir uma falha só lá.
 
 Toda rota exceto `/entrar` exige login (A5) — sem cliente OAuth de teste
 utilizável em CI, a suíte não passa pelo Google: `playwright.config.ts` passa

@@ -413,9 +413,17 @@ jobs:
             exit 1
           }
 
-  e2e:
-    name: E2E (Playwright)
+  # A suíte roda em três partes, cada uma com servidor e banco próprios. Num
+  # servidor só, o `next dev` chegava ao limite de memória perto do fim e se
+  # reiniciava, e a tela aberta naquele momento estourava o tempo. O Playwright
+  # reparte por arquivo: a união das partes é a suíte inteira.
+  e2e-partes:
+    name: E2E parte ${{ matrix.parte }} de 3
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
 
@@ -492,14 +500,28 @@ jobs:
           # `setup-python` já deixa o interpretador certo no PATH; sem venv
           # nesta pipeline, "python" resolve para ele diretamente.
           E2E_API_PYTHON: python
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.parte }}/3
 
       - name: Publicar evidência da falha
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.parte }}
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
           retention-days: 7
+
+  # O nome é o do check obrigatório da ruleset. Só passa se as três partes passarem.
+  e2e:
+    name: E2E (Playwright)
+    needs: e2e-partes
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir as três partes
+        env:
+          RESULTADO: ${{ needs.e2e-partes.result }}
+        run: |
+          echo "Partes: $RESULTADO"
+          test "$RESULTADO" = "success"

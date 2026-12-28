@@ -663,6 +663,8 @@ export interface Process {
   class_slug: string;
   description: string | null;
   is_demo: boolean;
+  /** D-320: the reader's own record, the only kind the app edits. */
+  is_own_record?: boolean;
   /** How many catalogued materials this process applies to. */
   material_count: number;
 }
@@ -715,6 +717,35 @@ export interface MaterialClass {
 /** One process with its attributes and their provenance — the datasheet (P0-4). */
 export interface ProcessDetail extends Process {
   attributes: ProcessAttributeValue[];
+  /** The process this one was duplicated from, while the reader can open it (D-320). */
+  copied_from?: { name: string; slug: string } | null;
+  /** The materials it applies to; sent only for the reader's own process. */
+  materials?: { id: number; name: string }[];
+}
+
+/** One value of an own process as the form sends it (D-320); the server converts. */
+export interface ProcessAttributeValueIn {
+  attribute_slug: string;
+  is_missing?: boolean;
+  value?: number | null;
+  value_min?: number | null;
+  value_max?: number | null;
+  value_typical?: number | null;
+  unit?: string | null;
+  labels?: string[];
+  uncertainty?: number | null;
+  measurement_condition?: string | null;
+  notes?: string | null;
+  source_label?: string | null;
+  data_quality?: DataQuality;
+}
+
+export interface ProcessIn {
+  name: string;
+  class_id: number;
+  description: string | null;
+  values: ProcessAttributeValueIn[];
+  material_ids?: number[];
 }
 
 export interface PropertyDefinition {
@@ -2782,6 +2813,8 @@ export interface MyRecords {
   favorites: Bookmark[];
   recents: Bookmark[];
   own_records: MaterialListItem[];
+  /** The processes this reader created or duplicated (D-320). */
+  own_processes?: Process[];
 }
 
 // --- Find Similar (P2) ------------------------------------------------------

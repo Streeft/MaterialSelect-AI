@@ -21,6 +21,7 @@ const f = ptBR.family;
 const route = { pathname: "/app/processos", slug: "fundicao" };
 vi.mock("next/navigation", () => ({
   usePathname: () => route.pathname,
+  useRouter: () => ({ push: () => undefined, back: () => undefined }),
   useParams: () => ({ slug: route.slug }),
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));

@@ -106,6 +106,16 @@ class Process(Base):
     )
     description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
+    #: D-320: whose record this is. NULL is the shared catalogue; set, only that
+    #: person reads it (``app.repositories.process_visibility`` enforces it).
+    owner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    #: The process this one was duplicated from; deleting the original keeps the copy.
+    copied_from_id: Mapped[int | None] = mapped_column(
+        ForeignKey("process.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

@@ -24,6 +24,7 @@ import { matchesQuery } from "@/lib/search";
 import { useUrlState } from "@/lib/urlState";
 import type { Process, ProcessClass } from "@/lib/types";
 import { ptBR } from "@/lib/i18n";
+import { processoText } from "@/lib/i18n-processo";
 import { AISuggestPanel } from "@/components/ai/AISuggestPanel";
 import { descendantSlugs, roots } from "@/lib/taxonomy";
 import { GROUP_FROM, groupBySubfamily } from "@/lib/processGroups";
@@ -31,6 +32,7 @@ import { useDatabaseView } from "@/lib/savedViews";
 import { useTableSort } from "@/lib/useTableSort";
 import {
   Alert,
+  ButtonLink,
   Button,
   ButtonGroup,
   ButtonGroupItem,
@@ -262,7 +264,16 @@ function ProcessesPageContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={false} title={t.title} info={t.subtitle} />
+      <PageHeader
+        eyebrow={false}
+        title={t.title}
+        info={t.subtitle}
+        actions={
+          <ButtonLink href="/app/processos/novo" variant="primary" size="sm">
+            {processoText.create}
+          </ButtonLink>
+        }
+      />
       <AISuggestPanel
         tool="processos"
         context={{ slug: null }}

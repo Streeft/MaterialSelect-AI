@@ -22,6 +22,8 @@ from app.schemas.process import (
     ProcessClassOut,
     ProcessClassRefOut,
     ProcessDetailOut,
+    ProcessLinkOut,
+    ProcessMaterialOut,
     ProcessMatrixColumnOut,
     ProcessMatrixOut,
     ProcessMatrixRowOut,
@@ -276,7 +278,22 @@ class ProcessService:
         return ProcessDetailOut(
             **base.model_dump(),
             attributes=[self._attribute_value_to_out(v) for v in values],
+            copied_from=self._copied_from(process),
+            materials=(
+                [
+                    ProcessMaterialOut(id=id_, name=name)
+                    for id_, name in self.repo.active_materials_of(process.id)
+                ]
+                if process.owner_id is not None
+                else []
+            ),
         )
+
+    def _copied_from(self, process: Process) -> ProcessLinkOut | None:
+        if process.copied_from_id is None:
+            return None
+        origin = self.repo.active_process_link(process.copied_from_id)
+        return ProcessLinkOut(name=origin[0], slug=origin[1]) if origin else None
 
     def _attribute_to_out(self, attribute: ProcessAttributeDefinition) -> ProcessAttributeOut:
         return ProcessAttributeOut(
@@ -354,5 +371,6 @@ class ProcessService:
             class_slug=process.process_class.slug,
             description=process.description,
             is_demo=process.is_demo,
+            is_own_record=process.owner_id is not None,
             material_count=material_count,
         )

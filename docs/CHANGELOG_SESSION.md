@@ -120,6 +120,13 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 281 — 28/12/26 — Processo próprio (D-320)
+
+Dá para criar um processo, duplicar qualquer um e editar ou excluir o que é seu. Só o dono vê, e o filtro vale para todas as telas de
+uma vez. Os processos próprios aparecem em "Meus registros". Migração `d320a1b2c3d4`.
+
+CI: o E2E passou a rodar em três partes. O servidor de teste enchia a memória, reiniciava e derrubava telas ao acaso.
+
 ## Sessão 280 — 28/12/26 — A API volta mais rápido (D-319)
 
 - A máquina ociosa passa a ser suspensa em vez de desligada. O custo é o mesmo, e a API volta já carregada.

@@ -13,6 +13,7 @@ from contextlib import contextmanager
 
 import httpx
 import pytest
+from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, create_engine, event
 from sqlalchemy.orm import Session
@@ -27,6 +28,7 @@ from app.main import app
 from app.models.project import Project
 from app.models.user import User
 from app.repositories.material_repository import MaterialRepository
+from app.repositories.process_visibility import bind_process_viewer
 
 # A single in-memory database shared across the pool for the whole test session;
 # StaticPool keeps the same underlying connection so the schema/seed persist.
@@ -242,6 +244,16 @@ def other_user(_connection: Connection) -> User:
     )
 
 
+def _logged_in(user: User):
+    """An override of ``get_current_user`` that also says who reads (D-320), as the real one does."""
+
+    def _override(db: Session = Depends(get_db)) -> User:  # noqa: B008
+        bind_process_viewer(db, user.id)
+        return user
+
+    return _override
+
+
 @pytest.fixture()
 def client(_connection: Connection, test_user: User) -> Generator[TestClient, None, None]:
     def _override_get_db() -> Generator[Session, None, None]:
@@ -253,7 +265,7 @@ def client(_connection: Connection, test_user: User) -> Generator[TestClient, No
 
     app.dependency_overrides[get_db] = _override_get_db
     app.dependency_overrides[get_session_factory] = lambda: lambda: _session_for(_connection)
-    app.dependency_overrides[get_current_user] = lambda: test_user
+    app.dependency_overrides[get_current_user] = _logged_in(test_user)
     app.dependency_overrides[require_active_subscription] = lambda: None
     _ban_network()
     with TestClient(app) as test_client:
@@ -278,7 +290,7 @@ def client_without_subscription(
 
     app.dependency_overrides[get_db] = _override_get_db
     app.dependency_overrides[get_session_factory] = lambda: lambda: _session_for(_connection)
-    app.dependency_overrides[get_current_user] = lambda: test_user
+    app.dependency_overrides[get_current_user] = _logged_in(test_user)
     _ban_network()
     with TestClient(app) as test_client:
         yield test_client
@@ -319,7 +331,7 @@ def login_as():
     @contextmanager
     def _login_as(user: User) -> Generator[None, None, None]:
         previous = app.dependency_overrides.get(get_current_user)
-        app.dependency_overrides[get_current_user] = lambda: user
+        app.dependency_overrides[get_current_user] = _logged_in(user)
         try:
             yield
         finally:

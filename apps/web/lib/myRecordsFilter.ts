@@ -1,4 +1,4 @@
-import type { Bookmark, MaterialListItem } from "@/lib/types";
+import type { Bookmark, MaterialListItem, Process } from "@/lib/types";
 import { bookmarkClass, bookmarkName } from "@/components/my-records/bookmark";
 import { matchesQuery } from "@/lib/search";
 import { RECORD_ORDERS, type RecordOrder } from "@/lib/listOrder";
@@ -52,7 +52,15 @@ export function filterBookmarks(
   });
 }
 
-/** Own records are materials: a filter on processes leaves none. */
+/** The own processes (D-320), under the same search and filters as the rest. */
+export function filterOwnProcesses(processes: Process[], f: RecordFilters): Process[] {
+  if (f.tipo === "material") return [];
+  return processes.filter(
+    (p) => (!f.classe || p.class_slug === f.classe) && matchesQuery(f.q, p.name, p.class_name),
+  );
+}
+
+/** The own materials: a filter on processes leaves none. */
 export function filterOwn(
   records: MaterialListItem[],
   f: RecordFilters,
@@ -68,7 +76,7 @@ export function filterOwn(
 /** The classes present in the user's records, for the class filter. */
 export function classOptions(
   bookmarkLists: Bookmark[],
-  own: MaterialListItem[],
+  own: Pick<MaterialListItem, "class_slug" | "class_name">[],
 ): { value: string; label: string }[] {
   const map = new Map<string, string>();
   for (const b of bookmarkLists) {

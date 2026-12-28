@@ -21,6 +21,7 @@ from app.domain.errors import (
 )
 from app.models.project import Project
 from app.models.user import User
+from app.repositories.process_visibility import bind_process_viewer
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.subscription_repository import SubscriptionRepository
 from app.services.auth_service import AuthService
@@ -42,6 +43,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     session = AuthService(db).current_session(token)
     if session is None:
         raise AuthenticationError("Sessão inválida ou expirada.")
+    bind_process_viewer(db, session.user.id)
     return session.user
 
 

@@ -12,8 +12,11 @@ import { FavoriteButton } from "@/components/my-records/FavoriteButton";
 import { TakeToTrayButton } from "@/components/tray/AddToTray";
 import { useRecordVisit } from "@/components/my-records/useRecordVisit";
 import { DidacticFigure, type FigureName } from "@/components/illustrations/DidacticFigure";
+import { ProcessActions } from "@/components/process/ProcessActions";
+import { processoText } from "@/lib/i18n-processo";
 import { AttributeValueText } from "@/components/process/AttributeValueText";
 import {
+  Badge,
   Breadcrumb,
   Card,
   CardBody,
@@ -134,6 +137,22 @@ export default function ProcessView() {
                   </Link>
                 ),
               },
+              ...(data.copied_from
+                ? [
+                    {
+                      id: "copia",
+                      label: processoText.copiedFrom,
+                      value: (
+                        <Link
+                          href={`/app/processos/${data.copied_from.slug}`}
+                          className="font-medium text-brand-700 underline-offset-2 hover:underline"
+                        >
+                          {data.copied_from.name}
+                        </Link>
+                      ),
+                    },
+                  ]
+                : []),
               {
                 id: "materiais",
                 label: fichaText.doc.materialsLabel,
@@ -146,6 +165,12 @@ export default function ProcessView() {
           />
         }
       >
+        {data.is_own_record ? (
+          <span>
+            <Badge tone="info">{ptBR.myRecords.ownBadge}</Badge>
+          </span>
+        ) : null}
+        <ProcessActions process={data} />
         {data.description ? (
           <p className="max-w-prose text-body text-ink">{data.description}</p>
         ) : null}
