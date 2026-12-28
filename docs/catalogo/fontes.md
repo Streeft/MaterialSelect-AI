@@ -85,6 +85,11 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
 | JARVIS-DFT 3D (figshare 6815699, **v11**) e 2D (figshare 6815705, **v8**) | CC-BY-4.0 nos dois itens | <https://doi.org/10.6084/m9.figshare.6815699.v11> · <https://doi.org/10.6084/m9.figshare.6815705.v8> | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA** | 23/12/2026 | Aprovada pelo autor em 23/12/2026, só para estes itens e versões; páginas lidas e arquivadas no mesmo dia ([evidência](autorizacoes/evidencias/README.md)). Coletor na D-305, marcado como calculado (D-302); dado **calculado (DFT)**. §4.5 |
 | JARVIS-DFT (NIST), outros itens e versões | CC-BY-4.0 nos itens do figshare; software sob 17 U.S.C. § 105 | <https://figshare.com/authors/Kamal_Choudhary/4445539> · <https://github.com/usnistgov/jarvis> (licença do **software**, lida diretamente em 07/10/2026) | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente **por item do figshare**; dado **calculado (DFT)**. §4.5 |
 | OPTIMADE (provedores individuais) | Não é fonte: é protocolo; cada provedor declara a sua (`license`, `available_licenses` em `/info`) | <https://www.optimade.org/> · <https://github.com/Materials-Consortia/providers> | Por provedor | Por provedor | **PENDENTE** (por provedor) | 07/10/2026 | Nenhum provedor aprovado em bloco. §4.6 |
+| NIST CORR-DATA (corrosão por ambiente) | Licença geral do NIST | <https://doi.org/10.18434/M3TH4R> · <https://www.nist.gov/open/license> | Citar o NIST e o DOI, mais a referência de cada linha | Permitida pela licença geral | **PENDENTE** (falta o autor) | 28/12/2026 | Página e metadados lidos. Só metais. §4.8 |
+| Curvas do alumínio 6061-T651, 9 lotes e 6 temperaturas (Mendeley Data rd6jm9tyb6, **v2**) | CC-BY-4.0 | <https://doi.org/10.17632/rd6jm9tyb6.2> | Sim: DOI do item e autores | Permitida, com atribuição | **PENDENTE** (falta o autor) | 28/12/2026 | Licença lida no Mendeley e no DataCite. Medido. §4.8 |
+| Ensaios de tração e cíclicos em aços estruturais (Zenodo 6965147, **1.0.0**) | CC-BY-4.0 | <https://doi.org/10.5281/zenodo.6965147> | Sim: DOI da base e o artigo de cada ensaio | Permitida, com atribuição | **PENDENTE** (falta o autor) | 28/12/2026 | Licença lida no Zenodo. Medido. §4.8 |
+| Ligas de alumínio extraídas de artigos e patentes (Pfeiffer et al., 2022) | CC-BY-4.0 no artigo | <https://doi.org/10.1038/s41597-022-01215-7> | Sim | Permitida, com atribuição | **PENDENTE** | 28/12/2026 | Composição tirada por mineração de texto. Não recomendada: §4.8 |
+| Introduction to Mechanical Design and Manufacturing (Univ. of Arkansas), tolerâncias por processo | CC BY-NC 4.0 | <https://uark.pressbooks.pub/mechanicaldesign/> | — | Proibida em uso comercial | **RECUSADA** | 28/12/2026 | Regra da §4.7 para licença NC. §4.8 |
 | Conjuntos CC BY no Zenodo, Mendeley Data e Figshare | Por conjunto (padrão CC-BY-4.0 no Zenodo e no figshare; Mendeley oferece CC0, CC BY e CC BY-NC) | <https://help.zenodo.org/docs/deposit/describe-records/licenses> · <https://info.figshare.com/?p=2627> | Por conjunto | Por conjunto | **PENDENTE** (por conjunto) | 07/10/2026 | Triagem em §4.7: NC e ND recusados; SA escalado; rótulo aberto sobre dado copiado de base comercial é recusado. |
 
 ---
@@ -190,6 +195,26 @@ Repositórios, não fontes: a licença é escolhida por quem deposita.
 Independente do rótulo: conjunto cuja descrição diz que os valores vieram de
 MatWeb, ASM, Total Materia, MMPDS ou CAMPUS é **recusado** — quem depositou não
 tinha como conceder uma licença que não possuía.
+
+### 4.8 Candidatas de 28/12/2026
+
+Procuradas para as lacunas de dado real. Nenhum arquivo de dado foi baixado. O veredito é do autor.
+
+- **CORR-DATA (durabilidade por agente químico).** Mais de 24 mil observações, de mais de 250 documentos, feitas pelo programa
+  NACE-NIST entre 1982 e 1997. Cada linha traz ambiente, material, UNS, concentração, temperatura, taxa em mm/ano ou nota de A a D,
+  e a referência. Arquivo de 355 KB. O próprio NIST avisa que cada linha é uma observação feita uma vez, indicativa, e não um
+  conselho de uso: o rótulo da fonte tem de dizer isso. O programa foi conjunto com a NACE, uma associação privada, mas quem
+  distribui e licencia é o NIST. Não traz polímeros.
+- **Alumínio 6061-T651 (curvas de temperatura e tensão-deformação).** Curvas de engenharia medidas em nove lotes comerciais, em seis
+  temperaturas, em tração uniaxial e deformação plana. Arquivo de 2,3 MB. É um material só, mas com curva e temperatura de verdade.
+- **Aços estruturais (tensão-deformação, designação e composição).** Resumo por ensaio (136 KB) e curvas reduzidas (63 MB), em
+  tensão e deformação verdadeiras. Para começar, bastam o resumo e os ensaios monotônicos.
+- **Ligas de alumínio de Pfeiffer et al. (composição).** Os valores saíram de artigos e patentes por mineração de texto, com erro de
+  extração. Serve para estatística, e não para dizer a composição de uma liga.
+- **Tolerância dimensional por processo: nenhuma fonte aprovável.** As tabelas conhecidas são da ISO 8062, ISO 286, NADCA, SFSA e
+  *Machinery's Handbook*, com direitos reservados. O livro aberto achado é CC BY-NC e repete a SFSA.
+- **MIL-HDBK-5J.** A página oficial do documento é
+  <https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=53876>, aberta sem senha em 28/12/2026. É dela que saem o PDF e a capa.
 
 ---
 
@@ -302,4 +327,5 @@ O que se registra aqui, por ser fato documental:
    Das 1712 declarações CC0 entraram 1125. O resto repetia o número de um cristal em outro, ou não tinha o conjunto completo.
 3. **MIL-HDBK-5J:** arquivar a capa com o *Distribution Statement* e transcrever tabela por tabela, com dupla conferência.
 4. **CC BY-SA:** nenhum conjunto escolhido ainda.
-5. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).
+5. **Candidatas da §4.8:** aprovar ou recusar CORR-DATA, alumínio 6061-T651 e aços estruturais.
+6. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).

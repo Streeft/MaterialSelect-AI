@@ -287,6 +287,7 @@ do bundle~~ (migração `860cc669ff6a`). Resíduos:
   escala como cadastrada, nível marcado por preenchimento, texto e `aria-current`,
   fonte e qualidade, `ausente` e `sem_dado` escritos com a razão; carregando, erro
   e vazio escritos. Nenhum nível é inventado nem a escala vira número.
+- **Fontes candidatas (28/12/2026):** CORR-DATA (ORD-b), alumínio 6061-T651 e aços estruturais (TM2-e) esperam o autor: [`catalogo/fontes.md`](catalogo/fontes.md), §4.8.
 - **ORD-b — dado real.** Bloqueado: durabilidade por agente só com fonte
   APROVADA (`docs/catalogo/fontes.md`) ou pelo bundle do D-102.
 - ~~**ORD-c — edição à mão e curadoria da escala.**~~ ✔ Feito no D-251:

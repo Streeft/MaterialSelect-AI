@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 286 — 28/12/26 — Fontes candidatas
+
+Três fontes abertas com licença lida na página oficial esperam o veredito do autor: corrosão por ambiente (NIST), curvas do
+alumínio 6061-T651 e ensaios de aços estruturais. Para tolerância por processo, nenhuma serve. Detalhe em `catalogo/fontes.md`, §4.8.
+
 ## Sessão 285 — 28/12/26 — `jsdom` 29 (D-324)
 
 O audit do npm fica sem alertas. Uma regra no `vitest.setup.ts` faz os testes lerem o texto escondido como o navegador.
