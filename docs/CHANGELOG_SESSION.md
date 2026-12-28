@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 279 — 28/12/26 — Quatro processos em 3D (D-318)
+
+- Animações de fundição em areia, forjamento em matriz fechada, injeção e torneamento, nas fichas dos processos que elas mostram.
+- Mesmo `DidacticFigure` da D-315, sem componente novo. Roteiros em `scripts/ilustracoes-3d/`.
+
 ## Sessão 277 — 28/12/26 — SRD 144 conferido, sem importação (D-316)
 
 - A fonte só tem peso atômico e isótopos: nenhum material novo a importar.

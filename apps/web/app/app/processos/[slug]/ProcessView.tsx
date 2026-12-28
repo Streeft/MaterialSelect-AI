@@ -11,6 +11,7 @@ import { AISuggestPanel } from "@/components/ai/AISuggestPanel";
 import { FavoriteButton } from "@/components/my-records/FavoriteButton";
 import { TakeToTrayButton } from "@/components/tray/AddToTray";
 import { useRecordVisit } from "@/components/my-records/useRecordVisit";
+import { DidacticFigure, type FigureName } from "@/components/illustrations/DidacticFigure";
 import { AttributeValueText } from "@/components/process/AttributeValueText";
 import {
   Breadcrumb,
@@ -35,6 +36,19 @@ import { CollapsibleSection } from "@/components/material/CollapsibleSection";
 import { usePageTitle } from "@/lib/pageTitle";
 
 const t = ptBR.processes;
+
+/**
+ * The processes with a 3D illustration (D-318). Each one is drawn only where it
+ * shows that very process: open-die forging or die casting would be a wrong picture.
+ */
+const FIGURE_OF = new Map<string, FigureName>([
+  ["fundicao-areia", "fundicao"],
+  ["forjamento", "forjamento"],
+  ["forjamento-matriz-fechada", "forjamento"],
+  ["moldagem-injecao", "injecao"],
+  ["torneamento", "torneamento"],
+  ["usinagem-convencional", "torneamento"],
+]);
 
 /**
  * The process datasheet (P1-4).
@@ -69,6 +83,7 @@ export default function ProcessView() {
   if (!process.data) return null;
 
   const data = process.data;
+  const figure = FIGURE_OF.get(data.slug);
 
   return (
     <div className="flex flex-col gap-6">
@@ -134,6 +149,7 @@ export default function ProcessView() {
         {data.description ? (
           <p className="max-w-prose text-body text-ink">{data.description}</p>
         ) : null}
+        {figure ? <DidacticFigure name={figure} /> : null}
 
         <CollapsibleSection
           id="atributos"
