@@ -91,6 +91,7 @@ from app.models.tray import TrayItem
 from app.models.usage_event import UsageEvent
 from app.models.user import User, UserSession
 from app.models.user_appearance import UserAppearance
+from app.models.user_navigation import UserNavigation
 
 __all__ = [
     "AgentRequest",
@@ -174,5 +175,6 @@ __all__ = [
     "TransportMode",
     "User",
     "UserAppearance",
+    "UserNavigation",
     "UserSession",
 ]

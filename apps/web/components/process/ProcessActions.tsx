@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteProcess, duplicateProcess } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
+import { forgetNavEntry } from "@/lib/navMemory";
 import { processoText as t } from "@/lib/i18n-processo";
 import type { ProcessDetail } from "@/lib/types";
 import { Alert, Button, ButtonLink, ConfirmDialog } from "@/components/ui";
@@ -30,6 +31,7 @@ export function ProcessActions({ process }: { process: ProcessDetail }) {
     onSuccess: () => {
       // Off the sheet first: refreshing it here would ask for a record that is gone.
       router.push("/app/processos");
+      forgetNavEntry(`/app/processos/${process.slug}`);
       client.removeQueries({ queryKey: ["process", process.slug], type: "inactive" });
       refreshProcesses(client);
     },

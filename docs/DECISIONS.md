@@ -17202,3 +17202,34 @@ de 0,10 a 0,15 s. Como o servidor espera as quatro, a mais lenta decide. Com a A
 **A conferir depois do deploy:** as mesmas medidas, com a API acordada e adormecida.
 
 **Migração:** nenhuma. Pede o workflow **Deploy da API**.
+
+---
+
+## D-322 — Fixados e recentes acompanham a conta
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** Fixados e recentes do menu (D-207) e os mapas fixados no Início (D-221) ficavam só no `localStorage`. Quem fixava uma
+página no computador não a encontrava no celular.
+
+**Decisão.**
+
+1. **Tabela `user_navigation`**, uma linha por pessoa, com três listas em JSON. `GET/PUT /api/me/navigation` só pede login, como a
+   aparência (D-249). `NULL` é "a conta nunca disse", e não lista vazia.
+2. **Cada lista vai sozinha.** A lista que não vem no `PUT` fica como está. Visitar uma página num aparelho não desfaz um fixado
+   feito no outro.
+3. **A cópia do aparelho continua sendo a que o menu desenha.** Sem rede, tudo funciona, e a mudança vai na próxima abertura. A
+   conta é consultada ao abrir o app e ao voltar para a aba, no máximo a cada 30 s.
+4. **Na primeira vez, junta.** O que o aparelho já tinha soma ao que a conta tem. Depois disso, vale a última mudança.
+5. **Outra conta no mesmo aparelho começa vazia.** As listas da conta anterior saem antes de qualquer envio, porque citam registros
+   que a nova pessoa pode não ver.
+6. **Só endereços do próprio app** são aceitos (`/app…`). Abrir um fixado pede o registro de novo, com a permissão de quem abre.
+7. **Processo próprio excluído sai das duas listas.** Antes o nome continuava em Recentes.
+
+**Limites.** Num aparelho dividido, as listas guardadas antes desta decisão não dizem de quem são: ficam com a primeira conta que
+abrir o app. Duas mudanças da mesma lista ao mesmo tempo, em dois aparelhos: vale a última. Grupos recolhidos do menu e o último mapa
+seguem no aparelho.
+
+**Migração:** `d322a1b2c3d4`, aditiva. Pede o workflow **Deploy da API**.

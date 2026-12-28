@@ -1,4 +1,5 @@
-"""What belongs to the signed-in person (D-249): today, how they want the app to look.
+"""What belongs to the signed-in person (D-249): how the app looks, and the menu's pins and
+recents (D-322).
 
 ``/api/me/appearance`` keeps the colour, contrast, motion and rail choices on the account, so
 they follow the person to the next device. Both routes are the caller's own and only need a login:
@@ -15,7 +16,9 @@ from app.db.base import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.appearance import AppearanceIn, AppearanceOut
+from app.schemas.navigation import NavigationIO
 from app.services.appearance_service import AppearanceService
+from app.services.navigation_service import NavigationService
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -36,3 +39,21 @@ def put_appearance(
 ) -> AppearanceOut:
     """Replace the whole choice (colour, contrast, motion, rail) on the account."""
     return AppearanceService(db, user.id).put(payload)
+
+
+@router.get("/navigation", response_model=NavigationIO)
+def get_navigation(
+    db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> NavigationIO:
+    """The pins and recents on the account; ``null`` for a list never saved (D-322)."""
+    return NavigationService(db, user.id).get()
+
+
+@router.put("/navigation", response_model=NavigationIO)
+def put_navigation(
+    payload: NavigationIO,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> NavigationIO:
+    """Replace the lists sent and keep the ones left out."""
+    return NavigationService(db, user.id).put(payload)
