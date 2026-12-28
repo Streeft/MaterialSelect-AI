@@ -10,7 +10,8 @@ from PIL import Image
 SRC, OUT = sys.argv[1], sys.argv[2]
 FPS, LIMIT, WIDTH, BLEND = 24, 1_000_000, 960, 14
 THEMES = {"claro": (255, 255, 255), "escuro": (20, 22, 28)}  # site surfaces
-STILLS = {"fundicao": 58, "forjamento": 60, "injecao": 52, "torneamento": 62}
+STILLS = {"fundicao": 58, "forjamento": 60, "injecao": 52, "torneamento": 62,
+          "extrusao": 109, "laminacao": 112, "solda": 97, "filamento": 101}
 os.makedirs(OUT, exist_ok=True)
 
 

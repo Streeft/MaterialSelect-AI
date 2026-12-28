@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 287 — 28/12/26 — Mais quatro processos em 3D (D-325)
+
+- Animações de extrusão, laminação, solda MIG e impressão 3D por filamento, nas fichas dos processos que elas mostram.
+- Mesmo `DidacticFigure` da D-315. Roteiro novo: `scripts/ilustracoes-3d/processes_more.py`.
+
 ## Sessão 286 — 28/12/26 — Fontes candidatas
 
 Três fontes abertas com licença lida na página oficial esperam o veredito do autor: corrosão por ambiente (NIST), curvas do

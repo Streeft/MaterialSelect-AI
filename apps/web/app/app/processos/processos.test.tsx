@@ -457,7 +457,7 @@ describe("a ficha do processo", () => {
     expect(within(trail).getByText("Fundição")).toHaveAttribute("aria-current", "page");
   });
 
-  // D-318: the animation is drawn only where it shows that very process.
+  // D-318, D-325: the animation is drawn only where it shows that very process.
   it.each([
     ["fundicao-areia", "fundicao"],
     ["forjamento", "forjamento"],
@@ -465,6 +465,10 @@ describe("a ficha do processo", () => {
     ["moldagem-injecao", "injecao"],
     ["torneamento", "torneamento"],
     ["usinagem-convencional", "torneamento"],
+    ["extrusao", "extrusao"],
+    ["laminacao", "laminacao"],
+    ["solda-mig", "solda"],
+    ["fdm", "filamento"],
   ] as const)("%s traz a ilustração %s", async (slug, figure) => {
     route.pathname = `/app/processos/${slug}`;
     route.slug = slug;
@@ -474,7 +478,7 @@ describe("a ficha do processo", () => {
     expect(screen.getByRole("figure")).toHaveTextContent(ptBR.illustrations.notice);
   });
 
-  it.each(["fundicao-sob-pressao", "forjamento-matriz-aberta", "moldagem-injecao-pos"])(
+  it.each(["fundicao-sob-pressao", "forjamento-matriz-aberta", "moldagem-injecao-pos", "extrusao-filme", "solda-tig"])(
     "%s fica sem ilustração, porque o desenho seria de outro processo",
     async (slug) => {
       route.pathname = `/app/processos/${slug}`;

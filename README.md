@@ -141,7 +141,7 @@ números com que cada uma abre vêm do servidor (`GET /api/padroes`, D-216): a t
   e o que conferir —, que também aparece dobrada na ficha do material, sob a classe, e na página da
   família (`/app/catalogo/{slug}`). Metais, Cerâmicas e dois verbetes têm ilustrações 3D,
   com pausa e fora de escala (D-315). O Sintetizar tem a do painel sanduíche,
-  e as fichas de fundição em areia, forjamento, injeção e torneamento mostram o processo (D-318).
+  e as fichas de oito processos mostram o processo em movimento, da fundição em areia à impressão 3D (D-318, D-325).
 - **Meus registros** — registros próprios de cada pessoa, ao lado do catálogo
   compartilhado; favoritos e recentes.
 - **Painel** — cinco abas sobre filtros de classe, subclasse, nível e demonstração (D-193): cobertura e

@@ -4067,6 +4067,10 @@ export const ptBR = {
       forjamento: "Forjamento em matriz fechada, com as matrizes cortadas ao meio",
       injecao: "Moldagem por injeção, com a máquina cortada ao meio",
       torneamento: "Torneamento de uma barra",
+      extrusao: "Extrusão de um perfil, com a prensa cortada ao meio",
+      laminacao: "Laminação de uma placa entre dois cilindros",
+      solda: "Solda MIG unindo duas chapas",
+      filamento: "Impressão 3D por filamento, camada a camada",
     },
     captions: {
       metais: "Os arranjos mais comuns nos metais. A cor só marca a posição do átomo.",
@@ -4077,6 +4081,10 @@ export const ptBR = {
       forjamento: "Matriz fechada: a prensa molda o metal quente, e a sobra sai em volta como rebarba.",
       injecao: "O plástico derretido enche o molde, esfria, e o molde abre para soltar a peça.",
       torneamento: "Torneamento: a barra gira, e a ferramenta tira cavacos até o diâmetro desejado.",
+      extrusao: "Extrusão de metal: a prensa empurra o tarugo quente pela matriz, e ele sai com o formato do perfil.",
+      laminacao: "Laminação a quente: os cilindros puxam a placa, que sai mais fina e mais comprida.",
+      solda: "O arco derrete o arame e as bordas das chapas, o gás protege a poça, e o cordão une as duas.",
+      filamento: "O bico derrete o filamento e deposita uma camada sobre a outra até formar a peça.",
     },
   },
 
