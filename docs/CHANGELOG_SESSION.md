@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 288 — 28/12/26 — Ensaios medidos de fontes abertas (D-326)
+
+O autor aprovou CORR-DATA, alumínio 6061-T651 e aços estruturais, e o download do MIL-HDBK-5J. A capa do manual está arquivada. Dois
+pacotes novos: 37 materiais e 60 figuras de tração medidas. O CORR-DATA espera uma tela própria.
+
 ## Sessão 287 — 28/12/26 — Mais quatro processos em 3D (D-325)
 
 - Animações de extrusão, laminação, solda MIG e impressão 3D por filamento, nas fichas dos processos que elas mostram.

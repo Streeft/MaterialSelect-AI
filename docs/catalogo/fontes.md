@@ -81,13 +81,13 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
 | NIST SRD (em bloco) | Copyright pelo SRD Act, por base | <https://www.nist.gov/open/license> · <https://www.nist.gov/srd> | Por base | Não concedida em bloco | **RECUSADA** (em bloco) | 07/10/2026 | Cada SRD vira linha própria. Dado NIST **não-SRD** é outra coisa (§4.3). |
 | NIST — conjuntos não-SRD (`data.nist.gov`) | Obra de servidor federal (17 U.S.C. § 105); licença NIST para o exterior | <https://www.nist.gov/open/license> | Citar a obra | Permitida | **PENDENTE** (por conjunto) | 07/10/2026 | Aprovável conjunto a conjunto, em linha própria, com C0. §4.3 |
 | NIST Atomic Weights and Isotopic Compositions (SRD 144) | A página da base não traz aviso de direitos reservados; vale a licença geral do NIST | <https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses> · <https://www.nist.gov/open/license> | Citar o NIST e as publicações da página | Permitida, pela leitura e pela decisão do autor | **APROVADA** pelo autor | 26/12/2026 | Lida direto em 26/12/2026. Conferida em 28/12/2026, **sem importação** ([D-316](../DECISIONS.md)). §4.3 |
-| MIL-HDBK-5J (31/01/2003) | "Distribution Statement A — approved for public release; distribution is unlimited" (lido por busca, não na cópia oficial) | <https://quicksearch.dla.mil/> (ASSIST) · <https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/> | Citar o documento | Aparentemente irrestrita | **APROVADA** pelo autor | 26/12/2026 | Rótulo obrigatório: "documento cancelado em 2006; valores históricos". Falta arquivar a capa antes da transcrição. Cancelado pela Força Aérea dos EUA em 2006; substituído pelo MMPDS. Ver o que falta em §4.4. |
+| MIL-HDBK-5J (31/01/2003) | "Distribution Statement A — approved for public release; distribution is unlimited" (lido na capa da cópia oficial) | <https://quicksearch.dla.mil/> (ASSIST) · <https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/> | Citar o documento | Aparentemente irrestrita | **APROVADA** pelo autor | 26/12/2026 | Rótulo obrigatório: "documento cancelado em 2006; valores históricos". Capa arquivada em 28/12/2026. Cancelado pela Força Aérea dos EUA em 2006; substituído pelo MMPDS. Ver o que falta em §4.4. |
 | JARVIS-DFT 3D (figshare 6815699, **v11**) e 2D (figshare 6815705, **v8**) | CC-BY-4.0 nos dois itens | <https://doi.org/10.6084/m9.figshare.6815699.v11> · <https://doi.org/10.6084/m9.figshare.6815705.v8> | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA** | 23/12/2026 | Aprovada pelo autor em 23/12/2026, só para estes itens e versões; páginas lidas e arquivadas no mesmo dia ([evidência](autorizacoes/evidencias/README.md)). Coletor na D-305, marcado como calculado (D-302); dado **calculado (DFT)**. §4.5 |
 | JARVIS-DFT (NIST), outros itens e versões | CC-BY-4.0 nos itens do figshare; software sob 17 U.S.C. § 105 | <https://figshare.com/authors/Kamal_Choudhary/4445539> · <https://github.com/usnistgov/jarvis> (licença do **software**, lida diretamente em 07/10/2026) | Sim: DOI do item + Choudhary et al., *npj Computational Materials* 6, 173 (2020) | Permitida, com atribuição | **APROVADA-CONDICIONAL** | 07/10/2026 | C0 pendente **por item do figshare**; dado **calculado (DFT)**. §4.5 |
 | OPTIMADE (provedores individuais) | Não é fonte: é protocolo; cada provedor declara a sua (`license`, `available_licenses` em `/info`) | <https://www.optimade.org/> · <https://github.com/Materials-Consortia/providers> | Por provedor | Por provedor | **PENDENTE** (por provedor) | 07/10/2026 | Nenhum provedor aprovado em bloco. §4.6 |
-| NIST CORR-DATA (corrosão por ambiente) | Licença geral do NIST | <https://doi.org/10.18434/M3TH4R> · <https://www.nist.gov/open/license> | Citar o NIST e o DOI, mais a referência de cada linha | Permitida pela licença geral | **PENDENTE** (falta o autor) | 28/12/2026 | Página e metadados lidos. Só metais. §4.8 |
-| Curvas do alumínio 6061-T651, 9 lotes e 6 temperaturas (Mendeley Data rd6jm9tyb6, **v2**) | CC-BY-4.0 | <https://doi.org/10.17632/rd6jm9tyb6.2> | Sim: DOI do item e autores | Permitida, com atribuição | **PENDENTE** (falta o autor) | 28/12/2026 | Licença lida no Mendeley e no DataCite. Medido. §4.8 |
-| Ensaios de tração e cíclicos em aços estruturais (Zenodo 6965147, **1.0.0**) | CC-BY-4.0 | <https://doi.org/10.5281/zenodo.6965147> | Sim: DOI da base e o artigo de cada ensaio | Permitida, com atribuição | **PENDENTE** (falta o autor) | 28/12/2026 | Licença lida no Zenodo. Medido. §4.8 |
+| NIST CORR-DATA (corrosão por ambiente) | Licença geral do NIST | <https://doi.org/10.18434/M3TH4R> · <https://www.nist.gov/open/license> | Citar o NIST e o DOI, mais a referência de cada linha | Permitida pela licença geral | **APROVADA** pelo autor | 28/12/2026 | Só metais. Arquivo baixado e conferido, ainda **sem importação**. §4.8 |
+| Curvas do alumínio 6061-T651, 9 lotes e 6 temperaturas (Mendeley Data rd6jm9tyb6, **v2**) | CC-BY-4.0 | <https://doi.org/10.17632/rd6jm9tyb6.2> | Sim: DOI do item e autores | Permitida, com atribuição | **APROVADA** pelo autor | 28/12/2026 | Só esta versão. Medido. Coletor na D-326. §4.8 |
+| Ensaios de tração e cíclicos em aços estruturais (Zenodo 6965147, **1.0.0**) | CC-BY-4.0 | <https://doi.org/10.5281/zenodo.6965147> | Sim: DOI da base e o artigo de cada ensaio | Permitida, com atribuição | **APROVADA** pelo autor | 28/12/2026 | Só esta versão. Medido. Coletor na D-326. §4.8 |
 | Ligas de alumínio extraídas de artigos e patentes (Pfeiffer et al., 2022) | CC-BY-4.0 no artigo | <https://doi.org/10.1038/s41597-022-01215-7> | Sim | Permitida, com atribuição | **PENDENTE** | 28/12/2026 | Composição tirada por mineração de texto. Não recomendada: §4.8 |
 | Introduction to Mechanical Design and Manufacturing (Univ. of Arkansas), tolerâncias por processo | CC BY-NC 4.0 | <https://uark.pressbooks.pub/mechanicaldesign/> | — | Proibida em uso comercial | **RECUSADA** | 28/12/2026 | Regra da §4.7 para licença NC. §4.8 |
 | Conjuntos CC BY no Zenodo, Mendeley Data e Figshare | Por conjunto (padrão CC-BY-4.0 no Zenodo e no figshare; Mendeley oferece CC0, CC BY e CC BY-NC) | <https://help.zenodo.org/docs/deposit/describe-records/licenses> · <https://info.figshare.com/?p=2627> | Por conjunto | Por conjunto | **PENDENTE** (por conjunto) | 07/10/2026 | Triagem em §4.7: NC e ND recusados; SA escalado; rótulo aberto sobre dado copiado de base comercial é recusado. |
@@ -146,11 +146,12 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
 ### 4.4 MIL-HDBK-5J
 
 Edição de 31/01/2003, "Distribution Statement A", cancelada em 2006 e
-substituída pelo MMPDS. **O autor aprovou em 26/12/2026**, com o rótulo do item 2. Antes de
-transcrever, faltam os itens 1 e 4:
+substituída pelo MMPDS. **O autor aprovou em 26/12/2026**, com o rótulo do item 2. Falta a
+transcrição, com a conferência do item 4:
 
-1. **Cópia oficial arquivada** — o PDF do ASSIST, com a capa do *Distribution
-   Statement*, em `autorizacoes/evidencias/`.
+1. **Cópia oficial arquivada (feito em 28/12/2026)** — a capa e os dois avisos de cancelamento, do ASSIST, estão em
+   [`autorizacoes/evidencias/`](autorizacoes/evidencias/README.md). O PDF tem 1733 páginas e 70 156 559 bytes, SHA-256
+   `a49af7df31d8c12e5bc2083c6b30d311f42b828364e33c5202b120e54396c731`. Ele não entra no Git.
 2. **Documento cancelado (decidido: entra)** — os *allowables* (bases
    A/B/S) têm significado estatístico de projeto; o rótulo da fonte
    diz "documento cancelado em 2006; valores históricos".
@@ -198,12 +199,14 @@ tinha como conceder uma licença que não possuía.
 
 ### 4.8 Candidatas de 28/12/2026
 
-Procuradas para as lacunas de dado real. Nenhum arquivo de dado foi baixado. O veredito é do autor.
+Procuradas para as lacunas de dado real. **O autor aprovou as três primeiras em 28/12/2026.** Os arquivos foram baixados e
+conferidos no mesmo dia, e os defeitos achados estão na [D-326](../DECISIONS.md).
 
 - **CORR-DATA (durabilidade por agente químico).** Mais de 24 mil observações, de mais de 250 documentos, feitas pelo programa
   NACE-NIST entre 1982 e 1997. Cada linha traz ambiente, material, UNS, concentração, temperatura, taxa em mm/ano ou nota de A a D,
   e a referência. Arquivo de 355 KB. O próprio NIST avisa que cada linha é uma observação feita uma vez, indicativa, e não um
-  conselho de uso: o rótulo da fonte tem de dizer isso. O programa foi conjunto com a NACE, uma associação privada, mas quem
+  conselho de uso: o rótulo da fonte tem de dizer isso. **Conferido:** 13 216 das 24 721 linhas vêm de um catálogo de aços
+  inoxidáveis de 1989 (Thyssen), então a base compara bem inoxidáveis entre si e pouco com outros metais. O programa foi conjunto com a NACE, uma associação privada, mas quem
   distribui e licencia é o NIST. Não traz polímeros.
 - **Alumínio 6061-T651 (curvas de temperatura e tensão-deformação).** Curvas de engenharia medidas em nove lotes comerciais, em seis
   temperaturas, em tração uniaxial e deformação plana. Arquivo de 2,3 MB. É um material só, mas com curva e temperatura de verdade.
@@ -325,7 +328,7 @@ O que se registra aqui, por ser fato documental:
    antes de um download grande e fornecer a chave da API como segredo.
 2. **Materials Project, pela Wikidata:** coletado em 27/12/2026 ([D-314](../DECISIONS.md)), num pacote próprio marcado como calculado.
    Das 1712 declarações CC0 entraram 1125. O resto repetia o número de um cristal em outro, ou não tinha o conjunto completo.
-3. **MIL-HDBK-5J:** arquivar a capa com o *Distribution Statement* e transcrever tabela por tabela, com dupla conferência.
+3. **MIL-HDBK-5J:** capa arquivada. Falta transcrever tabela por tabela, com dupla conferência.
 4. **CC BY-SA:** nenhum conjunto escolhido ainda.
-5. **Candidatas da §4.8:** aprovar ou recusar CORR-DATA, alumínio 6061-T651 e aços estruturais.
+5. **Candidatas da §4.8:** aprovadas em 28/12/2026. Falta desenhar como o CORR-DATA aparece na tela.
 6. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).

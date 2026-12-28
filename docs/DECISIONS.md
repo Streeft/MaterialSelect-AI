@@ -17296,3 +17296,34 @@ A versão 31 já existe, mas exige um Node 22 mais recente que o mínimo daqui. 
 **Como refazer.** `processes_more.py` e `encode_processes.py`, em `scripts/ilustracoes-3d/`.
 
 **Migração:** nenhuma. Não pede o Deploy da API.
+
+---
+
+## D-326 — Ensaios medidos de duas fontes abertas
+
+**Data:** 28/12/2026
+
+**Status:** fontes aprovadas pelo autor em 28/12/2026. O desenho da coleta é proposta do agente e passa a valer com o merge do autor.
+
+**Contexto.** Faltava curva e composição medidas de verdade. O Mendeley Data `rd6jm9tyb6` v2 e o Zenodo 6965147 1.0.0, os dois CC BY 4.0, têm.
+
+**Decisão.** Coletor `app/catalog/collectors/tensile.py`, com dois pacotes na lista da D-308.
+
+1. **Alumínio 6061-T651:** um material e 19 famílias de curvas de engenharia, por lote e corpo de prova, de 20 a 300 °C. A deformação plana
+   fica fora: é outro estado de tensão.
+2. **Aços estruturais:** 36 peças, com escoamento, módulo, composição (quando a fonte dá) e 41 curvas verdadeiras de ensaio monotônico.
+3. **Vários ensaios viram faixa,** do menor ao maior. Nenhuma média é escrita, nem o valor nominal da norma.
+4. **A curva só tem ponto medido.** Entra o ponto cuja deformação passa a maior anterior, porque o leitor precisa de x crescente. Os outros
+   são contados no relatório. Nada é suavizado. O máximo por série subiu de 2000 para 2500 pontos, por causa de um ensaio com 2321.
+5. **Defeito da fonte não é corrigido, fica fora:**
+   - a mesa do IPE270 repete ensaios do HEA160 e do IPE200, com a mesma deformação e a tensão multiplicada;
+   - um registro de deformação que aparece em duas peças não vale em nenhuma;
+   - a composição da liga Fe-SMA está deslocada de coluna (0,17% de ferro);
+   - o teor "0.0" pode ser traço ou campo vazio, e não é escrito;
+   - peça soldada ou aquecida de propósito não é o produto vendido.
+6. **CORR-DATA fica para um PR próprio.** Mais da metade das linhas é de aços inoxidáveis de um fabricante, e cada meio, concentração e temperatura
+   viraria um limite a mais na Seleção (405 com 10 ligas ou mais). Precisa de uma tela que mostre a observação com as condições dela.
+
+**Produção.** Ações `catalogo_aberto_validar_ensaios` e `catalogo_aberto_importar_ensaios` na Administração do banco. Importar é decisão do autor.
+
+**Migração:** nenhuma. Pede o Deploy da API antes de importar, por causa do limite de pontos.

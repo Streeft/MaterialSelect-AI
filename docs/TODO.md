@@ -53,7 +53,7 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
 - **Materials Project pela Wikidata:** ✔ em produção desde 27/12/2026 (D-314): 293 materiais e 1125 valores calculados.
 - **SRD 144:** ✔ conferido, sem importação (D-316). Só tem peso atômico e isótopos, e o app já tem os pesos, em edição mais nova.
-- **MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Falta coletar, com as condições de `fontes.md`.
+- **MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Do manual, a capa está arquivada (D-326) e falta transcrever as tabelas, com dupla conferência.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
 
@@ -287,7 +287,7 @@ do bundle~~ (migração `860cc669ff6a`). Resíduos:
   escala como cadastrada, nível marcado por preenchimento, texto e `aria-current`,
   fonte e qualidade, `ausente` e `sem_dado` escritos com a razão; carregando, erro
   e vazio escritos. Nenhum nível é inventado nem a escala vira número.
-- **Fontes candidatas (28/12/2026):** CORR-DATA (ORD-b), alumínio 6061-T651 e aços estruturais (TM2-e) esperam o autor: [`catalogo/fontes.md`](catalogo/fontes.md), §4.8.
+- **Fontes aprovadas em 28/12/2026 (D-326):** falta importar os ensaios em produção (`catalogo_aberto_importar_ensaios`) e desenhar a tela do CORR-DATA (ORD-b).
 - **ORD-b — dado real.** Bloqueado: durabilidade por agente só com fonte
   APROVADA (`docs/catalogo/fontes.md`) ou pelo bundle do D-102.
 - ~~**ORD-c — edição à mão e curadoria da escala.**~~ ✔ Feito no D-251:

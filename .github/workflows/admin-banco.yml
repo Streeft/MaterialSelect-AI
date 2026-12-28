@@ -37,6 +37,8 @@ on:
           - catalogo_oficial_importar
           - catalogo_aberto_validar_jarvis
           - catalogo_aberto_importar_jarvis
+          - catalogo_aberto_validar_ensaios
+          - catalogo_aberto_importar_ensaios
           - catalogo_aberto_validar_wikidata
           - catalogo_aberto_importar_wikidata
           - conhecimento_simular_remocao
@@ -154,6 +156,16 @@ jobs:
             done
           }
 
+          coletar_ensaios() {
+            # D-326: arquivos fixos, conferidos pelo hash da fonte e pelo do pacote.
+            for item in al6061 acos; do
+              python -m app.catalog.collectors "$item" fetch --folder "$RUNNER_TEMP/$item"
+              python -m app.catalog.collectors "$item" build --folder "$RUNNER_TEMP/$item" \
+                --output "$RUNNER_TEMP/$item.zip" --accessed-on 2026-12-28
+              python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" --manter-demo
+            done
+          }
+
           case "$ACAO" in
             migrar)
               python -m alembic upgrade head
@@ -203,6 +215,19 @@ jobs:
               exigir_email
               coletar_jarvis
               for item in jarvis-3d jarvis-2d; do
+                python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" \
+                  --manter-demo --reviewer-email "$EMAIL" --commit
+              done
+              ;;
+            catalogo_aberto_validar_ensaios)
+              # Só lê: coleta, confere o hash e mostra o que entraria.
+              coletar_ensaios
+              ;;
+            catalogo_aberto_importar_ensaios)
+              # D-326: alumínio 6061-T651 e aços estruturais, ao lado do demo.
+              exigir_email
+              coletar_ensaios
+              for item in al6061 acos; do
                 python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" \
                   --manter-demo --reviewer-email "$EMAIL" --commit
               done

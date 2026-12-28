@@ -45,7 +45,7 @@ from app.models.enums import CurveKind
 
 #: Hard ceilings, so one bundle row cannot become a megabyte response.
 MAX_SERIES = 24
-MAX_POINTS_PER_SERIES = 2000
+MAX_POINTS_PER_SERIES = 2500
 MIN_POINTS_PER_SERIES = 2
 
 Scale = Literal["linear", "log-x", "log-y", "log-log"]

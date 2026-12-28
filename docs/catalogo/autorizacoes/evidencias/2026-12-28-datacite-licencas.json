@@ -1,0 +1,66 @@
+{
+  "10.17632/rd6jm9tyb6.2": {
+    "titles": [
+      {
+        "title": "Stress-strain data for aluminum 6061-T651 from 9 lots at 6 temperatures under uniaxial and plain strain tension"
+      }
+    ],
+    "publisher": "Mendeley",
+    "publicationYear": 2019,
+    "version": null,
+    "rightsList": [
+      {
+        "rightsUri": "info:eu-repo/semantics/openAccess"
+      },
+      {
+        "rights": "Creative Commons Attribution 4.0 International",
+        "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "schemeUri": "https://spdx.org/licenses/",
+        "rightsIdentifier": "cc-by-4.0",
+        "rightsIdentifierScheme": "SPDX"
+      }
+    ],
+    "url": "https://data.mendeley.com/datasets/rd6jm9tyb6/2"
+  },
+  "10.5281/zenodo.6965147": {
+    "titles": [
+      {
+        "title": "Database of Uniaxial Cyclic and Tensile Coupon Tests for Structural Metallic Materials"
+      }
+    ],
+    "publisher": "Zenodo",
+    "publicationYear": 2022,
+    "version": "1.0.0",
+    "rightsList": [
+      {
+        "rights": "Creative Commons Attribution 4.0 International",
+        "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "schemeUri": "https://spdx.org/licenses/",
+        "rightsIdentifier": "cc-by-4.0",
+        "rightsIdentifierScheme": "SPDX"
+      },
+      {
+        "rights": "Open Access",
+        "rightsUri": "info:eu-repo/semantics/openAccess"
+      }
+    ],
+    "url": "https://zenodo.org/record/6965147"
+  },
+  "10.18434/m3th4r": {
+    "titles": [
+      {
+        "title": "CORR-DATA"
+      }
+    ],
+    "publisher": "National Institute of Standards and Technology",
+    "publicationYear": 2017,
+    "version": null,
+    "rightsList": [
+      {
+        "rights": "NIST Licensing",
+        "rightsUri": "https://www.nist.gov/director/licensing"
+      }
+    ],
+    "url": "https://data.nist.gov/od/id/54AE54FB37AC022DE0531A570681D4291851"
+  }
+}
