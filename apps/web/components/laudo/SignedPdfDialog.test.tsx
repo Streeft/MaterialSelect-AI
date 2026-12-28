@@ -140,7 +140,8 @@ describe("SignedPdfDialog (D-243)", () => {
     await screen.findByText(t.signedHistoryEmpty);
     await user.upload(input(), pdfFile());
     const bar = await screen.findByRole("progressbar", { name: "assinado.pdf" });
-    expect(bar).toHaveAttribute("aria-valuenow", "40");
+    // The bar is drawn at zero first; the progress arrives in the next render.
+    await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "40"));
     expect(uploadSignedPdf).toHaveBeenCalledTimes(1);
     expect(uploadSignedPdf.mock.calls[0]![0]).toBe(5);
 
