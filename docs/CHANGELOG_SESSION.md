@@ -120,6 +120,10 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 289 — 28/12/26 — MIL-HDBK-5J, primeiro lote (D-327)
+
+Cinco tabelas de chapas transcritas, com 39 materiais. Duas leituras automáticas do PDF confirmam todos os números.
+
 ## Sessão 288 — 28/12/26 — Ensaios medidos de fontes abertas (D-326)
 
 O autor aprovou CORR-DATA, alumínio 6061-T651 e aços estruturais, e o download do MIL-HDBK-5J. A capa do manual está arquivada. Dois

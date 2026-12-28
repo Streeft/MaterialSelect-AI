@@ -24,6 +24,7 @@ OPEN_PACKAGES: dict[str, str] = {
     "wikidata-2026-12-24": "3bfd71d02f11feb363cd2efd471b19e36429fd8123ab6f82fbc92974aed14e3a",
     "mendeley-al6061-t651-v2": "1aecebfd9044ac418a19ad9898c358cd068d2a21b41c55f2ecf6b2572ea08d65",
     "zenodo-acos-estruturais-1-0-0": "9d92f1e4d3ae982b381e7ee43df132f0b97b208f8f380636dea4635a60d565d2",
+    "mil-hdbk-5j-lote-1": "451154e740df1df0d74a017dfb2da3f3ee22135f52164852d08b5539b45c4a3d",
 }
 
 

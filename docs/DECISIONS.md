@@ -17327,3 +17327,28 @@ A versão 31 já existe, mas exige um Node 22 mais recente que o mínimo daqui. 
 **Produção.** Ações `catalogo_aberto_validar_ensaios` e `catalogo_aberto_importar_ensaios` na Administração do banco. Importar é decisão do autor.
 
 **Migração:** nenhuma. Pede o Deploy da API antes de importar, por causa do limite de pontos.
+
+---
+
+## D-327 — Transcrição do MIL-HDBK-5J, primeiro lote
+
+**Data:** 28/12/2026
+
+**Status:** fonte aprovada na D-311. O desenho é proposta do agente e passa a valer com o merge do autor.
+
+**Decisão.**
+
+1. **Cinco tabelas de chapas:** alumínio 6061, 2024 e 7075, e titânio Ti-6Al-4V. São 39 materiais, um por têmpera, forma e espessura.
+2. **A transcrição fica no repositório** (`collectors/mil_hdbk_5j.json`), célula por célula e como impressa. O PDF não entra.
+3. **Dupla conferência:** dois programas leem a página de modos diferentes, um pela ordem das colunas, outro pela posição das linhas.
+   Todo número das 949 células bateu nas duas leituras. `python -m app.catalog.collectors mil-hdbk-5j check --folder PASTA` repete a
+   conferência com o PDF. Uma leitura humana das páginas ainda não foi feita.
+4. **Base A quando a tabela tem, senão base S.** A base B aparece só na nota. Os sentidos do grão viram faixa, e a nota diz qual é qual.
+5. **O que não tem propriedade igual no catálogo fica só no arquivo:** escoamento em compressão e resistência ao esmagamento.
+6. **Três colunas de titânio até 0,1875 pol. ficam fora.** O sinal antes do número é um desenho que nenhum leitor soube nomear.
+7. **Toda ficha avisa:** documento cancelado em 2006, valores históricos, não serve para certificar peça.
+8. O pacote acrescenta `ksi` e `lb/inch**3` às unidades aceitas dessas propriedades, para guardar o valor como impresso.
+
+**Produção.** Ações `catalogo_aberto_validar_mil_hdbk` e `catalogo_aberto_importar_mil_hdbk`. Importar é decisão do autor.
+
+**Migração:** nenhuma.

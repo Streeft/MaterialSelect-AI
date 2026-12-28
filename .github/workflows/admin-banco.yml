@@ -39,6 +39,8 @@ on:
           - catalogo_aberto_importar_jarvis
           - catalogo_aberto_validar_ensaios
           - catalogo_aberto_importar_ensaios
+          - catalogo_aberto_validar_mil_hdbk
+          - catalogo_aberto_importar_mil_hdbk
           - catalogo_aberto_validar_wikidata
           - catalogo_aberto_importar_wikidata
           - conhecimento_simular_remocao
@@ -231,6 +233,18 @@ jobs:
                 python -m app.catalog.official_import --bundle "$RUNNER_TEMP/$item.zip" \
                   --manter-demo --reviewer-email "$EMAIL" --commit
               done
+              ;;
+            catalogo_aberto_validar_mil_hdbk|catalogo_aberto_importar_mil_hdbk)
+              # D-327: as tabelas já estão transcritas no repositório, nada é baixado.
+              pacote="$RUNNER_TEMP/mil-hdbk-5j.zip"
+              python -m app.catalog.collectors mil-hdbk-5j build --folder "$RUNNER_TEMP" \
+                --output "$pacote" --accessed-on 2026-12-28
+              python -m app.catalog.official_import --bundle "$pacote" --manter-demo
+              if [ "$ACAO" = catalogo_aberto_importar_mil_hdbk ]; then
+                exigir_email
+                python -m app.catalog.official_import --bundle "$pacote" \
+                  --manter-demo --reviewer-email "$EMAIL" --commit
+              fi
               ;;
             catalogo_aberto_validar_wikidata)
               # A Wikidata muda todo dia: o pacote conferido vem do endereço

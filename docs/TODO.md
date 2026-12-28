@@ -53,7 +53,7 @@ Nenhum dado pode ser coletado antes. Pendências do autor, detalhadas em
   ✔ entrou em produção em 24/12/2026 (101 itens, 234 valores). O JARVIS ✔ entrou em 26/12/2026 (2984 cristais, 15301 valores).
 - **Materials Project pela Wikidata:** ✔ em produção desde 27/12/2026 (D-314): 293 materiais e 1125 valores calculados.
 - **SRD 144:** ✔ conferido, sem importação (D-316). Só tem peso atômico e isótopos, e o app já tem os pesos, em edição mais nova.
-- **MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Do manual, a capa está arquivada (D-326) e falta transcrever as tabelas, com dupla conferência.
+- **MIL-HDBK-5J, CC BY-SA:** ✔ aprovados (D-311). Do manual, o primeiro lote está transcrito (D-327): cinco tabelas de 220. Falta o autor olhar as páginas 373, 566, 567, 673 e 945 do PDF, importar em produção e transcrever as outras.
 - **Granta:** arquivar em `catalogo/autorizacoes/` o documento de autorização
   de uso e redistribuição, cobrindo os itens de `fontes.md` §6.
 

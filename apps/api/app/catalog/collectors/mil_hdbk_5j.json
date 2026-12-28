@@ -1,0 +1,612 @@
+{
+ "document": "MIL-HDBK-5J",
+ "date": "2003-01-31",
+ "tables": [
+  {
+   "table": "3.6.2.0(b1)",
+   "elongation_basis": "S",
+   "page": 566,
+   "alloy": "6061",
+   "cols": [
+    {
+     "temper": "T4",
+     "thickness_in": ["0.010", "0.249"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "16", "fcy_L": "...", "fcy_LT": "16", "fsu": "20", "fbru_15": "48", "fbru_20": "63", "fbry_15": "22", "fbry_20": "26", "e_LT": "c" }
+    },
+    {
+     "temper": "T4",
+     "thickness_in": ["0.010", "0.249"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "...", "ftu_LT": "32", "fty_L": "...", "fty_LT": "18", "fcy_L": "...", "fcy_LT": "18", "fsu": "21", "fbru_15": "51", "fbru_20": "67", "fbry_15": "25", "fbry_20": "29", "e_LT": "..." }
+    },
+    {
+     "temper": "T42",
+     "thickness_in": ["0.010", "0.249"],
+     "basis": "S",
+     "form": "sheet",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "14", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_LT": "c" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.010", "0.249"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "42", "ftu_LT": "42", "fty_L": "36", "fty_LT": "35", "fcy_L": "35", "fcy_LT": "36", "fsu": "27", "fbru_15": "67", "fbru_20": "88", "fbry_15": "50", "fbry_20": "58", "e_LT": "c" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.010", "0.249"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "43", "ftu_LT": "43", "fty_L": "38", "fty_LT": "37", "fcy_L": "37", "fcy_LT": "38", "fsu": "28", "fbru_15": "69", "fbru_20": "90", "fbry_15": "53", "fbry_20": "61", "e_LT": "..." }
+    }
+   ],
+   "phys": {
+    "sheet": [
+     "9.9",
+     "10.1",
+     "3.8",
+     "0.33"
+    ]
+   },
+   "density": "0.098",
+   "footnotes": {
+    "c": "ver tabela 3.6.2.0(b3)"
+   }
+  },
+  {
+   "table": "3.6.2.0(b2)",
+   "elongation_basis": null,
+   "page": 567,
+   "alloy": "6061",
+   "cols": [
+    {
+     "temper": "T451",
+     "thickness_in": ["0.250", "2.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "16", "fcy_L": "...", "fcy_LT": "16", "fsu": "20", "fbru_15": "48", "fbru_20": "63", "fbry_15": "22", "fbry_20": "26", "e_L": "d" }
+    },
+    {
+     "temper": "T451",
+     "thickness_in": ["0.250", "2.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "32", "fty_L": "...", "fty_LT": "18", "fcy_L": "...", "fcy_LT": "18", "fsu": "21", "fbru_15": "52", "fbru_20": "67", "fbry_15": "25", "fbry_20": "29", "e_L": "..." }
+    },
+    {
+     "temper": "T451",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "16", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "16" }
+    },
+    {
+     "temper": "T451",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "32", "fty_L": "...", "fty_LT": "18", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "..." }
+    },
+    {
+     "temper": "T42",
+     "thickness_in": ["0.250", "1.000"],
+     "basis": "S",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "14", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "18" }
+    },
+    {
+     "temper": "T42",
+     "thickness_in": ["1.001", "3.000"],
+     "basis": "S",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "30", "fty_L": "...", "fty_LT": "14", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "16" }
+    },
+    {
+     "temper": "T651, T62",
+     "thickness_in": ["0.250", "2.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "42", "ftu_LT": "42", "fty_L": "36", "fty_LT": "35", "fcy_L": "35", "fcy_LT": "36", "fsu": "27", "fbru_15": "67", "fbru_20": "88", "fbry_15": "50", "fbry_20": "58", "e_L": "d" }
+    },
+    {
+     "temper": "T651, T62",
+     "thickness_in": ["0.250", "2.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "43", "ftu_LT": "43", "fty_L": "38", "fty_LT": "37", "fcy_L": "37", "fcy_LT": "38", "fsu": "28", "fbru_15": "69", "fbru_20": "90", "fbry_15": "53", "fbry_20": "61", "e_L": "..." }
+    },
+    {
+     "temper": "T651, T62",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "42", "fty_L": "...", "fty_LT": "35", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "6" }
+    },
+    {
+     "temper": "T651, T62",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "43", "fty_L": "...", "fty_LT": "37", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "..." }
+    },
+    {
+     "temper": "T651, T62",
+     "thickness_in": ["3.001", "4.000"],
+     "basis": "S",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "42", "fty_L": "...", "fty_LT": "35", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "6" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["4.001", "6.000"],
+     "basis": "S",
+     "form": "plate",
+     "values": { "ftu_L": "...", "ftu_LT": "40", "fty_L": "...", "fty_LT": "35", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "6" }
+    }
+   ],
+   "phys": {
+    "plate": [
+     "9.9",
+     "10.1",
+     "3.8",
+     "0.33"
+    ]
+   },
+   "density": "0.098",
+   "footnotes": {
+    "d": "ver tabela 3.6.2.0(b3)"
+   }
+  },
+  {
+   "table": "3.2.3.0(b1)",
+   "elongation_basis": "S",
+   "page": 373,
+   "alloy": "2024",
+   "cols": [
+    {
+     "temper": "T3",
+     "thickness_in": ["0.008", "0.009"],
+     "basis": "S",
+     "form": "sheet",
+     "values": { "ftu_L": "64", "ftu_LT": "63", "ftu_ST": "...", "fty_L": "47", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "...", "fsu": "39", "fbru_15": "104", "fbru_20": "129", "fbry_15": "73", "fbry_20": "88", "e_LT": "10" }
+    },
+    {
+     "temper": "T3",
+     "thickness_in": ["0.010", "0.128"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "64", "ftu_LT": "63", "ftu_ST": "...", "fty_L": "47", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "...", "fsu": "39", "fbru_15": "104", "fbru_20": "129", "fbry_15": "73", "fbry_20": "88", "e_LT": "c" }
+    },
+    {
+     "temper": "T3",
+     "thickness_in": ["0.010", "0.128"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "65", "ftu_LT": "64", "ftu_ST": "...", "fty_L": "48", "fty_LT": "43", "fty_ST": "...", "fcy_L": "40", "fcy_LT": "46", "fcy_ST": "...", "fsu": "40", "fbru_15": "106", "fbru_20": "131", "fbry_15": "75", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T3",
+     "thickness_in": ["0.129", "0.249"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "65", "ftu_LT": "64", "ftu_ST": "...", "fty_L": "47", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "...", "fsu": "40", "fbru_15": "106", "fbru_20": "131", "fbry_15": "73", "fbry_20": "88", "e_LT": "c" }
+    },
+    {
+     "temper": "T3",
+     "thickness_in": ["0.129", "0.249"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "66", "ftu_LT": "65", "ftu_ST": "...", "fty_L": "48", "fty_LT": "43", "fty_ST": "...", "fcy_L": "40", "fcy_LT": "46", "fcy_ST": "...", "fsu": "41", "fbru_15": "107", "fbru_20": "133", "fbry_15": "75", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["0.250", "0.499"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "64", "ftu_LT": "64", "ftu_ST": "...", "fty_L": "48", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "...", "fsu": "38", "fbru_15": "97", "fbru_20": "119", "fbry_15": "72", "fbry_20": "86", "e_LT": "12" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["0.250", "0.499"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "66", "ftu_LT": "66", "ftu_ST": "...", "fty_L": "50", "fty_LT": "44", "fty_ST": "...", "fcy_L": "41", "fcy_LT": "47", "fcy_ST": "...", "fsu": "39", "fbru_15": "100", "fbru_20": "122", "fbry_15": "76", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["0.500", "1.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "63", "ftu_LT": "63", "ftu_ST": "...", "fty_L": "48", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "...", "fsu": "37", "fbru_15": "95", "fbru_20": "117", "fbry_15": "72", "fbry_20": "86", "e_LT": "8" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["0.500", "1.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "65", "ftu_LT": "65", "ftu_ST": "...", "fty_L": "50", "fty_LT": "44", "fty_ST": "...", "fcy_L": "41", "fcy_LT": "47", "fcy_ST": "...", "fsu": "38", "fbru_15": "98", "fbru_20": "120", "fbry_15": "76", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["1.001", "1.500"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "62", "ftu_LT": "62", "ftu_ST": "...", "fty_L": "47", "fty_LT": "42", "fty_ST": "...", "fcy_L": "39", "fcy_LT": "44", "fcy_ST": "...", "fsu": "37", "fbru_15": "94", "fbru_20": "115", "fbry_15": "72", "fbry_20": "86", "e_LT": "7" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["1.001", "1.500"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "64", "ftu_LT": "64", "ftu_ST": "...", "fty_L": "50", "fty_LT": "44", "fty_ST": "...", "fcy_L": "40", "fcy_LT": "46", "fcy_ST": "...", "fsu": "38", "fbru_15": "97", "fbru_20": "119", "fbry_15": "76", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["1.501", "2.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "62", "ftu_LT": "62", "ftu_ST": "...", "fty_L": "47", "fty_LT": "42", "fty_ST": "...", "fcy_L": "38", "fcy_LT": "44", "fcy_ST": "...", "fsu": "37", "fbru_15": "94", "fbru_20": "115", "fbry_15": "72", "fbry_20": "86", "e_LT": "6" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["1.501", "2.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "64", "ftu_LT": "64", "ftu_ST": "...", "fty_L": "49", "fty_LT": "44", "fty_ST": "...", "fcy_L": "40", "fcy_LT": "46", "fcy_ST": "...", "fsu": "38", "fbru_15": "97", "fbru_20": "119", "fbry_15": "76", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "60", "ftu_LT": "60", "ftu_ST": "52a", "fty_L": "46", "fty_LT": "42", "fty_ST": "38a", "fcy_L": "37", "fcy_LT": "43", "fcy_ST": "46", "fsu": "35", "fbru_15": "91", "fbru_20": "111", "fbry_15": "72", "fbry_20": "86", "e_LT": "4" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["2.001", "3.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "62", "ftu_LT": "62", "ftu_ST": "54a", "fty_L": "48", "fty_LT": "44", "fty_ST": "40a", "fcy_L": "39", "fcy_LT": "45", "fcy_ST": "48", "fsu": "37", "fbru_15": "94", "fbru_20": "115", "fbry_15": "76", "fbry_20": "90", "e_LT": "..." }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["3.001", "4.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "57", "ftu_LT": "57", "ftu_ST": "49a", "fty_L": "43", "fty_LT": "41", "fty_ST": "38a", "fcy_L": "35", "fcy_LT": "41", "fcy_ST": "44", "fsu": "34", "fbru_15": "86", "fbru_20": "106", "fbry_15": "70", "fbry_20": "84", "e_LT": "4" }
+    },
+    {
+     "temper": "T351",
+     "thickness_in": ["3.001", "4.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "59", "ftu_LT": "59", "ftu_ST": "51a", "fty_L": "46", "fty_LT": "43", "fty_ST": "39a", "fcy_L": "37", "fcy_LT": "43", "fcy_ST": "47", "fsu": "35", "fbru_15": "89", "fbru_20": "109", "fbry_15": "74", "fbry_20": "88", "e_LT": "..." }
+    },
+    {
+     "temper": "T361",
+     "thickness_in": ["0.020", "0.062"],
+     "basis": "S",
+     "form": "sheet",
+     "values": { "ftu_L": "68", "ftu_LT": "67", "ftu_ST": "...", "fty_L": "56", "fty_LT": "50", "fty_ST": "...", "fcy_L": "47", "fcy_LT": "53", "fcy_ST": "...", "fsu": "42", "fbru_15": "111", "fbru_20": "137", "fbry_15": "82", "fbry_20": "97", "e_LT": "8" }
+    },
+    {
+     "temper": "T361",
+     "thickness_in": ["0.063", "0.249"],
+     "basis": "S",
+     "form": "sheet",
+     "values": { "ftu_L": "69", "ftu_LT": "68", "ftu_ST": "...", "fty_L": "56", "fty_LT": "51", "fty_ST": "...", "fcy_L": "48", "fcy_LT": "54", "fcy_ST": "...", "fsu": "42", "fbru_15": "112", "fbru_20": "139", "fbry_15": "84", "fbry_20": "99", "e_LT": "9" }
+    },
+    {
+     "temper": "T361",
+     "thickness_in": ["0.250", "0.500"],
+     "basis": "S",
+     "form": "plate",
+     "values": { "ftu_L": "67", "ftu_LT": "66", "ftu_ST": "...", "fty_L": "54", "fty_LT": "49", "fty_ST": "...", "fcy_L": "46", "fcy_LT": "52", "fcy_ST": "...", "fsu": "41", "fbru_15": "109", "fbru_20": "135", "fbry_15": "81", "fbry_20": "96", "e_LT": "9d" }
+    }
+   ],
+   "phys": {
+    "sheet": [
+     "10.5",
+     "10.7",
+     "4.0",
+     "0.33"
+    ],
+    "plate": [
+     "10.7",
+     "10.9",
+     "4.0",
+     "0.33"
+    ]
+   },
+   "density": "0.100",
+   "footnotes": {
+    "a": "A fonte alerta: baixa resistência à corrosão sob tensão neste sentido do grão.",
+    "c": "ver tabela 3.2.3.0(c)",
+    "d": "10% para 0,500 pol."
+   }
+  },
+  {
+   "table": "3.7.6.0(b1)",
+   "elongation_basis": "S",
+   "page": 673,
+   "alloy": "7075",
+   "cols": [
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.008", "0.011"],
+     "basis": "S",
+     "form": "sheet",
+     "values": { "ftu_L": "...", "ftu_LT": "74", "ftu_ST": "...", "fty_L": "...", "fty_LT": "63", "fty_ST": "...", "fcy_L": "...", "fcy_LT": "...", "fcy_ST": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_LT": "5" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.012", "0.039"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "76", "ftu_LT": "76", "ftu_ST": "...", "fty_L": "69", "fty_LT": "67", "fty_ST": "...", "fcy_L": "68", "fcy_LT": "71", "fcy_ST": "...", "fsu": "46", "fbru_15": "118", "fbru_20": "152", "fbry_15": "100", "fbry_20": "117", "e_LT": "7" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.012", "0.039"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "78", "ftu_LT": "78", "ftu_ST": "...", "fty_L": "72", "fty_LT": "70", "fty_ST": "...", "fcy_L": "71", "fcy_LT": "74", "fcy_ST": "...", "fsu": "47", "fbru_15": "121", "fbru_20": "156", "fbry_15": "105", "fbry_20": "122", "e_LT": "..." }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.040", "0.125"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "78", "ftu_LT": "78", "ftu_ST": "...", "fty_L": "70", "fty_LT": "68", "fty_ST": "...", "fcy_L": "69", "fcy_LT": "72", "fcy_ST": "...", "fsu": "47", "fbru_15": "121", "fbru_20": "156", "fbry_15": "102", "fbry_20": "119", "e_LT": "8" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.040", "0.125"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "80", "ftu_LT": "80", "ftu_ST": "...", "fty_L": "72", "fty_LT": "70", "fty_ST": "...", "fcy_L": "71", "fcy_LT": "74", "fcy_ST": "...", "fsu": "48", "fbru_15": "124", "fbru_20": "160", "fbry_15": "105", "fbry_20": "122", "e_LT": "..." }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.126", "0.249"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "78", "ftu_LT": "78", "ftu_ST": "...", "fty_L": "71", "fty_LT": "69", "fty_ST": "...", "fcy_L": "70", "fcy_LT": "73", "fcy_ST": "...", "fsu": "47", "fbru_15": "121", "fbru_20": "156", "fbry_15": "103", "fbry_20": "121", "e_LT": "8" }
+    },
+    {
+     "temper": "T6, T62",
+     "thickness_in": ["0.126", "0.249"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "80", "ftu_LT": "80", "ftu_ST": "...", "fty_L": "73", "fty_LT": "71", "fty_ST": "...", "fcy_L": "72", "fcy_LT": "75", "fcy_ST": "...", "fsu": "48", "fbru_15": "124", "fbru_20": "160", "fbry_15": "106", "fbry_20": "124", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["0.250", "0.499"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "77", "ftu_LT": "78", "ftu_ST": "...", "fty_L": "69", "fty_LT": "67", "fty_ST": "...", "fcy_L": "67", "fcy_LT": "71", "fcy_ST": "...", "fsu": "43", "fbru_15": "117", "fbru_20": "145", "fbry_15": "97", "fbry_20": "114", "e_LT": "9" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["0.250", "0.499"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "79", "ftu_LT": "80", "ftu_ST": "...", "fty_L": "71", "fty_LT": "69", "fty_ST": "...", "fcy_L": "69", "fcy_LT": "73", "fcy_ST": "...", "fsu": "44", "fbru_15": "120", "fbru_20": "148", "fbry_15": "100", "fbry_20": "118", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["0.500", "1.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "77", "ftu_LT": "78", "ftu_ST": "...", "fty_L": "70", "fty_LT": "68", "fty_ST": "...", "fcy_L": "68", "fcy_LT": "72", "fcy_ST": "...", "fsu": "44", "fbru_15": "117", "fbru_20": "145", "fbry_15": "100", "fbry_20": "117", "e_LT": "7" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["0.500", "1.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "79", "ftu_LT": "80", "ftu_ST": "...", "fty_L": "72", "fty_LT": "70", "fty_ST": "...", "fcy_L": "70", "fcy_LT": "74", "fcy_ST": "...", "fsu": "45", "fbru_15": "120", "fbru_20": "148", "fbry_15": "103", "fbry_20": "120", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["1.001", "2.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "76", "ftu_LT": "77", "ftu_ST": "...", "fty_L": "69", "fty_LT": "67", "fty_ST": "...", "fcy_L": "66", "fcy_LT": "71", "fcy_ST": "...", "fsu": "44", "fbru_15": "116", "fbru_20": "143", "fbry_15": "100", "fbry_20": "117", "e_LT": "6" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["1.001", "2.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "78", "ftu_LT": "79", "ftu_ST": "...", "fty_L": "71", "fty_LT": "69", "fty_ST": "...", "fcy_L": "68", "fcy_LT": "73", "fcy_ST": "...", "fsu": "45", "fbru_15": "119", "fbru_20": "147", "fbry_15": "103", "fbry_20": "120", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["2.001", "2.500"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "75", "ftu_LT": "76", "ftu_ST": "70b", "fty_L": "66", "fty_LT": "64", "fty_ST": "59b", "fcy_L": "62", "fcy_LT": "68", "fcy_ST": "67", "fsu": "44", "fbru_15": "114", "fbru_20": "141", "fbry_15": "98", "fbry_20": "113", "e_LT": "5" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["2.001", "2.500"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "77", "ftu_LT": "78", "ftu_ST": "71b", "fty_L": "68", "fty_LT": "66", "fty_ST": "61b", "fcy_L": "64", "fcy_LT": "70", "fcy_ST": "70", "fsu": "45", "fbru_15": "117", "fbru_20": "145", "fbry_15": "101", "fbry_20": "117", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["2.501", "3.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "71", "ftu_LT": "72", "ftu_ST": "66b", "fty_L": "63", "fty_LT": "61", "fty_ST": "56b", "fcy_L": "58", "fcy_LT": "65", "fcy_ST": "64", "fsu": "42", "fbru_15": "108", "fbru_20": "134", "fbry_15": "94", "fbry_20": "109", "e_LT": "5" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["2.501", "3.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "73", "ftu_LT": "74", "ftu_ST": "68b", "fty_L": "65", "fty_LT": "63", "fty_ST": "58b", "fcy_L": "60", "fcy_LT": "67", "fcy_ST": "66", "fsu": "43", "fbru_15": "111", "fbru_20": "137", "fbry_15": "97", "fbry_20": "112", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["3.001", "3.500"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "70", "ftu_LT": "71", "ftu_ST": "65b", "fty_L": "60", "fty_LT": "58", "fty_ST": "54b", "fcy_L": "55", "fcy_LT": "61", "fcy_ST": "61", "fsu": "42", "fbru_15": "107", "fbru_20": "132", "fbry_15": "89", "fbry_20": "104", "e_LT": "5" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["3.001", "3.500"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "72", "ftu_LT": "73", "ftu_ST": "67b", "fty_L": "62", "fty_LT": "60", "fty_ST": "55b", "fcy_L": "57", "fcy_LT": "64", "fcy_ST": "63", "fsu": "43", "fbru_15": "110", "fbru_20": "135", "fbry_15": "93", "fbry_20": "108", "e_LT": "..." }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["3.501", "4.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "66", "ftu_LT": "67", "ftu_ST": "61b", "fty_L": "56", "fty_LT": "54", "fty_ST": "50b", "fcy_L": "51", "fcy_LT": "57", "fcy_ST": "57", "fsu": "39", "fbru_15": "101", "fbru_20": "124", "fbry_15": "84", "fbry_20": "98", "e_LT": "3" }
+    },
+    {
+     "temper": "T651",
+     "thickness_in": ["3.501", "4.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "68", "ftu_LT": "69", "ftu_ST": "63b", "fty_L": "58", "fty_LT": "56", "fty_ST": "52b", "fcy_L": "52", "fcy_LT": "59", "fcy_ST": "59", "fsu": "41", "fbru_15": "104", "fbru_20": "128", "fbry_15": "87", "fbry_20": "103", "e_LT": "..." }
+    }
+   ],
+   "phys": {
+    "sheet": [
+     "10.3",
+     "10.5",
+     "3.9",
+     "0.33"
+    ],
+    "plate": [
+     "10.3",
+     "10.6",
+     "3.9",
+     "0.33"
+    ]
+   },
+   "density": "0.101",
+   "footnotes": {
+    "b": "A fonte alerta: baixa resistência à corrosão sob tensão neste sentido do grão."
+   }
+  },
+  {
+   "table": "5.4.1.0(b)",
+   "elongation_basis": "S",
+   "page": 945,
+   "alloy": "Ti-6Al-4V",
+   "cols": [
+    {
+     "temper": "Annealed",
+     "thickness_in": [null, "0.1875"],
+     "basis": "A",
+     "form": "sheet",
+     "values": { "ftu_L": "134", "ftu_LT": "134", "fty_L": "126", "fty_LT": "126", "fcy_L": "133", "fcy_LT": "135", "fsu": "87", "fbru_15": "213d", "fbru_20": "272d", "fbry_15": "171c", "fbry_20": "208d", "e_L": "8e", "e_LT": "8e" }
+    },
+    {
+     "temper": "Annealed",
+     "thickness_in": [null, "0.1875"],
+     "basis": "B",
+     "form": "sheet",
+     "values": { "ftu_L": "139", "ftu_LT": "139", "fty_L": "131", "fty_LT": "131", "fcy_L": "138", "fcy_LT": "141", "fsu": "90", "fbru_15": "221d", "fbru_20": "283d", "fbry_15": "178d", "fbry_20": "217d", "e_L": "...", "e_LT": "..." }
+    },
+    {
+     "temper": "Annealed",
+     "thickness_in": ["0.1875", "2.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "130b", "ftu_LT": "130b", "fty_L": "120", "fty_LT": "120b", "fcy_L": "124", "fcy_LT": "130", "fsu": "79", "fbru_15": "206d", "fbru_20": "260d", "fbry_15": "164d", "fbry_20": "194d", "e_L": "10", "e_LT": "10" }
+    },
+    {
+     "temper": "Annealed",
+     "thickness_in": ["0.1875", "2.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "135", "ftu_LT": "138", "fty_L": "125", "fty_LT": "131", "fcy_L": "129", "fcy_LT": "142", "fsu": "84", "fbru_15": "214d", "fbru_20": "276d", "fbry_15": "179d", "fbry_20": "212d", "e_L": "...", "e_LT": "..." }
+    },
+    {
+     "temper": "Annealed",
+     "thickness_in": ["2.001", "4.000"],
+     "basis": "A",
+     "form": "plate",
+     "values": { "ftu_L": "130c", "ftu_LT": "130c", "fty_L": "118", "fty_LT": "118", "fcy_L": "122", "fcy_LT": "128", "fsu": "79", "fbru_15": "206d", "fbru_20": "260d", "fbry_15": "161d", "fbry_20": "191d", "e_L": "10", "e_LT": "10" }
+    },
+    {
+     "temper": "Annealed",
+     "thickness_in": ["2.001", "4.000"],
+     "basis": "B",
+     "form": "plate",
+     "values": { "ftu_L": "137", "ftu_LT": "137", "fty_L": "123", "fty_LT": "129", "fcy_L": "127", "fcy_LT": "140", "fsu": "84", "fbru_15": "217d", "fbru_20": "274d", "fbry_15": "176d", "fbry_20": "209d", "e_L": "...", "e_LT": "..." }
+    },
+    {
+     "temper": "STA",
+     "thickness_in": [null, "0.1875"],
+     "basis": "S",
+     "form": "sheet, strip, plate",
+     "values": { "ftu_L": "160", "ftu_LT": "160", "fty_L": "145", "fty_LT": "145", "fcy_L": "154", "fcy_LT": "162", "fsu": "100", "fbru_15": "236", "fbru_20": "286", "fbry_15": "210", "fbry_20": "232", "e_L": "5f", "e_LT": "5f" }
+    },
+    {
+     "temper": "STA",
+     "thickness_in": ["0.1875", "0.750"],
+     "basis": "S",
+     "form": "sheet, strip, plate",
+     "values": { "ftu_L": "160", "ftu_LT": "160", "fty_L": "145", "fty_LT": "145", "fcy_L": "150", "fcy_LT": "...", "fsu": "93", "fbru_15": "248", "fbru_20": "308", "fbry_15": "210", "fbry_20": "243", "e_L": "8", "e_LT": "8" }
+    },
+    {
+     "temper": "STA",
+     "thickness_in": ["0.751", "1.000"],
+     "basis": "S",
+     "form": "sheet, strip, plate",
+     "values": { "ftu_L": "150", "ftu_LT": "150", "fty_L": "140", "fty_LT": "140", "fcy_L": "145", "fcy_LT": "...", "fsu": "87", "fbru_15": "233", "fbru_20": "289", "fbry_15": "203", "fbry_20": "235", "e_L": "6", "e_LT": "6" }
+    },
+    {
+     "temper": "STA",
+     "thickness_in": ["1.001", "2.000"],
+     "basis": "S",
+     "form": "sheet, strip, plate",
+     "values": { "ftu_L": "145", "ftu_LT": "145", "fty_L": "135", "fty_LT": "135", "fcy_L": "...", "fcy_LT": "...", "fsu": "...", "fbru_15": "...", "fbru_20": "...", "fbry_15": "...", "fbry_20": "...", "e_L": "6", "e_LT": "6" }
+    }
+   ],
+   "phys": {
+    "sheet": [
+     "16.0",
+     "16.4",
+     "6.2",
+     "0.31"
+    ],
+    "plate": [
+     "16.0",
+     "16.4",
+     "6.2",
+     "0.31"
+    ],
+    "sheet, strip, plate": [
+     "16.0",
+     "16.4",
+     "6.2",
+     "0.31"
+    ]
+   },
+   "density": "0.160",
+   "footnotes": {
+    "b": "Valor da especificação. O valor estatístico T99 da fonte é maior.",
+    "c": "Valor da especificação. O valor estatístico T99 da fonte é maior.",
+    "d": "Ensaio de esmagamento a seco.",
+    "e": "8% de 0,025 a 0,062 pol. e 10% a partir de 0,063 pol.",
+    "f": "5% a partir de 0,050 pol., 4% de 0,033 a 0,049 pol. e 3% até 0,032 pol."
+   }
+  }
+ ]
+}
