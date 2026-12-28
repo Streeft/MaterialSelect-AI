@@ -266,3 +266,48 @@ def test_a_star_on_a_withdrawn_record_can_still_be_removed(
         db_session.execute(select(Favorite).where(Favorite.user_id == test_user.id)).scalars().all()
         == []
     )
+
+
+def test_the_space_costs_the_same_whatever_the_reader_keeps(client, db_session: Session) -> None:
+    """D-321: every page waits for this answer. It must not read the whole
+    catalogue, nor one query per row kept."""
+    from sqlalchemy import event
+
+    def statements() -> list[str]:
+        db_session.expire_all()
+        db_session.expunge_all()
+        seen: list[str] = []
+
+        def note(_conn, _cursor, statement, *_rest) -> None:
+            seen.append(statement)
+
+        engine = db_session.get_bind()
+        event.listen(engine, "before_cursor_execute", note)
+        try:
+            assert client.get("/api/my-records").status_code == 200
+        finally:
+            event.remove(engine, "before_cursor_execute", note)
+        return seen
+
+    materials = list(db_session.execute(select(Material.id).limit(6)).scalars())
+    client.post(f"/api/my-records/recents/material/{materials[0]}")
+    one = len(statements())
+    for material_id in materials:
+        client.post(f"/api/my-records/recents/material/{material_id}")
+        client.put(f"/api/my-records/favorites/material/{material_id}")
+    many = statements()
+    # The favourites' own designations are the one collection that had nothing to load before.
+    assert len(many) <= one + 1
+    # The counts come aggregated; no stored value is read one by one, and the materials
+    # are asked for by reader, never as the whole catalogue.
+    assert not any("material_property_value.value_scalar" in s for s in many)
+    reads = [s for s in many if "FROM material " in s or "JOIN material " in s]
+    assert reads and all("user_id =" in s or "owner_id =" in s for s in reads)
+
+
+def test_the_card_in_my_records_is_the_catalogue_card(client, db_session: Session) -> None:
+    material = _a_material(db_session)
+    client.put(f"/api/my-records/favorites/material/{material.id}")
+    kept = client.get("/api/my-records").json()["favorites"][0]["material"]
+    listed = next(m for m in client.get("/api/materials").json() if m["id"] == material.id)
+    assert kept == {**kept, **{k: listed[k] for k in kept}}

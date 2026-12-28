@@ -117,20 +117,27 @@ class ProcessRepository:
         )
         return [(row[0], row[1]) for row in self.db.execute(stmt).all()]
 
-    def material_counts_by_process(self) -> dict[int, int]:
+    def material_counts_by_process(self, process_ids: set[int] | None = None) -> dict[int, int]:
         """How many active materials each process applies to — one statement, not
         one per process.
 
         Active only (D-114): a process reused across releases of the official
         catalogue keeps the links of the retired release's materials, and
         counting them would show the same record twice.
+
+        ``process_ids`` counts only those: a list of a few does not pay for the
+        whole table (D-321).
         """
+        if process_ids is not None and not process_ids:
+            return {}
         stmt = (
             select(MaterialProcess.process_id, func.count(MaterialProcess.material_id))
             .join(Material, Material.id == MaterialProcess.material_id)
             .where(Material.is_active.is_(True))
             .group_by(MaterialProcess.process_id)
         )
+        if process_ids is not None:
+            stmt = stmt.where(MaterialProcess.process_id.in_(process_ids))
         return {row[0]: row[1] for row in self.db.execute(stmt).all()}
 
     def processes_for_material_with_values(self, material_id: int) -> list[Process]:

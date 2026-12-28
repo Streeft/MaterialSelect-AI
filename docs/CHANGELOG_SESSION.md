@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 282 — 28/12/26 — Início mais rápido (D-321)
+
+`/api/my-records` deixou de ler o catálogo inteiro, e toda tela esperava por ela. O casco mostra "Abrindo…" em vez de página em
+branco, e "Sugeridos" chega completo do servidor. Sem migração.
+
 ## Sessão 281 — 28/12/26 — Processo próprio (D-320)
 
 Dá para criar um processo, duplicar qualquer um e editar ou excluir o que é seu. Só o dono vê, e o filtro vale para todas as telas de

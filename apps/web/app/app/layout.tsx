@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AgentBubble } from "@/components/agent/AgentBubble";
 import { AgentProvider } from "@/components/agent/AgentContext";
 import { AgentPanel } from "@/components/agent/AgentPanel";
@@ -14,6 +15,7 @@ import { Tray } from "@/components/tray/Tray";
 import { TrayButton } from "@/components/tray/TrayButton";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { SnackbarProvider } from "@/components/ui/Snackbar";
+import { LoadingState } from "@/components/ui";
 import { ptBR } from "@/lib/i18n";
 import { ServerPrefetch } from "@/lib/server/prefetch";
 
@@ -43,8 +45,22 @@ const SHELL_QUERIES = [
   ],
 ];
 
+/**
+ * D-321: on screen while the server asks for the shell. Without it the browser stays on a
+ * blank page until the slowest of those answers, which after an idle spell is seconds.
+ */
+function Opening() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center">
+      <p className="text-title font-semibold text-ink">{ptBR.appName}</p>
+      <LoadingState label={ptBR.ui.opening} />
+    </div>
+  );
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <Suspense fallback={<Opening />}>
     <ServerPrefetch groups={SHELL_QUERIES}>
     <AuthGate>
       <SnackbarProvider>
@@ -104,5 +120,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </SnackbarProvider>
     </AuthGate>
     </ServerPrefetch>
+    </Suspense>
   );
 }

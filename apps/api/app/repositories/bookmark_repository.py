@@ -47,10 +47,10 @@ class BookmarkRepository:
             .join(Material, model.material_id == Material.id)
             .options(
                 joinedload(Material.material_class),
-                # The list item states each material's data-quality mix, same as
-                # the catalogue does; reaching it lazily would be one query per
-                # starred row.
-                selectinload(Material.property_values),
+                # The card names each material's designations; reaching them lazily
+                # would be one query per row. The data-quality counts come
+                # aggregated, not from the values themselves (D-321).
+                selectinload(Material.designations),
             )
             .where(model.user_id == self.user_id)
             .where(Material.is_active.is_(True))
@@ -81,6 +81,27 @@ class BookmarkRepository:
 
     def recent_processes(self) -> list[tuple[RecentRecord, Process]]:
         return self._processes(RecentRecord, RecentRecord.viewed_at.desc())
+
+    def own_materials(self) -> list[Material]:
+        """This user's own materials, newest first — asked for by owner, never by
+        reading the whole catalogue and keeping theirs (D-321)."""
+        stmt = (
+            select(Material)
+            .options(joinedload(Material.material_class), selectinload(Material.designations))
+            .where(Material.owner_id == self.user_id, Material.is_active.is_(True))
+            .order_by(Material.id.desc())
+        )
+        return list(self.db.execute(stmt).scalars().unique().all())
+
+    def own_processes(self) -> list[Process]:
+        """This user's own processes, newest first (D-320)."""
+        stmt = (
+            select(Process)
+            .options(joinedload(Process.process_class))
+            .where(Process.owner_id == self.user_id, Process.is_active.is_(True))
+            .order_by(Process.id.desc())
+        )
+        return list(self.db.execute(stmt).scalars().unique().all())
 
     # --- existence checks -------------------------------------------------
 
