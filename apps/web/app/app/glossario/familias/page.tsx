@@ -12,6 +12,7 @@ import type { FamilyNoteEntry } from "@/lib/types";
 import { FamilyNoteContent } from "@/components/glossary/FamilyNote";
 import { GlossaryNav } from "@/components/glossary/GlossaryNav";
 import { DidacticFigure } from "@/components/illustrations/DidacticFigure";
+import { FamilyDrawing } from "@/components/illustrations/FamilyDrawing";
 import {
   Badge,
   Card,
@@ -136,7 +137,12 @@ function NoteCard({ row }: { row: Row }) {
           <FamilyNoteContent
             note={row.note}
             figure={
-              row.slug === "metais" || row.slug === "ceramicas" ? <DidacticFigure name={row.slug} /> : null
+              <>
+                <FamilyDrawing slug={row.slug} />
+                {row.slug === "metais" || row.slug === "ceramicas" ? (
+                  <DidacticFigure name={row.slug} />
+                ) : null}
+              </>
             }
           />
         ) : (

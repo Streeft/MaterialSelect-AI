@@ -108,7 +108,7 @@ export const ptBR = {
     groupStudy: "Estudar",
     groupData: "Dados",
     groupAdmin: "Administrar",
-    // D-207: o que o menu lembra deste leitor, neste aparelho.
+    // D-207: o que o menu lembra deste leitor. D-322: também na conta.
     groupPinned: "Fixados",
     groupRecents: "Recentes",
     pinCurrent: "Fixar esta página",
@@ -3826,6 +3826,8 @@ export const ptBR = {
   },
 
   ui: {
+    // D-321: enquanto o servidor busca o casco do app.
+    opening: "Abrindo…",
     sortedBy: (label: string) => `Ordenar por: ${label}`,
     // D-280: listas longas desenhadas por partes.
     rowsShown: (shown: number, total: number) => `Mostrando ${shown} de ${total}.`,
@@ -4027,6 +4029,30 @@ export const ptBR = {
 
   // D-315: ilustrações 3D. Desenho, nunca resultado: sem valor, escala nem dimensão.
   illustrations: {
+    // D-323: um desenho por família, sem valor nem escala.
+    familyNote: "Desenho fora de escala.",
+    families: {
+      metais: {
+        alt: "Desenho de um metal por dentro: grãos encostados, cada um com linhas em uma direção.",
+        caption: "Um metal é feito de grãos. Em cada um, os átomos se alinham numa direção.",
+      },
+      ceramicas: {
+        alt: "Desenho de uma cerâmica por dentro: grãos pequenos, alguns poros e uma trinca entre eles.",
+        caption: "Grãos pequenos e alguns poros. A trinca corre fácil entre eles.",
+      },
+      polimeros: {
+        alt: "Desenho de um polímero por dentro: cadeias longas enroladas, com uma em destaque.",
+        caption: "Cadeias longas e enroladas umas nas outras. Uma delas está em destaque.",
+      },
+      elastomeros: {
+        alt: "Desenho de um elastômero por dentro: cadeias onduladas, presas umas às outras em alguns pontos.",
+        caption: "As cadeias esticam, e os pontos de ligação as trazem de volta.",
+      },
+      compositos: {
+        alt: "Desenho de um compósito por dentro: fibras vistas de topo em cima e de lado embaixo, dentro da matriz.",
+        caption: "Fibras dentro de uma matriz: de topo em cima, de lado embaixo.",
+      },
+    },
     notice: "Ilustração, fora de escala.",
     play: "Ver animação",
     pause: "Pausar animação",

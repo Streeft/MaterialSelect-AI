@@ -457,7 +457,7 @@ describe("a ficha do processo", () => {
     expect(within(trail).getByText("Fundição")).toHaveAttribute("aria-current", "page");
   });
 
-  // D-318, D-321: the animation is drawn only where it shows that very process.
+  // D-318, D-325: the animation is drawn only where it shows that very process.
   it.each([
     ["fundicao-areia", "fundicao"],
     ["forjamento", "forjamento"],

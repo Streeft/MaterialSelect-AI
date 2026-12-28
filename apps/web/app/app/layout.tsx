@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AgentBubble } from "@/components/agent/AgentBubble";
 import { AgentProvider } from "@/components/agent/AgentContext";
 import { AgentPanel } from "@/components/agent/AgentPanel";
@@ -8,12 +9,14 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { GlobalSearchButton } from "@/components/layout/GlobalSearch";
 import { KeyboardShortcuts } from "@/components/layout/KeyboardShortcuts";
+import { NavSync } from "@/components/layout/NavSync";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
 import { RouteTransition } from "@/components/layout/RouteTransition";
 import { Tray } from "@/components/tray/Tray";
 import { TrayButton } from "@/components/tray/TrayButton";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { SnackbarProvider } from "@/components/ui/Snackbar";
+import { LoadingState } from "@/components/ui";
 import { ptBR } from "@/lib/i18n";
 import { ServerPrefetch } from "@/lib/server/prefetch";
 
@@ -43,8 +46,22 @@ const SHELL_QUERIES = [
   ],
 ];
 
+/**
+ * D-321: on screen while the server asks for the shell. Without it the browser stays on a
+ * blank page until the slowest of those answers, which after an idle spell is seconds.
+ */
+function Opening() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center">
+      <p className="text-title font-semibold text-ink">{ptBR.appName}</p>
+      <LoadingState label={ptBR.ui.opening} />
+    </div>
+  );
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <Suspense fallback={<Opening />}>
     <ServerPrefetch groups={SHELL_QUERIES}>
     <AuthGate>
       <SnackbarProvider>
@@ -96,6 +113,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <AgentPanel />
       {/* D-249: the colour, contrast, motion and rail follow the reader across devices. */}
       <AppearanceSync />
+      {/* D-322: so do the menu's pins and recents. */}
+      <NavSync />
       {/* D-207: the tab title per page, and the menu's "Recentes". */}
       <DocumentTitle />
       <BottomNav />
@@ -104,5 +123,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </SnackbarProvider>
     </AuthGate>
     </ServerPrefetch>
+    </Suspense>
   );
 }

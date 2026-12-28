@@ -17175,7 +17175,110 @@ quando o nome muda.
 
 ---
 
-## D-321 — Mais quatro processos em 3D
+## D-321 — A tela Início abre mais rápido
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** Medido no site em 28/12/2026, com uma conta de verdade. Com a API acordada, o HTML do `/app` levou de 0,86 a 1,37 s
+(cinco leituras), e a tela ficava em branco até ele chegar. `/api/my-records` levou de 0,43 a 0,53 s; as outras consultas do casco,
+de 0,10 a 0,15 s. Como o servidor espera as quatro, a mais lenta decide. Com a API adormecida foi pior: o servidor desistia em
+1,5 s, o navegador recomeçava do zero e o conteúdo só apareceu aos 5 s.
+
+**Decisão.**
+
+1. **`/api/my-records` lê só o que é de quem pergunta.** Antes lia o catálogo inteiro para separar os registros próprios, carregava
+   cada valor dos favoritos para contar qualidade e buscava as designações uma linha por vez. Agora o dono está na consulta, as
+   contagens vêm agregadas (D-231) e o número de consultas não cresce com a lista. O conteúdo da resposta é o mesmo.
+2. **A tela diz que está abrindo.** O casco fica num `Suspense`: o nome do app e "Abrindo…" aparecem assim que o HTML começa.
+3. **O servidor espera 3 s, não 1,5 s.** É o tempo de a API e o banco acordarem (D-319). Com o aviso na tela, esperar custa menos
+   do que recomeçar no navegador.
+4. **"Sugeridos" chega completo.** Cadernos e estudos são buscados no servidor, e só a lista espera por eles. Antes ela aparecia e
+   crescia logo depois.
+
+**Limites.** Com a API fora do ar, a mensagem de erro demora 1,5 s a mais. Todas as telas ganham com os itens 1 a 3, não só o Início.
+
+**A conferir depois do deploy:** as mesmas medidas, com a API acordada e adormecida.
+
+**Migração:** nenhuma. Pede o workflow **Deploy da API**.
+
+---
+
+## D-322 — Fixados e recentes acompanham a conta
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** Fixados e recentes do menu (D-207) e os mapas fixados no Início (D-221) ficavam só no `localStorage`. Quem fixava uma
+página no computador não a encontrava no celular.
+
+**Decisão.**
+
+1. **Tabela `user_navigation`**, uma linha por pessoa, com três listas em JSON. `GET/PUT /api/me/navigation` só pede login, como a
+   aparência (D-249). `NULL` é "a conta nunca disse", e não lista vazia.
+2. **Cada lista vai sozinha.** A lista que não vem no `PUT` fica como está. Visitar uma página num aparelho não desfaz um fixado
+   feito no outro.
+3. **A cópia do aparelho continua sendo a que o menu desenha.** Sem rede, tudo funciona, e a mudança vai na próxima abertura. A
+   conta é consultada ao abrir o app e ao voltar para a aba, no máximo a cada 30 s.
+4. **Na primeira vez, junta.** O que o aparelho já tinha soma ao que a conta tem. Depois disso, vale a última mudança.
+5. **Outra conta no mesmo aparelho começa vazia.** As listas da conta anterior saem antes de qualquer envio, porque citam registros
+   que a nova pessoa pode não ver.
+6. **Só endereços do próprio app** são aceitos (`/app…`). Abrir um fixado pede o registro de novo, com a permissão de quem abre.
+7. **Processo próprio excluído sai das duas listas.** Antes o nome continuava em Recentes.
+
+**Limites.** Num aparelho dividido, as listas guardadas antes desta decisão não dizem de quem são: ficam com a primeira conta que
+abrir o app. Duas mudanças da mesma lista ao mesmo tempo, em dois aparelhos: vale a última. Grupos recolhidos do menu e o último mapa
+seguem no aparelho.
+
+**Migração:** `d322a1b2c3d4`, aditiva. Pede o workflow **Deploy da API**.
+
+---
+
+## D-323 — Um desenho por família de materiais
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências (era o resíduo "imagem de família" da D-151).
+
+**Contexto.** Faltava imagem de família porque ela exigia licença própria.
+
+**Decisão.**
+
+1. **O projeto desenha as suas.** `apps/web/scripts/family_drawings.py` gera a geometria dos cinco desenhos (metais, cerâmicas,
+   polímeros, elastômeros e compósitos) e a grava em `lib/familyDrawings.ts`. É obra original, sob a licença MIT do repositório.
+2. **O desenho mostra a estrutura por dentro**, que é o que explica a família: grãos, poros e trinca, cadeias, ligações, fibras.
+   Não é foto de peça, porque uma peça sugere um material e um uso.
+3. **Não mede nada.** Sem valor, sem escala, e a legenda diz "Desenho fora de escala". A geometria não vem de dado de material.
+4. **Usa as cores do tema**, claro ou escuro, e tem descrição para quem usa leitor de tela.
+5. **Onde aparece:** na página da família, à vista, e na nota da família no glossário. Uma subfamília mostra o desenho da família de
+   topo. Família sem desenho não mostra nada.
+
+**Migração:** nenhuma. Só a web muda.
+
+---
+
+## D-324 — `jsdom` 29, e os testes leem o texto escondido como o navegador
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** O `npm audit` tinha 2 alertas altos em `jsdom` → `parse5`, só nos testes. A correção esbarrava em 17 testes: do `jsdom`
+27.1 em diante, o nome acessível perdia o espaço antes de um texto `sr-only` ("Massakg").
+
+**Decisão.** `jsdom` 29, e uma regra de estilo no `vitest.setup.ts` com o que o Tailwind faz no navegador: `.sr-only` é posicionado à
+parte, logo é uma caixa própria e o espaço fica. Os testes não carregam o Tailwind, e é por isso que o espaço sumia. Nenhum nome
+esperado mudou. Um teste de figura passou a aceitar `url("#id")`, a forma com aspas que o `jsdom` novo escreve.
+
+A versão 31 já existe, mas exige um Node 22 mais recente que o mínimo daqui. O audit fica em **zero achados**.
+
+**Migração:** nenhuma. Nada muda no site.
+
+---
+
+## D-325 — Mais quatro processos em 3D
 
 **Data:** 28/12/2026
 

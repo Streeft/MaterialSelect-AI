@@ -1535,7 +1535,8 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 }));
 
 // Imported after the mocks so each page picks them up.
-const { default: HomePage } = await import("./page");
+const { HomeView } = await import("@/components/home/HomeView");
+const { HomeFeed } = await import("@/components/home/HomeFeed");
 const { default: CatalogPage } = await import("./catalogo/CatalogView");
 const { default: ReleaseChangesPage } = await import("./catalogo/releases/page");
 const { default: MapsPage } = await import("./mapas/page");
@@ -1603,7 +1604,7 @@ describe("acessibilidade das telas principais", () => {
   });
 
   it("início", async () => {
-    await auditRoute(<HomePage />, ptBR.home.composer.title);
+    await auditRoute(<HomeView feed={<HomeFeed />} />, ptBR.home.composer.title);
   });
 
   it("catálogo", async () => {

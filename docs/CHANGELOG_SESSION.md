@@ -120,10 +120,33 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
-## Sessão 282 — 28/12/26 — Mais quatro processos em 3D (D-321)
+## Sessão 287 — 28/12/26 — Mais quatro processos em 3D (D-325)
 
 - Animações de extrusão, laminação, solda MIG e impressão 3D por filamento, nas fichas dos processos que elas mostram.
 - Mesmo `DidacticFigure` da D-315. Roteiro novo: `scripts/ilustracoes-3d/processes_more.py`.
+
+## Sessão 286 — 28/12/26 — Fontes candidatas
+
+Três fontes abertas com licença lida na página oficial esperam o veredito do autor: corrosão por ambiente (NIST), curvas do
+alumínio 6061-T651 e ensaios de aços estruturais. Para tolerância por processo, nenhuma serve. Detalhe em `catalogo/fontes.md`, §4.8.
+
+## Sessão 285 — 28/12/26 — `jsdom` 29 (D-324)
+
+O audit do npm fica sem alertas. Uma regra no `vitest.setup.ts` faz os testes lerem o texto escondido como o navegador.
+
+## Sessão 284 — 28/12/26 — Desenho das famílias (D-323)
+
+Cinco desenhos próprios mostram como cada família é por dentro, na página da família e no glossário.
+
+## Sessão 283 — 28/12/26 — Fixados e recentes na conta (D-322)
+
+O que se fixa ou visita num aparelho aparece no outro. Tabela `user_navigation` e `GET/PUT /api/me/navigation`, com a cópia do
+aparelho como a que o menu desenha. Migração `d322a1b2c3d4`.
+
+## Sessão 282 — 28/12/26 — Início mais rápido (D-321)
+
+`/api/my-records` deixou de ler o catálogo inteiro, e toda tela esperava por ela. O casco mostra "Abrindo…" em vez de página em
+branco, e "Sugeridos" chega completo do servidor. Sem migração.
 
 ## Sessão 281 — 28/12/26 — Processo próprio (D-320)
 

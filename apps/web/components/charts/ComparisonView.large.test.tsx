@@ -178,7 +178,7 @@ describe("the dense figures keep the project's promises", () => {
       0,
     );
     const hatched = Array.from(container.querySelectorAll("svg[data-chart-figure] rect")).filter((r) =>
-      (r.getAttribute("style") ?? "").includes("url(#"),
+      /url\("?#/.test(r.getAttribute("style") ?? ""),
     );
     expect(hatched.length).toBe(gaps);
   });

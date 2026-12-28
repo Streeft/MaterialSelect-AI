@@ -41,7 +41,7 @@ import { usePageTitle } from "@/lib/pageTitle";
 const t = ptBR.processes;
 
 /**
- * The processes with a 3D illustration (D-318, D-321). Each one is drawn only where it
+ * The processes with a 3D illustration (D-318, D-325). Each one is drawn only where it
  * shows that very process: open-die forging or die casting would be a wrong picture.
  */
 const FIGURE_OF = new Map<string, FigureName>([
