@@ -17089,6 +17089,28 @@ em `next dev`.
 
 ---
 
+## D-318 — Animações 3D nas fichas de processo
+
+**Data:** 28/12/2026
+
+**Status:** pedido do autor. Estende a D-315.
+
+**Decisão.**
+
+1. **Quatro animações:** fundição em areia, forjamento em matriz fechada, moldagem por injeção e torneamento. Elas ficam na ficha do processo,
+   logo abaixo da descrição.
+2. **Só onde o desenho é aquele processo.** O forjamento aparece em Forjamento e em Matriz fechada, não em Matriz aberta. O torneamento aparece
+   também em Usinagem convencional, com o nome escrito na legenda. Fundição sob pressão e as outras fundições ficam sem figura.
+3. **Valem as regras da D-315:** nenhum valor, escala ou dimensão, legenda "Ilustração, fora de escala", botão de pausar e imagem parada com
+   movimento reduzido. É o mesmo `DidacticFigure`.
+4. **A lista fica no site,** em `ProcessView.tsx`, pelo identificador do processo. Não é dado de catálogo e não passa pela API.
+
+**Como refazer.** `processes.py` e `encode_processes.py`, em `scripts/ilustracoes-3d/`.
+
+**Migração:** nenhuma. Não pede o Deploy da API.
+
+---
+
 ## D-319 — A máquina ociosa da API é suspensa, não desligada
 
 **Data:** 28/12/2026
