@@ -108,7 +108,7 @@ export const ptBR = {
     groupStudy: "Estudar",
     groupData: "Dados",
     groupAdmin: "Administrar",
-    // D-207: o que o menu lembra deste leitor, neste aparelho.
+    // D-207: o que o menu lembra deste leitor. D-322: também na conta.
     groupPinned: "Fixados",
     groupRecents: "Recentes",
     pinCurrent: "Fixar esta página",

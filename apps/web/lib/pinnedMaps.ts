@@ -1,7 +1,6 @@
 /**
  * D-221: the maps a reader pinned to the Início — a saved map's id and name, on
- * this device (as the appearance, D-196; the plan of the screen review keeps
- * layouts on the device until the account holds them). Nothing of the map's
+ * this device and, since D-322, on the account (`lib/navSync.ts`). Nothing of the map's
  * content is kept here: opening a pin asks the server for the saved map again,
  * so a pin never shows a number the server did not just send.
  *
@@ -9,6 +8,7 @@
  * as "no pins", never as an error.
  */
 import { useSyncExternalStore } from "react";
+import { navChanged } from "./navChange";
 
 export interface PinnedMap {
   id: number;
@@ -16,6 +16,8 @@ export interface PinnedMap {
 }
 
 const KEY = "msai:pinned-maps";
+/** What the account keeps; a pin past it pushes the oldest out. */
+export const MAX_PINNED_MAPS = 30;
 const EVENT = "msai:pinned-maps";
 const EMPTY: readonly PinnedMap[] = [];
 
@@ -64,11 +66,18 @@ function write(next: readonly PinnedMap[]) {
 
 export function pinMap(map: PinnedMap) {
   const current = readPinnedMaps().filter((m) => m.id !== map.id);
-  write([...current, map]);
+  write([...current, map].slice(-MAX_PINNED_MAPS));
+  navChanged("pinned_maps");
 }
 
 export function unpinMap(id: number) {
   write(readPinnedMaps().filter((m) => m.id !== id));
+  navChanged("pinned_maps");
+}
+
+/** Takes the account's list without announcing it as the reader's own change (D-322). */
+export function adoptPinnedMaps(next: readonly PinnedMap[]) {
+  write(next.slice(-MAX_PINNED_MAPS));
 }
 
 function subscribe(onChange: () => void) {

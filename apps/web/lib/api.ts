@@ -1841,6 +1841,25 @@ export function putAccountAppearance(
   });
 }
 
+/** The menu's lists on the account (D-322). `null`: this account never saved that one. */
+export interface AccountNavigation {
+  pinned: { href: string; label: string }[] | null;
+  recents: { href: string; label: string }[] | null;
+  pinned_maps: { id: number; name: string }[] | null;
+}
+
+export function getAccountNavigation(): Promise<AccountNavigation> {
+  return request<AccountNavigation>("/api/me/navigation");
+}
+
+/** Replaces the lists sent; one left out stays as the account has it. */
+export function putAccountNavigation(body: Partial<AccountNavigation>): Promise<AccountNavigation> {
+  return request<AccountNavigation>("/api/me/navigation", {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+}
+
 // --- Envio do laudo por e-mail (D-242) ----------------------------------------
 
 /**

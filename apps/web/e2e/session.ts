@@ -34,6 +34,16 @@ export const test = base.extend({
       delete body.ambience;
       return route.continue({ postData: JSON.stringify(body) });
     });
+    // D-322: the menu's pins and recents are on the account as well. Here each test's browser has
+    // an account of its own for them, so what one spec visits is not in another's menu.
+    let navigation: Record<string, unknown> = { pinned: null, recents: null, pinned_maps: null };
+    await context.route("**/api/me/navigation", async (route) => {
+      const request = route.request();
+      if (request.method() === "PUT") {
+        navigation = { ...navigation, ...(request.postDataJSON() as Record<string, unknown>) };
+      }
+      return route.fulfill({ json: navigation });
+    });
     await provide(context);
   },
 });

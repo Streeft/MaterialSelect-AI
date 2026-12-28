@@ -8,9 +8,13 @@
  * and every read and write is wrapped: a private window or blocked site data
  * throws, and then the memory lasts until reload instead of breaking the menu.
  * Nothing here is product data — losing it costs a click, never a record.
+ *
+ * D-322: the pins and the recents follow the account too (`lib/navSync.ts`); this
+ * is the copy the menu reads. The folds and the last map stay on the device.
  */
 
 import { useSyncExternalStore } from "react";
+import { navChanged } from "./navChange";
 
 export interface NavEntry {
   href: string;
@@ -168,6 +172,32 @@ export function recordRecent(entry: NavEntry): void {
   const current = recents.get();
   if (current[0]?.href === entry.href && current[0].label === entry.label) return;
   recents.set([entry, ...current.filter((e) => e.href !== entry.href)].slice(0, MAX_RECENTS));
+  navChanged("recents");
+}
+
+/** Takes a record that no longer exists off both lists (D-322). */
+export function forgetNavEntry(href: string): void {
+  const here = (e: NavEntry) => e.href === href || e.href.startsWith(`${href}/`);
+  if (recents.get().some(here)) {
+    recents.set(recents.get().filter((e) => !here(e)));
+    navChanged("recents");
+  }
+  if (pinned.get().some(here)) {
+    pinned.set(pinned.get().filter((e) => !here(e)));
+    navChanged("pinned");
+  }
+}
+
+export const readRecents = (): readonly NavEntry[] => recents.get();
+export const readPinned = (): readonly NavEntry[] => pinned.get();
+
+/** Takes the account's lists without announcing them as the reader's own change. */
+export function adoptRecents(next: readonly NavEntry[]): void {
+  recents.set(next.filter(isEntry).slice(0, MAX_RECENTS));
+}
+
+export function adoptPinned(next: readonly NavEntry[]): void {
+  pinned.set(next.filter(isEntry).slice(-MAX_PINNED));
 }
 
 export function isPinned(list: readonly NavEntry[], href: string): boolean {
@@ -182,6 +212,7 @@ export function togglePinned(entry: NavEntry): void {
   } else {
     pinned.set([...current, entry].slice(-MAX_PINNED));
   }
+  navChanged("pinned");
 }
 
 export function toggleGroupCollapsed(id: string): void {

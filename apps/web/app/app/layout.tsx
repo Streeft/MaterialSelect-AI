@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { GlobalSearchButton } from "@/components/layout/GlobalSearch";
 import { KeyboardShortcuts } from "@/components/layout/KeyboardShortcuts";
+import { NavSync } from "@/components/layout/NavSync";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
 import { RouteTransition } from "@/components/layout/RouteTransition";
 import { Tray } from "@/components/tray/Tray";
@@ -112,6 +113,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <AgentPanel />
       {/* D-249: the colour, contrast, motion and rail follow the reader across devices. */}
       <AppearanceSync />
+      {/* D-322: so do the menu's pins and recents. */}
+      <NavSync />
       {/* D-207: the tab title per page, and the menu's "Recentes". */}
       <DocumentTitle />
       <BottomNav />

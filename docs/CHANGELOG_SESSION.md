@@ -120,6 +120,11 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 283 — 28/12/26 — Fixados e recentes na conta (D-322)
+
+O que se fixa ou visita num aparelho aparece no outro. Tabela `user_navigation` e `GET/PUT /api/me/navigation`, com a cópia do
+aparelho como a que o menu desenha. Migração `d322a1b2c3d4`.
+
 ## Sessão 282 — 28/12/26 — Início mais rápido (D-321)
 
 `/api/my-records` deixou de ler o catálogo inteiro, e toda tela esperava por ela. O casco mostra "Abrindo…" em vez de página em
