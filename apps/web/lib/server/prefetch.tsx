@@ -22,8 +22,12 @@ import type { ReactNode } from "react";
 /** The session cookie the API sets (`apps/api/app/dependencies.py`). The only one forwarded. */
 const SESSION_COOKIE = "msai_session";
 
-/** Longer than this, the page goes without the data and the browser asks for it. */
-export const SERVER_FETCH_TIMEOUT_MS = 1500;
+/**
+ * Longer than this, the page goes without the data and the browser asks for it. Long enough for
+ * the API and the database to wake up (D-319): giving up at 1.5 s made the browser start over,
+ * one request after the other, and the first opening took twice as long (D-321).
+ */
+export const SERVER_FETCH_TIMEOUT_MS = 3000;
 
 /**
  * Where the server reaches the API: the proxy target in production (the browser goes through the

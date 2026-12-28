@@ -23,9 +23,11 @@ from app.models.material import Material
 from app.models.process import Process
 from app.models.user import User
 from app.repositories.bookmark_repository import BookmarkRepository
-from app.repositories.material_repository import MaterialRepository
+from app.repositories.material_repository import MaterialRepository, ValueFacts
 from app.repositories.process_repository import ProcessRepository
+from app.schemas.material import MaterialListItem
 from app.schemas.my_records import BookmarkOut, MyRecordsOut, Universe
+from app.schemas.process import ProcessOut
 from app.services.material_service import MaterialService
 from app.services.process_service import ProcessService
 
@@ -46,25 +48,38 @@ class BookmarkService:
     # --- read -------------------------------------------------------------
 
     def my_records(self) -> MyRecordsOut:
-        counts = self.process_repo.material_counts_by_process()
-        material_service = MaterialService(self.db, self.user)
+        """The whole space in a fixed, small number of queries.
 
-        def bookmarks(materials, processes) -> list[BookmarkOut]:
+        Every page of the app waits for this answer (the shell asks for it on the
+        server), so it reads the rows it shows and nothing of the rest of the
+        catalogue (D-321).
+        """
+        favorite_materials = self.repo.favorite_materials()
+        favorite_processes = self.repo.favorite_processes()
+        recent_materials = self.repo.recent_materials()
+        recent_processes = self.repo.recent_processes()
+        own_materials = self.repo.own_materials()
+        own_processes = self.repo.own_processes()
+
+        materials = [m for _, m in favorite_materials + recent_materials] + own_materials
+        processes = [p for _, p in favorite_processes + recent_processes] + own_processes
+        facts = self.material_repo.value_facts(sorted({m.id for m in materials}))
+        counts = self.process_repo.material_counts_by_process({p.id for p in processes})
+
+        def material_out(material: Material) -> MaterialListItem:
+            return MaterialService.list_item(material, facts.get(material.id, ValueFacts()))
+
+        def process_out(process: Process) -> ProcessOut:
+            return ProcessService.process_to_out(process, counts.get(process.id, 0))
+
+        def bookmarks(material_rows, process_rows) -> list[BookmarkOut]:
             out = [
-                BookmarkOut(
-                    universe="material",
-                    at=_moment(row),
-                    material=material_service.list_item(material),
-                )
-                for row, material in materials
+                BookmarkOut(universe="material", at=_moment(row), material=material_out(material))
+                for row, material in material_rows
             ]
             out += [
-                BookmarkOut(
-                    universe="process",
-                    at=_moment(row),
-                    process=ProcessService.process_to_out(process, counts.get(process.id, 0)),
-                )
-                for row, process in processes
+                BookmarkOut(universe="process", at=_moment(row), process=process_out(process))
+                for row, process in process_rows
             ]
             # Merged and re-sorted rather than concatenated: "where was I" is a
             # single chronology, and a reader who opened a process after a
@@ -73,22 +88,11 @@ class BookmarkService:
             return out
 
         return MyRecordsOut(
-            favorites=bookmarks(self.repo.favorite_materials(), self.repo.favorite_processes()),
-            recents=bookmarks(self.repo.recent_materials(), self.repo.recent_processes()),
-            # Newest first, like the other two lists (D-299): the screen's default order is
-            # called "Mais recentes", and the catalogue's alphabetical order would make it false.
-            own_records=sorted(
-                (i for i in material_service.list_materials(None).items if i.is_own_record),
-                key=lambda item: item.id,
-                reverse=True,
-            ),
-            own_processes=[
-                ProcessService.process_to_out(p, counts.get(p.id, 0))
-                for p in sorted(
-                    self.process_repo.list_active_processes(), key=lambda p: p.id, reverse=True
-                )
-                if p.owner_id == self.user.id
-            ],
+            favorites=bookmarks(favorite_materials, favorite_processes),
+            recents=bookmarks(recent_materials, recent_processes),
+            # Newest first, like the other two lists (D-299).
+            own_records=[material_out(m) for m in own_materials],
+            own_processes=[process_out(p) for p in own_processes],
         )
 
     # --- write ------------------------------------------------------------

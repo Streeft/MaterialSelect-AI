@@ -3826,6 +3826,8 @@ export const ptBR = {
   },
 
   ui: {
+    // D-321: enquanto o servidor busca o casco do app.
+    opening: "Abrindo…",
     sortedBy: (label: string) => `Ordenar por: ${label}`,
     // D-280: listas longas desenhadas por partes.
     rowsShown: (shown: number, total: number) => `Mostrando ${shown} de ${total}.`,

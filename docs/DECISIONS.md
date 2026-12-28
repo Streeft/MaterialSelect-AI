@@ -17172,3 +17172,33 @@ processo do seu laboratório ficava sem ele na seleção, na matriz e nos mapas.
 quando o nome muda.
 
 **Migração:** `d320a1b2c3d4`, aditiva. A volta apaga os processos próprios, porque sem dono eles virariam de todos. Pede o workflow **Deploy da API**.
+
+---
+
+## D-321 — A tela Início abre mais rápido
+
+**Data:** 28/12/2026
+
+**Status:** pedido pelo autor na lista de pendências.
+
+**Contexto.** Medido no site em 28/12/2026, com uma conta de verdade. Com a API acordada, o HTML do `/app` levou de 0,86 a 1,37 s
+(cinco leituras), e a tela ficava em branco até ele chegar. `/api/my-records` levou de 0,43 a 0,53 s; as outras consultas do casco,
+de 0,10 a 0,15 s. Como o servidor espera as quatro, a mais lenta decide. Com a API adormecida foi pior: o servidor desistia em
+1,5 s, o navegador recomeçava do zero e o conteúdo só apareceu aos 5 s.
+
+**Decisão.**
+
+1. **`/api/my-records` lê só o que é de quem pergunta.** Antes lia o catálogo inteiro para separar os registros próprios, carregava
+   cada valor dos favoritos para contar qualidade e buscava as designações uma linha por vez. Agora o dono está na consulta, as
+   contagens vêm agregadas (D-231) e o número de consultas não cresce com a lista. O conteúdo da resposta é o mesmo.
+2. **A tela diz que está abrindo.** O casco fica num `Suspense`: o nome do app e "Abrindo…" aparecem assim que o HTML começa.
+3. **O servidor espera 3 s, não 1,5 s.** É o tempo de a API e o banco acordarem (D-319). Com o aviso na tela, esperar custa menos
+   do que recomeçar no navegador.
+4. **"Sugeridos" chega completo.** Cadernos e estudos são buscados no servidor, e só a lista espera por eles. Antes ela aparecia e
+   crescia logo depois.
+
+**Limites.** Com a API fora do ar, a mensagem de erro demora 1,5 s a mais. Todas as telas ganham com os itens 1 a 3, não só o Início.
+
+**A conferir depois do deploy:** as mesmas medidas, com a API acordada e adormecida.
+
+**Migração:** nenhuma. Pede o workflow **Deploy da API**.
