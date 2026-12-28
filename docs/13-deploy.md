@@ -152,21 +152,24 @@ Semeie o catálogo de demonstração uma vez:
 fly ssh console -C "python -m app.db.seed"
 ```
 
-### Desliga quando ociosa (D-284)
+### Suspende quando ociosa (D-284, D-319)
 
-O `fly.toml` traz `auto_stop_machines = "stop"`, `auto_start_machines = true` e
-`min_machines_running = 0`: a máquina da API desliga sem tráfego e liga sozinha na
+O `fly.toml` traz `auto_stop_machines = "suspend"`, `auto_start_machines = true` e
+`min_machines_running = 0`: a máquina da API é suspensa sem tráfego e volta sozinha na
 próxima requisição. Isso corta o custo do Fly (decisão do usuário, D-284, que revê
-o "sempre ligado" anterior). A primeira requisição após a ociosidade leva alguns
-segundos: arranque do contêiner mais o Neon acordando. Como a primeira coisa que o
-app faz é `/auth/me`, a tela fica em "Verificando sessão…" nesse intervalo.
+o "sempre ligado" anterior). Suspensa, ela volta com a API já na memória (D-319).
+Desligada, cada retorno recarregava o programa: 7 a 9 s em "Verificando sessão…".
+
+Ainda há partida completa depois de um deploy, de manutenção do Fly ou se a cópia da
+memória se perder. O Fly recomenda até 2 GB de memória e exige que não haja swap. O relógio pode
+voltar alguns segundos atrasado, e por isso o login aceita 30 s de diferença.
 
 O sempre-ligado existia para a defesa do TCC, que já aconteceu; agora o custo pesa mais.
 
 **Para uma apresentação futura.** 1–2 min antes, abra o site e faça login para
 acordar API e banco. Se quiser garantia total, volte `min_machines_running = 1` e
 `auto_stop_machines = false` no `fly.toml`, implante (`fly deploy`) e, depois,
-reponha os valores de D-284.
+reponha os valores de D-319.
 
 ### Memória da VM: 1 GB (D-231)
 
@@ -1182,7 +1185,7 @@ Depois, no navegador:
 | Frontend chamando `localhost:8000` | `NEXT_PUBLIC_API_URL` **ausente** (não é o mesmo que vazio) no build. Defina-a vazia e reconstrua. |
 | `redirect_uri_mismatch` do Google | O URI registrado não é exatamente `{BACKEND_BASE_URL}/api/auth/google/callback`. |
 | Toda rota em 403 mesmo logado | Falta a concessão do §5. |
-| Primeira requisição demorando segundos | Esperado: a máquina desliga ociosa (D-284) e leva alguns segundos para ligar. Para uma apresentação futura, abra o site 1–2 min antes ou use `min_machines_running = 1`. |
+| Primeira requisição demorando segundos | Esperado logo após um deploy ou manutenção do Fly: a máquina faz uma partida completa. Fora disso ela volta suspensa, bem mais rápido (D-319). Para uma apresentação futura, abra o site 1–2 min antes ou use `min_machines_running = 1`. |
 | Painel de IA em `403` acusando a credencial, com `error code: 1010` no fim da mensagem | **Não é a chave.** `1010` é da Cloudflare, que fica na frente da Groq: ela barrou a assinatura do cliente antes de a API ver a requisição. Ver [09-camada-ia.md](09-camada-ia.md). |
 | No caderno, a busca de Artigos ou da Web diz que a cota gratuita acabou, ou que está desligada | Nenhum defeito. É a franquia gratuita do dia que acabou, ou a chave que não está configurada (§5-sexies). Espere a franquia voltar, ou configure a chave. **Não** ligue faturamento. |
 | No `status` do Cérebro, `API vs vetores: ✘` | A API embeda a pergunta com outra identidade (modelo ou dimensão) que a dos vetores gravados, e a busca semântica os ignora: rode **Provedor de IA** → `gemini` (§5-septies, passo 2). Se o aviso diz que a API é anterior ao D-101, o **Deploy da API** vem antes. |
