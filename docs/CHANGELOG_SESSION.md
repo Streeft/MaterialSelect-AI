@@ -120,6 +120,10 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 285 — 28/12/26 — `jsdom` 29 (D-324)
+
+O audit do npm fica sem alertas. Uma regra no `vitest.setup.ts` faz os testes lerem o texto escondido como o navegador.
+
 ## Sessão 284 — 28/12/26 — Desenho das famílias (D-323)
 
 Cinco desenhos próprios mostram como cada família é por dentro, na página da família e no glossário.
