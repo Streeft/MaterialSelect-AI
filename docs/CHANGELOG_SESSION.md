@@ -120,6 +120,10 @@ aqui**. O registro delas ficou em `TODO.md` ("Débitos já quitados") e em
 
 ---
 
+## Sessão 284 — 28/12/26 — Desenho das famílias (D-323)
+
+Cinco desenhos próprios mostram como cada família é por dentro, na página da família e no glossário.
+
 ## Sessão 283 — 28/12/26 — Fixados e recentes na conta (D-322)
 
 O que se fixa ou visita num aparelho aparece no outro. Tabela `user_navigation` e `GET/PUT /api/me/navigation`, com a cópia do
