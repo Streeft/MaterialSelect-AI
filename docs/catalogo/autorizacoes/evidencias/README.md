@@ -66,3 +66,12 @@ precisa de linha própria.
 As páginas da Wikidata estão sob CC BY-SA 4.0 e as da Creative Commons sob CC BY 4.0;
 os autores são os citados em cada página. A imagem do figshare tem o aviso de cookies
 por cima: nada foi aceito.
+
+## Leitura de 28/12/2026
+
+| Arquivo | O que é | SHA-256 |
+|---|---|---|
+| [`2026-12-28-mil-hdbk-5j-capa-e-avisos.pdf`](2026-12-28-mil-hdbk-5j-capa-e-avisos.pdf) | Capa do MIL-HDBK-5J e os avisos de cancelamento de 2004 e 2006, do [ASSIST](https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=53876). As três páginas trazem *Distribution Statement A*. | `fd70bc9a22a8c315e9e79a087ed5a9baec973c8a8c92661c7761051e61218b1b` |
+| [`2026-12-28-datacite-licencas.json`](2026-12-28-datacite-licencas.json) | Licença registrada no DataCite para o alumínio 6061-T651, os aços estruturais e o CORR-DATA. | `18cb46d74f1e52890e1ae06f659f829ba17be6f9e06dfb041e9c8d0dfa10edce` |
+
+O autor aprovou as três fontes e o download do manual em 28/12/2026.
