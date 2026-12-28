@@ -2,7 +2,8 @@
 
 ``SOURCE``: ``jarvis-3d``, ``jarvis-2d``, ``wikidata`` (measured, never calculated),
 ``wikidata-mp`` (the Materials Project's DFT values that Wikidata carries), ``al6061`` and
-``acos`` (measured metal tests).
+``acos`` (measured metal tests) or ``mil-hdbk-5j`` (tables already transcribed, which also
+has ``check``, a second reading of the PDF).
 
 ``fetch`` needs the network and writes the snapshot in ``--folder``. ``build`` reads the
 snapshot, writes the bundle and prints what entered and what was left out. Neither touches
@@ -16,7 +17,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from app.catalog.collectors import jarvis, tensile, wikidata
+from app.catalog.collectors import jarvis, mil_hdbk, tensile, wikidata
 
 TENSILE = ("al6061", "acos")
 
@@ -25,9 +26,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "source",
-        choices=["jarvis-3d", "jarvis-2d", "wikidata", "wikidata-mp", *TENSILE],
+        choices=["jarvis-3d", "jarvis-2d", "wikidata", "wikidata-mp", *TENSILE, "mil-hdbk-5j"],
     )
-    parser.add_argument("step", choices=["fetch", "build"])
+    parser.add_argument("step", choices=["fetch", "build", "check"])
     parser.add_argument("--folder", required=True, type=Path, help="Pasta da cópia bruta")
     parser.add_argument("--output", type=Path, help="ZIP do pacote (só no build)")
     parser.add_argument(
@@ -37,6 +38,20 @@ def main() -> None:
     )
     args = parser.parse_args()
     item = jarvis.ITEMS.get(args.source.removeprefix("jarvis-"))
+    if args.source == "mil-hdbk-5j":
+        # Nothing to fetch: the tables are in the repository. The PDF is only for checking.
+        if args.step == "fetch":
+            raise SystemExit("O MIL-HDBK-5J já está transcrito. Use build ou check.")
+        if args.step == "check":
+            report = mil_hdbk.check(args.folder / "409615.pdf")
+        elif args.output is None or args.accessed_on is None:
+            parser.error("build pede --output e --accessed-on")
+        else:
+            report = mil_hdbk.build(args.output, args.accessed_on.isoformat())
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+        return
+    if args.step == "check":
+        raise SystemExit("Só o MIL-HDBK-5J tem conferência.")
     if args.step == "fetch" and args.source in TENSILE:
         tensile.fetch(args.folder, args.source)
         return

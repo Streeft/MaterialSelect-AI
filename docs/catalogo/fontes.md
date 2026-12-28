@@ -146,8 +146,8 @@ Data das verificações: **07/10/2026** (por busca, salvo onde dito; ver §2), m
 ### 4.4 MIL-HDBK-5J
 
 Edição de 31/01/2003, "Distribution Statement A", cancelada em 2006 e
-substituída pelo MMPDS. **O autor aprovou em 26/12/2026**, com o rótulo do item 2. Falta a
-transcrição, com a conferência do item 4:
+substituída pelo MMPDS. **O autor aprovou em 26/12/2026**, com o rótulo do item 2. O
+primeiro lote da transcrição está na [D-327](../DECISIONS.md):
 
 1. **Cópia oficial arquivada (feito em 28/12/2026)** — a capa e os dois avisos de cancelamento, do ASSIST, estão em
    [`autorizacoes/evidencias/`](autorizacoes/evidencias/README.md). O PDF tem 1733 páginas e 70 156 559 bytes, SHA-256
@@ -328,7 +328,7 @@ O que se registra aqui, por ser fato documental:
    antes de um download grande e fornecer a chave da API como segredo.
 2. **Materials Project, pela Wikidata:** coletado em 27/12/2026 ([D-314](../DECISIONS.md)), num pacote próprio marcado como calculado.
    Das 1712 declarações CC0 entraram 1125. O resto repetia o número de um cristal em outro, ou não tinha o conjunto completo.
-3. **MIL-HDBK-5J:** capa arquivada. Falta transcrever tabela por tabela, com dupla conferência.
+3. **MIL-HDBK-5J:** capa arquivada e primeiro lote transcrito (D-327). Falta transcrever tabela por tabela, com dupla conferência.
 4. **CC BY-SA:** nenhum conjunto escolhido ainda.
 5. **Candidatas da §4.8:** aprovadas em 28/12/2026. Falta desenhar como o CORR-DATA aparece na tela.
 6. **Granta:** em espera, por decisão do autor. Falta arquivar em `autorizacoes/` o documento de autorização (§6).
