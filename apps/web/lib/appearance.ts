@@ -80,7 +80,7 @@ export function paletteSection(color: AppColor, routeSection: string): string {
 }
 
 /**
- * Runs before first paint, inlined in the document head next to the theme's.
+ * Runs before first paint, inlined at the top of the body next to the theme's.
  * Same reason, same shape: a contrast or a colour applied after paint is a
  * flash. "standard" leaves the attribute off, so the CSS can still follow the
  * system's "increase contrast" and "reduce motion" (see globals.css). The

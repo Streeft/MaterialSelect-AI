@@ -47,16 +47,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The bootstrap script writes data-theme before React sees the document, so
     // the server markup and the client's first render disagree by design.
     <html lang="pt-BR" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
+      <body>
         {/* Blocking on purpose: a theme applied after first paint is a white
-            flash for every reader who chose the dark one. */}
+            flash for every reader who chose the dark one. First in <body>, so they
+            still run before anything is painted, and never in <head> (D-317):
+            webpack deletes the chunk scripts it has loaded from there, and React,
+            matching our scripts among them, sometimes lost its place, threw the
+            page away and drew it again without the theme. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         {/* D-196: the app colour, contrast and motion, for the same reason. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOTSTRAP_SCRIPT }} />
         {/* D-256: the ambience paints the whole page, so it also has to be on before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: AMBIENCE_BOOTSTRAP_SCRIPT }} />
-      </head>
-      <body>
         <SectionTheme />
         <RegisterServiceWorker />
         <UsageVitals />

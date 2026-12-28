@@ -17061,6 +17061,34 @@ propriedade que sirva para escolher um material.
 
 ---
 
+## D-317 — Os scripts de aparência saem do `<head>`
+
+**Data:** 28/12/2026
+
+**Status:** pedido do autor ("investigue os dois erros técnicos do site").
+
+**Contexto.** Em produção, 8 de 138 aberturas das páginas públicas (6%) davam o erro #418 do React. A página era jogada fora e
+remontada sem os atributos do `<html>`: quem usa o tema Escuro via a página branca, e o ambiente Oficina sumia.
+
+**Causa.** O webpack apaga do `<head>` o `<script>` de cada arquivo que terminou de carregar. O React conferia ali os nossos três scripts de
+tema, aparência e ambiente. Quando um arquivo chegava durante essa conferência, ele perdia o lugar. A suíte E2E não via: ela roda
+em `next dev`.
+
+**Decisão.**
+
+1. **Os três scripts são os primeiros do `<body>`.** Ainda rodam antes da primeira pintura. Nada nosso fica no `<head>`, e um teste cobra isso.
+2. **Rede de proteção.** Se a página for remontada por outro motivo, `SectionTheme` devolve o tema, a aparência e o ambiente do leitor.
+3. **Endereço da API não é tela.** O botão "Entrar com Google" era um `Link`, que buscava a rota da API antes do clique e recebia 404.
+   `ButtonLink` agora usa `<a>` comum para endereço com `/api/`.
+
+**Conferência.** Versão de produção montada aqui, com um arquivo atrasado por vez: 16 erros em 148 aberturas antes, 0 em 152 depois.
+
+**Não era defeito:** o registro do `sw.js` falha só no navegador embutido do Claude. Num Chromium comum ele instala e fica ativo.
+
+**Migração:** nenhuma. Só o site muda.
+
+---
+
 ## D-318 — Animações 3D nas fichas de processo
 
 **Data:** 28/12/2026

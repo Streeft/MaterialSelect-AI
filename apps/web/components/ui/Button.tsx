@@ -142,7 +142,9 @@ export function ButtonLink({
   target?: "_blank" | "_parent" | "_self" | "_top";
   download?: boolean | string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "target">) {
-  const opensOutsideSpa = (target != null && target !== "_self") || Boolean(download);
+  // An address of the API is not a screen: `Link` would prefetch it as one and get a 404 (D-317).
+  const opensOutsideSpa =
+    (target != null && target !== "_self") || Boolean(download) || /(^|\/)api\//.test(href);
   const linkClassName = msdsButtonClassName(variant, size, className);
   // `rest` is typed against `ButtonHTMLAttributes<HTMLButtonElement>` (this
   // function's own prop contract, unchanged by this rewrite) but is spread
